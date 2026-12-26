@@ -45,12 +45,14 @@ fn points(spec: &Spec) -> Vec<Vec<f64>> {
         if f.first() != Some(&spec.name) {
             continue;
         }
+        let Some(cols) = f.get(1..) else { continue };
+        let first = cols.first().copied().unwrap_or("");
         let groups: Vec<Vec<&str>> = if spec.file.starts_with("hyp") {
-            f[1].split(';').map(|g| g.split(',').collect()).collect()
+            first.split(';').map(|g| g.split(',').collect()).collect()
         } else if spec.file == "stable.dat" {
-            vec![f[1].split(',').collect()]
+            vec![first.split(',').collect()]
         } else {
-            vec![f[1..].to_vec()]
+            vec![cols.to_vec()]
         };
         for g in groups {
             let p: Vec<f64> = g
@@ -153,1298 +155,691 @@ fn replay<T: Float>(
     done
 }
 
+fn at<T: Copy>(s: &[T], i: usize) -> T {
+    s.get(i)
+        .copied()
+        .unwrap_or_else(|| panic!("missing input {i}"))
+}
+
+// One replay of a function in one precision. Each unsafe call passes valid, disjoint pointers.
+macro_rules! rp {
+    ($t:ty, $name:literal, $file:literal, [$($i:literal),+], $ex:literal, $plain:ident, $meas:ident, $prop:tt) => {
+        replay::<$t>(
+            &Spec { name: $name, file: $file, arity: [$($i),+].len(), exact: $ex },
+            &|v: &[$t], o: &mut $t, d: &mut D| {
+                // SAFETY: o and d are valid, disjoint and writable.
+                unsafe { capi::$plain($(at(v, $i),)+ o, d) }
+            },
+            &|m: &[M<$t>], o: &mut O<$t>, d: &mut D| {
+                // SAFETY: o and d are valid, disjoint and writable.
+                unsafe { capi::$meas($(at(m, $i),)+ o, d) }
+            },
+            rp!(@prop $t, $prop),
+        )
+    };
+    (@prop $t:ty, none) => { None };
+    (@prop $t:ty, $prop:ident) => {
+        Some(&|m: &[M<$t>], o: &mut O<$t>, g: &mut [$t], d: &mut D| {
+            // SAFETY: m holds the inputs, g one gradient value per input; all pointers are disjoint.
+            unsafe { capi::$prop(m.as_ptr(), core::ptr::null(), o, g.as_mut_ptr(), d) }
+        })
+    };
+}
+
 // Given the reference rows of each newer function, when they are replayed through the C measured
 // calls in both precisions, then the values have the bits of the plain call and the deviations agree.
+fn first_half() -> usize {
+    let mut n = 0;
+    n += rp!(
+        f64,
+        "sin_integral",
+        "fresnel_trig/fresnel_trig.tsv",
+        [0],
+        0,
+        rm_special_sin_integral,
+        rm_special_sin_integral_u,
+        rm_special_sin_integral_propagate
+    );
+    n += rp!(
+        f32,
+        "sin_integral",
+        "fresnel_trig/fresnel_trig.tsv",
+        [0],
+        0,
+        rm_special_sin_integral_f32,
+        rm_special_sin_integral_u_f32,
+        rm_special_sin_integral_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "cos_integral",
+        "fresnel_trig/fresnel_trig.tsv",
+        [0],
+        0,
+        rm_special_cos_integral,
+        rm_special_cos_integral_u,
+        rm_special_cos_integral_propagate
+    );
+    n += rp!(
+        f32,
+        "cos_integral",
+        "fresnel_trig/fresnel_trig.tsv",
+        [0],
+        0,
+        rm_special_cos_integral_f32,
+        rm_special_cos_integral_u_f32,
+        rm_special_cos_integral_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "sinh_integral",
+        "fresnel_trig/fresnel_trig.tsv",
+        [0],
+        0,
+        rm_special_sinh_integral,
+        rm_special_sinh_integral_u,
+        rm_special_sinh_integral_propagate
+    );
+    n += rp!(
+        f32,
+        "sinh_integral",
+        "fresnel_trig/fresnel_trig.tsv",
+        [0],
+        0,
+        rm_special_sinh_integral_f32,
+        rm_special_sinh_integral_u_f32,
+        rm_special_sinh_integral_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "cosh_integral",
+        "fresnel_trig/fresnel_trig.tsv",
+        [0],
+        0,
+        rm_special_cosh_integral,
+        rm_special_cosh_integral_u,
+        rm_special_cosh_integral_propagate
+    );
+    n += rp!(
+        f32,
+        "cosh_integral",
+        "fresnel_trig/fresnel_trig.tsv",
+        [0],
+        0,
+        rm_special_cosh_integral_f32,
+        rm_special_cosh_integral_u_f32,
+        rm_special_cosh_integral_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "fresnel_c",
+        "fresnel_trig/fresnel_trig.tsv",
+        [0],
+        0,
+        rm_special_fresnel_c,
+        rm_special_fresnel_c_u,
+        rm_special_fresnel_c_propagate
+    );
+    n += rp!(
+        f32,
+        "fresnel_c",
+        "fresnel_trig/fresnel_trig.tsv",
+        [0],
+        0,
+        rm_special_fresnel_c_f32,
+        rm_special_fresnel_c_u_f32,
+        rm_special_fresnel_c_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "fresnel_s",
+        "fresnel_trig/fresnel_trig.tsv",
+        [0],
+        0,
+        rm_special_fresnel_s,
+        rm_special_fresnel_s_u,
+        rm_special_fresnel_s_propagate
+    );
+    n += rp!(
+        f32,
+        "fresnel_s",
+        "fresnel_trig/fresnel_trig.tsv",
+        [0],
+        0,
+        rm_special_fresnel_s_f32,
+        rm_special_fresnel_s_u_f32,
+        rm_special_fresnel_s_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "expint_ein",
+        "ei/ei.tsv",
+        [0],
+        0,
+        rm_special_expint_ein,
+        rm_special_expint_ein_u,
+        rm_special_expint_ein_propagate
+    );
+    n += rp!(
+        f32,
+        "expint_ein",
+        "ei/ei.tsv",
+        [0],
+        0,
+        rm_special_expint_ein_f32,
+        rm_special_expint_ein_u_f32,
+        rm_special_expint_ein_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "expint_ei",
+        "ei/ei.tsv",
+        [0],
+        0,
+        rm_special_expint_ei,
+        rm_special_expint_ei_u,
+        rm_special_expint_ei_propagate
+    );
+    n += rp!(
+        f32,
+        "expint_ei",
+        "ei/ei.tsv",
+        [0],
+        0,
+        rm_special_expint_ei_f32,
+        rm_special_expint_ei_u_f32,
+        rm_special_expint_ei_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "expint_ei_scaled",
+        "ei/ei.tsv",
+        [0],
+        0,
+        rm_special_expint_ei_scaled,
+        rm_special_expint_ei_scaled_u,
+        rm_special_expint_ei_scaled_propagate
+    );
+    n += rp!(
+        f32,
+        "expint_ei_scaled",
+        "ei/ei.tsv",
+        [0],
+        0,
+        rm_special_expint_ei_scaled_f32,
+        rm_special_expint_ei_scaled_u_f32,
+        rm_special_expint_ei_scaled_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "log_integral",
+        "ei/ei.tsv",
+        [0],
+        0,
+        rm_special_log_integral,
+        rm_special_log_integral_u,
+        rm_special_log_integral_propagate
+    );
+    n += rp!(
+        f32,
+        "log_integral",
+        "ei/ei.tsv",
+        [0],
+        0,
+        rm_special_log_integral_f32,
+        rm_special_log_integral_u_f32,
+        rm_special_log_integral_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "log_integral_offset",
+        "ei/ei.tsv",
+        [0],
+        0,
+        rm_special_log_integral_offset,
+        rm_special_log_integral_offset_u,
+        rm_special_log_integral_offset_propagate
+    );
+    n += rp!(
+        f32,
+        "log_integral_offset",
+        "ei/ei.tsv",
+        [0],
+        0,
+        rm_special_log_integral_offset_f32,
+        rm_special_log_integral_offset_u_f32,
+        rm_special_log_integral_offset_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "expit",
+        "stable.dat",
+        [0],
+        0,
+        rm_special_expit,
+        rm_special_expit_u,
+        rm_special_expit_propagate
+    );
+    n += rp!(
+        f32,
+        "expit",
+        "stable.dat",
+        [0],
+        0,
+        rm_special_expit_f32,
+        rm_special_expit_u_f32,
+        rm_special_expit_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "logit",
+        "stable.dat",
+        [0],
+        0,
+        rm_special_logit,
+        rm_special_logit_u,
+        rm_special_logit_propagate
+    );
+    n += rp!(
+        f32,
+        "logit",
+        "stable.dat",
+        [0],
+        0,
+        rm_special_logit_f32,
+        rm_special_logit_u_f32,
+        rm_special_logit_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "exprel",
+        "stable.dat",
+        [0],
+        0,
+        rm_special_exprel,
+        rm_special_exprel_u,
+        rm_special_exprel_propagate
+    );
+    n += rp!(
+        f32,
+        "exprel",
+        "stable.dat",
+        [0],
+        0,
+        rm_special_exprel_f32,
+        rm_special_exprel_u_f32,
+        rm_special_exprel_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "log1pexp",
+        "stable.dat",
+        [0],
+        0,
+        rm_special_log1pexp,
+        rm_special_log1pexp_u,
+        rm_special_log1pexp_propagate
+    );
+    n += rp!(
+        f32,
+        "log1pexp",
+        "stable.dat",
+        [0],
+        0,
+        rm_special_log1pexp_f32,
+        rm_special_log1pexp_u_f32,
+        rm_special_log1pexp_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "sinc",
+        "stable.dat",
+        [0],
+        0,
+        rm_special_sinc,
+        rm_special_sinc_u,
+        rm_special_sinc_propagate
+    );
+    n += rp!(
+        f32,
+        "sinc",
+        "stable.dat",
+        [0],
+        0,
+        rm_special_sinc_f32,
+        rm_special_sinc_u_f32,
+        rm_special_sinc_propagate_f32
+    );
+    n
+}
+
+fn second_half() -> usize {
+    let mut n = 0;
+    n += rp!(
+        f64,
+        "xlogy",
+        "stable.dat",
+        [0, 1],
+        0,
+        rm_special_xlogy,
+        rm_special_xlogy_u,
+        rm_special_xlogy_propagate
+    );
+    n += rp!(
+        f32,
+        "xlogy",
+        "stable.dat",
+        [0, 1],
+        0,
+        rm_special_xlogy_f32,
+        rm_special_xlogy_u_f32,
+        rm_special_xlogy_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "polylog",
+        "polylog/polylog.tsv",
+        [0, 1],
+        0,
+        rm_special_polylog,
+        rm_special_polylog_u,
+        rm_special_polylog_propagate
+    );
+    n += rp!(
+        f32,
+        "polylog",
+        "polylog/polylog.tsv",
+        [0, 1],
+        0,
+        rm_special_polylog_f32,
+        rm_special_polylog_u_f32,
+        rm_special_polylog_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "fermi_dirac",
+        "polylog/polylog.tsv",
+        [0, 1],
+        0,
+        rm_special_fermi_dirac,
+        rm_special_fermi_dirac_u,
+        rm_special_fermi_dirac_propagate
+    );
+    n += rp!(
+        f32,
+        "fermi_dirac",
+        "polylog/polylog.tsv",
+        [0, 1],
+        0,
+        rm_special_fermi_dirac_f32,
+        rm_special_fermi_dirac_u_f32,
+        rm_special_fermi_dirac_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "bose_einstein",
+        "polylog/polylog.tsv",
+        [0, 1],
+        0,
+        rm_special_bose_einstein,
+        rm_special_bose_einstein_u,
+        rm_special_bose_einstein_propagate
+    );
+    n += rp!(
+        f32,
+        "bose_einstein",
+        "polylog/polylog.tsv",
+        [0, 1],
+        0,
+        rm_special_bose_einstein_f32,
+        rm_special_bose_einstein_u_f32,
+        rm_special_bose_einstein_propagate_f32
+    );
+    n += rp!(
+        f64,
+        "bessel_j_nu",
+        "bessel_real/jy.tsv",
+        [0, 1],
+        1,
+        rm_special_bessel_j_nu,
+        rm_special_bessel_j_nu_u,
+        none
+    );
+    n += rp!(
+        f32,
+        "bessel_j_nu",
+        "bessel_real/jy.tsv",
+        [0, 1],
+        1,
+        rm_special_bessel_j_nu_f32,
+        rm_special_bessel_j_nu_u_f32,
+        none
+    );
+    n += rp!(
+        f64,
+        "bessel_y_nu",
+        "bessel_real/jy.tsv",
+        [0, 1],
+        1,
+        rm_special_bessel_y_nu,
+        rm_special_bessel_y_nu_u,
+        none
+    );
+    n += rp!(
+        f32,
+        "bessel_y_nu",
+        "bessel_real/jy.tsv",
+        [0, 1],
+        1,
+        rm_special_bessel_y_nu_f32,
+        rm_special_bessel_y_nu_u_f32,
+        none
+    );
+    n += rp!(
+        f64,
+        "bessel_i_nu",
+        "bessel_real/ik.tsv",
+        [0, 1],
+        1,
+        rm_special_bessel_i_nu,
+        rm_special_bessel_i_nu_u,
+        none
+    );
+    n += rp!(
+        f32,
+        "bessel_i_nu",
+        "bessel_real/ik.tsv",
+        [0, 1],
+        1,
+        rm_special_bessel_i_nu_f32,
+        rm_special_bessel_i_nu_u_f32,
+        none
+    );
+    n += rp!(
+        f64,
+        "bessel_k_nu",
+        "bessel_real/ik.tsv",
+        [0, 1],
+        1,
+        rm_special_bessel_k_nu,
+        rm_special_bessel_k_nu_u,
+        none
+    );
+    n += rp!(
+        f32,
+        "bessel_k_nu",
+        "bessel_real/ik.tsv",
+        [0, 1],
+        1,
+        rm_special_bessel_k_nu_f32,
+        rm_special_bessel_k_nu_u_f32,
+        none
+    );
+    n += rp!(
+        f64,
+        "bessel_i_nu_scaled",
+        "bessel_real/ik.tsv",
+        [0, 1],
+        1,
+        rm_special_bessel_i_nu_scaled,
+        rm_special_bessel_i_nu_scaled_u,
+        none
+    );
+    n += rp!(
+        f32,
+        "bessel_i_nu_scaled",
+        "bessel_real/ik.tsv",
+        [0, 1],
+        1,
+        rm_special_bessel_i_nu_scaled_f32,
+        rm_special_bessel_i_nu_scaled_u_f32,
+        none
+    );
+    n += rp!(
+        f64,
+        "bessel_k_nu_scaled",
+        "bessel_real/ik.tsv",
+        [0, 1],
+        1,
+        rm_special_bessel_k_nu_scaled,
+        rm_special_bessel_k_nu_scaled_u,
+        none
+    );
+    n += rp!(
+        f32,
+        "bessel_k_nu_scaled",
+        "bessel_real/ik.tsv",
+        [0, 1],
+        1,
+        rm_special_bessel_k_nu_scaled_f32,
+        rm_special_bessel_k_nu_scaled_u_f32,
+        none
+    );
+    n += rp!(
+        f64,
+        "hyp1f1",
+        "hyp1f1/hyp1f1.tsv",
+        [0, 1, 2],
+        2,
+        rm_special_hyp1f1,
+        rm_special_hyp1f1_u,
+        none
+    );
+    n += rp!(
+        f32,
+        "hyp1f1",
+        "hyp1f1/hyp1f1.tsv",
+        [0, 1, 2],
+        2,
+        rm_special_hyp1f1_f32,
+        rm_special_hyp1f1_u_f32,
+        none
+    );
+    n += rp!(
+        f64,
+        "hyperu",
+        "hyperu/hyperu.tsv",
+        [0, 1, 2],
+        2,
+        rm_special_hyperu,
+        rm_special_hyperu_u,
+        none
+    );
+    n += rp!(
+        f32,
+        "hyperu",
+        "hyperu/hyperu.tsv",
+        [0, 1, 2],
+        2,
+        rm_special_hyperu_f32,
+        rm_special_hyperu_u_f32,
+        none
+    );
+    n += rp!(
+        f64,
+        "lambert_w0",
+        "lambert_w/lambert_w.tsv",
+        [0],
+        0,
+        rm_special_lambert_w0,
+        rm_special_lambert_w0_u,
+        none
+    );
+    n += rp!(
+        f32,
+        "lambert_w0",
+        "lambert_w/lambert_w.tsv",
+        [0],
+        0,
+        rm_special_lambert_w0_f32,
+        rm_special_lambert_w0_u_f32,
+        none
+    );
+    n += rp!(
+        f64,
+        "lambert_wm1",
+        "lambert_w/lambert_w.tsv",
+        [0],
+        0,
+        rm_special_lambert_wm1,
+        rm_special_lambert_wm1_u,
+        none
+    );
+    n += rp!(
+        f32,
+        "lambert_wm1",
+        "lambert_w/lambert_w.tsv",
+        [0],
+        0,
+        rm_special_lambert_wm1_f32,
+        rm_special_lambert_wm1_u_f32,
+        none
+    );
+    n += rp!(
+        f64,
+        "wright_omega",
+        "lambert_w/lambert_w.tsv",
+        [0],
+        0,
+        rm_special_wright_omega,
+        rm_special_wright_omega_u,
+        none
+    );
+    n += rp!(
+        f32,
+        "wright_omega",
+        "lambert_w/lambert_w.tsv",
+        [0],
+        0,
+        rm_special_wright_omega_f32,
+        rm_special_wright_omega_u_f32,
+        none
+    );
+    n += rp!(
+        f64,
+        "voigt_profile",
+        "faddeeva/faddeeva.tsv",
+        [0, 1, 2],
+        0,
+        rm_special_voigt_profile,
+        rm_special_voigt_profile_u,
+        none
+    );
+    n += rp!(
+        f32,
+        "voigt_profile",
+        "faddeeva/faddeeva.tsv",
+        [0, 1, 2],
+        0,
+        rm_special_voigt_profile_f32,
+        rm_special_voigt_profile_u_f32,
+        none
+    );
+    n
+}
+
 #[test]
 fn newer_functions_replay_through_the_measured_calls() {
-    let mut n = 0;
-    n += replay::<f64>(
-        &Spec {
-            name: "sin_integral",
-            file: "fresnel_trig/fresnel_trig.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_sin_integral(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_sin_integral_u(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_sin_integral_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "sin_integral",
-            file: "fresnel_trig/fresnel_trig.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_sin_integral_f32(v[0], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_sin_integral_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_sin_integral_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "cos_integral",
-            file: "fresnel_trig/fresnel_trig.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_cos_integral(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_cos_integral_u(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_cos_integral_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "cos_integral",
-            file: "fresnel_trig/fresnel_trig.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_cos_integral_f32(v[0], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_cos_integral_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_cos_integral_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "sinh_integral",
-            file: "fresnel_trig/fresnel_trig.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_sinh_integral(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_sinh_integral_u(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_sinh_integral_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "sinh_integral",
-            file: "fresnel_trig/fresnel_trig.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_sinh_integral_f32(v[0], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_sinh_integral_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_sinh_integral_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "cosh_integral",
-            file: "fresnel_trig/fresnel_trig.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_cosh_integral(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_cosh_integral_u(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_cosh_integral_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "cosh_integral",
-            file: "fresnel_trig/fresnel_trig.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_cosh_integral_f32(v[0], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_cosh_integral_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_cosh_integral_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "fresnel_c",
-            file: "fresnel_trig/fresnel_trig.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_fresnel_c(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_fresnel_c_u(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_fresnel_c_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "fresnel_c",
-            file: "fresnel_trig/fresnel_trig.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe { capi::rm_special_fresnel_c_f32(v[0], o, d) },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_fresnel_c_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_fresnel_c_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "fresnel_s",
-            file: "fresnel_trig/fresnel_trig.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_fresnel_s(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_fresnel_s_u(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_fresnel_s_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "fresnel_s",
-            file: "fresnel_trig/fresnel_trig.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe { capi::rm_special_fresnel_s_f32(v[0], o, d) },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_fresnel_s_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_fresnel_s_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "expint_ein",
-            file: "ei/ei.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_expint_ein(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_expint_ein_u(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_expint_ein_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "expint_ein",
-            file: "ei/ei.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe { capi::rm_special_expint_ein_f32(v[0], o, d) },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_expint_ein_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_expint_ein_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "expint_ei",
-            file: "ei/ei.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_expint_ei(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_expint_ei_u(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_expint_ei_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "expint_ei",
-            file: "ei/ei.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe { capi::rm_special_expint_ei_f32(v[0], o, d) },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_expint_ei_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_expint_ei_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "expint_ei_scaled",
-            file: "ei/ei.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_expint_ei_scaled(v[0], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_expint_ei_scaled_u(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_expint_ei_scaled_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "expint_ei_scaled",
-            file: "ei/ei.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_expint_ei_scaled_f32(v[0], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_expint_ei_scaled_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_expint_ei_scaled_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "log_integral",
-            file: "ei/ei.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_log_integral(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_log_integral_u(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_log_integral_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "log_integral",
-            file: "ei/ei.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_log_integral_f32(v[0], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_log_integral_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_log_integral_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "log_integral_offset",
-            file: "ei/ei.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_log_integral_offset(v[0], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_log_integral_offset_u(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_log_integral_offset_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "log_integral_offset",
-            file: "ei/ei.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_log_integral_offset_f32(v[0], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_log_integral_offset_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_log_integral_offset_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "expit",
-            file: "stable.dat",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_expit(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe { capi::rm_special_expit_u(m[0], o, d) },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_expit_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "expit",
-            file: "stable.dat",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe { capi::rm_special_expit_f32(v[0], o, d) },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_expit_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_expit_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "logit",
-            file: "stable.dat",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_logit(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe { capi::rm_special_logit_u(m[0], o, d) },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_logit_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "logit",
-            file: "stable.dat",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe { capi::rm_special_logit_f32(v[0], o, d) },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_logit_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_logit_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "exprel",
-            file: "stable.dat",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_exprel(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe { capi::rm_special_exprel_u(m[0], o, d) },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_exprel_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "exprel",
-            file: "stable.dat",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe { capi::rm_special_exprel_f32(v[0], o, d) },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_exprel_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_exprel_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "log1pexp",
-            file: "stable.dat",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_log1pexp(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_log1pexp_u(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_log1pexp_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "log1pexp",
-            file: "stable.dat",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe { capi::rm_special_log1pexp_f32(v[0], o, d) },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_log1pexp_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_log1pexp_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "sinc",
-            file: "stable.dat",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_sinc(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe { capi::rm_special_sinc_u(m[0], o, d) },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_sinc_propagate(m.as_ptr(), core::ptr::null(), o, g.as_mut_ptr(), d)
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "sinc",
-            file: "stable.dat",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe { capi::rm_special_sinc_f32(v[0], o, d) },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_sinc_u_f32(m[0], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_sinc_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "xlogy",
-            file: "stable.dat",
-            arity: 2,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_xlogy(v[0], v[1], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_xlogy_u(m[0], m[1], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_xlogy_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "xlogy",
-            file: "stable.dat",
-            arity: 2,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_xlogy_f32(v[0], v[1], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_xlogy_u_f32(m[0], m[1], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_xlogy_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "polylog",
-            file: "polylog/polylog.tsv",
-            arity: 2,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_polylog(v[0], v[1], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_polylog_u(m[0], m[1], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_polylog_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "polylog",
-            file: "polylog/polylog.tsv",
-            arity: 2,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_polylog_f32(v[0], v[1], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_polylog_u_f32(m[0], m[1], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_polylog_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "fermi_dirac",
-            file: "polylog/polylog.tsv",
-            arity: 2,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_fermi_dirac(v[0], v[1], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_fermi_dirac_u(m[0], m[1], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_fermi_dirac_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "fermi_dirac",
-            file: "polylog/polylog.tsv",
-            arity: 2,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_fermi_dirac_f32(v[0], v[1], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_fermi_dirac_u_f32(m[0], m[1], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_fermi_dirac_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "bose_einstein",
-            file: "polylog/polylog.tsv",
-            arity: 2,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_bose_einstein(v[0], v[1], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_bose_einstein_u(m[0], m[1], o, d)
-        },
-        Some(
-            &|m: &[M<f64>], o: &mut O<f64>, g: &mut [f64], d: &mut D| unsafe {
-                capi::rm_special_bose_einstein_propagate(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "bose_einstein",
-            file: "polylog/polylog.tsv",
-            arity: 2,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_bose_einstein_f32(v[0], v[1], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_bose_einstein_u_f32(m[0], m[1], o, d)
-        },
-        Some(
-            &|m: &[M<f32>], o: &mut O<f32>, g: &mut [f32], d: &mut D| unsafe {
-                capi::rm_special_bose_einstein_propagate_f32(
-                    m.as_ptr(),
-                    core::ptr::null(),
-                    o,
-                    g.as_mut_ptr(),
-                    d,
-                )
-            },
-        ),
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "bessel_j_nu",
-            file: "bessel_real/jy.tsv",
-            arity: 2,
-            exact: 1,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_bessel_j_nu(v[0], v[1], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_bessel_j_nu_u(m[0], m[1], o, d)
-        },
-        None,
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "bessel_j_nu",
-            file: "bessel_real/jy.tsv",
-            arity: 2,
-            exact: 1,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_bessel_j_nu_f32(v[0], v[1], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_bessel_j_nu_u_f32(m[0], m[1], o, d)
-        },
-        None,
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "bessel_y_nu",
-            file: "bessel_real/jy.tsv",
-            arity: 2,
-            exact: 1,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_bessel_y_nu(v[0], v[1], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_bessel_y_nu_u(m[0], m[1], o, d)
-        },
-        None,
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "bessel_y_nu",
-            file: "bessel_real/jy.tsv",
-            arity: 2,
-            exact: 1,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_bessel_y_nu_f32(v[0], v[1], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_bessel_y_nu_u_f32(m[0], m[1], o, d)
-        },
-        None,
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "bessel_i_nu",
-            file: "bessel_real/ik.tsv",
-            arity: 2,
-            exact: 1,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_bessel_i_nu(v[0], v[1], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_bessel_i_nu_u(m[0], m[1], o, d)
-        },
-        None,
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "bessel_i_nu",
-            file: "bessel_real/ik.tsv",
-            arity: 2,
-            exact: 1,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_bessel_i_nu_f32(v[0], v[1], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_bessel_i_nu_u_f32(m[0], m[1], o, d)
-        },
-        None,
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "bessel_k_nu",
-            file: "bessel_real/ik.tsv",
-            arity: 2,
-            exact: 1,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_bessel_k_nu(v[0], v[1], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_bessel_k_nu_u(m[0], m[1], o, d)
-        },
-        None,
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "bessel_k_nu",
-            file: "bessel_real/ik.tsv",
-            arity: 2,
-            exact: 1,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_bessel_k_nu_f32(v[0], v[1], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_bessel_k_nu_u_f32(m[0], m[1], o, d)
-        },
-        None,
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "bessel_i_nu_scaled",
-            file: "bessel_real/ik.tsv",
-            arity: 2,
-            exact: 1,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_bessel_i_nu_scaled(v[0], v[1], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_bessel_i_nu_scaled_u(m[0], m[1], o, d)
-        },
-        None,
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "bessel_i_nu_scaled",
-            file: "bessel_real/ik.tsv",
-            arity: 2,
-            exact: 1,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_bessel_i_nu_scaled_f32(v[0], v[1], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_bessel_i_nu_scaled_u_f32(m[0], m[1], o, d)
-        },
-        None,
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "bessel_k_nu_scaled",
-            file: "bessel_real/ik.tsv",
-            arity: 2,
-            exact: 1,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_bessel_k_nu_scaled(v[0], v[1], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_bessel_k_nu_scaled_u(m[0], m[1], o, d)
-        },
-        None,
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "bessel_k_nu_scaled",
-            file: "bessel_real/ik.tsv",
-            arity: 2,
-            exact: 1,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_bessel_k_nu_scaled_f32(v[0], v[1], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_bessel_k_nu_scaled_u_f32(m[0], m[1], o, d)
-        },
-        None,
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "hyp1f1",
-            file: "hyp1f1/hyp1f1.tsv",
-            arity: 3,
-            exact: 2,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_hyp1f1(v[0], v[1], v[2], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_hyp1f1_u(m[0], m[1], m[2], o, d)
-        },
-        None,
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "hyp1f1",
-            file: "hyp1f1/hyp1f1.tsv",
-            arity: 3,
-            exact: 2,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_hyp1f1_f32(v[0], v[1], v[2], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_hyp1f1_u_f32(m[0], m[1], m[2], o, d)
-        },
-        None,
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "hyperu",
-            file: "hyperu/hyperu.tsv",
-            arity: 3,
-            exact: 2,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_hyperu(v[0], v[1], v[2], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_hyperu_u(m[0], m[1], m[2], o, d)
-        },
-        None,
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "hyperu",
-            file: "hyperu/hyperu.tsv",
-            arity: 3,
-            exact: 2,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_hyperu_f32(v[0], v[1], v[2], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_hyperu_u_f32(m[0], m[1], m[2], o, d)
-        },
-        None,
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "lambert_w0",
-            file: "lambert_w/lambert_w.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_lambert_w0(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_lambert_w0_u(m[0], o, d)
-        },
-        None,
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "lambert_w0",
-            file: "lambert_w/lambert_w.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe { capi::rm_special_lambert_w0_f32(v[0], o, d) },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_lambert_w0_u_f32(m[0], o, d)
-        },
-        None,
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "lambert_wm1",
-            file: "lambert_w/lambert_w.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_lambert_wm1(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_lambert_wm1_u(m[0], o, d)
-        },
-        None,
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "lambert_wm1",
-            file: "lambert_w/lambert_w.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_lambert_wm1_f32(v[0], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_lambert_wm1_u_f32(m[0], o, d)
-        },
-        None,
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "wright_omega",
-            file: "lambert_w/lambert_w.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe { capi::rm_special_wright_omega(v[0], o, d) },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_wright_omega_u(m[0], o, d)
-        },
-        None,
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "wright_omega",
-            file: "lambert_w/lambert_w.tsv",
-            arity: 1,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_wright_omega_f32(v[0], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_wright_omega_u_f32(m[0], o, d)
-        },
-        None,
-    );
-    n += replay::<f64>(
-        &Spec {
-            name: "voigt_profile",
-            file: "faddeeva/faddeeva.tsv",
-            arity: 3,
-            exact: 0,
-        },
-        &|v: &[f64], o: &mut f64, d: &mut D| unsafe {
-            capi::rm_special_voigt_profile(v[0], v[1], v[2], o, d)
-        },
-        &|m: &[M<f64>], o: &mut O<f64>, d: &mut D| unsafe {
-            capi::rm_special_voigt_profile_u(m[0], m[1], m[2], o, d)
-        },
-        None,
-    );
-    n += replay::<f32>(
-        &Spec {
-            name: "voigt_profile",
-            file: "faddeeva/faddeeva.tsv",
-            arity: 3,
-            exact: 0,
-        },
-        &|v: &[f32], o: &mut f32, d: &mut D| unsafe {
-            capi::rm_special_voigt_profile_f32(v[0], v[1], v[2], o, d)
-        },
-        &|m: &[M<f32>], o: &mut O<f32>, d: &mut D| unsafe {
-            capi::rm_special_voigt_profile_u_f32(m[0], m[1], m[2], o, d)
-        },
-        None,
-    );
+    let n = first_half() + second_half();
     assert!(n >= 32 * 2 * 2, "only {n} replays ran");
 }
