@@ -102,6 +102,7 @@ gamma(NaN): empty = 1, status = 257, field = x
 The table lists each function. Each name links to its section. Every function works on `double` and on `single` values; the Inputs and Result lines tell how.
 
 The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex` and `erfi_complex` are not offered here. Each returns a real part and an imaginary part, and the one-value call of this package cannot return two values. Use the C library for them.
+The function `ln_hyp1f1` is not offered here. It returns two values, the log of the absolute value of M and its sign, and the one-value call of this package cannot return two values. Use the C library for it.
 
 | Function | Call |
 |---|---|
@@ -203,6 +204,17 @@ The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex` and `erfi_comp
 | [`sqrt1pm1`](#sqrt1pm1) | `ricemath.special.sqrt1pm1(x)` |
 | [`log1pmx`](#log1pmx) | `ricemath.special.log1pmx(x)` |
 | [`hypot3`](#hypot3) | `ricemath.special.hypot3(x, y, z)` |
+| [`hyp1f1`](#hyp1f1) | `ricemath.special.hyp1f1(a, b, x)` |
+| [`hyp1f1_regularized`](#hyp1f1_regularized) | `ricemath.special.hyp1f1_regularized(a, b, x)` |
+| [`hyperu`](#hyperu) | `ricemath.special.hyperu(a, b, x)` |
+| [`hyp2f1`](#hyp2f1) | `ricemath.special.hyp2f1(a, b, c, x)` |
+| [`hyp2f1_regularized`](#hyp2f1_regularized) | `ricemath.special.hyp2f1_regularized(a, b, c, x)` |
+| [`polylog`](#polylog) | `ricemath.special.polylog(s, x)` |
+| [`fermi_dirac`](#fermi_dirac) | `ricemath.special.fermi_dirac(s, x)` |
+| [`fermi_dirac_minus_half`](#fermi_dirac_minus_half) | `ricemath.special.fermi_dirac_minus_half(x)` |
+| [`fermi_dirac_half`](#fermi_dirac_half) | `ricemath.special.fermi_dirac_half(x)` |
+| [`fermi_dirac_three_halves`](#fermi_dirac_three_halves) | `ricemath.special.fermi_dirac_three_halves(x)` |
+| [`bose_einstein`](#bose_einstein) | `ricemath.special.bose_einstein(s, x)` |
 | `version` | `ricemath.special.version()` gives the library version as a character vector. |
 
 ### `beta`
@@ -3033,6 +3045,7 @@ fprintf('%.12g\n', ricemath.special.hypot3(3.0, 4.0, 12.0));
 
 ### `logsumexp`
 
+<<<<<<< HEAD
 - **In plain words:** Gives ln(sum(exp(x))) for a vector, without overflow.
 
 - **Call:** `y = ricemath.special.logsumexp(x)`, or `[y, err] = ricemath.special.logsumexp(x)`.
@@ -3044,10 +3057,29 @@ fprintf('%.12g\n', ricemath.special.hypot3(3.0, 4.0, 12.0));
 
 - **Result:** `y`, a scalar of class `double` (class `single` if `x` is `single`). No unit.
 - **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+=======
+### `hyp1f1`
+
+- **In plain words:** Kummer's confluent hypergeometric function M(a, b, x), also called 1F1.
+
+- **Call:** `y = ricemath.special.hyp1f1(a, b, x)`, or `[y, err] = ricemath.special.hyp1f1(a, b, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | Parameter. | |a| at most 50. |
+| `b` | `double` or `single` array | none | Parameter. | |b| from 1e-3 to 100, not within 1e-9 of 0, -1, -2, ... |
+| `x` | `double` or `single` array | none | Argument. | |x| at most 700. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of M(a, b, x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: |a| <= 50, 1e-3 <= |b| <= 100, |x| <= 700. Relative error 1e-13 except near a zero of M.
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
 <!-- function example -->
 ```matlab
+<<<<<<< HEAD
 fprintf('%.12g\n', ricemath.special.logsumexp([0 0 0]));
 ```
 ```text
@@ -3070,10 +3102,35 @@ fprintf('%.12g\n', ricemath.special.logsumexp([0 0 0]));
 
 - **Result:** `y`, a scalar, and `sign`, -1, 0 or 1. With three outputs, `err` is the third.
 - **Errors:** The sizes differ or an input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. With three outputs, `y` is empty and `err.status` holds the code.
+=======
+fprintf('%.12g\n', ricemath.special.hyp1f1(1, 2, 1));
+```
+```text
+1.71828182846
+```
+
+### `hyp1f1_regularized`
+
+- **In plain words:** The regularized function M(a, b, x) / Gamma(b), defined also at b = 0, -1, -2, ...
+
+- **Call:** `y = ricemath.special.hyp1f1_regularized(a, b, x)`, or `[y, err] = ricemath.special.hyp1f1_regularized(a, b, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | Parameter. | |a| at most 50. |
+| `b` | `double` or `single` array | none | Parameter. | |b| at most 100. |
+| `x` | `double` or `single` array | none | Argument. | |x| at most 700. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of M(a, b, x) / Gamma(b).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: |a| <= 50, |b| <= 100, |x| <= 700.
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
 <!-- function example -->
 ```matlab
+<<<<<<< HEAD
 [y, sg] = ricemath.special.logsumexp_weighted([1 2], [1 -0.5]);
 fprintf('%.12g %d\n', y, sg);
 ```
@@ -3097,10 +3154,35 @@ fprintf('%.12g %d\n', y, sg);
 
 - **Result:** `y`, a row vector of `len` values. `y(k)` is the value of order `k - 1`.
 - **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+=======
+fprintf('%.12g\n', ricemath.special.hyp1f1_regularized(1, 2, 1));
+```
+```text
+1.71828182846
+```
+
+### `hyperu`
+
+- **In plain words:** Tricomi's confluent hypergeometric function U(a, b, x).
+
+- **Call:** `y = ricemath.special.hyperu(a, b, x)`, or `[y, err] = ricemath.special.hyperu(a, b, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | Parameter. | |a| at most 30. |
+| `b` | `double` or `single` array | none | Parameter. | |b| at most 30. |
+| `x` | `double` or `single` array | none | Argument. | 0 < x <= 700. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of U(a, b, x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: |a| <= 30, |b| <= 30, 0 < x <= 700.
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
 <!-- function example -->
 ```matlab
+<<<<<<< HEAD
 y = ricemath.special.bessel_j_fill(2.5, 3);
 fprintf('%.12g\n', y(end));
 ```
@@ -3124,10 +3206,36 @@ fprintf('%.12g\n', y(end));
 
 - **Result:** `y`, a row vector of `len` values. `y(k)` is the value of order `k - 1`.
 - **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+=======
+fprintf('%.12g\n', ricemath.special.hyperu(1, 2, 1));
+```
+```text
+1
+```
+
+### `hyp2f1`
+
+- **In plain words:** The Gauss hypergeometric function 2F1(a, b; c; x).
+
+- **Call:** `y = ricemath.special.hyp2f1(a, b, c, x)`, or `[y, err] = ricemath.special.hyp2f1(a, b, c, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | Parameter. | Finite. |
+| `b` | `double` or `single` array | none | Parameter. | Finite. |
+| `c` | `double` or `single` array | none | Parameter. | Not within 1e-9 of 0, -1, -2, ... |
+| `x` | `double` or `single` array | none | Argument. | Real; the direct series is used. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of 2F1(a, b; c; x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: -1 <= x <= 0.9, |a|, |b| <= 30, 1e-3 <= |c| <= 60 (polynomial cases for any x).
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
 <!-- function example -->
 ```matlab
+<<<<<<< HEAD
 y = ricemath.special.bessel_y_fill(2.5, 3);
 fprintf('%.12g\n', y(end));
 ```
@@ -3151,10 +3259,36 @@ fprintf('%.12g\n', y(end));
 
 - **Result:** `y`, a row vector of `len` values. `y(k)` is the value of order `k - 1`.
 - **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+=======
+fprintf('%.12g\n', ricemath.special.hyp2f1(1, 1, 2, 0.5));
+```
+```text
+1.38629436112
+```
+
+### `hyp2f1_regularized`
+
+- **In plain words:** The regularized function 2F1(a, b; c; x) / Gamma(c).
+
+- **Call:** `y = ricemath.special.hyp2f1_regularized(a, b, c, x)`, or `[y, err] = ricemath.special.hyp2f1_regularized(a, b, c, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `double` or `single` array | none | Parameter. | Finite. |
+| `b` | `double` or `single` array | none | Parameter. | Finite. |
+| `c` | `double` or `single` array | none | Parameter. | Finite. |
+| `x` | `double` or `single` array | none | Argument. | Real; same region as `hyp2f1`. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of 2F1(a, b; c; x) / Gamma(c).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: the same as `hyp2f1`.
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
 <!-- function example -->
 ```matlab
+<<<<<<< HEAD
 y = ricemath.special.bessel_i_fill(2.5, 3);
 fprintf('%.12g\n', y(end));
 ```
@@ -3178,10 +3312,34 @@ fprintf('%.12g\n', y(end));
 
 - **Result:** `y`, a row vector of `len` values. `y(k)` is the value of order `k - 1`.
 - **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+=======
+fprintf('%.12g\n', ricemath.special.hyp2f1_regularized(1, 1, 2, 0.5));
+```
+```text
+1.38629436112
+```
+
+### `polylog`
+
+- **In plain words:** The polylogarithm Li_s(x) of real order s.
+
+- **Call:** `y = ricemath.special.polylog(s, x)`, or `[y, err] = ricemath.special.polylog(s, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `double` or `single` array | none | Order. | Real. |
+| `x` | `double` or `single` array | none | Argument. | At most 1. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of Li_s(x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: x <= 1.
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
 <!-- function example -->
 ```matlab
+<<<<<<< HEAD
 y = ricemath.special.bessel_ie_fill(2.5, 3);
 fprintf('%.12g\n', y(end));
 ```
@@ -3205,10 +3363,34 @@ fprintf('%.12g\n', y(end));
 
 - **Result:** `y`, a row vector of `len` values. `y(k)` is the value of order `k - 1`.
 - **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+=======
+fprintf('%.12g\n', ricemath.special.polylog(2, 0.5));
+```
+```text
+0.582240526465
+```
+
+### `fermi_dirac`
+
+- **In plain words:** The Fermi-Dirac integral F_s(x), with the factor 1 / Gamma(s + 1).
+
+- **Call:** `y = ricemath.special.fermi_dirac(s, x)`, or `[y, err] = ricemath.special.fermi_dirac(s, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `double` or `single` array | none | Order. | Above -1. |
+| `x` | `double` or `single` array | none | Argument. | Real. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of F_s(x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: s > -1.
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
 <!-- function example -->
 ```matlab
+<<<<<<< HEAD
 y = ricemath.special.bessel_k_fill(2.5, 3);
 fprintf('%.12g\n', y(end));
 ```
@@ -3232,10 +3414,33 @@ fprintf('%.12g\n', y(end));
 
 - **Result:** `y`, a row vector of `len` values. `y(k)` is the value of order `k - 1`.
 - **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+=======
+fprintf('%.12g\n', ricemath.special.fermi_dirac(1, 0));
+```
+```text
+0.822467033424
+```
+
+### `fermi_dirac_minus_half`
+
+- **In plain words:** The Fermi-Dirac integral F_{-1/2}(x).
+
+- **Call:** `y = ricemath.special.fermi_dirac_minus_half(x)`, or `[y, err] = ricemath.special.fermi_dirac_minus_half(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | Argument. | Real. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of F_{-1/2}(x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: any real x.
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
 <!-- function example -->
 ```matlab
+<<<<<<< HEAD
 y = ricemath.special.bessel_ke_fill(2.5, 3);
 fprintf('%.12g\n', y(end));
 ```
@@ -3258,10 +3463,33 @@ fprintf('%.12g\n', y(end));
 
 - **Result:** `y`, a row vector of `len` values in falling order.
 - **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+=======
+fprintf('%.12g\n', ricemath.special.fermi_dirac_minus_half(0));
+```
+```text
+0.604898643422
+```
+
+### `fermi_dirac_half`
+
+- **In plain words:** The Fermi-Dirac integral F_{1/2}(x).
+
+- **Call:** `y = ricemath.special.fermi_dirac_half(x)`, or `[y, err] = ricemath.special.fermi_dirac_half(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | Argument. | Real. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of F_{1/2}(x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: any real x.
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
 <!-- function example -->
 ```matlab
+<<<<<<< HEAD
 y = ricemath.special.airy_ai_zeros(2);
 fprintf('%.12g\n', y(end));
 ```
@@ -3284,10 +3512,33 @@ fprintf('%.12g\n', y(end));
 
 - **Result:** `y`, a row vector of `len` values in falling order.
 - **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+=======
+fprintf('%.12g\n', ricemath.special.fermi_dirac_half(0));
+```
+```text
+0.765147024625
+```
+
+### `fermi_dirac_three_halves`
+
+- **In plain words:** The Fermi-Dirac integral F_{3/2}(x).
+
+- **Call:** `y = ricemath.special.fermi_dirac_three_halves(x)`, or `[y, err] = ricemath.special.fermi_dirac_three_halves(x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none | Argument. | Real. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of F_{3/2}(x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: any real x.
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
 <!-- function example -->
 ```matlab
+<<<<<<< HEAD
 y = ricemath.special.airy_aip_zeros(2);
 fprintf('%.12g\n', y(end));
 ```
@@ -3310,10 +3561,34 @@ fprintf('%.12g\n', y(end));
 
 - **Result:** `y`, a row vector of `len` values in falling order.
 - **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+=======
+fprintf('%.12g\n', ricemath.special.fermi_dirac_three_halves(0));
+```
+```text
+0.867199889012
+```
+
+### `bose_einstein`
+
+- **In plain words:** The Bose-Einstein integral G_s(x), with the factor 1 / Gamma(s + 1).
+
+- **Call:** `y = ricemath.special.bose_einstein(s, x)`, or `[y, err] = ricemath.special.bose_einstein(s, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `double` or `single` array | none | Order. | Real. |
+| `x` | `double` or `single` array | none | Argument. | Below 0; x = 0 only for s > 0. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of G_s(x).
+- **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. With two outputs, `err` holds the error and `y` is empty.
+- **Guaranteed region:** Region: x < 0, or x = 0 with s > 0.
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - **Example:**
 
 <!-- function example -->
 ```matlab
+<<<<<<< HEAD
 y = ricemath.special.airy_bi_zeros(2);
 fprintf('%.12g\n', y(end));
 ```
@@ -3348,6 +3623,15 @@ fprintf('%.12g\n', y(end));
 ```
 
 - **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
+=======
+fprintf('%.12g\n', ricemath.special.bose_einstein(2, 0));
+```
+```text
+1.20205690316
+```
+
+MATLAB and Octave do not offer `logsumexp`, `logsumexp_weighted` and their `_f32` forms. The wrappers of this package take one value for each argument, and the C export takes a pointer and a length. Use `log(sum(exp(x - max(x)))) + max(x)` for a vector, or the C library directly.
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 
 ## Errors
 

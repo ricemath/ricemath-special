@@ -135,6 +135,7 @@ Each function takes plain numbers and returns one number. Each function has a `f
 | [`struve_h1`](#struve-functions) | `struve_h1_f32` |
 | [`struve_l0`](#struve-functions) | `struve_l0_f32` |
 | [`struve_l1`](#struve-functions) | `struve_l1_f32` |
+<<<<<<< HEAD
 | [`airy_ai`](#airy-functions) | `airy_ai_f32` |
 | [`airy_aip`](#airy-functions) | `airy_aip_f32` |
 | [`airy_bi`](#airy-functions) | `airy_bi_f32` |
@@ -169,6 +170,19 @@ Each function takes plain numbers and returns one number. Each function has a `f
 | [`bessel_ke_fill`](#bessel-fill-functions) | `bessel_ke_fill_f32` |
 | [`spherical_bessel_j`](#spherical-bessel-functions) | `spherical_bessel_j_f32` |
 | [`spherical_bessel_y`](#spherical-bessel-functions) | `spherical_bessel_y_f32` |
+=======
+| [`hyp1f1`](#hyp1f1) | `hyp1f1_f32` |
+| [`hyp1f1_regularized`](#hyp1f1_regularized) | `hyp1f1_regularized_f32` |
+| [`hyperu`](#hyperu) | `hyperu_f32` |
+| [`hyp2f1`](#hyp2f1) | `hyp2f1_f32` |
+| [`hyp2f1_regularized`](#hyp2f1_regularized) | `hyp2f1_regularized_f32` |
+| [`polylog`](#polylog) | `polylog_f32` |
+| [`fermi_dirac`](#fermi_dirac) | `fermi_dirac_f32` |
+| [`fermi_dirac_minus_half`](#fermi_dirac_minus_half) | `fermi_dirac_minus_half_f32` |
+| [`fermi_dirac_half`](#fermi_dirac_half) | `fermi_dirac_half_f32` |
+| [`fermi_dirac_three_halves`](#fermi_dirac_three_halves) | `fermi_dirac_three_halves_f32` |
+| [`bose_einstein`](#bose_einstein) | `bose_einstein_f32` |
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 
 ### `beta`
 
@@ -1485,6 +1499,7 @@ printf "%.10g\n", struve_l1(0);
 0
 ```
 
+<<<<<<< HEAD
 ### Airy functions
 
 - **In plain words:** `airy_ai` and `airy_bi` are the Airy functions Ai and Bi. `airy_aip` and `airy_bip` are their derivatives. The names with `e` (`airy_aie`, `airy_aipe`, `airy_bie`, `airy_bipe`) are the scaled forms that do not overflow or underflow for large `|x|`.
@@ -1787,6 +1802,204 @@ printf "%.10g\n", spherical_bessel_y(1, 1);
 
 ```text
 -1.381773291
+=======
+### `hyp1f1`
+
+- **In plain words:** Gives Kummer's function M(a, b, x) (1F1).
+- **Call:** `my $result = hyp1f1($a, $b, $x);`, after `use Math::RiceMath::Special qw(hyp1f1);`. Call `hyp1f1_f32` for `f32`.
+- **Inputs:** `a, b, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", hyp1f1(1, 2, 1);
+```
+
+```text
+1.718281828
+```
+
+### `hyp1f1_regularized`
+
+- **In plain words:** Gives Kummer's function M(a, b, x) divided by Gamma(b).
+- **Call:** `my $result = hyp1f1_regularized($a, $b, $x);`, after `use Math::RiceMath::Special qw(hyp1f1_regularized);`. Call `hyp1f1_regularized_f32` for `f32`.
+- **Inputs:** `a, b, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", hyp1f1_regularized(1, 2, 1);
+```
+
+```text
+1.718281828
+```
+
+### `hyperu`
+
+- **In plain words:** Gives Tricomi's function U(a, b, x).
+- **Call:** `my $result = hyperu($a, $b, $x);`, after `use Math::RiceMath::Special qw(hyperu);`. Call `hyperu_f32` for `f32`.
+- **Inputs:** `a, b, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", hyperu(1, 2, 1);
+```
+
+```text
+1
+```
+
+### `hyp2f1`
+
+- **In plain words:** Gives the Gauss hypergeometric function 2F1(a, b; c; x).
+- **Call:** `my $result = hyp2f1($a, $b, $c, $x);`, after `use Math::RiceMath::Special qw(hyp2f1);`. Call `hyp2f1_f32` for `f32`.
+- **Inputs:** `a, b, c, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", hyp2f1(1, 1, 2, 0.5);
+```
+
+```text
+1.386294361
+```
+
+### `hyp2f1_regularized`
+
+- **In plain words:** Gives 2F1(a, b; c; x) divided by Gamma(c).
+- **Call:** `my $result = hyp2f1_regularized($a, $b, $c, $x);`, after `use Math::RiceMath::Special qw(hyp2f1_regularized);`. Call `hyp2f1_regularized_f32` for `f32`.
+- **Inputs:** `a, b, c, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", hyp2f1_regularized(1, 1, 2, 0.5);
+```
+
+```text
+1.386294361
+```
+
+### `polylog`
+
+- **In plain words:** Gives the polylogarithm Li_s(x).
+- **Call:** `my $result = polylog($s, $x);`, after `use Math::RiceMath::Special qw(polylog);`. Call `polylog_f32` for `f32`.
+- **Inputs:** `s, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", polylog(2, 0.5);
+```
+
+```text
+0.5822405265
+```
+
+### `fermi_dirac`
+
+- **In plain words:** Gives the Fermi-Dirac integral F_s(x), with the factor 1/Gamma(s+1).
+- **Call:** `my $result = fermi_dirac($s, $x);`, after `use Math::RiceMath::Special qw(fermi_dirac);`. Call `fermi_dirac_f32` for `f32`.
+- **Inputs:** `s, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", fermi_dirac(1, 0);
+```
+
+```text
+0.8224670334
+```
+
+### `fermi_dirac_minus_half`
+
+- **In plain words:** Gives the Fermi-Dirac integral of order -1/2.
+- **Call:** `my $result = fermi_dirac_minus_half($x);`, after `use Math::RiceMath::Special qw(fermi_dirac_minus_half);`. Call `fermi_dirac_minus_half_f32` for `f32`.
+- **Inputs:** `x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", fermi_dirac_minus_half(0);
+```
+
+```text
+0.6048986434
+```
+
+### `fermi_dirac_half`
+
+- **In plain words:** Gives the Fermi-Dirac integral of order 1/2.
+- **Call:** `my $result = fermi_dirac_half($x);`, after `use Math::RiceMath::Special qw(fermi_dirac_half);`. Call `fermi_dirac_half_f32` for `f32`.
+- **Inputs:** `x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", fermi_dirac_half(0);
+```
+
+```text
+0.7651470246
+```
+
+### `fermi_dirac_three_halves`
+
+- **In plain words:** Gives the Fermi-Dirac integral of order 3/2.
+- **Call:** `my $result = fermi_dirac_three_halves($x);`, after `use Math::RiceMath::Special qw(fermi_dirac_three_halves);`. Call `fermi_dirac_three_halves_f32` for `f32`.
+- **Inputs:** `x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", fermi_dirac_three_halves(0);
+```
+
+```text
+0.867199889
+```
+
+### `bose_einstein`
+
+- **In plain words:** Gives the Bose-Einstein integral of order s.
+- **Call:** `my $result = bose_einstein($s, $x);`, after `use Math::RiceMath::Special qw(bose_einstein);`. Call `bose_einstein_f32` for `f32`.
+- **Inputs:** `s, x`: finite numbers with no unit. The guaranteed region is in the note of the Rust function (docs/expansion).
+- **Result:** One number with no unit.
+- **Errors:** The call throws an exception object. Catch it with `eval`.
+  - `Math::RiceMath::Special::Error::InvalidInput`: an input is outside its region, or the number of arguments is wrong.
+  - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
+
+```perl
+printf "%.10g\n", bose_einstein(1, -1);
+```
+
+```text
+0.4087542873
+>>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 ```
 
 ## Measured inputs
