@@ -3899,7 +3899,6 @@ public final class Special {
         return (float[]) Native.stable("rm_special_logsumexp_weighted_f32", true, x, w);
     }
 
-<<<<<<< HEAD
     /** Calculate {@code bessel_j_nu} in double precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
@@ -4142,7 +4141,8 @@ public final class Special {
         float[] zeros = (float[]) Native.buffer("rm_special_bessel_j_zeros_f32", true, true, out.length, Native.unsigned(n));
         System.arraycopy(zeros, 0, out, 0, out.length);
         return out;
-=======
+    }
+
     /** Calculate {@code zeta_complex} in double precision.
      * @param re finite real part of s
      * @param im finite imaginary part of s
@@ -4329,6 +4329,5 @@ public final class Special {
      */
     public static long[] dirichletCharacterInfo(long q, long n) {
         return Native.info(Native.unsigned(q), Native.unsigned(n));
->>>>>>> origin/dev-001
     }
 }

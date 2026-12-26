@@ -1855,7 +1855,6 @@ Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one cal
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
 
-<<<<<<< HEAD
 ### besselJNu
 
 `double besselJNu(double nu, double x)` and a `float` overload with float arguments.
@@ -1951,7 +1950,7 @@ Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library
 Fills out with the first zeros of J_n, nearest to 0 first. The length of out is the count.
 
 Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
-=======
+
 ### zetaComplex
 
 `double[] zetaComplex(double re, double im)` and a `float` overload with float arguments.
@@ -2071,7 +2070,6 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 **Result:** an array of four values: 1 if the character is principal, 1 if it is even, its order, its conductor. There is no `float` overload.
 
 **It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
->>>>>>> origin/dev-001
 
 ## Release notes
 

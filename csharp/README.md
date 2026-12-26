@@ -1613,8 +1613,6 @@ Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one cal
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
 
-<<<<<<< HEAD
-
 ### ZetaComplex
 
 `(double Re, double Im) ZetaComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
@@ -1818,7 +1816,6 @@ Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library
 Fills out with the first zeros of J_n, nearest to 0 first. The length of out is the count.
 
 Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
-=======
 
 ### LogSumExp
 
