@@ -267,6 +267,30 @@ fmt.Printf("Ai(0) = %.10g, Bi(0) = %.10g\n", v.Ai, v.Bi) // Ai(0) = 0.3550280539
 
 Both examples are run by `go test` (`ExampleBesselJN`, `ExampleAiry`).
 
+## Distribution functions
+
+Tail and quantile functions of named distributions. Each takes plain numbers (no unit; `x`, `scale` and the
+gamma quantile share one unit) and returns `(value, error)`. A bad argument gives `ErrInvalidInput` naming
+it (shape arguments are checked first); an infinite quantile or an overflow gives `ErrNoValue`.
+
+| Go name | Result |
+| --- | --- |
+| `Chi2Cdf(x, k)`, `Chi2Sf(x, k)` | chi-square `P(X <= x)` and `P(X > x)` |
+| `ChiSquareQuantile(p, k)`, `ChiSquareQuantileUpper(q, k)` | `x` for a lower or upper tail probability |
+| `GammaDistCdf(x, shape, scale)`, `GammaDistSf(...)`, `GammaDistQuantile(p, shape, scale)` | gamma distribution |
+| `PoissonCdf(k, mean)`, `PoissonSf(k, mean)` | Poisson `P(X <= k)` and `P(X > k)`, whole `k` |
+| `StudentTSf(t, df)`, `StudentTPpf(p, df)`, `StudentTTwoSidedQuantile(confidence, df)` | Student t |
+| `FQuantile(p, d1, d2)`, `FQuantileUpper(q, d1, d2)` | F distribution |
+| `BinomialSf(k, n, p)`, `NegBinomialCdf(k, r, p)` | binomial `P(X > k)`, negative binomial `P(X <= k)` |
+
+The tests replay `tests/data/distributions/distributions.tsv` at the tolerance of the Rust test. All 16 functions
+exist in Go; none is left out. `ExampleChi2Cdf` is run by `go test`:
+
+```go
+p, _ := special.Chi2Cdf(2.0, 2.0)  // 0.6321205588
+t, _ := special.StudentTPpf(0.975, 326.0) // 1.967267522
+```
+
 ## Lambert W and Faddeeva functions
 
 `LambertW0(x)` is the principal branch W0 of the Lambert W function for `x >= -1/e`. `LambertWm1(x)` is the

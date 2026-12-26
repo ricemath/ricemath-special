@@ -2,7 +2,7 @@
 
 This task. Module `src/distributions.rs`, spec `spec/distributions.yaml`, test
 `tests/distributions.rs`, generator `tools/oracle/gen_distributions.py` (table `tests/data/distributions/distributions.tsv`).
-`capi/` now exports the 16 functions below (`double` and `_f32`) and `docs/c-api.md` documents them. These languages have the 16 functions now: C, C#, Java, Python (ctypes and pyo3), Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL. Each page has a table that maps the spreadsheet names to the functions to call. The XLL, Fortran, COBOL and R pages have no example whose output the gate checks; their tests replay `tests/data/distributions/distributions.tsv` instead. No language is without a function; the `_u` forms are not built (see below).
+`capi/` now exports the 16 functions below (`double` and `_f32`) and `docs/c-api.md` documents them. These languages have the 16 functions now: Go, Ada, JavaScript and WebAssembly, the Excel add-in (`SPECIAL.CHI2_CDF` and 15 more), C, C#, Java, Python (ctypes and pyo3), Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL. Each page has a table that maps the spreadsheet names to the functions to call. The XLL, Fortran, COBOL and R pages have no example whose output the gate checks; their tests replay `tests/data/distributions/distributions.tsv` instead. No language is without a function; the `_u` forms are not built (see below).
 
 ## Draft specs and names
 

@@ -2477,6 +2477,416 @@
       }
     },
     {
+      "id": "CHI2_CDF",
+      "name": "CHI2_CDF",
+      "description": "Computes the chi-square probability P(X <= x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless chi-square value, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless degrees of freedom above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHI2_SF",
+      "name": "CHI2_SF",
+      "description": "Computes the chi-square upper-tail probability P(X > x); a tiny tail keeps its digits.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless chi-square value, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless degrees of freedom above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHI_SQUARE_QUANTILE",
+      "name": "CHI_SQUARE_QUANTILE",
+      "description": "Computes the chi-square value x with P(X <= x) = p.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless degrees of freedom above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHI_SQUARE_QUANTILE_UPPER",
+      "name": "CHI_SQUARE_QUANTILE_UPPER",
+      "description": "Computes the chi-square value x with P(X > x) = q.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Dimensionless upper-tail probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimensionless degrees of freedom above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAMMA_DIST_CDF",
+      "name": "GAMMA_DIST_CDF",
+      "description": "Computes the gamma distribution probability P(X <= x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Value of the gamma variable, in the unit of scale.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Dimensionless shape above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Scale above 0, in the unit of x.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAMMA_DIST_SF",
+      "name": "GAMMA_DIST_SF",
+      "description": "Computes the gamma distribution upper-tail probability P(X > x).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Value of the gamma variable, in the unit of scale.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Dimensionless shape above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Scale above 0, in the unit of x.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAMMA_DIST_QUANTILE",
+      "name": "GAMMA_DIST_QUANTILE",
+      "description": "Computes the gamma distribution value x with P(X <= x) = p, in the unit of scale.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Dimensionless shape above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Scale above 0, in the unit of x.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POISSON_CDF",
+      "name": "POISSON_CDF",
+      "description": "Computes the Poisson probability P(X <= k).",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless count, a whole number at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mean",
+          "description": "Dimensionless mean count at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POISSON_SF",
+      "name": "POISSON_SF",
+      "description": "Computes the Poisson upper-tail probability P(X > k).",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless count, a whole number at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mean",
+          "description": "Dimensionless mean count at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STUDENT_T_SF",
+      "name": "STUDENT_T_SF",
+      "description": "Computes the Student t upper-tail probability P(T > t).",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Dimensionless Student t value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "df",
+          "description": "Dimensionless degrees of freedom above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STUDENT_T_PPF",
+      "name": "STUDENT_T_PPF",
+      "description": "Computes the Student t value t with P(T <= t) = p; p = 0 or 1 gives no value.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "df",
+          "description": "Dimensionless degrees of freedom above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STUDENT_T_TWO_SIDED_QUANTILE",
+      "name": "STUDENT_T_TWO_SIDED_QUANTILE",
+      "description": "Computes the two-sided Student t critical value for a confidence level.",
+      "parameters": [
+        {
+          "name": "confidence",
+          "description": "Dimensionless confidence level in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "df",
+          "description": "Dimensionless degrees of freedom above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "F_QUANTILE",
+      "name": "F_QUANTILE",
+      "description": "Computes the F value x with P(F <= x) = p.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1",
+          "description": "Dimensionless numerator degrees of freedom above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Dimensionless denominator degrees of freedom above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "F_QUANTILE_UPPER",
+      "name": "F_QUANTILE_UPPER",
+      "description": "Computes the F value x with P(F > x) = q.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Dimensionless upper-tail probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1",
+          "description": "Dimensionless numerator degrees of freedom above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Dimensionless denominator degrees of freedom above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BINOMIAL_SF",
+      "name": "BINOMIAL_SF",
+      "description": "Computes the binomial upper-tail probability P(X > k) for n trials.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless count, a whole number at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless number of trials, a whole number at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless success probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NEG_BINOMIAL_CDF",
+      "name": "NEG_BINOMIAL_CDF",
+      "description": "Computes the negative binomial probability P(X <= k): k failures before the r-th success.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless count, a whole number at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Dimensionless number of successes above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless success probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "ERF_U",
       "name": "ERF_U",
       "description": "Computes the error function. Takes one standard deviation for each input.",

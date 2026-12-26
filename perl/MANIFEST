@@ -13,6 +13,7 @@ t/04-struve.t
 t/05-measured.t
 t/06-hypergeometric.t
 t/10-replay.t
+t/12-distributions.t
 t/11-stable.t
 t/lib/Replay.pm
 examples/example.pl

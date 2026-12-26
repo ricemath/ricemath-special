@@ -1,5 +1,6 @@
 //! Numbered C ABI calls for all special functions, with no host callbacks.
 //! One instance is for one thread; a Rust panic is a trap. The module allocates its lists.
+mod distributions;
 mod stable;
 mod zeta;
 use core::cell::RefCell;
@@ -31,6 +32,9 @@ macro_rules! functions {
         /// # Errors
         /// Returns `BadCall` for an invalid number or count, or `Core` for a core error.
         pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), CallError> {
+            if function >= distributions::DIST_BASE {
+                return distributions::call::<T>(function, args, out);
+            }
             if function >= zeta::ZETA_BASE {
                 return zeta::call::<T>(function, args, out);
             }
@@ -603,7 +607,9 @@ fn run<T: Float>(function: u32) -> i32 {
         *detail = match call::<T>(function, args, results) {
             Ok(()) => empty_detail(),
             Err(CallError::Core(e)) => {
-                let names = if function >= zeta::ZETA_BASE {
+                let names = if function >= distributions::DIST_BASE {
+                    distributions::argument_names(function)
+                } else if function >= zeta::ZETA_BASE {
                     zeta::argument_names(function)
                 } else if function >= stable::STABLE_BASE {
                     stable::argument_names(function)

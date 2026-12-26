@@ -236,6 +236,22 @@ const stable = [
 ];
 
 /**
+ * The distribution functions: member, name and argument count, in the order of src/distributions.rs of the module.
+ * Their numbers start at 400.
+ * @type {ReadonlyArray<readonly [string, string, number]>}
+ */
+const dist = [
+  ["chi2Cdf", "chi2_cdf", 2], ["chi2Sf", "chi2_sf", 2],
+  ["chiSquareQuantile", "chi_square_quantile", 2], ["chiSquareQuantileUpper", "chi_square_quantile_upper", 2],
+  ["gammaDistCdf", "gamma_dist_cdf", 3], ["gammaDistSf", "gamma_dist_sf", 3],
+  ["gammaDistQuantile", "gamma_dist_quantile", 3], ["poissonCdf", "poisson_cdf", 2],
+  ["poissonSf", "poisson_sf", 2], ["studentTSf", "student_t_sf", 2], ["studentTPpf", "student_t_ppf", 2],
+  ["studentTTwoSidedQuantile", "student_t_two_sided_quantile", 2], ["fQuantile", "f_quantile", 3],
+  ["fQuantileUpper", "f_quantile_upper", 3], ["binomialSf", "binomial_sf", 3],
+  ["negBinomialCdf", "neg_binomial_cdf", 3],
+];
+
+/**
  * The complex zeta, Hardy Z, zero and Dirichlet functions: member, name, argument count and result shape
  * (number, pair [re, im] or the properties of a character). Their numbers start at 300.
  * @type {ReadonlyArray<readonly [string, string, number, "number" | "pair" | "properties"]>}
@@ -368,7 +384,9 @@ export async function load(source) {
     function call(name, args) {
       const stableAt = stable.findIndex((entry) => entry[1] === name);
       const zetaAt = zeta.findIndex((entry) => entry[1] === name);
-      const id = zetaAt >= 0 ? 300 + zetaAt : stableAt >= 0 ? 200 + stableAt : functionNames.indexOf(name);
+      const distAt = dist.findIndex((entry) => entry[1] === name);
+      const id = distAt >= 0 ? 400 + distAt : zetaAt >= 0 ? 300 + zetaAt
+        : stableAt >= 0 ? 200 + stableAt : functionNames.indexOf(name);
       if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
       const address = exports.rm_special_wasm_args(args.length);
       new Float64Array(exports.memory.buffer, address >>> 0, args.length).set(args);
@@ -451,6 +469,12 @@ export async function load(source) {
         }
         if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
         return call(name, /** @type {number[]} */ (args))[0];
+      };
+    }
+    for (const [member, name, arity] of dist) {
+      table[member] = (/** @type {number[]} */ ...args) => {
+        if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+        return call(name, args)[0];
       };
     }
     for (const [member, name, arity, shape] of zeta) {

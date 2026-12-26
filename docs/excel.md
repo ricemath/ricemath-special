@@ -241,6 +241,22 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 | `SPECIAL.SQRT1PM1` | `x`: dimensionless real number, at least -1. | [`SQRT1PM1`](#sqrt1pm1) |
 | `SPECIAL.LOG1PMX` | `x`: dimensionless real number above -1. | [`LOG1PMX`](#log1pmx) |
 | `SPECIAL.HYPOT3` | `x`: dimensionless real number. `y`: dimensionless real number. `z`: dimensionless real number. | [`HYPOT3`](#hypot3) |
+| `SPECIAL.CHI2_CDF` | `x`: dimensionless chi-square value, at least 0. `k`: dimensionless degrees of freedom above 0. | [`CHI2_CDF`](#chi2_cdf) |
+| `SPECIAL.CHI2_SF` | `x`: dimensionless chi-square value, at least 0. `k`: dimensionless degrees of freedom above 0. | [`CHI2_SF`](#chi2_sf) |
+| `SPECIAL.CHI_SQUARE_QUANTILE` | `p`: dimensionless probability in [0, 1]. `k`: dimensionless degrees of freedom above 0. | [`CHI_SQUARE_QUANTILE`](#chi_square_quantile) |
+| `SPECIAL.CHI_SQUARE_QUANTILE_UPPER` | `q`: dimensionless upper-tail probability in [0, 1]. `k`: dimensionless degrees of freedom above 0. | [`CHI_SQUARE_QUANTILE_UPPER`](#chi_square_quantile_upper) |
+| `SPECIAL.GAMMA_DIST_CDF` | `x`: value of the gamma variable, in the unit of scale. `shape`: dimensionless shape above 0. `scale`: scale above 0, in the unit of x. | [`GAMMA_DIST_CDF`](#gamma_dist_cdf) |
+| `SPECIAL.GAMMA_DIST_SF` | `x`: value of the gamma variable, in the unit of scale. `shape`: dimensionless shape above 0. `scale`: scale above 0, in the unit of x. | [`GAMMA_DIST_SF`](#gamma_dist_sf) |
+| `SPECIAL.GAMMA_DIST_QUANTILE` | `p`: dimensionless probability in [0, 1]. `shape`: dimensionless shape above 0. `scale`: scale above 0, in the unit of x. | [`GAMMA_DIST_QUANTILE`](#gamma_dist_quantile) |
+| `SPECIAL.POISSON_CDF` | `k`: dimensionless count, a whole number at least 0. `mean`: dimensionless mean count at least 0. | [`POISSON_CDF`](#poisson_cdf) |
+| `SPECIAL.POISSON_SF` | `k`: dimensionless count, a whole number at least 0. `mean`: dimensionless mean count at least 0. | [`POISSON_SF`](#poisson_sf) |
+| `SPECIAL.STUDENT_T_SF` | `t`: dimensionless student t value. `df`: dimensionless degrees of freedom above 0. | [`STUDENT_T_SF`](#student_t_sf) |
+| `SPECIAL.STUDENT_T_PPF` | `p`: dimensionless probability in [0, 1]. `df`: dimensionless degrees of freedom above 0. | [`STUDENT_T_PPF`](#student_t_ppf) |
+| `SPECIAL.STUDENT_T_TWO_SIDED_QUANTILE` | `confidence`: dimensionless confidence level in [0, 1]. `df`: dimensionless degrees of freedom above 0. | [`STUDENT_T_TWO_SIDED_QUANTILE`](#student_t_two_sided_quantile) |
+| `SPECIAL.F_QUANTILE` | `p`: dimensionless probability in [0, 1]. `d1`: dimensionless numerator degrees of freedom above 0. `d2`: dimensionless denominator degrees of freedom above 0. | [`F_QUANTILE`](#f_quantile) |
+| `SPECIAL.F_QUANTILE_UPPER` | `q`: dimensionless upper-tail probability in [0, 1]. `d1`: dimensionless numerator degrees of freedom above 0. `d2`: dimensionless denominator degrees of freedom above 0. | [`F_QUANTILE_UPPER`](#f_quantile_upper) |
+| `SPECIAL.BINOMIAL_SF` | `k`: dimensionless count, a whole number at least 0. `n`: dimensionless number of trials, a whole number at least 0. `p`: dimensionless success probability in [0, 1]. | [`BINOMIAL_SF`](#binomial_sf) |
+| `SPECIAL.NEG_BINOMIAL_CDF` | `k`: dimensionless count, a whole number at least 0. `r`: dimensionless number of successes above 0. `p`: dimensionless success probability in [0, 1]. | [`NEG_BINOMIAL_CDF`](#neg_binomial_cdf) |
 | `SPECIAL.FRESNEL_C` | `x`: finite real number | [`FRESNEL_C`](#fresnel_c) |
 | `SPECIAL.FRESNEL_S` | `x`: finite real number | [`FRESNEL_S`](#fresnel_s) |
 | `SPECIAL.FRESNEL_F` | `x`: finite real number >= 0. | [`FRESNEL_F`](#fresnel_f) |
@@ -2708,6 +2724,381 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 ```
 
 - **Method:** It uses a form without the loss of digits that the plain formula has, calculated by the same Rust core for every language.
+
+### `CHI2_CDF`
+
+- **In plain words:** Computes the chi-square probability P(X <= x).
+
+- **Call:** `=SPECIAL.CHI2_CDF(x, k)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | Dimensionless chi-square value, at least 0 | finite number at least 0. |
+| `k` | number (cell or typed value) | none | Dimensionless degrees of freedom above 0 | finite number above 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.CHI2_CDF(2,2) | 0.632120558829
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `CHI2_SF`
+
+- **In plain words:** Computes the chi-square upper-tail probability P(X > x); a tiny tail keeps its digits.
+
+- **Call:** `=SPECIAL.CHI2_SF(x, k)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | none | Dimensionless chi-square value, at least 0 | finite number at least 0. |
+| `k` | number (cell or typed value) | none | Dimensionless degrees of freedom above 0 | finite number above 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.CHI2_SF(100,3) | 1.55415943139e-21
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `CHI_SQUARE_QUANTILE`
+
+- **In plain words:** Computes the chi-square value x with P(X <= x) = p.
+
+- **Call:** `=SPECIAL.CHI_SQUARE_QUANTILE(p, k)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number (cell or typed value) | none | Dimensionless probability in [0, 1] | finite number from 0 to 1. |
+| `k` | number (cell or typed value) | none | Dimensionless degrees of freedom above 0 | finite number above 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.CHI_SQUARE_QUANTILE(0.95,9) | 16.9189776046
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `CHI_SQUARE_QUANTILE_UPPER`
+
+- **In plain words:** Computes the chi-square value x with P(X > x) = q.
+
+- **Call:** `=SPECIAL.CHI_SQUARE_QUANTILE_UPPER(q, k)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number (cell or typed value) | none | Dimensionless upper-tail probability in [0, 1] | finite number from 0 to 1. |
+| `k` | number (cell or typed value) | none | Dimensionless degrees of freedom above 0 | finite number above 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.CHI_SQUARE_QUANTILE_UPPER(0.05,9) | 16.9189776046
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `GAMMA_DIST_CDF`
+
+- **In plain words:** Computes the gamma distribution probability P(X <= x).
+
+- **Call:** `=SPECIAL.GAMMA_DIST_CDF(x, shape, scale)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | unit of the variable | Value of the gamma variable, in the unit of scale | finite number at least 0. |
+| `shape` | number (cell or typed value) | none | Dimensionless shape above 0 | finite number above 0. |
+| `scale` | number (cell or typed value) | unit of the variable | Scale above 0, in the unit of x | finite number above 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.GAMMA_DIST_CDF(4,2,3) | 0.384940011063
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `GAMMA_DIST_SF`
+
+- **In plain words:** Computes the gamma distribution upper-tail probability P(X > x).
+
+- **Call:** `=SPECIAL.GAMMA_DIST_SF(x, shape, scale)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number (cell or typed value) | unit of the variable | Value of the gamma variable, in the unit of scale | finite number at least 0. |
+| `shape` | number (cell or typed value) | none | Dimensionless shape above 0 | finite number above 0. |
+| `scale` | number (cell or typed value) | unit of the variable | Scale above 0, in the unit of x | finite number above 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.GAMMA_DIST_SF(4,2,3) | 0.615059988937
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `GAMMA_DIST_QUANTILE`
+
+- **In plain words:** Computes the gamma distribution value x with P(X <= x) = p, in the unit of scale.
+
+- **Call:** `=SPECIAL.GAMMA_DIST_QUANTILE(p, shape, scale)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number (cell or typed value) | none | Dimensionless probability in [0, 1] | finite number from 0 to 1. |
+| `shape` | number (cell or typed value) | none | Dimensionless shape above 0 | finite number above 0. |
+| `scale` | number (cell or typed value) | unit of the variable | Scale above 0, in the unit of x | finite number above 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.GAMMA_DIST_QUANTILE(0.3849400110633042,2,3) | 4
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `POISSON_CDF`
+
+- **In plain words:** Computes the Poisson probability P(X <= k).
+
+- **Call:** `=SPECIAL.POISSON_CDF(k, mean)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number (cell or typed value) | none | Dimensionless count, a whole number at least 0 | whole number at least 0. |
+| `mean` | number (cell or typed value) | none | Dimensionless mean count at least 0 | finite number at least 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.POISSON_CDF(3,2.5) | 0.757576133133
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `POISSON_SF`
+
+- **In plain words:** Computes the Poisson upper-tail probability P(X > k).
+
+- **Call:** `=SPECIAL.POISSON_SF(k, mean)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number (cell or typed value) | none | Dimensionless count, a whole number at least 0 | whole number at least 0. |
+| `mean` | number (cell or typed value) | none | Dimensionless mean count at least 0 | finite number at least 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.POISSON_SF(3,2.5) | 0.242423866867
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `STUDENT_T_SF`
+
+- **In plain words:** Computes the Student t upper-tail probability P(T > t).
+
+- **Call:** `=SPECIAL.STUDENT_T_SF(t, df)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number (cell or typed value) | none | Dimensionless Student t value | finite number. |
+| `df` | number (cell or typed value) | none | Dimensionless degrees of freedom above 0 | finite number above 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.STUDENT_T_SF(1,5) | 0.181608733825
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `STUDENT_T_PPF`
+
+- **In plain words:** Computes the Student t value t with P(T <= t) = p; p = 0 or 1 gives no value.
+
+- **Call:** `=SPECIAL.STUDENT_T_PPF(p, df)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number (cell or typed value) | none | Dimensionless probability in [0, 1] | finite number from 0 to 1. |
+| `df` | number (cell or typed value) | none | Dimensionless degrees of freedom above 0 | finite number above 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.STUDENT_T_PPF(0.975,326) | 1.96726752226
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `STUDENT_T_TWO_SIDED_QUANTILE`
+
+- **In plain words:** Computes the two-sided Student t critical value for a confidence level.
+
+- **Call:** `=SPECIAL.STUDENT_T_TWO_SIDED_QUANTILE(confidence, df)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `confidence` | number (cell or typed value) | none | Dimensionless confidence level in [0, 1] | finite number from 0 to 1; one gives no value. |
+| `df` | number (cell or typed value) | none | Dimensionless degrees of freedom above 0 | finite number above 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.STUDENT_T_TWO_SIDED_QUANTILE(0.95,326) | 1.96726752226
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `F_QUANTILE`
+
+- **In plain words:** Computes the F value x with P(F <= x) = p.
+
+- **Call:** `=SPECIAL.F_QUANTILE(p, d1, d2)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number (cell or typed value) | none | Dimensionless probability in [0, 1] | finite number from 0 to 1. |
+| `d1` | number (cell or typed value) | none | Dimensionless numerator degrees of freedom above 0 | finite number above 0. |
+| `d2` | number (cell or typed value) | none | Dimensionless denominator degrees of freedom above 0 | finite number above 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.F_QUANTILE(0.95,2,12) | 3.88529383465
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `F_QUANTILE_UPPER`
+
+- **In plain words:** Computes the F value x with P(F > x) = q.
+
+- **Call:** `=SPECIAL.F_QUANTILE_UPPER(q, d1, d2)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number (cell or typed value) | none | Dimensionless upper-tail probability in [0, 1] | finite number from 0 to 1. |
+| `d1` | number (cell or typed value) | none | Dimensionless numerator degrees of freedom above 0 | finite number above 0. |
+| `d2` | number (cell or typed value) | none | Dimensionless denominator degrees of freedom above 0 | finite number above 0. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.F_QUANTILE_UPPER(0.05,2,12) | 3.88529383465
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `BINOMIAL_SF`
+
+- **In plain words:** Computes the binomial upper-tail probability P(X > k) for n trials.
+
+- **Call:** `=SPECIAL.BINOMIAL_SF(k, n, p)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number (cell or typed value) | none | Dimensionless count, a whole number at least 0 | whole number at least 0. |
+| `n` | number (cell or typed value) | none | Dimensionless number of trials, a whole number at least 0 | whole number at least 0. |
+| `p` | number (cell or typed value) | none | Dimensionless success probability in [0, 1] | finite number from 0 to 1. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BINOMIAL_SF(7,10,0.5) | 0.0546875
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
+
+### `NEG_BINOMIAL_CDF`
+
+- **In plain words:** Computes the negative binomial probability P(X <= k): k failures before the r-th success.
+
+- **Call:** `=SPECIAL.NEG_BINOMIAL_CDF(k, r, p)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number (cell or typed value) | none | Dimensionless count, a whole number at least 0 | whole number at least 0. |
+| `r` | number (cell or typed value) | none | Dimensionless number of successes above 0 | finite number above 0. |
+| `p` | number (cell or typed value) | none | Dimensionless success probability in [0, 1] | finite number from 0 to 1. |
+
+- **Result:** one number in the cell, no unit (the gamma quantile has the unit of `scale`).
+- **Errors:** Excel shows `#NUM!` for an invalid input or when the result has no value. Hover over the cell to read the cause.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.NEG_BINOMIAL_CDF(2,3,0.5) | 0.5
+```
+
+- **Method:** It calls the same Rust core as every language, with the incomplete gamma or beta function.
 
 ## Fresnel, sine, cosine and exponential integrals
 
