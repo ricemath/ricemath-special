@@ -462,52 +462,77 @@ static double scalar_field(const mxArray *s, const char *name)
     return f != NULL && mxGetNumberOfElements(f) == 1U ? mxGetScalar(f) : 0.0;
 }
 
-/* Copies the state of the MATLAB struct into C memory. Returns 0 when the struct is bad. */
-static int stats_load(const mxArray *obj, stats_ctx *c)
+static int load_limits(const mxArray *obj, stats_ctx *c)
 {
-    memset(c, 0, sizeof *c);
-    c->s.size = sizeof(rm_special_bulk_stats);
-    if (!mxIsStruct(obj) || mxGetNumberOfElements(obj) != 1U) {
+    const mxArray *lim = mxGetField(obj, 0, "limits");
+    if (lim == NULL || mxGetNumberOfElements(lim) == 0U) {
+        return 1;
+    }
+    const size_t n = mxGetM(lim);
+    if (n > RM_MAX_LIMITS || mxGetN(lim) != 3U) {
         return 0;
     }
-    const mxArray *state = mxGetField(obj, 0, "state");
+    const double *p = mxGetPr(lim);
+    for (size_t i = 0; i < n; i++) {
+        c->limits[i].limit = p[i];
+        c->limits[i].below = (uint64_t)p[n + i];
+        c->limits[i].at_or_above = (uint64_t)p[2U * n + i];
+    }
+    c->s.n_limits = n;
+    c->s.limits = c->limits;
+    return 1;
+}
+
+static int load_histogram(const mxArray *obj, stats_ctx *c)
+{
+    const mxArray *hist = mxGetField(obj, 0, "histogram");
+    const mxArray *counts = hist != NULL && mxIsStruct(hist) ? mxGetField(hist, 0, "counts") : NULL;
+    if (counts == NULL) {
+        return 1;
+    }
+    const size_t n = mxGetNumberOfElements(counts);
+    if (n > RM_MAX_BINS) {
+        return 0;
+    }
+    for (size_t i = 0; i < n; i++) {
+        c->bins[i] = (uint64_t)mxGetPr(counts)[i];
+    }
+    c->s.n_bins = n;
+    c->s.bin_counts = c->bins;
+    c->s.hist_low = scalar_field(hist, "low");
+    c->s.hist_high = scalar_field(hist, "high");
+    c->s.hist_below = (uint64_t)scalar_field(hist, "below");
+    c->s.hist_above = (uint64_t)scalar_field(hist, "above");
+    return 1;
+}
+
+static int load_ids(const mxArray *obj, stats_ctx *c)
+{
+    const mxArray *ids = mxGetField(obj, 0, "group_ids");
+    if (ids == NULL || mxGetNumberOfElements(ids) == 0U) {
+        return 1;
+    }
+    const size_t n = mxGetNumberOfElements(ids);
+    c->ids = (uint32_t *)mxMalloc(n * sizeof(uint32_t));
+    for (size_t i = 0; i < n; i++) {
+        const double v = mxGetPr(ids)[i];
+        if (!is_uint32_value(v)) {
+            return 0;
+        }
+        c->ids[i] = (uint32_t)v;
+    }
+    c->s.n_group_ids = n;
+    c->s.group_ids = c->ids;
+    return 1;
+}
+
+static void load_state(const mxArray *state, stats_ctx *c)
+{
     const mxArray *sraw = state != NULL ? mxGetField(state, 0, "summary") : NULL;
     if (sraw != NULL && mxGetNumberOfElements(sraw) == sizeof c->sum) {
         memcpy(&c->sum, mxGetData(sraw), sizeof c->sum);
         c->s.summary = &c->sum;
         c->has_sum = 1;
-    }
-    const mxArray *lim = mxGetField(obj, 0, "limits");
-    if (lim != NULL && mxGetNumberOfElements(lim) > 0U) {
-        const size_t n = mxGetM(lim);
-        if (n > RM_MAX_LIMITS || mxGetN(lim) != 3U) {
-            return 0;
-        }
-        const double *p = mxGetPr(lim);
-        for (size_t i = 0; i < n; i++) {
-            c->limits[i].limit = p[i];
-            c->limits[i].below = (uint64_t)p[n + i];
-            c->limits[i].at_or_above = (uint64_t)p[2U * n + i];
-        }
-        c->s.n_limits = n;
-        c->s.limits = c->limits;
-    }
-    const mxArray *hist = mxGetField(obj, 0, "histogram");
-    const mxArray *counts = hist != NULL && mxIsStruct(hist) ? mxGetField(hist, 0, "counts") : NULL;
-    if (counts != NULL) {
-        const size_t n = mxGetNumberOfElements(counts);
-        if (n > RM_MAX_BINS) {
-            return 0;
-        }
-        for (size_t i = 0; i < n; i++) {
-            c->bins[i] = (uint64_t)mxGetPr(counts)[i];
-        }
-        c->s.n_bins = n;
-        c->s.bin_counts = c->bins;
-        c->s.hist_low = scalar_field(hist, "low");
-        c->s.hist_high = scalar_field(hist, "high");
-        c->s.hist_below = (uint64_t)scalar_field(hist, "below");
-        c->s.hist_above = (uint64_t)scalar_field(hist, "above");
     }
     const mxArray *graw = state != NULL ? mxGetField(state, 0, "groups") : NULL;
     if (graw != NULL && mxGetNumberOfElements(graw) > 0U) {
@@ -517,21 +542,18 @@ static int stats_load(const mxArray *obj, stats_ctx *c)
         c->s.n_groups = n;
         c->s.groups = g;
     }
-    const mxArray *ids = mxGetField(obj, 0, "group_ids");
-    if (ids != NULL && mxGetNumberOfElements(ids) > 0U) {
-        const size_t n = mxGetNumberOfElements(ids);
-        c->ids = (uint32_t *)mxMalloc(n * sizeof(uint32_t));
-        for (size_t i = 0; i < n; i++) {
-            const double v = mxGetPr(ids)[i];
-            if (!is_uint32_value(v)) {
-                return 0;
-            }
-            c->ids[i] = (uint32_t)v;
-        }
-        c->s.n_group_ids = n;
-        c->s.group_ids = c->ids;
+}
+
+/* Copies the state of the MATLAB struct into C memory. Returns 0 when the struct is bad. */
+static int stats_load(const mxArray *obj, stats_ctx *c)
+{
+    memset(c, 0, sizeof *c);
+    c->s.size = sizeof(rm_special_bulk_stats);
+    if (!mxIsStruct(obj) || mxGetNumberOfElements(obj) != 1U) {
+        return 0;
     }
-    return 1;
+    load_state(mxGetField(obj, 0, "state"), c);
+    return load_limits(obj, c) && load_histogram(obj, c) && load_ids(obj, c);
 }
 
 static void stats_free(stats_ctx *c)
@@ -664,6 +686,36 @@ static void run_stats_merge(const mxArray *const *args, mxArray **result)
     }
 }
 
+static void widen_columns(const mxArray *const *cols, int count, size_t rows, const double **inputs,
+                          double **wide)
+{
+    for (int k = 0; k < count; k++) {
+        if (mxGetNumberOfElements(cols[k]) == rows) {
+            inputs[k] = mxGetPr(cols[k]);
+            continue;
+        }
+        wide[k] = (double *)mxMalloc((rows > 0U ? rows : 1U) * sizeof(double));
+        for (size_t i = 0; i < rows; i++) {
+            wide[k][i] = mxGetPr(cols[k])[0];
+        }
+        inputs[k] = wide[k];
+    }
+}
+
+static mxArray *finish_values(mxArray *y, const mxArray *status, size_t rows, int values)
+{
+    if (!values) {
+        mxDestroyArray(y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    for (size_t i = 0; i < rows; i++) {
+        if (((const int32_t *)mxGetData(status))[i] != 0) {
+            mxGetPr(y)[i] = mxGetNaN();
+        }
+    }
+    return y;
+}
+
 /* ricemath_special_mex('stats_batch', name, first_row, values, stats, x1, ...): the bulk call
  * with statistics. Gives the values, the status and the new statistics. */
 static void run_stats_batch(int nargs, const mxArray *const *args, mxArray **plhs)
@@ -697,18 +749,7 @@ static void run_stats_batch(int nargs, const mxArray *const *args, mxArray **plh
     mxArray *status = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), mxINT32_CLASS, mxREAL);
     const double *inputs[2] = {NULL, NULL};
     double *wide[2] = {NULL, NULL};
-    for (int k = 0; k < count; k++) {
-        const mxArray *column = args[4 + k];
-        if (mxGetNumberOfElements(column) == rows) {
-            inputs[k] = mxGetPr(column);
-        } else {
-            wide[k] = (double *)mxMalloc((rows > 0U ? rows : 1U) * sizeof(double));
-            for (size_t i = 0; i < rows; i++) {
-                wide[k][i] = mxGetPr(column)[0];
-            }
-            inputs[k] = wide[k];
-        }
-    }
+    widen_columns(&args[4], count, rows, inputs, wide);
     const int32_t code = rm_special_call_batch_stats(id, rows, (uint64_t)first, (size_t)count, inputs,
                                                      values ? mxGetPr(y) : NULL, (int32_t *)mxGetData(status), &c->s);
     for (int k = 0; k < count; k++) {
@@ -720,16 +761,7 @@ static void run_stats_batch(int nargs, const mxArray *const *args, mxArray **plh
         mexErrMsgIdAndTxt("ricemath:special:usage", "%s", "the bulk call failed");
         return;
     }
-    if (values) {
-        for (size_t i = 0; i < rows; i++) {
-            if (((const int32_t *)mxGetData(status))[i] != 0) {
-                mxGetPr(y)[i] = mxGetNaN();
-            }
-        }
-    } else {
-        mxDestroyArray(y);
-        y = mxCreateDoubleMatrix(0, 0, mxREAL);
-    }
+    y = finish_values(y, status, rows, values);
     plhs[0] = y;
     plhs[1] = status;
     plhs[2] = stats_store(c, args[3]);
@@ -768,6 +800,24 @@ static int run_detail_call(int nlhs, mxArray *plhs[], int nrhs, const mxArray *c
     return 1;
 }
 
+/* The calls on the statistics: 'stats_new', 'stats_merge' and 'stats_batch'. */
+static int run_stats_call(int nlhs, mxArray *plhs[], int nrhs, const mxArray *const *prhs, const char *name)
+{
+    if (nrhs == 5 && strcmp(name, "stats_new") == 0) {
+        run_stats_new(&prhs[1], &plhs[0]);
+        return 1;
+    }
+    if (nrhs == 3 && strcmp(name, "stats_merge") == 0) {
+        run_stats_merge(&prhs[1], &plhs[0]);
+        return 1;
+    }
+    if (nlhs == 3 && nrhs >= 6 && strcmp(name, "stats_batch") == 0) {
+        run_stats_batch(nrhs - 1, &prhs[1], plhs);
+        return 1;
+    }
+    return 0;
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
@@ -787,16 +837,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (run_detail_call(nlhs, plhs, nrhs, prhs, name) != 0) {
         return;
     }
-    if (nrhs == 5 && strcmp(name, "stats_new") == 0) {
-        run_stats_new(&prhs[1], &plhs[0]);
-        return;
-    }
-    if (nrhs == 3 && strcmp(name, "stats_merge") == 0) {
-        run_stats_merge(&prhs[1], &plhs[0]);
-        return;
-    }
-    if (nlhs == 3 && nrhs >= 6 && strcmp(name, "stats_batch") == 0) {
-        run_stats_batch(nrhs - 1, &prhs[1], plhs);
+    if (run_stats_call(nlhs, plhs, nrhs, prhs, name) != 0) {
         return;
     }
     if (nlhs > 2) {
