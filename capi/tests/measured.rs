@@ -115,53 +115,6 @@ fn c99_measured_program_passes() -> TestResult {
     Ok(())
 }
 
-const LATER: &[&str] = &[
-    "bessel_",
-    "spherical_bessel_",
-    "airy",
-    "lambert_",
-    "wright_omega",
-    "faddeeva_w",
-    "erf_complex",
-    "erfc_complex",
-    "erfi_complex",
-    "voigt_profile",
-    "fresnel",
-    "sin_integral",
-    "cos_integral",
-    "sinh_integral",
-    "cosh_integral",
-    "trig_integral_",
-    "sin_cos_integral",
-    "expint_ein",
-    "expint_ei",
-    "log_integral",
-];
-
-const STABLE: &[&str] = &[
-    "log1pexp",
-    "log1mexp",
-    "logaddexp",
-    "logsubexp",
-    "logit",
-    "expit",
-    "log_expit",
-    "xlogy",
-    "xlog1py",
-    "entr",
-    "rel_entr",
-    "sinc",
-    "sinc_pi",
-    "cosm1",
-    "exprel",
-    "powm1",
-    "sqrt1pm1",
-    "log1pmx",
-    "hypot3",
-    "logsumexp",
-    "logsumexp_weighted",
-];
-
 const DISTRIBUTIONS: &[&str] = &[
     "chi2_",
     "chi_square_",
