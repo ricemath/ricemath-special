@@ -5,6 +5,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "../tool_present/mod.rs"]
+mod tool_present;
+
 const WORKS: &str = "[ab1964]\nkind = \"book\"\nauthors = [\"Abramowitz, M.\"]\ntitle = \"Handbook\"\nyear = 1964\nchecked = \"no\"\n";
 const FUNCS: &str = "[\"foo\"]\nkind = \"textbook\"\nmethod = \"docs/methods/a.md#foo\"\nrefs = [ { work = \"ab1964\", locator = \"p. 1\", read = \"direct\", role = \"formula\" } ]\n\n[\"bar\"]\nkind = \"same-as\"\nof = \"foo\"\n";
 const METHODS: &str = "# Methods\n\n## foo\n\nCalculates foo.\n";
@@ -60,6 +63,9 @@ fn must_fail(root: &Path, needle: &str) {
 
 #[test]
 fn new_public_function_without_entry_fails() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = sample("noentry");
     write(
         &root,
@@ -71,6 +77,9 @@ fn new_public_function_without_entry_fails() {
 
 #[test]
 fn complete_function_in_gap_list_fails() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = sample("complete_gap");
     write(&root, "docs/missing-citations.txt", "foo\tno reason\n");
     write(&root, "docs/bibliography/first-gaps.txt", "foo\n");
@@ -79,6 +88,9 @@ fn complete_function_in_gap_list_fails() {
 
 #[test]
 fn gap_name_not_in_first_gaps_fails() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = sample("gap_first");
     write(
         &root,
@@ -91,6 +103,9 @@ fn gap_name_not_in_first_gaps_fails() {
 
 #[test]
 fn name_that_is_not_in_src_fails() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = sample("gone");
     write(&root, "docs/missing-citations.txt", "ghost\tnext part\n");
     write(&root, "docs/bibliography/first-gaps.txt", "ghost\n");
@@ -99,6 +114,9 @@ fn name_that_is_not_in_src_fails() {
 
 #[test]
 fn ref_with_unknown_work_fails() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = sample("nowork");
     write(
         &root,
@@ -110,6 +128,9 @@ fn ref_with_unknown_work_fails() {
 
 #[test]
 fn missing_via_and_missing_heading_fail() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = sample("via");
     write(
         &root,
@@ -124,6 +145,9 @@ fn missing_via_and_missing_heading_fail() {
 
 #[test]
 fn direct_ref_without_locator_fails() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = sample("locator");
     write(
         &root,
@@ -135,6 +159,9 @@ fn direct_ref_without_locator_fails() {
 
 #[test]
 fn written_file_that_differs_fails_and_write_repairs_it() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = sample("differs");
     write(&root, "docs/bibliography/works.bib", "edited by hand\n");
     must_fail(&root, "works.bib: differs from what --write gives");
