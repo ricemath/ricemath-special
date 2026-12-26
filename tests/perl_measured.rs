@@ -42,10 +42,22 @@ fn every_perl_function_has_a_propagate_export() {
         "fermi_dirac_three_halves",
         "bose_einstein",
     ];
-    for name in names
-        .iter()
-        .filter(|n| !plain_only.contains(&n.as_str()) && !has_no_uncertain_form(n))
-    {
+    // The distribution functions have no measured form yet (docs/expansion/distribution-functions-rs.md).
+    let plain_prefixes = [
+        "chi2_",
+        "chi_square_quantile",
+        "poisson_",
+        "student_t_",
+        "gamma_dist_",
+        "f_quantile",
+        "binomial_sf",
+        "neg_binomial_",
+    ];
+    for name in names.iter().filter(|n| {
+        !plain_only.contains(&n.as_str())
+            && !has_no_uncertain_form(n)
+            && !plain_prefixes.iter().any(|p| n.starts_with(p))
+    }) {
         for suffix in ["", "_f32"] {
             let symbol = format!("rm_special_{name}_propagate{suffix}(");
             assert!(header.contains(&symbol), "header lacks {symbol}");

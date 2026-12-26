@@ -218,6 +218,7 @@ python3 -I tools/check_specs.py
 
 step "bulk table: every fitting function is in it, every entry has a citation or a listed gap (standard-library check)"
 python3 -I tools/check_bulk.py
+python3 -I tools/check_bulk.py --self-test
 
 step "user pages: plain words, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
@@ -328,6 +329,8 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/rele
 step "Java: reference table replay and plain-call overload resolution"
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyReferenceTest tests/data/uncertain_reference.tsv 2>/dev/null
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.PlainAmbiguityTest
+step "Java: bulk call, bad row, constant column"
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BulkTest
 step "Java: loader precedence, packed jar, system path and missing-library diagnostics"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.special.LoaderTest "$PWD/target/release/libricemath_special_capi.so"
 step "Java: Maven metadata and jar replay without loader overrides"
@@ -426,8 +429,10 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/measured.mjs target/wasm/ricemath_special_wasm.wasm
+node wasm/tests/bulk.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/airy-bessel.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/stable.mjs target/wasm/ricemath_special_wasm.wasm
+node wasm/tests/distributions.mjs target/wasm/ricemath_special_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-special-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_special_wasm.wasm < target/wasm/fixture_results.tsv
 node wasm/tests/fresnel_trig.mjs target/wasm/ricemath_special_wasm.wasm

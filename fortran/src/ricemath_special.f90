@@ -67,6 +67,8 @@ module ricemath_special
   end type c_measured_out
 
   public :: rm_note_text
+  ! Bulk call: one call into the C library for a whole column.
+  public :: rm_call_array
 
   interface
     function c_error_kind(code) bind(c, name='rm_special_error_kind') result(kind)
@@ -636,6 +638,276 @@ module ricemath_special
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_binomial_cdf_f32
+    function c_chi2_cdf(x, k, out, detail) bind(c, name='rm_special_chi2_cdf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: k
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi2_cdf
+    function c_chi2_cdf_f32(x, k, out, detail) bind(c, name='rm_special_chi2_cdf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: k
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi2_cdf_f32
+    function c_chi2_sf(x, k, out, detail) bind(c, name='rm_special_chi2_sf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: k
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi2_sf
+    function c_chi2_sf_f32(x, k, out, detail) bind(c, name='rm_special_chi2_sf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: k
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi2_sf_f32
+    function c_chi_square_quantile(p, k, out, detail) bind(c, name='rm_special_chi_square_quantile') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), value :: k
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi_square_quantile
+    function c_chi_square_quantile_f32(p, k, out, detail) bind(c, name='rm_special_chi_square_quantile_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), value :: k
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi_square_quantile_f32
+    function c_chi_square_quantile_upper(q, k, out, detail) bind(c, name='rm_special_chi_square_quantile_upper') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: q
+      real(c_double), value :: k
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi_square_quantile_upper
+    function c_chi_square_quantile_upper_f32(q, k, out, detail) bind(c, name='rm_special_chi_square_quantile_upper_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: q
+      real(c_float), value :: k
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_chi_square_quantile_upper_f32
+    function c_poisson_cdf(k, mean, out, detail) bind(c, name='rm_special_poisson_cdf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: k
+      real(c_double), value :: mean
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_poisson_cdf
+    function c_poisson_cdf_f32(k, mean, out, detail) bind(c, name='rm_special_poisson_cdf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: k
+      real(c_float), value :: mean
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_poisson_cdf_f32
+    function c_poisson_sf(k, mean, out, detail) bind(c, name='rm_special_poisson_sf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: k
+      real(c_double), value :: mean
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_poisson_sf
+    function c_poisson_sf_f32(k, mean, out, detail) bind(c, name='rm_special_poisson_sf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: k
+      real(c_float), value :: mean
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_poisson_sf_f32
+    function c_student_t_sf(t, df, out, detail) bind(c, name='rm_special_student_t_sf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: t
+      real(c_double), value :: df
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_student_t_sf
+    function c_student_t_sf_f32(t, df, out, detail) bind(c, name='rm_special_student_t_sf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: t
+      real(c_float), value :: df
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_student_t_sf_f32
+    function c_student_t_ppf(p, df, out, detail) bind(c, name='rm_special_student_t_ppf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), value :: df
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_student_t_ppf
+    function c_student_t_ppf_f32(p, df, out, detail) bind(c, name='rm_special_student_t_ppf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), value :: df
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_student_t_ppf_f32
+    function c_student_t_two_sided_quantile(confidence, df, out, detail) bind(c, name='rm_special_student_t_two_sided_quantile') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: confidence
+      real(c_double), value :: df
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_student_t_two_sided_quantile
+    function c_student_t_two_sided_quantile_f32(confidence, df, out, detail) bind(c, name='rm_special_student_t_two_sided_quantile_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: confidence
+      real(c_float), value :: df
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_student_t_two_sided_quantile_f32
+    function c_gamma_dist_cdf(x, shape, scale, out, detail) bind(c, name='rm_special_gamma_dist_cdf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: shape
+      real(c_double), value :: scale
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gamma_dist_cdf
+    function c_gamma_dist_cdf_f32(x, shape, scale, out, detail) bind(c, name='rm_special_gamma_dist_cdf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: shape
+      real(c_float), value :: scale
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gamma_dist_cdf_f32
+    function c_gamma_dist_sf(x, shape, scale, out, detail) bind(c, name='rm_special_gamma_dist_sf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: shape
+      real(c_double), value :: scale
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gamma_dist_sf
+    function c_gamma_dist_sf_f32(x, shape, scale, out, detail) bind(c, name='rm_special_gamma_dist_sf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: shape
+      real(c_float), value :: scale
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gamma_dist_sf_f32
+    function c_gamma_dist_quantile(p, shape, scale, out, detail) bind(c, name='rm_special_gamma_dist_quantile') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), value :: shape
+      real(c_double), value :: scale
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gamma_dist_quantile
+    function c_gamma_dist_quantile_f32(p, shape, scale, out, detail) bind(c, name='rm_special_gamma_dist_quantile_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), value :: shape
+      real(c_float), value :: scale
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gamma_dist_quantile_f32
+    function c_f_quantile(p, d1, d2, out, detail) bind(c, name='rm_special_f_quantile') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), value :: d1
+      real(c_double), value :: d2
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_f_quantile
+    function c_f_quantile_f32(p, d1, d2, out, detail) bind(c, name='rm_special_f_quantile_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), value :: d1
+      real(c_float), value :: d2
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_f_quantile_f32
+    function c_f_quantile_upper(q, d1, d2, out, detail) bind(c, name='rm_special_f_quantile_upper') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: q
+      real(c_double), value :: d1
+      real(c_double), value :: d2
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_f_quantile_upper
+    function c_f_quantile_upper_f32(q, d1, d2, out, detail) bind(c, name='rm_special_f_quantile_upper_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: q
+      real(c_float), value :: d1
+      real(c_float), value :: d2
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_f_quantile_upper_f32
+    function c_binomial_sf(k, n, p, out, detail) bind(c, name='rm_special_binomial_sf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: k
+      real(c_double), value :: n
+      real(c_double), value :: p
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_binomial_sf
+    function c_binomial_sf_f32(k, n, p, out, detail) bind(c, name='rm_special_binomial_sf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: k
+      real(c_float), value :: n
+      real(c_float), value :: p
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_binomial_sf_f32
+    function c_neg_binomial_cdf(k, r, p, out, detail) bind(c, name='rm_special_neg_binomial_cdf') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: k
+      real(c_double), value :: r
+      real(c_double), value :: p
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_neg_binomial_cdf
+    function c_neg_binomial_cdf_f32(k, r, p, out, detail) bind(c, name='rm_special_neg_binomial_cdf_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: k
+      real(c_float), value :: r
+      real(c_float), value :: p
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_neg_binomial_cdf_f32
     function c_expint_en(n, x, out, detail) bind(c, name='rm_special_expint_en') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
       integer(c_int32_t), value :: n
@@ -1587,6 +1859,30 @@ module ricemath_special
     module procedure rm_airy_bip_zeros_f64, rm_airy_bip_zeros_f32
   end interface rm_airy_bip_zeros
   public :: rm_airy_bip_zeros, rm_airy_bip_zeros_f64, rm_airy_bip_zeros_f32
+
+  interface
+    function c_function_id(name, id) bind(c, name='rm_special_function_id') result(code)
+      import :: c_char, c_int32_t
+      character(kind=c_char), dimension(*), intent(in) :: name
+      integer(c_int32_t), intent(out) :: id
+      integer(c_int32_t) :: code
+    end function c_function_id
+    function c_function_arity(id) bind(c, name='rm_special_function_arity') result(n)
+      import :: c_int32_t
+      integer(c_int32_t), value :: id
+      integer(c_int32_t) :: n
+    end function c_function_arity
+    function c_call_batch(id, rows, n_inputs, inputs, n_outputs, outputs, row_status) &
+        bind(c, name='rm_special_call_batch') result(code)
+      import :: c_int32_t, c_size_t, c_ptr
+      integer(c_int32_t), value :: id
+      integer(c_size_t), value :: rows, n_inputs, n_outputs
+      type(c_ptr), intent(in) :: inputs(*), outputs(*)
+      integer(c_int32_t), intent(out) :: row_status(*)
+      integer(c_int32_t) :: code
+    end function c_call_batch
+  end interface
+
   interface rm_gamma
     module procedure rm_gamma_f64, rm_gamma_f32
   end interface rm_gamma
@@ -1731,6 +2027,70 @@ module ricemath_special
     module procedure rm_binomial_cdf_f64, rm_binomial_cdf_f32
   end interface rm_binomial_cdf
   public :: rm_binomial_cdf, rm_binomial_cdf_f64, rm_binomial_cdf_f32
+  interface rm_chi2_cdf
+    module procedure rm_chi2_cdf_f64, rm_chi2_cdf_f32
+  end interface rm_chi2_cdf
+  public :: rm_chi2_cdf, rm_chi2_cdf_f64, rm_chi2_cdf_f32
+  interface rm_chi2_sf
+    module procedure rm_chi2_sf_f64, rm_chi2_sf_f32
+  end interface rm_chi2_sf
+  public :: rm_chi2_sf, rm_chi2_sf_f64, rm_chi2_sf_f32
+  interface rm_chi_square_quantile
+    module procedure rm_chi_square_quantile_f64, rm_chi_square_quantile_f32
+  end interface rm_chi_square_quantile
+  public :: rm_chi_square_quantile, rm_chi_square_quantile_f64, rm_chi_square_quantile_f32
+  interface rm_chi_square_quantile_upper
+    module procedure rm_chi_square_quantile_upper_f64, rm_chi_square_quantile_upper_f32
+  end interface rm_chi_square_quantile_upper
+  public :: rm_chi_square_quantile_upper, rm_chi_square_quantile_upper_f64, rm_chi_square_quantile_upper_f32
+  interface rm_poisson_cdf
+    module procedure rm_poisson_cdf_f64, rm_poisson_cdf_f32
+  end interface rm_poisson_cdf
+  public :: rm_poisson_cdf, rm_poisson_cdf_f64, rm_poisson_cdf_f32
+  interface rm_poisson_sf
+    module procedure rm_poisson_sf_f64, rm_poisson_sf_f32
+  end interface rm_poisson_sf
+  public :: rm_poisson_sf, rm_poisson_sf_f64, rm_poisson_sf_f32
+  interface rm_student_t_sf
+    module procedure rm_student_t_sf_f64, rm_student_t_sf_f32
+  end interface rm_student_t_sf
+  public :: rm_student_t_sf, rm_student_t_sf_f64, rm_student_t_sf_f32
+  interface rm_student_t_ppf
+    module procedure rm_student_t_ppf_f64, rm_student_t_ppf_f32
+  end interface rm_student_t_ppf
+  public :: rm_student_t_ppf, rm_student_t_ppf_f64, rm_student_t_ppf_f32
+  interface rm_student_t_two_sided_quantile
+    module procedure rm_student_t_two_sided_quantile_f64, rm_student_t_two_sided_quantile_f32
+  end interface rm_student_t_two_sided_quantile
+  public :: rm_student_t_two_sided_quantile, rm_student_t_two_sided_quantile_f64, rm_student_t_two_sided_quantile_f32
+  interface rm_gamma_dist_cdf
+    module procedure rm_gamma_dist_cdf_f64, rm_gamma_dist_cdf_f32
+  end interface rm_gamma_dist_cdf
+  public :: rm_gamma_dist_cdf, rm_gamma_dist_cdf_f64, rm_gamma_dist_cdf_f32
+  interface rm_gamma_dist_sf
+    module procedure rm_gamma_dist_sf_f64, rm_gamma_dist_sf_f32
+  end interface rm_gamma_dist_sf
+  public :: rm_gamma_dist_sf, rm_gamma_dist_sf_f64, rm_gamma_dist_sf_f32
+  interface rm_gamma_dist_quantile
+    module procedure rm_gamma_dist_quantile_f64, rm_gamma_dist_quantile_f32
+  end interface rm_gamma_dist_quantile
+  public :: rm_gamma_dist_quantile, rm_gamma_dist_quantile_f64, rm_gamma_dist_quantile_f32
+  interface rm_f_quantile
+    module procedure rm_f_quantile_f64, rm_f_quantile_f32
+  end interface rm_f_quantile
+  public :: rm_f_quantile, rm_f_quantile_f64, rm_f_quantile_f32
+  interface rm_f_quantile_upper
+    module procedure rm_f_quantile_upper_f64, rm_f_quantile_upper_f32
+  end interface rm_f_quantile_upper
+  public :: rm_f_quantile_upper, rm_f_quantile_upper_f64, rm_f_quantile_upper_f32
+  interface rm_binomial_sf
+    module procedure rm_binomial_sf_f64, rm_binomial_sf_f32
+  end interface rm_binomial_sf
+  public :: rm_binomial_sf, rm_binomial_sf_f64, rm_binomial_sf_f32
+  interface rm_neg_binomial_cdf
+    module procedure rm_neg_binomial_cdf_f64, rm_neg_binomial_cdf_f32
+  end interface rm_neg_binomial_cdf
+  public :: rm_neg_binomial_cdf, rm_neg_binomial_cdf_f64, rm_neg_binomial_cdf_f32
   interface rm_expint_en
     module procedure rm_expint_en_f64, rm_expint_en_f32
   end interface rm_expint_en
@@ -2196,6 +2556,60 @@ contains
     character(len=:), allocatable :: s
     s = c_to_string(c_version())
   end function rm_version
+
+  !> One call for a whole column. Each row uses the plain function of the same name. A column of
+  !> length 1 is used for every row. value and status have one entry for each row. A bad row has NaN
+  !> in value and a status that is not 0 (1 invalid input, 2 no value, 3 no convergence).
+  !> call_status is 0, or 1 when the call itself is wrong (unknown name, wrong number of columns,
+  !> columns or results of other lengths); then nothing is written.
+  subroutine rm_call_array(name, value, status, call_status, x1, x2)
+    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+    character(len=*), intent(in) :: name
+    real(c_double), intent(out), target :: value(:)
+    integer(c_int32_t), intent(out), target :: status(:)
+    integer, intent(out) :: call_status
+    real(c_double), intent(in) :: x1(:)
+    real(c_double), intent(in), optional :: x2(:)
+    real(c_double), allocatable, target :: wide1(:), wide2(:)
+    type(c_ptr) :: inputs(2), outputs(1)
+    integer(c_int32_t) :: id
+    integer :: rows, n_inputs, i
+
+    call_status = 1
+    n_inputs = 1
+    rows = size(x1)
+    if (present(x2)) then
+      n_inputs = 2
+      if (size(x1) == 1) then
+        rows = size(x2)
+      else if (size(x2) /= 1 .and. size(x2) /= size(x1)) then
+        return
+      end if
+    end if
+    if (size(value) /= rows .or. size(status) /= rows) return
+    if (c_function_id(trim(name)//c_null_char, id) /= 0) return
+    if (c_function_arity(id) /= n_inputs) return
+    if (rows == 0) then
+      call_status = 0
+      return
+    end if
+    allocate (wide1(rows), wide2(rows))
+    wide1 = x1(1)
+    if (size(x1) == rows) wide1 = x1
+    wide2 = wide1
+    if (present(x2)) then
+      wide2 = x2(1)
+      if (size(x2) == rows) wide2 = x2
+    end if
+    inputs(1) = c_loc(wide1)
+    inputs(2) = c_loc(wide2)
+    outputs(1) = c_loc(value)
+    if (c_call_batch(id, int(rows, c_size_t), int(n_inputs, c_size_t), inputs, 1_c_size_t, outputs, status) /= 0) return
+    do i = 1, rows
+      if (status(i) /= 0) value(i) = ieee_value(1.0_c_double, ieee_quiet_nan)
+    end do
+    call_status = 0
+  end subroutine rm_call_array
 
   !> The name of the argument that an error names.
   function rm_detail_field(detail) result(s)
@@ -3338,6 +3752,532 @@ contains
     end if
     status = int(code)
   end subroutine rm_binomial_cdf_f32
+
+  subroutine rm_chi2_cdf_f64(x, k, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: k
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi2_cdf(x, k, result, detail)
+    else
+      code = c_chi2_cdf(x, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi2_cdf_f64
+
+  subroutine rm_chi2_cdf_f32(x, k, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: k
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi2_cdf_f32(x, k, result, detail)
+    else
+      code = c_chi2_cdf_f32(x, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi2_cdf_f32
+
+  subroutine rm_chi2_sf_f64(x, k, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: k
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi2_sf(x, k, result, detail)
+    else
+      code = c_chi2_sf(x, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi2_sf_f64
+
+  subroutine rm_chi2_sf_f32(x, k, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: k
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi2_sf_f32(x, k, result, detail)
+    else
+      code = c_chi2_sf_f32(x, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi2_sf_f32
+
+  subroutine rm_chi_square_quantile_f64(p, k, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: k
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi_square_quantile(p, k, result, detail)
+    else
+      code = c_chi_square_quantile(p, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi_square_quantile_f64
+
+  subroutine rm_chi_square_quantile_f32(p, k, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: k
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi_square_quantile_f32(p, k, result, detail)
+    else
+      code = c_chi_square_quantile_f32(p, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi_square_quantile_f32
+
+  subroutine rm_chi_square_quantile_upper_f64(q, k, result, status, detail)
+    real(c_double), intent(in) :: q
+    real(c_double), intent(in) :: k
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi_square_quantile_upper(q, k, result, detail)
+    else
+      code = c_chi_square_quantile_upper(q, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi_square_quantile_upper_f64
+
+  subroutine rm_chi_square_quantile_upper_f32(q, k, result, status, detail)
+    real(c_float), intent(in) :: q
+    real(c_float), intent(in) :: k
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_chi_square_quantile_upper_f32(q, k, result, detail)
+    else
+      code = c_chi_square_quantile_upper_f32(q, k, result)
+    end if
+    status = int(code)
+  end subroutine rm_chi_square_quantile_upper_f32
+
+  subroutine rm_poisson_cdf_f64(k, mean, result, status, detail)
+    real(c_double), intent(in) :: k
+    real(c_double), intent(in) :: mean
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_poisson_cdf(k, mean, result, detail)
+    else
+      code = c_poisson_cdf(k, mean, result)
+    end if
+    status = int(code)
+  end subroutine rm_poisson_cdf_f64
+
+  subroutine rm_poisson_cdf_f32(k, mean, result, status, detail)
+    real(c_float), intent(in) :: k
+    real(c_float), intent(in) :: mean
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_poisson_cdf_f32(k, mean, result, detail)
+    else
+      code = c_poisson_cdf_f32(k, mean, result)
+    end if
+    status = int(code)
+  end subroutine rm_poisson_cdf_f32
+
+  subroutine rm_poisson_sf_f64(k, mean, result, status, detail)
+    real(c_double), intent(in) :: k
+    real(c_double), intent(in) :: mean
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_poisson_sf(k, mean, result, detail)
+    else
+      code = c_poisson_sf(k, mean, result)
+    end if
+    status = int(code)
+  end subroutine rm_poisson_sf_f64
+
+  subroutine rm_poisson_sf_f32(k, mean, result, status, detail)
+    real(c_float), intent(in) :: k
+    real(c_float), intent(in) :: mean
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_poisson_sf_f32(k, mean, result, detail)
+    else
+      code = c_poisson_sf_f32(k, mean, result)
+    end if
+    status = int(code)
+  end subroutine rm_poisson_sf_f32
+
+  subroutine rm_student_t_sf_f64(t, df, result, status, detail)
+    real(c_double), intent(in) :: t
+    real(c_double), intent(in) :: df
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_student_t_sf(t, df, result, detail)
+    else
+      code = c_student_t_sf(t, df, result)
+    end if
+    status = int(code)
+  end subroutine rm_student_t_sf_f64
+
+  subroutine rm_student_t_sf_f32(t, df, result, status, detail)
+    real(c_float), intent(in) :: t
+    real(c_float), intent(in) :: df
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_student_t_sf_f32(t, df, result, detail)
+    else
+      code = c_student_t_sf_f32(t, df, result)
+    end if
+    status = int(code)
+  end subroutine rm_student_t_sf_f32
+
+  subroutine rm_student_t_ppf_f64(p, df, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: df
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_student_t_ppf(p, df, result, detail)
+    else
+      code = c_student_t_ppf(p, df, result)
+    end if
+    status = int(code)
+  end subroutine rm_student_t_ppf_f64
+
+  subroutine rm_student_t_ppf_f32(p, df, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: df
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_student_t_ppf_f32(p, df, result, detail)
+    else
+      code = c_student_t_ppf_f32(p, df, result)
+    end if
+    status = int(code)
+  end subroutine rm_student_t_ppf_f32
+
+  subroutine rm_student_t_two_sided_quantile_f64(confidence, df, result, status, detail)
+    real(c_double), intent(in) :: confidence
+    real(c_double), intent(in) :: df
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_student_t_two_sided_quantile(confidence, df, result, detail)
+    else
+      code = c_student_t_two_sided_quantile(confidence, df, result)
+    end if
+    status = int(code)
+  end subroutine rm_student_t_two_sided_quantile_f64
+
+  subroutine rm_student_t_two_sided_quantile_f32(confidence, df, result, status, detail)
+    real(c_float), intent(in) :: confidence
+    real(c_float), intent(in) :: df
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_student_t_two_sided_quantile_f32(confidence, df, result, detail)
+    else
+      code = c_student_t_two_sided_quantile_f32(confidence, df, result)
+    end if
+    status = int(code)
+  end subroutine rm_student_t_two_sided_quantile_f32
+
+  subroutine rm_gamma_dist_cdf_f64(x, shape, scale, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: shape
+    real(c_double), intent(in) :: scale
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gamma_dist_cdf(x, shape, scale, result, detail)
+    else
+      code = c_gamma_dist_cdf(x, shape, scale, result)
+    end if
+    status = int(code)
+  end subroutine rm_gamma_dist_cdf_f64
+
+  subroutine rm_gamma_dist_cdf_f32(x, shape, scale, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: shape
+    real(c_float), intent(in) :: scale
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gamma_dist_cdf_f32(x, shape, scale, result, detail)
+    else
+      code = c_gamma_dist_cdf_f32(x, shape, scale, result)
+    end if
+    status = int(code)
+  end subroutine rm_gamma_dist_cdf_f32
+
+  subroutine rm_gamma_dist_sf_f64(x, shape, scale, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: shape
+    real(c_double), intent(in) :: scale
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gamma_dist_sf(x, shape, scale, result, detail)
+    else
+      code = c_gamma_dist_sf(x, shape, scale, result)
+    end if
+    status = int(code)
+  end subroutine rm_gamma_dist_sf_f64
+
+  subroutine rm_gamma_dist_sf_f32(x, shape, scale, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: shape
+    real(c_float), intent(in) :: scale
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gamma_dist_sf_f32(x, shape, scale, result, detail)
+    else
+      code = c_gamma_dist_sf_f32(x, shape, scale, result)
+    end if
+    status = int(code)
+  end subroutine rm_gamma_dist_sf_f32
+
+  subroutine rm_gamma_dist_quantile_f64(p, shape, scale, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: shape
+    real(c_double), intent(in) :: scale
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gamma_dist_quantile(p, shape, scale, result, detail)
+    else
+      code = c_gamma_dist_quantile(p, shape, scale, result)
+    end if
+    status = int(code)
+  end subroutine rm_gamma_dist_quantile_f64
+
+  subroutine rm_gamma_dist_quantile_f32(p, shape, scale, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: shape
+    real(c_float), intent(in) :: scale
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gamma_dist_quantile_f32(p, shape, scale, result, detail)
+    else
+      code = c_gamma_dist_quantile_f32(p, shape, scale, result)
+    end if
+    status = int(code)
+  end subroutine rm_gamma_dist_quantile_f32
+
+  subroutine rm_f_quantile_f64(p, d1, d2, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: d1
+    real(c_double), intent(in) :: d2
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_f_quantile(p, d1, d2, result, detail)
+    else
+      code = c_f_quantile(p, d1, d2, result)
+    end if
+    status = int(code)
+  end subroutine rm_f_quantile_f64
+
+  subroutine rm_f_quantile_f32(p, d1, d2, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: d1
+    real(c_float), intent(in) :: d2
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_f_quantile_f32(p, d1, d2, result, detail)
+    else
+      code = c_f_quantile_f32(p, d1, d2, result)
+    end if
+    status = int(code)
+  end subroutine rm_f_quantile_f32
+
+  subroutine rm_f_quantile_upper_f64(q, d1, d2, result, status, detail)
+    real(c_double), intent(in) :: q
+    real(c_double), intent(in) :: d1
+    real(c_double), intent(in) :: d2
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_f_quantile_upper(q, d1, d2, result, detail)
+    else
+      code = c_f_quantile_upper(q, d1, d2, result)
+    end if
+    status = int(code)
+  end subroutine rm_f_quantile_upper_f64
+
+  subroutine rm_f_quantile_upper_f32(q, d1, d2, result, status, detail)
+    real(c_float), intent(in) :: q
+    real(c_float), intent(in) :: d1
+    real(c_float), intent(in) :: d2
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_f_quantile_upper_f32(q, d1, d2, result, detail)
+    else
+      code = c_f_quantile_upper_f32(q, d1, d2, result)
+    end if
+    status = int(code)
+  end subroutine rm_f_quantile_upper_f32
+
+  subroutine rm_binomial_sf_f64(k, n, p, result, status, detail)
+    real(c_double), intent(in) :: k
+    real(c_double), intent(in) :: n
+    real(c_double), intent(in) :: p
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_binomial_sf(k, n, p, result, detail)
+    else
+      code = c_binomial_sf(k, n, p, result)
+    end if
+    status = int(code)
+  end subroutine rm_binomial_sf_f64
+
+  subroutine rm_binomial_sf_f32(k, n, p, result, status, detail)
+    real(c_float), intent(in) :: k
+    real(c_float), intent(in) :: n
+    real(c_float), intent(in) :: p
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_binomial_sf_f32(k, n, p, result, detail)
+    else
+      code = c_binomial_sf_f32(k, n, p, result)
+    end if
+    status = int(code)
+  end subroutine rm_binomial_sf_f32
+
+  subroutine rm_neg_binomial_cdf_f64(k, r, p, result, status, detail)
+    real(c_double), intent(in) :: k
+    real(c_double), intent(in) :: r
+    real(c_double), intent(in) :: p
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_neg_binomial_cdf(k, r, p, result, detail)
+    else
+      code = c_neg_binomial_cdf(k, r, p, result)
+    end if
+    status = int(code)
+  end subroutine rm_neg_binomial_cdf_f64
+
+  subroutine rm_neg_binomial_cdf_f32(k, r, p, result, status, detail)
+    real(c_float), intent(in) :: k
+    real(c_float), intent(in) :: r
+    real(c_float), intent(in) :: p
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_neg_binomial_cdf_f32(k, r, p, result, detail)
+    else
+      code = c_neg_binomial_cdf_f32(k, r, p, result)
+    end if
+    status = int(code)
+  end subroutine rm_neg_binomial_cdf_f32
 
   subroutine rm_expint_en_f64(n, x, result, status, detail)
     integer(c_int32_t), intent(in) :: n

@@ -164,3 +164,29 @@ func check(t testing.TB, ok bool, context ...any) {
 		t.Fatal(context...)
 	}
 }
+
+// Given a column with one bad row, when the Go call over the C library runs, then the good rows
+// equal the pure Go bulk call, the status marks the bad row, and a constant column is widened.
+func TestCallArrayOverC(t *testing.T) {
+	x := []float64{1, 2.5, math.NaN(), 4}
+	value, status, err := CallArray("ln_gamma", x)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, wantStatus, _ := special.CallArray("ln_gamma", x)
+	for i := range x {
+		if status[i] != wantStatus[i] || (status[i] == 0 && value[i] != want[i]) {
+			t.Errorf("row %d: C %g/%d, Go %g/%d", i, value[i], status[i], want[i], wantStatus[i])
+		}
+	}
+	if status[2] != special.StatusInvalidInput || !math.IsNaN(value[2]) {
+		t.Errorf("bad row: %g/%d", value[2], status[2])
+	}
+	two, _, err := CallArray("gamma_p", []float64{2.5}, []float64{0.5, 1, 2})
+	if err != nil || len(two) != 3 {
+		t.Fatalf("constant column: %v %v", two, err)
+	}
+	if _, _, err := CallArray("nope", x); !errors.Is(err, special.ErrBulkCall) {
+		t.Errorf("unknown function: %v", err)
+	}
+}
