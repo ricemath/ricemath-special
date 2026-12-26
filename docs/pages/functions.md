@@ -3928,7 +3928,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 
 
-### Statistics of a bulk call (Rust)
+## Statistics of a bulk call (Rust)
 
 #### call_batch_stats
 
