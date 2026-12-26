@@ -136,3 +136,17 @@ func ExampleLogit() {
 	fmt.Println(err != nil)
 	// Output: true
 }
+
+func ExampleZetaComplex() {
+	z, _ := special.ZetaComplex(2.0, 0.0)
+	t, _ := special.ZetaZero[float64](1)
+	chi, _ := special.NewDirichletCharacter(4, 3)
+	l, _ := special.DirichletL(2.0, 0.0, chi)
+	_, err := special.ZetaComplex(1.0, 0.0)
+	fmt.Printf("zeta(2) = %.6f\nfirst zero t = %.6f\nL(2, chi_4) = %.6f\nzeta(1): %v\n", z.Re, t, l.Re, err)
+	// Output:
+	// zeta(2) = 1.644934
+	// first zero t = 14.134725
+	// L(2, chi_4) = 0.915966
+	// zeta(1): no value: zeta has a pole at s = 1
+}

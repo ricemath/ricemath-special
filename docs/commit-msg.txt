@@ -1,0 +1,5 @@
+wasm: fix rustfmt and clippy findings in zeta.rs
+
+Merge identical match arms, remove unreachable!, and format.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

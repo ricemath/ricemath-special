@@ -66,7 +66,7 @@ open my $pod_file, '<', "$Bin/../lib/Math/RiceMath/Special.pm";
 my $source = do { local $/ = undef; <$pod_file> };
 close $pod_file;
 my ( undef, $pod ) = split /^__END__$/xms, $source, 2;
-is( scalar @Math::RiceMath::Special::EXPORT_OK, 164, '164 exports' );
+is( scalar @Math::RiceMath::Special::EXPORT_OK, 186, '186 exports' );
 for my $name (@Math::RiceMath::Special::EXPORT_OK) {
     ok( __PACKAGE__->can($name), "$name imported" );
     like( $pod, qr/\b\Q$name\E\(/xms, "$name POD" );

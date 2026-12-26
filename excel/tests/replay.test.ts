@@ -20,7 +20,11 @@ const registrations = readFileSync(new URL("../src/functions.ts", import.meta.ur
 // Bessel and spherical Bessel members are wasm-only here: the list members (airy, fill, zeros)
 // return a whole array that one Excel cell cannot hold, and the scalar ones have no registration
 // in excel/src/functions.ts and no fixture rows in the Excel results file.
-const wasmOnly = /^(airy|bessel|sphericalBessel)/;
+// The complex zeta, Hardy Z, zeta zero and Dirichlet members are wasm-only too: the complex ones
+// return a pair and the character one returns properties, which one Excel cell cannot hold, and the
+// real ones (Hardy Z, Gram point, zeta zero, Stieltjes constant) have no Excel fixture rows yet.
+const wasmOnly =
+  /^(airy|bessel|sphericalBessel|zetaComplex|hurwitzZetaComplex|riemannSiegelTheta|hardyZ|gramPoint|zetaZero|stieltjesGamma|dirichlet)/;
 // The stable helpers replay tests/data/stable.dat in stable.test.ts, not the fixture plan.
 const stableNames = new Set(
   "log1pexp log1mexp logaddexp logsubexp logsumexp logsumexp_weighted logit expit log_expit xlogy xlog1py entr rel_entr sinc sinc_pi cosm1 exprel powm1 sqrt1pm1 log1pmx hypot3".split(

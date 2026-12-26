@@ -1023,6 +1023,41 @@ C : constant F.R.Result := F.Fresnel_C (1.0);
 P : constant F.Fresnel_Result := F.Fresnel (2.5);
 ```
 
+## Complex zeta, Hardy Z, zeta zeros and Dirichlet L-functions
+
+These functions are an Ada translation of the Rust module `zeta_complex`. The package is
+`Ricemath_Special.Zeta_Complex`. It is generic over a float type and has the package `R` with the result type
+`R.Result`. A complex value is the record `Complex_Result`: `Ok` is `True` and `Re`, `Im` hold the number, or `Ok` is
+`False` and `Failure` holds the error. All values have no unit; `T` is in radians of the argument `1/2 + i t`.
+The plain call comes first: `Z.Zeta_Complex (2.0, 0.0)` gives `Re` 1.644934. The constants are in
+`Ricemath_Special.Zeta_Complex_Consts`, made by `tools/rs_consts_to_ada.py`.
+
+| Ada function | What it computes | Valid input |
+|---|---|---|
+| `Zeta_Complex (Re, Im)` | zeta(s) as `Complex_Result` | `abs Re <= 200`, `abs Im <= 10000`, not s = 1 |
+| `Hurwitz_Zeta_Complex (Re, Im, A)` | Hurwitz zeta(s, a) | `0 <= Re <= 200`, `abs Im <= 10000`, `0 < A <= 1000` |
+| `Riemann_Siegel_Theta (T)` | theta(t) in radians | `abs T <= 1e6` |
+| `Hardy_Z (T)` | Z(t), real and even | `abs T <= 1e6` |
+| `Gram_Point (N)` | Gram point g_n | `-1 <= N <= 10001` |
+| `Zeta_Zero (N)` | imaginary part of the n-th zero | `1 <= N <= 10000` |
+| `Stieltjes_Gamma (K)` | Stieltjes constant gamma_k | `0 <= K <= 20` |
+| `Make_Character (Q, N)` | `Character_Result` with the character of Conrey | `1 <= Q <= 1000`, `gcd (N, Q) = 1` |
+| `Value (Chi, M)` | chi(m) as `Complex_Result` | any `M` |
+| `Dirichlet_L (Re, Im, Chi)` | L(s, chi) | `0 <= Re <= 100`, `abs Im <= 1000` |
+
+`Is_Principal`, `Is_Even`, `Order`, `Conductor` and `Modulus` read a `Dirichlet_Character`. A bad input gives
+`Invalid_Input`. `No_Value` is returned at the pole `s = 1` (for `Dirichlet_L` only for the principal character) and
+when a result does not fit the type. `Zeta_Zero` gives `No_Convergence` when the sign changes in the Gram block do not
+agree with `N`. The tests replay `tests/data/zeta_complex/` in place with the bounds of the Rust test
+(`ada/tests/zeta_complex_tests.adb`). Not in Ada: `riemann_siegel_theta_u` and `hardy_z_u`. The Ada measured forms call the
+C library, and the C library does not have these two functions yet.
+
+```ada
+package Z is new Ricemath_Special.Zeta_Complex (Long_Float);
+V : constant Z.Complex_Result := Z.Zeta_Complex (2.0, 0.0);
+T : constant Z.R.Result := Z.Zeta_Zero (1);
+```
+
 ## Measured numbers
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
