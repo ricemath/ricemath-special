@@ -24,7 +24,7 @@ and XLL (`-static-libgcc -shared`). No signing step or certificate placeholder e
 
 ### Install and unblock
 
-Do these steps by hand on Windows:
+**Do these steps** by hand on Windows:
 
 1. Copy `ricemath_special.xll` to a trusted folder you control. Keep the file there
    while Excel uses it. Confirm it came from your intended build.
