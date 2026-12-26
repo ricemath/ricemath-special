@@ -213,7 +213,7 @@ public sealed unsafe class BulkStatistics
 /// <param name="Statistics">The statistics that were passed in, now with the rows of this call counted; null when none were passed.</param>
 public sealed record BulkResult(double[] Value, int[] Status, BulkStatistics? Statistics);
 
-public static partial class SpecialFunctions
+public static unsafe partial class SpecialFunctions
 {
     /// <summary>
     /// The bulk call with the optional statistics parameter. With <paramref name="statistics"/> null it gives what

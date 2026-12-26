@@ -95,8 +95,8 @@ internal static class BulkTests
         HistogramValues h = r.Statistics.Histogram!;
         Require(h.Counts.Aggregate(h.Below + h.Above, (a, c) => a + c) == (ulong)good.Length && h.Below == (ulong)good.Count(v => v < -1), "stats histogram");
 
-        BulkResult none = SpecialFunctions.CallArray("erf", [x]);
-        Require(none.Statistics is null && none.Value.SequenceEqual(plain, new BitEquality()), "no statistics argument is unchanged");
+        BulkResult none = SpecialFunctions.CallArray("erf", [x], statistics: null);
+        Require(none.Statistics is null && none.Value.SequenceEqual(plain, new BitEquality()) && none.Status.SequenceEqual(plainStatus), "no statistics argument is unchanged");
 
         double[] all = StatsInput(300);
         static BulkStatistics Make() => new(limits: [0.25], histogram: (-1.0, 1.0, 5));
