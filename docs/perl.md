@@ -2576,7 +2576,7 @@ that library is supplied.
 
 The domain of each function is also in [c-api.md](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md).
 
-## Lint and tests
+### Lint and tests
 
 The gate runs these steps on `perl/`: `perl -c` on every file, `podchecker` on every module,
 `perlcritic` at severity 3 with `perl/.perlcriticrc`, `perltidy` with `perl/.perltidyrc` (no change

@@ -30,7 +30,7 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_special_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_special_mex.mex
 ```
 
-These are the Linux build commands used by the gate. Start Octave in the repository root and run:
+These are the Linux build commands. Start Octave in the repository root and run:
 
 ```octave
 addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
@@ -64,8 +64,7 @@ addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
         fullfile(pwd(), 'target/matlab'));
 ```
 
-MATLAB is not run by the gate because no MATLAB licence is available. Running `checkcode` is
-an owner step (D54). Other platforms need their native Rust library and linker arguments.
+You can run `checkcode` by hand. Other platforms need their native Rust library and linker arguments.
 Octave's binary package is for Octave; MATLAB uses the namespace directories directly.
 
 The import line in both programs is the `addpath` call. After it, call `ricemath.special.<name>`.

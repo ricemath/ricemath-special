@@ -1,8 +1,45 @@
 # Excel XLL
 
-## Status
+## Install
 
-The XLL supports **64-bit Excel for Windows only**. It is not signed or published (D55: never code-signed).
+The XLL supports **64-bit Excel for Windows only**. It is not signed and not published.
+
+### Build
+
+Build from the repository root with mingw-w64 (`x86_64-w64-mingw32-gcc`),
+the Rust `x86_64-pc-windows-gnu` target, and wine.
+
+The output add-in is `target/xll/ricemath_special.xll`.
+
+Build the static library and get its native link flags with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-special-capi
+nice -n 10 cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-special-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+It links the printed native libraries and
+`target/x86_64-pc-windows-gnu/release/libricemath_special_capi.a` into the harness
+and XLL (`-static-libgcc -shared`). No signing step or certificate placeholder exists.
+
+### Install and unblock
+
+Do these steps by hand on Windows:
+
+1. Copy `ricemath_special.xll` to a trusted folder you control. Keep the file there
+   while Excel uses it. Confirm it came from your intended build.
+2. For a downloaded file, right-click the XLL, select **Properties**, tick
+   **Unblock** on the General tab, then select **Apply** and **OK**. Do this before
+   adding it to Excel. Unblock appears only when Windows marks the file as
+   downloaded; if the option is absent, there is no mark to remove there.
+3. Open 64-bit Excel. Select **File > Options > Add-ins**. At **Manage**, select
+   **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable its checkbox.
+4. Enter a formula such as `=SPECIAL.GAMMA(4.5)`.
+
+The add-in is never code-signed. Windows SmartScreen or Excel may warn about an
+unsigned add-in. Unblock removes the download mark; it does not sign the file.
+Follow your organization's policy if Excel still blocks it. Do not disable
+security checks globally. To unload it, clear its checkbox in Excel Add-ins.
 
 ## Which route
 
@@ -101,7 +138,7 @@ There are no enum-valued worksheet arguments.
 
 ## Distribution functions
 
-These worksheet functions give the tail and quantile of a named distribution. They take plain numbers. They have no `_U` form: a later task adds it. A bad input gives `#NUM!`.
+These worksheet functions give the tail and quantile of a named distribution. They take plain numbers. They have no `_U` form yet. A bad input gives `#NUM!`.
 
 | Call | What it does | Inputs |
 |---|---|---|
@@ -220,10 +257,34 @@ Not in this language: call_array
 
 The bulk call (`call_array`) is not in the Excel add-in yet.
 
-## Build
+## The declarations
 
-Build from the repository root with mingw-w64 (`x86_64-w64-mingw32-gcc`),
-the Rust `x86_64-pc-windows-gnu` target, and wine.
+`excel-xll/src/xll_abi.h` contains this project's own declarations from the public reference.
+No Microsoft Excel SDK file is in the tree or fetched by the build. The declarations
+use the repository's **MIT OR Apache-2.0** licence; no Microsoft SDK code is redistributed.
+Windows platform headers come from the compiler toolchain, not an Excel SDK.
+
+Compile-time size checks pin the layout: `XCHAR` is 2 bytes (UTF-16), `XLOPER12`
+is 32 bytes, and its 4-byte `xltype` is at offset 24 after a 24-byte union.
+Declarations cover only this add-in's scalar operations. The harness checks registration,
+callbacks and returned values. Test in real Excel too.
+
+## Example
+
+The harness calls three exported UDFs from different modules and one pole case,
+printing 12 significant digits (`%.12g`). Lines are checked against the loaded XLL.
+
+<!-- expected output of the XLL harness example -->
+```text
+SPECIAL.GAMMA(4.5) = 11.6317283966
+SPECIAL.ERF(0.5) = 0.520499877813
+SPECIAL.BETA_INC(2.5, 3.5, 0.4) = 0.486904191526
+SPECIAL.GAMMA(0) = #NUM!
+```
+
+## Technical notes
+
+### Build steps of the gate
 
 ```sh
 nice -n 10 tools/gate.sh
@@ -235,49 +296,7 @@ lint the C files, and run the harness under wine. Missing optional tools produce
 A successful full gate ends with `GATE GREEN`. The output add-in is
 `target/xll/ricemath_special.xll`; the harness is `target/xll/harness.exe`.
 
-The gate builds the static library and obtains its native link flags with:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-special-capi
-nice -n 10 cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-special-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
-It links the printed native libraries and
-`target/x86_64-pc-windows-gnu/release/libricemath_special_capi.a` into the harness
-and XLL (`-static-libgcc -shared`). No signing step or certificate placeholder exists.
-
-## Install and unblock
-
-**Owner steps** (on Windows):
-
-1. Copy `ricemath_special.xll` to a trusted folder you control. Keep the file there
-   while Excel uses it. Confirm it came from your intended build.
-2. For a downloaded file, right-click the XLL, select **Properties**, tick
-   **Unblock** on the General tab, then select **Apply** and **OK**. Do this before
-   adding it to Excel. Unblock appears only when Windows marks the file as
-   downloaded; if the option is absent, there is no mark to remove there.
-3. Open 64-bit Excel. Select **File > Options > Add-ins**. At **Manage**, select
-   **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable its checkbox.
-4. Enter a formula such as `=SPECIAL.GAMMA(4.5)`.
-
-The add-in is never signed (D55). Windows SmartScreen or Excel may warn about an
-unsigned add-in. Unblock removes the download mark; it does not sign the file.
-Follow your organization's policy if Excel still blocks it. Do not disable
-security checks globally. To unload it, clear its checkbox in Excel Add-ins.
-
-## The declarations
-
-`excel-xll/src/xll_abi.h` contains this project's own declarations from the public reference.
-No Microsoft Excel SDK file is in the tree or fetched by the build. The declarations
-use the repository's **MIT OR Apache-2.0** licence; no Microsoft SDK code is redistributed.
-Windows platform headers come from the compiler toolchain, not an Excel SDK.
-
-Compile-time size checks pin the layout: `XCHAR` is 2 bytes (UTF-16), `XLOPER12`
-is 32 bytes, and its 4-byte `xltype` is at offset 24 after a 24-byte union.
-Declarations cover only this add-in's scalar operations. The harness checks registration,
-callbacks and returned values; the owner must also check actual Excel.
-
-## Lint and tests
+### Lint and tests
 
 The gate compiles both the XLL and harness as C11 with these gcc flags:
 
@@ -311,16 +330,3 @@ against exactly one table row and reports the first differing example line.
 For a focused check, replace the reference-results argument with `--docs-only`
 to skip fixture replay. The document path is relative to the repository root.
 Run the full gate before handing in.
-
-## Example
-
-The harness calls three exported UDFs from different modules and one pole case,
-printing 12 significant digits (`%.12g`). Lines are checked against the loaded XLL.
-
-<!-- expected output of the XLL harness example -->
-```text
-SPECIAL.GAMMA(4.5) = 11.6317283966
-SPECIAL.ERF(0.5) = 0.520499877813
-SPECIAL.BETA_INC(2.5, 3.5, 0.4) = 0.486904191526
-SPECIAL.GAMMA(0) = #NUM!
-```
