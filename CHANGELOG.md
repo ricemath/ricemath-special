@@ -4,11 +4,8 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
-<<<<<<< HEAD
 - Excel XLL: the add-in has the 42 Airy, Bessel and stable helper functions of the C library that it did not have, and the two spherical Bessel functions (`SPECIAL.AIRY_AI`, `SPECIAL.BESSEL_J0`, `SPECIAL.LOGIT`, the list functions `SPECIAL.AIRY`, `*_ZEROS` and `*_FILL`, and others). `tests/xll_coverage.rs` fails when a C header function of these families is not in the XLL, and `excel-xll/tests/reference.inc` replays the Airy and Bessel reference data.
-=======
 - Rust: `bulk::call_batch_stats` and `call_batch_stats_f32` give statistics of the results of a bulk call in the same pass: summary, rows below and above limits, histogram and a summary for each group (`BulkStatistics` of `ricemath-core`). The result column can be left out (`None`), a first row number lets a file in chunks keep its row numbers, and `RunningSummary::merge` joins the parts of threads. `BatchError` has a new variant `Statistics`. The plain calls are unchanged. The C and Python forms come later.
->>>>>>> 68cdf2664ae37ed996059255d7ff9fbb3111c297
 - Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `uncertain` are now the shared types of `ricemath-core` (`ricemath_core::measured`), exported again at the same paths, with `Fraction` for `Measured::from_fraction`. `Measured::new` gives the shared `num_core::measured::UncertainError`; `From` makes the error of this library from it, with the same text. `Measured` has no public field. Values, warnings and error texts do not change.
 ### Fixed
 
