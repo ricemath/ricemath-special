@@ -3,20 +3,28 @@ name: bulk
 module: bulk
 status: implemented
 row: SPECIAL-BULK-1-ARRAY-CALLS-RS-C-PYTHON-1
-functions: [call_batch, call_batch_f32, function_info, function_id, status_code]
+functions: [call_batch, call_batch_f32, call_batch_stats, call_batch_stats_f32, function_info, function_id, status_code]
 signatures: |
   pub fn call_batch(function: usize, inputs: &[&[f64]], outputs: &mut [&mut [f64]], row_status: &mut [i32]) -> Result<(), BatchError>
   pub fn call_batch_f32(function: usize, inputs: &[&[f32]], outputs: &mut [&mut [f32]], row_status: &mut [i32]) -> Result<(), BatchError>
+  pub fn call_batch_stats(function: usize, inputs: &[&[f64]], rows: usize, first_row: u64, output: Option<&mut [f64]>, row_status: Option<&mut [i32]>, stats: &mut BulkStatistics<'_, '_>) -> Result<(), BatchError>
+  pub fn call_batch_stats_f32(function: usize, inputs: &[&[f32]], rows: usize, first_row: u64, output: Option<&mut [f32]>, row_status: Option<&mut [i32]>, stats: &mut BulkStatistics<'_, '_>) -> Result<(), BatchError>
   pub fn function_info(id: usize) -> Option<FunctionInfo>
   pub fn function_id(name: &str) -> Option<usize>
   pub fn status_code(e: &Error) -> i32
 summary: "one function of the table for a whole column of real numbers; each row has the bits of the plain call; a bad row gives NaN and a status that is not 0"
 fixture: values.tsv all
-no_rows: [call_batch, call_batch_f32, function_info, function_id, status_code]
+no_rows: [call_batch, call_batch_f32, call_batch_stats, call_batch_stats_f32, function_info, function_id, status_code]
 formula: "none of its own: each row is the plain function of the table (the spec of that function has its formula and sources); status codes 0 ok, 1 InvalidInput, 2 NoValue, 3 NoConvergence (module doc of src/bulk.rs)"
 range_note: "an error in the call (unknown id, wrong number of columns, lengths other than the row count or 1) is returned before any value or status is written"
 citations:
   - source: "No source of its own. Each row calls the plain function, so the sources and method documents of a row are the citations in the spec of that function (spec/<module>.yaml); the gaps are listed in docs/missing-citations.txt"
+    locator: "missing"
+    read: none
+  - source: "Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022 (publication data checked in the Crossref register 2026-12-25; the text was not read for this row). Used by call_batch_stats and call_batch_stats_f32 for the running mean and variance of the summary (num_core::bulk::RunningSummary::push)"
+    locator: "missing"
+    read: none
+  - source: "Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for Computing the Sample Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247. doi:10.1080/00031305.1983.10483115 (publication data checked in the Crossref register 2026-12-25; the text was not read for this row). Used by call_batch_stats and call_batch_stats_f32 for the merge of two summaries (num_core::bulk::RunningSummary::merge)"
     locator: "missing"
     read: none
 validation:
