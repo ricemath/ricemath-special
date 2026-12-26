@@ -308,20 +308,18 @@ Project owner (2026), Task text that asked for the real-order Bessel functions a
 - `bessel_j_zeros`: not read, locator missing
 - `bessel_y_zero`: not read, locator missing
 
-<<<<<<< HEAD
 ## task-text-trig-integrals
 
 Project owner (2026), Task text that asked for the sine, cosine, hyperbolic sine and cosine integrals; it quotes DLMF equations 6.2.9 to 6.2.18. Kind: report. Checked: no.
 
 - no function uses this work
-=======
+
 ## welford1962
 
 Welford, B. P. (1962), Note on a Method for Calculating Corrected Sums of Squares and Products. Kind: article. Checked: Crossref register 2026-12-25.
 
 - `call_batch_stats`: not read, locator missing
 - `call_batch_stats_f32`: not read, locator missing
->>>>>>> origin/dev-001
 
 ## Gaps
 

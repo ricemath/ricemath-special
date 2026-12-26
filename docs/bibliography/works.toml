@@ -73,7 +73,6 @@ title = "Task text that asked for the Gauss hypergeometric function; it quotes t
 year = 2026
 checked = "no"
 
-<<<<<<< HEAD
 [task-text-polylog]
 kind = "report"
 authors = ["Project owner"]
@@ -87,7 +86,7 @@ authors = ["Project owner"]
 title = "Task text that asked for the sine, cosine, hyperbolic sine and cosine integrals; it quotes DLMF equations 6.2.9 to 6.2.18"
 year = 2026
 checked = "no"
-=======
+
 [welford1962]
 kind = "article"
 authors = ["Welford, B. P."]
@@ -103,4 +102,3 @@ title = "Algorithms for Computing the Sample Variance: Analysis and Recommendati
 year = 1983
 doi = "10.1080/00031305.1983.10483115"
 checked = "Crossref register 2026-12-25"
->>>>>>> origin/dev-001
