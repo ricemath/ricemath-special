@@ -411,11 +411,11 @@ const BLOCK: usize = 64;
 /// Records the rows of one block, which `run` has just filled, in the statistics.
 fn record_block<T: Copy + Into<f64>>(
     values: &[T],
-    status: &[i32],
+    codes: &[i32],
     first_row: u64,
     stats: &mut BulkStatistics<'_, '_>,
 ) -> Result<(), BatchError> {
-    for (k, (v, s)) in values.iter().zip(status).enumerate() {
+    for (k, (v, s)) in values.iter().zip(codes).enumerate() {
         let row = first_row.saturating_add(u64::try_from(k).unwrap_or(u64::MAX));
         let value = (*s == STATUS_OK).then(|| (*v).into());
         stats.record(row, value).map_err(BatchError::Statistics)?;
@@ -447,7 +447,7 @@ fn run_stats<T: Copy + Into<f64>>(
     stats.check().map_err(BatchError::Statistics)?;
     // The buffers of the blocks that have no stored column: on the stack, no allocation.
     let mut buf = [nan; BLOCK];
-    let mut st = [STATUS_OK; BLOCK];
+    let mut status_buf = [STATUS_OK; BLOCK];
     let mut start = 0_usize;
     while start < rows {
         let len = (rows - start).min(BLOCK);
@@ -467,7 +467,7 @@ fn run_stats<T: Copy + Into<f64>>(
         .ok_or(BatchError::Length)?;
         let st_blk = match row_status.as_deref_mut() {
             Some(s) => s.get_mut(start..end),
-            None => st.get_mut(..len),
+            None => status_buf.get_mut(..len),
         }
         .ok_or(BatchError::Length)?;
         let block_cols = cols.get(..arity).ok_or(BatchError::InputCount)?;
@@ -532,13 +532,13 @@ fn run_stats<T: Copy + Into<f64>>(
 ///
 /// The running mean and variance of the summary are updated one value at a time with the
 /// method of Welford (1962), and two summaries are merged with the pairwise formulas that
-/// Chan, Golub and LeVeque (1983) analyse; both are in `num_core::bulk`. Each row uses the
+/// Chan, Golub and `LeVeque` (1983) analyse; both are in `num_core::bulk`. Each row uses the
 /// plain function: see the `# References` part of that function. The full references are in
 /// `spec/bulk.yaml`:
 ///
 /// - Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and
 ///   Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022
-/// - Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for Computing the Sample
+/// - Chan, T. F., Golub, G. H. and `LeVeque`, R. J. (1983). Algorithms for Computing the Sample
 ///   Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247.
 ///   doi:10.1080/00031305.1983.10483115
 pub fn call_batch_stats(
@@ -595,7 +595,7 @@ pub fn call_batch_stats(
 ///
 /// # References
 ///
-/// As [`call_batch_stats`]: Welford (1962) and Chan, Golub and LeVeque (1983); see
+/// As [`call_batch_stats`]: Welford (1962) and Chan, Golub and `LeVeque` (1983); see
 /// `spec/bulk.yaml`.
 pub fn call_batch_stats_f32(
     function: usize,
