@@ -460,10 +460,7 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_special_logit_propagate";
+   with Import, Convention => C, External_Name => "rm_special_logit_propagate";
 
    function P_Expit
      (Input    : System.Address;
@@ -471,10 +468,7 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_special_expit_propagate";
+   with Import, Convention => C, External_Name => "rm_special_expit_propagate";
 
    function P_Exprel
      (Input    : System.Address;
@@ -504,10 +498,7 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_special_sinc_propagate";
+   with Import, Convention => C, External_Name => "rm_special_sinc_propagate";
 
    function P_Xlogy
      (Input    : System.Address;
@@ -515,10 +506,7 @@ is
       Output   : out C_Out;
       Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
-   with
-     Import,
-     Convention    => C,
-     External_Name => "rm_special_xlogy_propagate";
+   with Import, Convention => C, External_Name => "rm_special_xlogy_propagate";
 
    function P_Erfi
      (Input    : System.Address;
@@ -775,94 +763,94 @@ is
       N : constant System.Address := System.Null_Address;
    begin
       case Id is
-         when F_Sin_Integral =>
+         when F_Sin_Integral        =>
             return P_Sin_Integral (A, N, Output, Gradient, Detail);
 
-         when F_Cos_Integral =>
+         when F_Cos_Integral        =>
             return P_Cos_Integral (A, N, Output, Gradient, Detail);
 
-         when F_Sinh_Integral =>
+         when F_Sinh_Integral       =>
             return P_Sinh_Integral (A, N, Output, Gradient, Detail);
 
-         when F_Cosh_Integral =>
+         when F_Cosh_Integral       =>
             return P_Cosh_Integral (A, N, Output, Gradient, Detail);
 
-         when F_Fresnel_C =>
+         when F_Fresnel_C           =>
             return P_Fresnel_C (A, N, Output, Gradient, Detail);
 
-         when F_Fresnel_S =>
+         when F_Fresnel_S           =>
             return P_Fresnel_S (A, N, Output, Gradient, Detail);
 
-         when F_Expint_Ei =>
+         when F_Expint_Ei           =>
             return P_Expint_Ei (A, N, Output, Gradient, Detail);
 
-         when F_Expint_Ei_Scaled =>
+         when F_Expint_Ei_Scaled    =>
             return P_Expint_Ei_Scaled (A, N, Output, Gradient, Detail);
 
-         when F_Expint_Ein =>
+         when F_Expint_Ein          =>
             return P_Expint_Ein (A, N, Output, Gradient, Detail);
 
-         when F_Log_Integral =>
+         when F_Log_Integral        =>
             return P_Log_Integral (A, N, Output, Gradient, Detail);
 
          when F_Log_Integral_Offset =>
             return P_Log_Integral_Offset (A, N, Output, Gradient, Detail);
 
-         when F_Logit =>
+         when F_Logit               =>
             return P_Logit (A, N, Output, Gradient, Detail);
 
-         when F_Expit =>
+         when F_Expit               =>
             return P_Expit (A, N, Output, Gradient, Detail);
 
-         when F_Exprel =>
+         when F_Exprel              =>
             return P_Exprel (A, N, Output, Gradient, Detail);
 
-         when F_Log1pexp =>
+         when F_Log1pexp            =>
             return P_Log1pexp (A, N, Output, Gradient, Detail);
 
-         when F_Sinc =>
+         when F_Sinc                =>
             return P_Sinc (A, N, Output, Gradient, Detail);
 
-         when F_Xlogy =>
+         when F_Xlogy               =>
             return P_Xlogy (A, N, Output, Gradient, Detail);
 
-         when F_Erfi          =>
+         when F_Erfi                =>
             return P_Erfi (A, N, Output, Gradient, Detail);
 
-         when F_Ln_Erfc       =>
+         when F_Ln_Erfc             =>
             return P_Ln_Erfc (A, N, Output, Gradient, Detail);
 
-         when F_Normal_Cdf    =>
+         when F_Normal_Cdf          =>
             return P_Normal_Cdf (A, N, Output, Gradient, Detail);
 
-         when F_Ln_Normal_Cdf =>
+         when F_Ln_Normal_Cdf       =>
             return P_Ln_Normal_Cdf (A, N, Output, Gradient, Detail);
 
-         when F_Ln_Pochhammer =>
+         when F_Ln_Pochhammer       =>
             return P_Ln_Pochhammer (A, N, Output, Gradient, Detail);
 
-         when F_Binomial      =>
+         when F_Binomial            =>
             return P_Binomial (A, N, Output, Gradient, Detail);
 
-         when F_Ln_Binomial   =>
+         when F_Ln_Binomial         =>
             return P_Ln_Binomial (A, N, Output, Gradient, Detail);
 
-         when F_Beta_Inc_C    =>
+         when F_Beta_Inc_C          =>
             return P_Beta_Inc_C (A, N, Output, Gradient, Detail);
 
-         when F_Student_T_Cdf =>
+         when F_Student_T_Cdf       =>
             return P_Student_T_Cdf (A, N, Output, Gradient, Detail);
 
-         when F_F_Cdf         =>
+         when F_F_Cdf               =>
             return P_F_Cdf (A, N, Output, Gradient, Detail);
 
-         when F_F_Sf          =>
+         when F_F_Sf                =>
             return P_F_Sf (A, N, Output, Gradient, Detail);
 
-         when F_Expint_E1     =>
+         when F_Expint_E1           =>
             return P_Expint_E1 (A, N, Output, Gradient, Detail);
 
-         when F_Expint_En     =>
+         when F_Expint_En           =>
             return
               P_Expint_En
                 (Interfaces.C.unsigned (Extra_1),
@@ -872,7 +860,7 @@ is
                  Gradient,
                  Detail);
 
-         when F_Polygamma     =>
+         when F_Polygamma           =>
             return
               P_Polygamma
                 (Interfaces.C.unsigned (Extra_1),
@@ -882,12 +870,12 @@ is
                  Gradient,
                  Detail);
 
-         when F_Binomial_Cdf  =>
+         when F_Binomial_Cdf        =>
             return
               P_Binomial_Cdf
                 (Extra_1, Extra_2, A, N, Output, Gradient, Detail);
 
-         when others          =>
+         when others                =>
             return Call_First (Id, Input, Output, Gradient, Detail);
       end case;
    end Call_More;

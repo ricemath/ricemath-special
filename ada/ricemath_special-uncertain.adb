@@ -993,66 +993,31 @@ is
    function Expit (X : Measured) return Result is
       Plain : constant Real := Sb.Expit (X.Value);
    begin
-      return
-        Finish
-          (F_Expit,
-           "x",
-           [X],
-           True,
-           Plain,
-           Nothing);
+      return Finish (F_Expit, "x", [X], True, Plain, Nothing);
    end Expit;
 
    function Exprel (X : Measured) return Result is
       Plain : constant Real := Sb.Exprel (X.Value);
    begin
-      return
-        Finish
-          (F_Exprel,
-           "x",
-           [X],
-           True,
-           Plain,
-           Nothing);
+      return Finish (F_Exprel, "x", [X], True, Plain, Nothing);
    end Exprel;
 
    function Log1pexp (X : Measured) return Result is
       Plain : constant Real := Sb.Log1p_Exp (X.Value);
    begin
-      return
-        Finish
-          (F_Log1pexp,
-           "x",
-           [X],
-           True,
-           Plain,
-           Nothing);
+      return Finish (F_Log1pexp, "x", [X], True, Plain, Nothing);
    end Log1pexp;
 
    function Sinc (X : Measured) return Result is
       Plain : constant Real := Sb.Sinc (X.Value);
    begin
-      return
-        Finish
-          (F_Sinc,
-           "x",
-           [X],
-           True,
-           Plain,
-           Nothing);
+      return Finish (F_Sinc, "x", [X], True, Plain, Nothing);
    end Sinc;
 
    function Xlogy (X, Y : Measured) return Result is
       Plain : constant Real := Sb.Xlogy (X.Value, Y.Value);
    begin
-      return
-        Finish
-          (F_Xlogy,
-           "x,y",
-           [X, Y],
-           True,
-           Plain,
-           Nothing);
+      return Finish (F_Xlogy, "x,y", [X, Y], True, Plain, Nothing);
    end Xlogy;
 
 end Ricemath_Special.Uncertain;
