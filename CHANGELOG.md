@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Package: the crate package no longer holds the tests that read repository files or start other programs; `tools/gate.sh` and `release-ci.yml` run the tests of the unpacked package (`cargo test` in it, with only the Rust and C tools on `PATH`), so `cargo test` in a downloaded crate is green.
 - Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `uncertain` are now the shared types of `ricemath-core` (`ricemath_core::measured`), exported again at the same paths, with `Fraction` for `Measured::from_fraction`. `Measured::new` gives the shared `num_core::measured::UncertainError`; `From` makes the error of this library from it, with the same text. `Measured` has no public field. Values, warnings and error texts do not change.
 - Fortran: `ricemath_special` has the 42 Airy, Bessel and stable helper functions of the C library that it did not have (`rm_airy_ai`, `rm_bessel_j0`, the fill and zeros subroutines, `rm_logit` and others, each in double and single precision). `fortran/test/airy_bessel.f90` and `fortran/test/stable.f90` replay the reference data; `fortran/test/coverage.f90` checks the C header against the module. See fortran/README.md.
 - Go, Ada, JavaScript and WebAssembly, and the Excel add-in: the 16 distribution functions of the Rust module `distributions` (`Chi2Cdf`, `Chi2_Cdf`, `chi2Cdf`, `SPECIAL.CHI2_CDF` and 15 more), with tests that replay `tests/data/distributions/distributions.tsv`.

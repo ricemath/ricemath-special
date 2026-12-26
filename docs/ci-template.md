@@ -17,6 +17,13 @@ Each file has one `env` block at the top. Change only these values for another l
 | `LIB_WASM_PACKAGE` | `ricemath-special-wasm` | `release-ci.yml`, `wheels.yml` |
 | `LIB_PYTHON_PACKAGE` | `pyrmathspecial` | `release-ci.yml`, `wheels.yml` |
 | `LIB_REPLAY_EXAMPLE` | `fixture_results` | `release-ci.yml`, `wheels.yml` |
+| `LIB_CORE_PATCH` | `patch.crates-io.ricemath-core.path="vendor/generated/num-core"` | `release-ci.yml` |
+
+`release-ci.yml` tests the main crate from its unpacked package (`cargo package`, then `cargo test` or
+`cross test` in the unpacked folder), so a user who downloads the crate sees green tests. Cargo does not
+use `[patch.crates-io]` of a packaged manifest, so each call gets `LIB_CORE_PATCH` with `--config`, and
+the copy of `vendor/generated/num-core` in the unpacked folder is only for this test. Drop both when the
+shared core crate is on crates.io. The job `emulated` needs `.github/cross.toml` (one table for each target).
 
 The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.sh` check it.
 Change its package name and URL by hand.
