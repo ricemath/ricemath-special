@@ -5,7 +5,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer per exported C function: the linker keeps the symbols.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 564] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 569] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_airy as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_airy_ai as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_airy_ai_f32 as *mut ()),
@@ -122,7 +122,9 @@ pub(crate) static KEEP: [AtomicPtr<()>; 564] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_binomial_u_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bose_einstein as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bose_einstein_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bulk_stats_merge as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_call_batch as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_call_batch_stats as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_chi2_cdf as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_chi2_cdf_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_chi2_sf as *mut ()),
@@ -529,6 +531,9 @@ pub(crate) static KEEP: [AtomicPtr<()>; 564] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_student_t_sf_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_student_t_two_sided_quantile as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_student_t_two_sided_quantile_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_summary_init as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_summary_merge as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_summary_values_get as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_trig_integral_f as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_trig_integral_f_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_trig_integral_g as *mut ()),

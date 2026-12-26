@@ -2642,6 +2642,21 @@ value is written. `rm_special_function_id(name, &id)` gives the id of a name (0 
 code 1 for an unknown name and nothing written. `rm_special_function_count`, `rm_special_function_arity`
 and `rm_special_function_name` describe the table.
 
+### Statistics of a bulk call
+
+`rm_special_call_batch_stats(function, rows, first_row, n_inputs, inputs, output, row_status, stats)` is a second function for the same table. It runs the same rows with the same result bits, and it can also fill statistics of the results. `output` and `row_status` may be NULL: with a NULL `output` only the statistics are wanted and no result is stored. `stats` is NULL (no statistics) or points to an `rm_special_bulk_stats`. The first field of that structure is its own size: set `stats.size = sizeof(rm_special_bulk_stats)`. A size that the library does not support returns code 1 (the bad-argument code of the library), writes nothing and does not read past that first field, so the structure can grow in a later version.
+
+A pointer in the structure is NULL when its part is not wanted:
+
+- `summary`: count, failed rows, mean, standard deviation, and the smallest and largest value with their row. Set it with `rm_special_summary_init` and read it with `rm_special_summary_values_get`.
+- `limits` (at most 16): the rows below and at or above each limit.
+- `bin_counts` with `hist_low`, `hist_high` and `n_bins` (at most 256): a histogram with `hist_below` and `hist_above` for the rows outside it. Start all counts at 0.
+- `groups` with `group_ids`: one summary for each group; `group_ids[r]` is the group of row `r` of the whole file.
+
+`first_row` is the number of the first row of this call in the whole file. Call again for the next chunk with the next `first_row` and the same structure: the statistics continue, and the rows of the smallest and largest values are rows of the whole file. To join the statistics of two parts (for example two threads, each with its own structure) call `rm_special_bulk_stats_merge(into, other)` for a whole structure or `rm_special_summary_merge(into, other)` for one summary. A merge with parts that do not fit (other limits, other edges) returns 1 and changes nothing.
+
+The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row (a status that is not 0, or a result that is not finite) is counted and left out of the other statistics. A percentile from the histogram is a range between two bin edges, not one number. The calculation is the one of the Rust function `call_batch_stats`; its sources are in the "Statistics of a bulk call" part of [docs/pages/functions.md](pages/functions.md). The present calls are unchanged.
+
 See the [bulk data guide](guide/bulk-data.md) for examples (one column, a constant input, failed rows, chunks, threads) and [benchmarks](benchmarks.md#bulk-calls).
 
 ## Errors
