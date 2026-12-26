@@ -10,9 +10,7 @@ use Math::RiceMath::Special qw(erf beta binomial_cdf expint_en erf_f32 normal_qu
 skip_all('repository checkout required') if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
 skip_all('native library not installed')
     if !$ENV{RICEMATH_SPECIAL_LIB}
-    && dies {
-    Math::RiceMath::Special::_library_path();
-    };    ## no critic (Subroutines::ProtectPrivateSubs) -- Test the internal discovery.
+    && dies { Math::RiceMath::Special::_library_path(); };    ## no critic (Subroutines::ProtectPrivateSubs) -- Test the internal discovery.
 
 # Given a record and a plain number, when beta runs, then value bits equal the plain result and the gradient has one entry per argument.
 my $r = beta( { value => 2, std_dev => 0.1 }, 3 );

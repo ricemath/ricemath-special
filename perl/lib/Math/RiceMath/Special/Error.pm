@@ -39,14 +39,12 @@ sub from_detail {
 for my $name (
     qw(status kind kind_name field reason position expected found index expected_value found_value))
 {
-    no strict 'refs'
-        ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public symbols.
     *{$name} = sub { return $_[0]->{$name}; };
 }
 
 for my $name ( @classes[ 1 .. $#classes ], 'LibraryNotFound' ) {
-    no strict 'refs'
-        ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven error subclasses.
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven error subclasses.
     @{ __PACKAGE__ . '::' . $name . '::ISA' } = (__PACKAGE__);
 }
 1;

@@ -11,9 +11,7 @@ use Math::RiceMath::Special qw(hyp2f1 polylog fermi_dirac bose_einstein hyp1f1);
 skip_all('repository checkout required') if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
 skip_all('native library not installed')
     if !$ENV{RICEMATH_SPECIAL_LIB}
-    && dies {
-    Math::RiceMath::Special::_library_path();
-    };    ## no critic (Subroutines::ProtectPrivateSubs) -- Test the internal discovery.
+    && dies { Math::RiceMath::Special::_library_path(); };    ## no critic (Subroutines::ProtectPrivateSubs) -- Test the internal discovery.
 
 # Replay of the reference files of tests/data, read in place.
 sub rows {

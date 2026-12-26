@@ -39,8 +39,8 @@ my @errors = (
     ],
     [ 'gamma_p',     [ 2,    -1 ], 'x', 'must be finite and at least 0',                        1 ],
     [ 'gamma_q_inv', [ 2,    -1 ], 'q', 'must be finite and inside the domain of the function', 1 ],
-    [ 'polygamma',   [ 65,   1 ],  'n', 'must be at most 64',                                   0 ],
-    [ 'expint_en',   [ 1001, 1 ],  'n', 'must be at most 1000',                                 0 ],
+    [ 'polygamma',   [ 65,    1 ], 'n', 'must be at most 64',                                   0 ],
+    [ 'expint_en',   [ 1001,  1 ], 'n', 'must be at most 1000',                                 0 ],
 );
 for my $case (@errors) {
     my ( $name, $args, $field, $reason, $position ) = @{$case};

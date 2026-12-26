@@ -27,8 +27,7 @@ my $ffi;
 
 sub instance {
     return $ffi if $ffi;
-    my $path = Math::RiceMath::Special::_library_path()
-        ; ## no critic (Subroutines::ProtectPrivateSubs) -- Discovery is shared with the parent module.
+    my $path = Math::RiceMath::Special::_library_path();    ## no critic (Subroutines::ProtectPrivateSubs) -- Discovery is shared with the parent module.
     require FFI::Platypus;
     Math::RiceMath::Special::FFI::Detail::layout();
     my $loaded = FFI::Platypus->new( api => 2 );
