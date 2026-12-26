@@ -7,6 +7,7 @@ import importlib
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from ._bulk_stats import BulkStatistics
 from ._native import LIB
 
 _LIB_CALL = LIB.rm_special_call_batch
@@ -151,12 +152,84 @@ def _backend() -> Callable[[str, Sequence[Any], Sequence[Any], Any], int]:
     return _ctypes_call
 
 
+def _wants_stats(
+    summary: bool,
+    limits: Sequence[float] | None,
+    histogram: tuple[float, float, int] | None,
+    groups: Sequence[int] | None,
+    stats: BulkStatistics | None,
+) -> bool:
+    return bool(summary or limits or histogram is not None or groups is not None or stats)
+
+
+def _status_address(status: Any) -> tuple[int, int, Any]:
+    view = memoryview(status)
+    if view.format not in ("i", "<i", "=i", "l") or view.itemsize != 4:
+        message = "the status buffer must hold int32"
+        raise TypeError(message)
+    cells = (ctypes.c_int32 * len(view)).from_buffer(view)
+    return ctypes.addressof(cells), len(view), (cells, view)
+
+
+def _stats_call(
+    name: str,
+    inputs: Sequence[Any],
+    values: Any,
+    status: Any,
+    stats: BulkStatistics,
+    first_row: int,
+) -> int:
+    """One call into the statistics function of the C library; ctypes releases the lock."""
+    if first_row < 0:
+        message = "first_row must not be negative"
+        raise ValueError(message)
+    function = function_id(name)
+    keep = []
+    in_ptrs = (ctypes.c_void_p * len(inputs))()
+    rows = -1
+    for k, item in enumerate(inputs):
+        address, length, hold = _address(item, write=False)
+        if rows not in (-1, length):
+            message = "an input has the wrong length"
+            raise ValueError(message)
+        rows = length
+        in_ptrs[k] = address
+        keep.append(hold)
+    rows = max(rows, 0)
+    out_address = status_address = None
+    if values is not None:
+        out_address, length, hold = _address(values, write=True)
+        if length != rows:
+            message = "an output has the wrong length"
+            raise ValueError(message)
+        keep.append(hold)
+    if status is not None:
+        status_address, length, hold = _status_address(status)
+        if length != rows:
+            message = "the status buffer has the wrong length"
+            raise ValueError(message)
+        keep.append(hold)
+    code = stats._run(  # noqa: SLF001
+        function, rows, first_row, in_ptrs, len(inputs), out_address, status_address
+    )
+    del keep
+    return code
+
+
 def call_batch(
     name: str,
     inputs: Sequence[Any],
     outputs: Sequence[Any],
-    status: Any,
-) -> None:
+    status: Any = None,
+    *,
+    summary: bool = False,
+    limits: Sequence[float] | None = None,
+    histogram: tuple[float, float, int] | None = None,
+    groups: Sequence[int] | None = None,
+    values: bool = True,
+    first_row: int = 0,
+    stats: BulkStatistics | None = None,
+) -> BulkStatistics | None:
     """Call a function for every row, with one call into the library.
 
     ``inputs`` has one float64 buffer per input of the function (``array.array('d')``, a NumPy
@@ -164,19 +237,60 @@ def call_batch(
     writable int32 buffer. All have the same length. A bad row gets NaN and a status that is not
     0; the other rows are unchanged. The interpreter lock is released during the call.
 
+    With no statistics parameter the call returns ``None``, as before. Statistics are optional:
+    ``summary=True``, ``limits=[...]``, ``histogram=(low, high, bins)`` and ``groups=ids`` (a group
+    number for each row of the whole file) make the call return a ``BulkStatistics``, calculated
+    in the library in the same pass. ``values=False`` gives the statistics only: ``outputs`` may
+    be empty and ``status`` may be ``None``. ``first_row`` is the number of the first row of this
+    call in the whole file; pass the returned object back as ``stats=`` to continue over chunks.
+    The statistics describe the results of the formula, not the uncertainty of the inputs; a failed
+    row is counted and left out.
+
     Raises:
         KeyError: The name is not in the table.
         ValueError: The call itself is wrong (the number of columns), found before any write.
         TypeError: A buffer has the wrong type.
 
     """
-    _check_code(name, _backend()(name, inputs, outputs, status))
+    if not _wants_stats(summary, limits, histogram, groups, stats):
+        if first_row != 0 or not values:
+            message = "first_row and values=False need a statistics parameter"
+            raise ValueError(message)
+        _check_code(name, _backend()(name, inputs, outputs, status))
+        return None
+    if stats is None:
+        stats = BulkStatistics(
+            summary=summary, limits=limits or (), histogram=histogram, groups=groups
+        )
+    elif summary or limits or histogram is not None or groups is not None:
+        message = "give either stats or the statistics parameters, not both"
+        raise ValueError(message)
+    column = outputs[0] if values and outputs else None
+    if values and column is None:
+        message = "an output buffer is needed unless values=False"
+        raise ValueError(message)
+    _check_code(name, _stats_call(name, inputs, column, status, stats, first_row))
+    return stats
 
 
-def call_array(name: str, inputs: Sequence[Any]) -> tuple[Any, Any]:
+def call_array(
+    name: str,
+    inputs: Sequence[Any],
+    *,
+    summary: bool = False,
+    limits: Sequence[float] | None = None,
+    histogram: tuple[float, float, int] | None = None,
+    groups: Sequence[int] | None = None,
+    values: bool = True,
+    first_row: int = 0,
+    stats: BulkStatistics | None = None,
+) -> tuple[Any, ...]:
     """Call a function for lists, NumPy arrays or pandas columns; return ``(values, status)``.
 
     Needs the NumPy extra. Raises ``ImportError`` that names the extra when NumPy is missing.
+    With a statistics parameter (see ``call_batch``) the return value is ``(values, status,
+    statistics)``; with ``values=False`` no result array is made and ``values`` and ``status``
+    are ``None``.
     """
     try:
         import numpy as np
@@ -184,10 +298,30 @@ def call_array(name: str, inputs: Sequence[Any]) -> tuple[Any, Any]:
         raise ImportError(_MESSAGE) from error
     columns = [np.ascontiguousarray(np.asarray(c, dtype=np.float64)) for c in inputs]
     rows = len(columns[0]) if columns else 0
-    values = np.empty(rows, dtype=np.float64)
-    status = np.zeros(rows, dtype=np.int32)
-    call_batch(name, columns, [values], status)
-    return values, status
+    if not _wants_stats(summary, limits, histogram, groups, stats):
+        if first_row != 0 or not values:
+            message = "first_row and values=False need a statistics parameter"
+            raise ValueError(message)
+        out = np.empty(rows, dtype=np.float64)
+        code = np.zeros(rows, dtype=np.int32)
+        call_batch(name, columns, [out], code)
+        return out, code
+    out = np.empty(rows, dtype=np.float64) if values else None
+    code = np.zeros(rows, dtype=np.int32) if values else None
+    result = call_batch(
+        name,
+        columns,
+        [out] if values else [],
+        code,
+        summary=summary,
+        limits=limits,
+        histogram=histogram,
+        groups=groups,
+        values=values,
+        first_row=first_row,
+        stats=stats,
+    )
+    return out, code, result
 
 
 __all__ = ["call_array", "call_batch", "function_id", "function_names"]
