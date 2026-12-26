@@ -44,7 +44,7 @@ pub(crate) fn call<T: Float>(
     if args.len() != names.len() {
         return Err(CallError::BadCall("wrong argument count"));
     }
-    let a = |i: usize| T::from_f64(args[i]);
+    let a = |i: usize| T::from_f64(args.get(i).copied().unwrap_or(f64::NAN));
     let r = match function - DIST_BASE {
         0 => d::chi2_cdf(a(0), a(1)),
         1 => d::chi2_sf(a(0), a(1)),
