@@ -4082,8 +4082,6 @@ an array of measurements raises `TypeError`.
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-special/issues).
 
-Not in this language yet: the Bessel functions of real order (`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu`, `bessel_ik_nu`) and the Bessel zeros (`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`). The C library, C# and Java have them. This language has no wrapper for them yet, because the pair results and the two-integer calls need their own code and tests here. See docs/pages/functions.md.
-
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

@@ -24,18 +24,6 @@ PROPAGATE = re.compile(
 GROUP = re.compile(r"^/\* (.+) \*/$")
 
 
-# Real-order Bessel functions and Bessel zeros: not bound in this language yet (pair results and
-# two-integer calls need their own wrapper). The page of the language names them.
-NOT_BOUND = ("bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu", "bessel_i_nu_scaled",
-             "bessel_k_nu_scaled", "bessel_jy_nu", "bessel_ik_nu", "bessel_j_zero",
-             "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros")
-
-
-def not_bound(name: str) -> bool:
-    """Tell whether a C name, with or without _f32, is one of the functions not bound here."""
-    return name.removesuffix("_f32") in NOT_BOUND
-
-
 def parse_header() -> list[dict]:
     """Return the bound functions: name, group and the list of (type, name) arguments."""
     found: dict[str, dict] = {}
@@ -49,8 +37,6 @@ def parse_header() -> list[dict]:
             if GROUP.match(line) and not line.startswith("/* Generated") and not note:
                 group = GROUP.match(line).group(1)
                 pending = "out points to two values" in group
-            continue
-        if not_bound(match.group(1)):
             continue
         args = [tuple(a.rsplit(" ", 1)) for a in match.group(2).split(", ")]
         found[match.group(1)] = {"group": group, "args": args, "pair": pending}
