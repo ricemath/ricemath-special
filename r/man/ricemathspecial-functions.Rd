@@ -42,6 +42,38 @@
 \alias{rm_beta_inc_f32}
 \alias{rm_beta_inc_inv}
 \alias{rm_beta_inc_inv_f32}
+\alias{rm_chi2_cdf}
+\alias{rm_chi2_cdf_f32}
+\alias{rm_chi2_sf}
+\alias{rm_chi2_sf_f32}
+\alias{rm_chi_square_quantile}
+\alias{rm_chi_square_quantile_f32}
+\alias{rm_chi_square_quantile_upper}
+\alias{rm_chi_square_quantile_upper_f32}
+\alias{rm_poisson_cdf}
+\alias{rm_poisson_cdf_f32}
+\alias{rm_poisson_sf}
+\alias{rm_poisson_sf_f32}
+\alias{rm_student_t_sf}
+\alias{rm_student_t_sf_f32}
+\alias{rm_student_t_ppf}
+\alias{rm_student_t_ppf_f32}
+\alias{rm_student_t_two_sided_quantile}
+\alias{rm_student_t_two_sided_quantile_f32}
+\alias{rm_gamma_dist_cdf}
+\alias{rm_gamma_dist_cdf_f32}
+\alias{rm_gamma_dist_sf}
+\alias{rm_gamma_dist_sf_f32}
+\alias{rm_gamma_dist_quantile}
+\alias{rm_gamma_dist_quantile_f32}
+\alias{rm_f_quantile}
+\alias{rm_f_quantile_f32}
+\alias{rm_f_quantile_upper}
+\alias{rm_f_quantile_upper_f32}
+\alias{rm_binomial_sf}
+\alias{rm_binomial_sf_f32}
+\alias{rm_neg_binomial_cdf}
+\alias{rm_neg_binomial_cdf_f32}
 \alias{rm_log1pexp}
 \alias{rm_log1pexp_f32}
 \alias{rm_log1mexp}
@@ -373,6 +405,38 @@ rm_beta_inc(a, b, x)
 rm_beta_inc_f32(a, b, x)
 rm_beta_inc_inv(a, b, p)
 rm_beta_inc_inv_f32(a, b, p)
+rm_chi2_cdf(x, k)
+rm_chi2_cdf_f32(x, k)
+rm_chi2_sf(x, k)
+rm_chi2_sf_f32(x, k)
+rm_chi_square_quantile(p, k)
+rm_chi_square_quantile_f32(p, k)
+rm_chi_square_quantile_upper(q, k)
+rm_chi_square_quantile_upper_f32(q, k)
+rm_poisson_cdf(k, mean)
+rm_poisson_cdf_f32(k, mean)
+rm_poisson_sf(k, mean)
+rm_poisson_sf_f32(k, mean)
+rm_student_t_sf(t, df)
+rm_student_t_sf_f32(t, df)
+rm_student_t_ppf(p, df)
+rm_student_t_ppf_f32(p, df)
+rm_student_t_two_sided_quantile(confidence, df)
+rm_student_t_two_sided_quantile_f32(confidence, df)
+rm_gamma_dist_cdf(x, shape, scale)
+rm_gamma_dist_cdf_f32(x, shape, scale)
+rm_gamma_dist_sf(x, shape, scale)
+rm_gamma_dist_sf_f32(x, shape, scale)
+rm_gamma_dist_quantile(p, shape, scale)
+rm_gamma_dist_quantile_f32(p, shape, scale)
+rm_f_quantile(p, d1, d2)
+rm_f_quantile_f32(p, d1, d2)
+rm_f_quantile_upper(q, d1, d2)
+rm_f_quantile_upper_f32(q, d1, d2)
+rm_binomial_sf(k, n, p)
+rm_binomial_sf_f32(k, n, p)
+rm_neg_binomial_cdf(k, r, p)
+rm_neg_binomial_cdf_f32(k, r, p)
 rm_log1pexp(x)
 rm_log1pexp_f32(x)
 rm_log1mexp(x)
@@ -660,6 +724,7 @@ rm_version()
 \arguments{
 \item{a}{One number with no unit.}
 \item{b}{One number with no unit.}
+\item{confidence}{One number with no unit.}
 \item{d1}{One number with no unit.}
 \item{d2}{One number with no unit.}
 \item{df}{One number with no unit.}
@@ -668,11 +733,15 @@ rm_version()
 \item{k}{One number with no unit.}
 \item{len}{One number with no unit.}
 \item{ln_p}{One number with no unit.}
+\item{mean}{One number with no unit.}
 \item{n}{One number with no unit.}
 \item{p}{One number with no unit.}
 \item{q}{One number with no unit.}
+\item{r}{One number with no unit.}
 \item{re}{One number with no unit.}
 \item{s}{One number with no unit.}
+\item{scale}{One number with no unit.}
+\item{shape}{One number with no unit.}
 \item{sigma}{One number with no unit.}
 \item{t}{One number with no unit.}
 \item{w}{One number with no unit.}

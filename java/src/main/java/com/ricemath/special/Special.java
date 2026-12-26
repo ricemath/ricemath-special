@@ -430,6 +430,340 @@ public final class Special {
         return Native.call("rm_special_beta_inc_inv_f32", true, a, b, p).floatValue();
     }
 
+    /** Calculate {@code chi2_cdf} in double precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double chi2Cdf(double x, double k) {
+        return Native.call("rm_special_chi2_cdf", false, x, k).doubleValue();
+    }
+
+    /** Calculate {@code chi2_cdf} in float precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float chi2Cdf(float x, float k) {
+        return Native.call("rm_special_chi2_cdf_f32", true, x, k).floatValue();
+    }
+
+    /** Calculate {@code chi2_sf} in double precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double chi2Sf(double x, double k) {
+        return Native.call("rm_special_chi2_sf", false, x, k).doubleValue();
+    }
+
+    /** Calculate {@code chi2_sf} in float precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float chi2Sf(float x, float k) {
+        return Native.call("rm_special_chi2_sf_f32", true, x, k).floatValue();
+    }
+
+    /** Calculate {@code chi_square_quantile} in double precision.
+     * @param p finite, dimensionless argument; see the user page for its domain
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double chiSquareQuantile(double p, double k) {
+        return Native.call("rm_special_chi_square_quantile", false, p, k).doubleValue();
+    }
+
+    /** Calculate {@code chi_square_quantile} in float precision.
+     * @param p finite, dimensionless argument; see the user page for its domain
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float chiSquareQuantile(float p, float k) {
+        return Native.call("rm_special_chi_square_quantile_f32", true, p, k).floatValue();
+    }
+
+    /** Calculate {@code chi_square_quantile_upper} in double precision.
+     * @param q finite, dimensionless argument; see the user page for its domain
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double chiSquareQuantileUpper(double q, double k) {
+        return Native.call("rm_special_chi_square_quantile_upper", false, q, k).doubleValue();
+    }
+
+    /** Calculate {@code chi_square_quantile_upper} in float precision.
+     * @param q finite, dimensionless argument; see the user page for its domain
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float chiSquareQuantileUpper(float q, float k) {
+        return Native.call("rm_special_chi_square_quantile_upper_f32", true, q, k).floatValue();
+    }
+
+    /** Calculate {@code poisson_cdf} in double precision.
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @param mean finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double poissonCdf(double k, double mean) {
+        return Native.call("rm_special_poisson_cdf", false, k, mean).doubleValue();
+    }
+
+    /** Calculate {@code poisson_cdf} in float precision.
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @param mean finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float poissonCdf(float k, float mean) {
+        return Native.call("rm_special_poisson_cdf_f32", true, k, mean).floatValue();
+    }
+
+    /** Calculate {@code poisson_sf} in double precision.
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @param mean finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double poissonSf(double k, double mean) {
+        return Native.call("rm_special_poisson_sf", false, k, mean).doubleValue();
+    }
+
+    /** Calculate {@code poisson_sf} in float precision.
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @param mean finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float poissonSf(float k, float mean) {
+        return Native.call("rm_special_poisson_sf_f32", true, k, mean).floatValue();
+    }
+
+    /** Calculate {@code student_t_sf} in double precision.
+     * @param t finite, dimensionless argument; see the user page for its domain
+     * @param df finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double studentTSf(double t, double df) {
+        return Native.call("rm_special_student_t_sf", false, t, df).doubleValue();
+    }
+
+    /** Calculate {@code student_t_sf} in float precision.
+     * @param t finite, dimensionless argument; see the user page for its domain
+     * @param df finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float studentTSf(float t, float df) {
+        return Native.call("rm_special_student_t_sf_f32", true, t, df).floatValue();
+    }
+
+    /** Calculate {@code student_t_ppf} in double precision.
+     * @param p finite, dimensionless argument; see the user page for its domain
+     * @param df finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double studentTPpf(double p, double df) {
+        return Native.call("rm_special_student_t_ppf", false, p, df).doubleValue();
+    }
+
+    /** Calculate {@code student_t_ppf} in float precision.
+     * @param p finite, dimensionless argument; see the user page for its domain
+     * @param df finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float studentTPpf(float p, float df) {
+        return Native.call("rm_special_student_t_ppf_f32", true, p, df).floatValue();
+    }
+
+    /** Calculate {@code student_t_two_sided_quantile} in double precision.
+     * @param confidence finite, dimensionless argument; see the user page for its domain
+     * @param df finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double studentTTwoSidedQuantile(double confidence, double df) {
+        return Native.call("rm_special_student_t_two_sided_quantile", false, confidence, df).doubleValue();
+    }
+
+    /** Calculate {@code student_t_two_sided_quantile} in float precision.
+     * @param confidence finite, dimensionless argument; see the user page for its domain
+     * @param df finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float studentTTwoSidedQuantile(float confidence, float df) {
+        return Native.call("rm_special_student_t_two_sided_quantile_f32", true, confidence, df).floatValue();
+    }
+
+    /** Calculate {@code gamma_dist_cdf} in double precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @param shape finite, dimensionless argument; see the user page for its domain
+     * @param scale finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double gammaDistCdf(double x, double shape, double scale) {
+        return Native.call("rm_special_gamma_dist_cdf", false, x, shape, scale).doubleValue();
+    }
+
+    /** Calculate {@code gamma_dist_cdf} in float precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @param shape finite, dimensionless argument; see the user page for its domain
+     * @param scale finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float gammaDistCdf(float x, float shape, float scale) {
+        return Native.call("rm_special_gamma_dist_cdf_f32", true, x, shape, scale).floatValue();
+    }
+
+    /** Calculate {@code gamma_dist_sf} in double precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @param shape finite, dimensionless argument; see the user page for its domain
+     * @param scale finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double gammaDistSf(double x, double shape, double scale) {
+        return Native.call("rm_special_gamma_dist_sf", false, x, shape, scale).doubleValue();
+    }
+
+    /** Calculate {@code gamma_dist_sf} in float precision.
+     * @param x finite, dimensionless argument; see the user page for its domain
+     * @param shape finite, dimensionless argument; see the user page for its domain
+     * @param scale finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float gammaDistSf(float x, float shape, float scale) {
+        return Native.call("rm_special_gamma_dist_sf_f32", true, x, shape, scale).floatValue();
+    }
+
+    /** Calculate {@code gamma_dist_quantile} in double precision.
+     * @param p finite, dimensionless argument; see the user page for its domain
+     * @param shape finite, dimensionless argument; see the user page for its domain
+     * @param scale finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double gammaDistQuantile(double p, double shape, double scale) {
+        return Native.call("rm_special_gamma_dist_quantile", false, p, shape, scale).doubleValue();
+    }
+
+    /** Calculate {@code gamma_dist_quantile} in float precision.
+     * @param p finite, dimensionless argument; see the user page for its domain
+     * @param shape finite, dimensionless argument; see the user page for its domain
+     * @param scale finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float gammaDistQuantile(float p, float shape, float scale) {
+        return Native.call("rm_special_gamma_dist_quantile_f32", true, p, shape, scale).floatValue();
+    }
+
+    /** Calculate {@code f_quantile} in double precision.
+     * @param p finite, dimensionless argument; see the user page for its domain
+     * @param d1 finite, dimensionless argument; see the user page for its domain
+     * @param d2 finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double fQuantile(double p, double d1, double d2) {
+        return Native.call("rm_special_f_quantile", false, p, d1, d2).doubleValue();
+    }
+
+    /** Calculate {@code f_quantile} in float precision.
+     * @param p finite, dimensionless argument; see the user page for its domain
+     * @param d1 finite, dimensionless argument; see the user page for its domain
+     * @param d2 finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float fQuantile(float p, float d1, float d2) {
+        return Native.call("rm_special_f_quantile_f32", true, p, d1, d2).floatValue();
+    }
+
+    /** Calculate {@code f_quantile_upper} in double precision.
+     * @param q finite, dimensionless argument; see the user page for its domain
+     * @param d1 finite, dimensionless argument; see the user page for its domain
+     * @param d2 finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double fQuantileUpper(double q, double d1, double d2) {
+        return Native.call("rm_special_f_quantile_upper", false, q, d1, d2).doubleValue();
+    }
+
+    /** Calculate {@code f_quantile_upper} in float precision.
+     * @param q finite, dimensionless argument; see the user page for its domain
+     * @param d1 finite, dimensionless argument; see the user page for its domain
+     * @param d2 finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float fQuantileUpper(float q, float d1, float d2) {
+        return Native.call("rm_special_f_quantile_upper_f32", true, q, d1, d2).floatValue();
+    }
+
+    /** Calculate {@code binomial_sf} in double precision.
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @param n finite, dimensionless argument; see the user page for its domain
+     * @param p finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double binomialSf(double k, double n, double p) {
+        return Native.call("rm_special_binomial_sf", false, k, n, p).doubleValue();
+    }
+
+    /** Calculate {@code binomial_sf} in float precision.
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @param n finite, dimensionless argument; see the user page for its domain
+     * @param p finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float binomialSf(float k, float n, float p) {
+        return Native.call("rm_special_binomial_sf_f32", true, k, n, p).floatValue();
+    }
+
+    /** Calculate {@code neg_binomial_cdf} in double precision.
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @param r finite, dimensionless argument; see the user page for its domain
+     * @param p finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double negBinomialCdf(double k, double r, double p) {
+        return Native.call("rm_special_neg_binomial_cdf", false, k, r, p).doubleValue();
+    }
+
+    /** Calculate {@code neg_binomial_cdf} in float precision.
+     * @param k finite, dimensionless argument; see the user page for its domain
+     * @param r finite, dimensionless argument; see the user page for its domain
+     * @param p finite, dimensionless argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float negBinomialCdf(float k, float r, float p) {
+        return Native.call("rm_special_neg_binomial_cdf_f32", true, k, r, p).floatValue();
+    }
+
     /** Calculate {@code erfi} in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value

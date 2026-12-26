@@ -131,6 +131,102 @@ internal static partial class Native
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_beta_inc_inv_f32")]
     internal static partial int BetaIncInvF32(float a, float b, float p, out float result, ref ErrorDetail detail);
 
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_chi2_cdf")]
+    internal static partial int Chi2Cdf(double x, double k, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_chi2_cdf_f32")]
+    internal static partial int Chi2CdfF32(float x, float k, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_chi2_sf")]
+    internal static partial int Chi2Sf(double x, double k, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_chi2_sf_f32")]
+    internal static partial int Chi2SfF32(float x, float k, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_chi_square_quantile")]
+    internal static partial int ChiSquareQuantile(double p, double k, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_chi_square_quantile_f32")]
+    internal static partial int ChiSquareQuantileF32(float p, float k, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_chi_square_quantile_upper")]
+    internal static partial int ChiSquareQuantileUpper(double q, double k, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_chi_square_quantile_upper_f32")]
+    internal static partial int ChiSquareQuantileUpperF32(float q, float k, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_poisson_cdf")]
+    internal static partial int PoissonCdf(double k, double mean, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_poisson_cdf_f32")]
+    internal static partial int PoissonCdfF32(float k, float mean, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_poisson_sf")]
+    internal static partial int PoissonSf(double k, double mean, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_poisson_sf_f32")]
+    internal static partial int PoissonSfF32(float k, float mean, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_student_t_sf")]
+    internal static partial int StudentTSf(double t, double df, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_student_t_sf_f32")]
+    internal static partial int StudentTSfF32(float t, float df, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_student_t_ppf")]
+    internal static partial int StudentTPpf(double p, double df, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_student_t_ppf_f32")]
+    internal static partial int StudentTPpfF32(float p, float df, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_student_t_two_sided_quantile")]
+    internal static partial int StudentTTwoSidedQuantile(double confidence, double df, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_student_t_two_sided_quantile_f32")]
+    internal static partial int StudentTTwoSidedQuantileF32(float confidence, float df, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_gamma_dist_cdf")]
+    internal static partial int GammaDistCdf(double x, double shape, double scale, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_gamma_dist_cdf_f32")]
+    internal static partial int GammaDistCdfF32(float x, float shape, float scale, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_gamma_dist_sf")]
+    internal static partial int GammaDistSf(double x, double shape, double scale, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_gamma_dist_sf_f32")]
+    internal static partial int GammaDistSfF32(float x, float shape, float scale, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_gamma_dist_quantile")]
+    internal static partial int GammaDistQuantile(double p, double shape, double scale, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_gamma_dist_quantile_f32")]
+    internal static partial int GammaDistQuantileF32(float p, float shape, float scale, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_f_quantile")]
+    internal static partial int FQuantile(double p, double d1, double d2, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_f_quantile_f32")]
+    internal static partial int FQuantileF32(float p, float d1, float d2, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_f_quantile_upper")]
+    internal static partial int FQuantileUpper(double q, double d1, double d2, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_f_quantile_upper_f32")]
+    internal static partial int FQuantileUpperF32(float q, float d1, float d2, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_binomial_sf")]
+    internal static partial int BinomialSf(double k, double n, double p, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_binomial_sf_f32")]
+    internal static partial int BinomialSfF32(float k, float n, float p, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_neg_binomial_cdf")]
+    internal static partial int NegBinomialCdf(double k, double r, double p, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_neg_binomial_cdf_f32")]
+    internal static partial int NegBinomialCdfF32(float k, float r, float p, out float result, ref ErrorDetail detail);
+
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_log1pexp")]
     internal static partial int Log1pexp(double x, out double result, ref ErrorDetail detail);
 
