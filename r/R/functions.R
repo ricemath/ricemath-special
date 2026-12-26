@@ -1012,7 +1012,6 @@ rm_log_integral_offset <- function(x) .invoke("log_integral_offset", FALSE, list
 
 rm_log_integral_offset_f32 <- function(x) .invoke("log_integral_offset", TRUE, list(x))
 
-<<<<<<< HEAD
 rm_bessel_j_nu <- function(nu, x) .invoke("bessel_j_nu", FALSE, list(nu, x))
 
 rm_bessel_j_nu_f32 <- function(nu, x) .invoke("bessel_j_nu", TRUE, list(nu, x))
@@ -1036,7 +1035,7 @@ rm_bessel_i_nu_scaled_f32 <- function(nu, x) .invoke("bessel_i_nu_scaled", TRUE,
 rm_bessel_k_nu_scaled <- function(nu, x) .invoke("bessel_k_nu_scaled", FALSE, list(nu, x))
 
 rm_bessel_k_nu_scaled_f32 <- function(nu, x) .invoke("bessel_k_nu_scaled", TRUE, list(nu, x))
-=======
+
 rm_zeta_complex <- function(re, im) .invoke("zeta_complex", FALSE, list(re, im))
 
 rm_zeta_complex_f32 <- function(re, im) .invoke("zeta_complex", TRUE, list(re, im))
@@ -1072,4 +1071,3 @@ rm_dirichlet_l_f32 <- function(re, im, q, n) .invoke("dirichlet_l", TRUE, list(r
 rm_dirichlet_character_value <- function(q, n, m) .invoke("dirichlet_character_value", FALSE, list(q, n, m))
 
 rm_dirichlet_character_value_f32 <- function(q, n, m) .invoke("dirichlet_character_value", TRUE, list(q, n, m))
->>>>>>> origin/dev-001

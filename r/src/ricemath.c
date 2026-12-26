@@ -174,14 +174,12 @@ static const struct entry TABLE[] = {
     E(expint_ei_scaled, D1),
     E(log_integral, D1),
     E(log_integral_offset, D1),
-<<<<<<< HEAD
     E(bessel_j_nu, D2),
     E(bessel_y_nu, D2),
     E(bessel_i_nu, D2),
     E(bessel_k_nu, D2),
     E(bessel_i_nu_scaled, D2),
     E(bessel_k_nu_scaled, D2),
-=======
     E(zeta_complex, C2),
     E(hurwitz_zeta_complex, C3),
     E(riemann_siegel_theta, D1),
@@ -191,7 +189,6 @@ static const struct entry TABLE[] = {
     E(stieltjes_gamma, U1),
     E(dirichlet_l, CL),
     E(dirichlet_character_value, U3),
->>>>>>> origin/dev-001
 };
 
 static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, size_t n, size_t m, detail_t *d)
