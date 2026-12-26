@@ -184,6 +184,14 @@
                    AND WS-X <= 2 * FUNCTION ABS(WS-NU)
                    MOVE 1.0E-13 TO WS-BOUND
                END-IF
+           END-IF
+*> NUMVAL-F reads the order and x with an error of about one ulp; the value changes with the
+*> order at the rate |ln x| + ln(|nu| + 1) + 2 and with x at the rate |nu| + 1, so the bound
+*> grows by that error.
+           IF WS-X > 0
+               COMPUTE WS-BOUND = WS-BOUND + 2.2E-16 * (FUNCTION ABS(WS-NU) + 1)
+                   * (FUNCTION ABS(FUNCTION LOG(WS-X))
+                   + FUNCTION LOG(FUNCTION ABS(WS-NU) + 1) + 2)
            END-IF.
 
 *> In: WS-NAME, WS-NU, WS-X. Out: WS-R64 and WS-RC.
