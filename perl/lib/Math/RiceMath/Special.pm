@@ -88,80 +88,6 @@ sub _library_missing {
 }
 
 my @functions = (
-<<<<<<< HEAD
-    [ 'erf',                   'rm_special_erf',                   [qw(x)] ],
-    [ 'erfc',                  'rm_special_erfc',                  [qw(x)] ],
-    [ 'erfcx',                 'rm_special_erfcx',                 [qw(x)] ],
-    [ 'dawson',                'rm_special_dawson',                [qw(x)] ],
-    [ 'erfi',                  'rm_special_erfi',                  [qw(x)] ],
-    [ 'ln_erfc',               'rm_special_ln_erfc',               [qw(x)] ],
-    [ 'normal_cdf',            'rm_special_normal_cdf',            [qw(x)] ],
-    [ 'ln_normal_cdf',         'rm_special_ln_normal_cdf',         [qw(x)] ],
-    [ 'erf_inv',               'rm_special_erf_inv',               [qw(p)] ],
-    [ 'erfc_inv',              'rm_special_erfc_inv',              [qw(q)] ],
-    [ 'normal_quantile',       'rm_special_normal_quantile',       [qw(p)] ],
-    [ 'normal_quantile_upper', 'rm_special_normal_quantile_upper', [qw(q)] ],
-    [ 'ln_normal_quantile',    'rm_special_ln_normal_quantile',    [qw(ln_p)] ],
-    [ 'gamma',                 'rm_special_gamma',                 [qw(x)] ],
-    [ 'ln_gamma',              'rm_special_ln_gamma',              [qw(x)] ],
-    [ 'gamma_sign',            'rm_special_gamma_sign',            [qw(x)] ],
-    [ 'beta',                  'rm_special_beta',                  [qw(a b)] ],
-    [ 'ln_beta',               'rm_special_ln_beta',               [qw(a b)] ],
-    [ 'gamma_ratio',           'rm_special_gamma_ratio',           [qw(a b)] ],
-    [ 'pochhammer',            'rm_special_pochhammer',            [qw(x n)] ],
-    [ 'binomial',              'rm_special_binomial',              [qw(n k)] ],
-    [ 'ln_binomial',           'rm_special_ln_binomial',           [qw(n k)] ],
-    [ 'ln_pochhammer',         'rm_special_ln_pochhammer',         [qw(x n)] ],
-    [ 'beta_inc',              'rm_special_beta_inc',              [qw(a b x)] ],
-    [ 'beta_inc_c',            'rm_special_beta_inc_c',            [qw(a b x)] ],
-    [ 'student_t_cdf',         'rm_special_student_t_cdf',         [qw(df t)] ],
-    [ 'f_cdf',                 'rm_special_f_cdf',                 [qw(d1 d2 x)] ],
-    [ 'f_sf',                  'rm_special_f_sf',                  [qw(d1 d2 x)] ],
-    [ 'binomial_cdf',          'rm_special_binomial_cdf',          [qw(k n p)] ],
-    [ 'beta_inc_inv',          'rm_special_beta_inc_inv',          [qw(a b p)] ],
-    [ 'expint_en',             'rm_special_expint_en',             [qw(n x)], [ 'uint32', undef ] ],
-    [ 'expint_e1',             'rm_special_expint_e1',             [qw(x)] ],
-    [ 'gamma_p',               'rm_special_gamma_p',               [qw(a x)] ],
-    [ 'gamma_q',               'rm_special_gamma_q',               [qw(a x)] ],
-    [ 'gamma_p_inv',           'rm_special_gamma_p_inv',           [qw(a p)] ],
-    [ 'gamma_q_inv',           'rm_special_gamma_q_inv',           [qw(a q)] ],
-    [ 'digamma',               'rm_special_digamma',               [qw(x)] ],
-    [ 'trigamma',              'rm_special_trigamma',              [qw(x)] ],
-    [ 'polygamma',             'rm_special_polygamma',             [qw(n x)], [ 'uint32', undef ] ],
-    [ 'hurwitz_zeta',          'rm_special_hurwitz_zeta',          [qw(s q)] ],
-    [ 'zeta',                  'rm_special_zeta',                  [qw(s)] ],
-    [ 'zetac',                 'rm_special_zetac',                 [qw(s)] ],
-    [ 'dilog',                 'rm_special_dilog',                 [qw(x)] ],
-    [ 'dirichlet_eta',         'rm_special_dirichlet_eta',         [qw(s)] ],
-    [ 'struve_h0',             'rm_special_struve_h0',             [qw(x)] ],
-    [ 'struve_h1',             'rm_special_struve_h1',             [qw(x)] ],
-    [ 'struve_l0',             'rm_special_struve_l0',             [qw(x)] ],
-    [ 'struve_l1',             'rm_special_struve_l1',             [qw(x)] ],
-
-    # Airy and Bessel functions: the C library has no uncertain form for them.
-    [ 'airy_ai',            'rm_special_airy_ai',            [qw(x)] ],
-    [ 'airy_aip',           'rm_special_airy_aip',           [qw(x)] ],
-    [ 'airy_bi',            'rm_special_airy_bi',            [qw(x)] ],
-    [ 'airy_bip',           'rm_special_airy_bip',           [qw(x)] ],
-    [ 'airy_aie',           'rm_special_airy_aie',           [qw(x)] ],
-    [ 'airy_aipe',          'rm_special_airy_aipe',          [qw(x)] ],
-    [ 'airy_bie',           'rm_special_airy_bie',           [qw(x)] ],
-    [ 'airy_bipe',          'rm_special_airy_bipe',          [qw(x)] ],
-    [ 'bessel_j0',          'rm_special_bessel_j0',          [qw(x)] ],
-    [ 'bessel_j1',          'rm_special_bessel_j1',          [qw(x)] ],
-    [ 'bessel_y0',          'rm_special_bessel_y0',          [qw(x)] ],
-    [ 'bessel_y1',          'rm_special_bessel_y1',          [qw(x)] ],
-    [ 'bessel_i0',          'rm_special_bessel_i0',          [qw(x)] ],
-    [ 'bessel_i1',          'rm_special_bessel_i1',          [qw(x)] ],
-    [ 'bessel_i0e',         'rm_special_bessel_i0e',         [qw(x)] ],
-    [ 'bessel_i1e',         'rm_special_bessel_i1e',         [qw(x)] ],
-    [ 'bessel_k0',          'rm_special_bessel_k0',          [qw(x)] ],
-    [ 'bessel_k1',          'rm_special_bessel_k1',          [qw(x)] ],
-    [ 'bessel_k0e',         'rm_special_bessel_k0e',         [qw(x)] ],
-    [ 'bessel_k1e',         'rm_special_bessel_k1e',         [qw(x)] ],
-    [ 'spherical_bessel_j', 'rm_special_spherical_bessel_j', [qw(n x)], [ 'uint32', undef ] ],
-    [ 'spherical_bessel_y', 'rm_special_spherical_bessel_y', [qw(n x)], [ 'uint32', undef ] ],
-=======
     [ 'erf',                      'rm_special_erf',                   [qw(x)] ],
     [ 'erfc',                     'rm_special_erfc',                  [qw(x)] ],
     [ 'erfcx',                    'rm_special_erfcx',                 [qw(x)] ],
@@ -221,7 +147,30 @@ my @functions = (
     [ 'fermi_dirac_half',         'rm_special_fermi_dirac_half',         [qw(x)] ],
     [ 'fermi_dirac_three_halves', 'rm_special_fermi_dirac_three_halves', [qw(x)] ],
     [ 'bose_einstein',            'rm_special_bose_einstein',            [qw(s x)] ],
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
+
+    # Airy and Bessel functions: the C library has no uncertain form for them.
+    [ 'airy_ai',            'rm_special_airy_ai',            [qw(x)] ],
+    [ 'airy_aip',           'rm_special_airy_aip',           [qw(x)] ],
+    [ 'airy_bi',            'rm_special_airy_bi',            [qw(x)] ],
+    [ 'airy_bip',           'rm_special_airy_bip',           [qw(x)] ],
+    [ 'airy_aie',           'rm_special_airy_aie',           [qw(x)] ],
+    [ 'airy_aipe',          'rm_special_airy_aipe',          [qw(x)] ],
+    [ 'airy_bie',           'rm_special_airy_bie',           [qw(x)] ],
+    [ 'airy_bipe',          'rm_special_airy_bipe',          [qw(x)] ],
+    [ 'bessel_j0',          'rm_special_bessel_j0',          [qw(x)] ],
+    [ 'bessel_j1',          'rm_special_bessel_j1',          [qw(x)] ],
+    [ 'bessel_y0',          'rm_special_bessel_y0',          [qw(x)] ],
+    [ 'bessel_y1',          'rm_special_bessel_y1',          [qw(x)] ],
+    [ 'bessel_i0',          'rm_special_bessel_i0',          [qw(x)] ],
+    [ 'bessel_i1',          'rm_special_bessel_i1',          [qw(x)] ],
+    [ 'bessel_i0e',         'rm_special_bessel_i0e',         [qw(x)] ],
+    [ 'bessel_i1e',         'rm_special_bessel_i1e',         [qw(x)] ],
+    [ 'bessel_k0',          'rm_special_bessel_k0',          [qw(x)] ],
+    [ 'bessel_k1',          'rm_special_bessel_k1',          [qw(x)] ],
+    [ 'bessel_k0e',         'rm_special_bessel_k0e',         [qw(x)] ],
+    [ 'bessel_k1e',         'rm_special_bessel_k1e',         [qw(x)] ],
+    [ 'spherical_bessel_j', 'rm_special_spherical_bessel_j', [qw(n x)], [ 'uint32', undef ] ],
+    [ 'spherical_bessel_y', 'rm_special_spherical_bessel_y', [qw(n x)], [ 'uint32', undef ] ],
 );
 
 # Functions that return a list: C<airy> and C<airy_scaled> give four values, C<*_fill> and C<*_zeros> give C<len> values.
@@ -240,8 +189,8 @@ my @list_functions = (
     [ 'bessel_ke_fill', 'rm_special_bessel_ke_fill', 'fill' ],
 );
 
-my %no_propagate
-    = map { $_->[0] => 1 } grep { $_->[0] =~ /\A(?:airy|bessel|spherical_bessel)/xms } @functions;
+my %no_propagate = map { $_->[0] => 1 }
+    grep { $_->[0] =~ /\A(?:airy|bessel|spherical_bessel|hyp1f1|hyperu|hyp2f1|polylog|fermi_dirac|bose_einstein)/xms } @functions;
 
 # Measured calls: reached only after the plain path found a reference argument.
 my %exact_count = ( binomial_cdf => 2, expint_en => 1, polygamma => 1 );

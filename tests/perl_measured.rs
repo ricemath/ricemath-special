@@ -17,7 +17,16 @@ fn perl_functions(module: &str) -> Vec<String> {
 
 /// The Airy and Bessel families have no uncertain form in the C library (see `%no_propagate` in the module).
 fn has_no_uncertain_form(name: &str) -> bool {
-    name.starts_with("airy") || name.starts_with("bessel") || name.starts_with("spherical_bessel")
+    // The hypergeometric and polylogarithm functions have no measured form; the Perl page says so.
+    name.starts_with("airy")
+        || name.starts_with("bessel")
+        || name.starts_with("spherical_bessel")
+        || name.starts_with("hyp1f1")
+        || name.starts_with("hyperu")
+        || name.starts_with("hyp2f1")
+        || name.starts_with("polylog")
+        || name.starts_with("fermi_dirac")
+        || name == "bose_einstein"
 }
 
 // Given the Perl function table, when the C header is read, then every in-scope function has f64 and f32 propagate exports.
@@ -27,29 +36,10 @@ fn every_perl_function_has_a_propagate_export() {
     let header = read("capi/include/ricemath_special_uncertain.h");
     let names = perl_functions(&module);
     assert!(names.len() >= 48, "table rows found: {}", names.len());
-<<<<<<< HEAD
     for name in names
         .iter()
         .filter(|n| *n != "gamma_sign" && !has_no_uncertain_form(n))
     {
-=======
-    // The hypergeometric and polylogarithm functions have no measured form; the Perl page says so.
-    let plain_only = [
-        "gamma_sign",
-        "hyp1f1",
-        "hyp1f1_regularized",
-        "hyperu",
-        "hyp2f1",
-        "hyp2f1_regularized",
-        "polylog",
-        "fermi_dirac",
-        "fermi_dirac_minus_half",
-        "fermi_dirac_half",
-        "fermi_dirac_three_halves",
-        "bose_einstein",
-    ];
-    for name in names.iter().filter(|n| !plain_only.contains(&n.as_str())) {
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
         for suffix in ["", "_f32"] {
             let symbol = format!("rm_special_{name}_propagate{suffix}(");
             assert!(header.contains(&symbol), "header lacks {symbol}");

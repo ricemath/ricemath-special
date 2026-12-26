@@ -4,13 +4,10 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
-<<<<<<< HEAD
 - Fortran: `ricemath_special` has the 42 Airy, Bessel and stable helper functions of the C library that it did not have (`rm_airy_ai`, `rm_bessel_j0`, the fill and zeros subroutines, `rm_logit` and others, each in double and single precision). `fortran/test/airy_bessel.f90` and `fortran/test/stable.f90` replay the reference data; `fortran/test/coverage.f90` checks the C header against the module. See fortran/README.md.
 - Perl: `Math::RiceMath::Special` has the 34 Airy and Bessel functions of the C library that it did not have (`airy_ai`, `bessel_j0`, the fill and zeros functions, `spherical_bessel_j` and others, each with an `_f32` form). `perl/t/12-airy-bessel.t` replays the reference data, and `tests/perl_special_coverage.rs` fails when a C header name of these families is not in the module. See docs/perl.md.
-=======
 - C library, C#, Java, Python and MATLAB/Octave: `hyp1f1`, `hyp1f1_regularized`, `hyperu`, `ln_hyp1f1`, `hyp2f1`, `hyp2f1_regularized`, `polylog`, `fermi_dirac` (and the three named orders) and `bose_einstein`, each with an `_f32` form; "not supported" arrives as the usual error of each language. Perl, R, Fortran, COBOL and Excel follow.
 - Rust: the module `distributions` with chi-square, gamma, Poisson, Student t (survival, quantile, two-sided critical value), F quantiles, binomial survival and negative binomial cdf functions (16 functions, thin calls of the incomplete gamma and beta functions). No other language has them yet.
->>>>>>> db42096b0bd6c3623e3b2af9732bc55c4093a352
 - Excel and R: the Excel add-in has the 40 Airy and Bessel functions of the C library (`excel/src/airy_bessel.ts`; lists spill as one row), and R has `rm_logsumexp_weighted`. `excel/tests/airy-bessel.test.ts` replays the reference data and fails when a C header name of these families is not in the add-in. See docs/excel.md.
 - Rust: the module `zeta_complex` with `zeta_complex`, `hurwitz_zeta_complex`, `riemann_siegel_theta`, `hardy_z`, `gram_point`, `zeta_zero` (n up to 10000), `stieltjes_gamma`, Dirichlet characters with the label of Conrey (`DirichletCharacter`) and `dirichlet_l`, with `_u` forms for theta and Hardy Z. No other language has them yet. See docs/expansion/complex-zeta-and-l-functions.md.
 - Tests: `cargo test` passes with only Rust installed. The C tests in `capi/tests/` (`measured.rs`, `page_examples.rs`, `propagate.rs`) and the Python header check skip with a `SKIP:` line when `cc` or `python3` is missing. `tools/gate.sh` sets `RICEMATH_REPO_TESTS=1`, so a missing program fails the gate. The helper is `tests/tool_present/mod.rs`.
