@@ -107,6 +107,8 @@ Functions that extend the factorial.
 
 **How it fits:** Call [ln_gamma](#ln_gamma) and [gamma_sign](#gamma_sign) instead when the value is too big to store. [beta](#beta), [gamma_ratio](#gamma_ratio) and [pochhammer](#pochhammer) build on it.
 
+**Sources:** `spec/gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### ln_gamma
 
@@ -127,6 +129,8 @@ Functions that extend the factorial.
 
 **How it fits:** Use it with [gamma_sign](#gamma_sign) to rebuild the signed value that [gamma](#gamma) would give. [ln_beta](#ln_beta) is the same idea for the beta function.
 
+**Sources:** `spec/gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### gamma_sign
 
@@ -146,6 +150,8 @@ Functions that extend the factorial.
 **More detail:** Gamma is positive for every positive `x`. For negative `x` that is not a whole number, gamma changes sign at each pole, so the sign alternates. For example `gamma_sign(-0.5)` is -1 and `gamma_sign(-1.5)` is 1. The code finds the sign from the sign of sin(pi x), which is exact at the whole numbers. It never computes the size of gamma, so it cannot overflow.
 
 **How it fits:** Pair it with [ln_gamma](#ln_gamma): the sign from this function times exp of the logarithm gives gamma. [gamma](#gamma) gives both in one value when that value fits the type.
+
+**Sources:** `spec/gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### digamma
@@ -212,6 +218,8 @@ Functions that combine two gamma values.
 
 **How it fits:** It is built from [gamma](#gamma). Use [ln_beta](#ln_beta) when the value is very small or very large, and [beta_inc](#beta_inc) for the chance up to a limit.
 
+**Sources:** `spec/beta.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### ln_beta
 
@@ -232,6 +240,8 @@ Functions that combine two gamma values.
 **More detail:** This is ln of [beta](#beta). For example `ln_beta(100.0, 200.0)` is -192.13419227497894, while beta itself is a tiny number. For large shapes the code adds three Stirling series (see [Stirling's approximation](https://en.wikipedia.org/wiki/Stirling%27s_approximation)) in one formula. This way it never subtracts two huge logarithms. A sum of three ln_gamma calls would lose all digits for `a = 1` and `b = 1e10`.
 
 **How it fits:** [beta](#beta) gives the plain value. [ln_gamma](#ln_gamma) is the one-argument version of the same idea.
+
+**Sources:** `spec/beta.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### gamma_ratio
@@ -254,6 +264,8 @@ Functions that combine two gamma values.
 
 **How it fits:** It uses the same code as [gamma](#gamma) and [ln_gamma](#ln_gamma). [pochhammer](#pochhammer) is the better choice for gamma(x + n) over gamma(x).
 
+**Sources:** `spec/gamma_ratio.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### pochhammer
 
@@ -274,6 +286,8 @@ Functions that combine two gamma values.
 **More detail:** The [rising factorial](https://en.wikipedia.org/wiki/Falling_and_rising_factorials) (x)_n is x times (x + 1) and so on, for `n` factors. For example `pochhammer(3.0, 2.0)` is 3 times 4, which is 12 (the README shows 11.999999999999993, which is 12 up to rounding). The code allows a real `n`. It uses the identity with gamma(x + n) over gamma(x), and it keeps `n` as a number of its own in the difference of two log-gamma values, so the rounding of `x + n` costs no digits. For `n = 0` the result is exactly 1.
 
 **How it fits:** It is a safer form of [gamma_ratio](#gamma_ratio) when `n` is small next to `x`. It also uses [gamma](#gamma) code.
+
+**Sources:** `spec/gamma_ratio.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ## Confluent hypergeometric functions
@@ -492,6 +506,8 @@ Functions about the normal curve.
 
 **How it fits:** [erfc](#erfc) gives the tail. [erf_inv](#erf_inv) runs it backward. `normal_cdf` (module `erfcx`) is the same curve for the standard normal distribution.
 
+**Sources:** `spec/erf.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### erfc
 
@@ -511,6 +527,8 @@ Functions about the normal curve.
 **More detail:** This is 1 - erf(x). For a normal random value it is the chance of a value farther from the mean than `x s sqrt(2)`, on both sides. For example `erfc(3.0)` is 0.000022090496998585448. For `x` above 1 the code computes the tail directly with a continued fraction, so a small value keeps all its digits. The value underflows to 0 above about 26.5 for `f64` and 10 for `f32`. For `x` below -1 it returns 2 minus the tail.
 
 **How it fits:** Use it in place of `1 - erf(x)` for large `x`. [erfcx](#erfcx) goes further when even [erfc](#erfc) underflows. [erfc_inv](#erfc_inv) runs it backward.
+
+**Sources:** `spec/erf.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### erfcx
@@ -532,6 +550,8 @@ Functions about the normal curve.
 
 **How it fits:** It extends [erfc](#erfc) to a wider range. [erfc_inv](#erfc_inv) calls it inside its solver. `ln_erfc` (module `erfcx`) gives the logarithm.
 
+**Sources:** `spec/erfcx.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### dawson
 
@@ -551,6 +571,8 @@ Functions about the normal curve.
 **More detail:** Dawson's integral is F(x) = exp(-x squared) times the integral of exp(t squared) from 0 to x. For example `dawson(1.0)` is 0.5380795069127683. It is odd, and for large `x` it falls like 1 over (2x). For `|x|` below 6.5 the code sums a power series with positive terms. For larger `|x|` it sums an asymptotic series. The plain alternating series would lose all its digits above `|x| = 5`. See the article on the [Dawson function](https://en.wikipedia.org/wiki/Dawson_function).
 
 **How it fits:** It is a relative of [erfcx](#erfcx): `erfi` (module `erfcx`) is 2 exp(x squared) dawson(x) over sqrt(pi).
+
+**Sources:** `spec/dawson.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### erf_inv
@@ -572,6 +594,8 @@ Functions about the normal curve.
 
 **How it fits:** It is the inverse of [erf](#erf). For a tail chance that you know with full accuracy, call [erfc_inv](#erfc_inv). `normal_quantile` (module `erf_inv`) works with the normal curve directly.
 
+**Sources:** `spec/erf_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### erfc_inv
 
@@ -591,6 +615,8 @@ Functions about the normal curve.
 **More detail:** The result is the `x` with erfc(x) = q. For example `erfc_inv(0.5)` is 0.4769362762044699, the same as `erf_inv(0.5)`. For `q` of 0 or 2 the answer is infinite and the function returns the no value error. For `q` above 1 it uses erfc_inv(q) = -erfc_inv(2 - q). For `q` below 1/2 it solves a scaled form with [erfcx](#erfcx), so that a tiny `q` does not underflow. The solver is [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) inside a bracket, with at most 100 steps.
 
 **How it fits:** It is the inverse of [erfc](#erfc). [erf_inv](#erf_inv) calls it for `p` near 1. `normal_quantile_upper` (module `erf_inv`) works with the normal curve directly.
+
+**Sources:** `spec/erf_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ## Incomplete gamma functions
@@ -617,6 +643,8 @@ Chances for the gamma distribution, and their inverses.
 
 **How it fits:** [gamma_q](#gamma_q) is the other tail, and the two add up to 1. [gamma_p_inv](#gamma_p_inv) runs it backward. It builds on the code of [ln_gamma](#ln_gamma).
 
+**Sources:** `spec/incomplete_gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### gamma_q
 
@@ -637,6 +665,8 @@ Chances for the gamma distribution, and their inverses.
 **More detail:** Q(a, x) is the chance that a gamma-distributed value is above `x`. A chi-squared test with k degrees of freedom and statistic s has the p-value Q(k/2, s/2). For example `gamma_q(2.5, 4.0)` is 0.15623562757772244, the p-value for 5 degrees of freedom and a statistic of 8. The code uses the same method as [gamma_p](#gamma_p), and it takes the complement only where the other value is at most about 1/2. A small tail therefore keeps its digits. See the [chi-squared distribution](https://en.wikipedia.org/wiki/Chi-squared_distribution).
 
 **How it fits:** Use it when you need the upper tail and [gamma_p](#gamma_p) when you need the lower tail. [gamma_q_inv](#gamma_q_inv) runs it backward.
+
+**Sources:** `spec/incomplete_gamma.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ### gamma_p_inv
@@ -659,6 +689,8 @@ Chances for the gamma distribution, and their inverses.
 
 **How it fits:** It is the inverse of [gamma_p](#gamma_p). Use [gamma_q_inv](#gamma_q_inv) when you know the upper tail.
 
+**Sources:** `spec/gamma_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### gamma_q_inv
 
@@ -679,6 +711,8 @@ Chances for the gamma distribution, and their inverses.
 **More detail:** The result is the `x` with Q(a, x) = q. For example `gamma_q_inv(3.0, 0.99)` is 0.4360451650782934: only 1 value in 100 is below it. For the life example above, 99 in 100 parts last at least this long after you scale the result to the units of the life. The method is the same as for [gamma_p_inv](#gamma_p_inv): the smaller tail, a bracket, and [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) in ln(x). For `q` of 0 the answer is infinite, so the function returns the no value error.
 
 **How it fits:** It is the inverse of [gamma_q](#gamma_q). [gamma_p_inv](#gamma_p_inv) takes the lower tail instead.
+
+**Sources:** `spec/gamma_inv.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
 
 ## Incomplete beta functions
@@ -873,6 +907,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_j1
 
 **In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna. This is the fixed order 1 form of [bessel_jn](#bessel_jn) (no `n` argument).
@@ -891,6 +928,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **More detail:** Near a zero of J only the absolute error is small (about 1e-15 times the size of the wave); elsewhere the relative error is small. For example `bessel_j1(1.0_f64)` is 0.4400505857449335.
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_yn
 
@@ -931,6 +971,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_y1
 
 **In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0. This is the fixed order 1 form of [bessel_yn](#bessel_yn) (no `n` argument).
@@ -949,6 +992,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **More detail:** Near a zero of Y only the absolute error is small. For example `bessel_y1(1.0_f64)` is -0.7812128213002887.
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_in
 
@@ -989,6 +1035,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_i1
 
 **In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder. This is the fixed order 1 form of [bessel_in](#bessel_in) (no `n` argument).
@@ -1007,6 +1056,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **More detail:** The relative error is small everywhere (all terms have the same sign). For example `bessel_i1(1.0_f64)` is 0.565159103992485.
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_ine
 
@@ -1047,6 +1099,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_i1e
 
 **In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`. This is the fixed order 1 form of [bessel_ine](#bessel_ine) (no `n` argument).
@@ -1065,6 +1120,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **More detail:** The relative error is small everywhere. For example `bessel_i1e(1.0_f64)` is 0.20791041534970845.
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_kn
 
@@ -1105,6 +1163,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_k1
 
 **In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials. This is the fixed order 1 form of [bessel_kn](#bessel_kn) (no `n` argument).
@@ -1123,6 +1184,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **More detail:** The relative error is small everywhere. For example `bessel_k1(1.0_f64)` is 0.6019072301972346.
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_kne
 
@@ -1163,6 +1227,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
 
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_k1e
 
 **In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`. This is the fixed order 1 form of [bessel_kne](#bessel_kne) (no `n` argument).
@@ -1181,6 +1248,9 @@ These functions solve the equations of round shapes: drums, pipes, wires, sphere
 **More detail:** The relative error is small everywhere. For example `bessel_k1e(1.0_f64)` is 1.636153486263258.
 
 **How it fits:** Part of the Bessel family; [bessel_j_fill](#bessel_j_fill) and the other fill functions give all orders from 0 to n in one call.
+
+**Sources:** `spec/bessel.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### spherical_bessel_j
 
@@ -2347,6 +2417,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
+**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_j_nu
 
 **In plain words:** Gives the Bessel function J of real order `nu`. Use it for heat conduction in wedges and Airy-type solutions.
@@ -2369,6 +2442,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Uncertain form:** none. `bessel_j_nu` takes plain numbers only. The form with an uncertainty in `x` is `bessel_j_nu_u`.
 
+**Sources:** `spec/bessel_real_jy.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_y_nu
 
 **In plain words:** Gives the Bessel function Y of real order `nu`; it gives `-infinity` at `x = 0` for `nu >= 0`.
@@ -2390,6 +2466,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **How it fits:** Real-order companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn).
 
 **Uncertain form:** none. `bessel_y_nu` takes plain numbers only. The form with an uncertainty in `x` is `bessel_y_nu_u`.
+
+**Sources:** `spec/bessel_real_jy.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_jy_nu
 
@@ -2433,6 +2512,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
+**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_i_nu_scaled
 
 **In plain words:** Gives `exp(-x)` times [bessel_i_nu](#bessel_i_nu); it does not overflow for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
@@ -2453,6 +2535,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
 
+**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
 ### bessel_k_nu_scaled
 
 **In plain words:** Gives `exp(x)` times [bessel_k_nu](#bessel_k_nu); it does not fall to 0 for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
@@ -2472,6 +2557,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **More detail:** The relative error is at most 5e-15 (1e-13 near `x` = `nu`). For example `bessel_k_nu_scaled(0.5_f64, 1.0)` is 1.2533141373155003.
 
 **How it fits:** Real-order companion of [bessel_in](#bessel_in) and [bessel_kn](#bessel_kn).
+
+**Sources:** `spec/bessel_real.yaml`: a citation of the spec was read. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
 
 ### bessel_ik_nu
 
@@ -3714,3 +3802,116 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 **Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair.
 
 **When not to use this:** Use another tool for more than 15 digits, for zeros at great height and for formal proofs: PARI/GP, mpmath, FLINT or SageMath.
+
+
+## Bulk table functions without a longer section
+
+These functions of the bulk table have a short section here: a plain-words line, the inputs and the sources. Their long description is in the Rust docs of the function.
+
+#### binomial
+
+**In plain words:** Gives the binomial coefficient: the number of ways to choose `k` items from `n`, for real `n` and `k`.
+
+**Inputs:** `n`, `k`. The value and the failures are those of the plain function `binomial`.
+
+**Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### ln_binomial
+
+**In plain words:** Gives the natural logarithm of the binomial coefficient. Use it when the coefficient is too big to store.
+
+**Inputs:** `n`, `k`. The value and the failures are those of the plain function `ln_binomial`.
+
+**Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### ln_pochhammer
+
+**In plain words:** Gives the natural logarithm of the rising product `x (x+1) ... (x+n-1)`. Use it when the product is too big to store.
+
+**Inputs:** `x`, `n`. The value and the failures are those of the plain function `ln_pochhammer`.
+
+**Sources:** `spec/binomial.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### expint_e1
+
+**In plain words:** Gives the exponential integral E1 of `x`, the integral from `x` to infinity of exp(-t)/t.
+
+**Inputs:** `x`. The value and the failures are those of the plain function `expint_e1`.
+
+**Sources:** `spec/expint.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### student_t_cdf
+
+**In plain words:** Gives the chance that a Student t variable with `df` degrees of freedom is at or below `t`.
+
+**Inputs:** `df`, `t`. The value and the failures are those of the plain function `student_t_cdf`.
+
+**Sources:** `spec/beta_distributions.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### normal_quantile
+
+**In plain words:** Gives the value `x` where the normal distribution has the lower chance `p`. It is the inverse of `normal_cdf`.
+
+**Inputs:** `p`. The value and the failures are those of the plain function `normal_quantile`.
+
+**Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### normal_quantile_upper
+
+**In plain words:** Gives the value `x` where the normal distribution has the upper chance `q`. Use it for a small upper tail.
+
+**Inputs:** `q`. The value and the failures are those of the plain function `normal_quantile_upper`.
+
+**Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### ln_normal_quantile
+
+**In plain words:** Gives the value `x` where the logarithm of the normal lower chance is `ln_p`. Use it when the chance is too small to store.
+
+**Inputs:** `ln_p`. The value and the failures are those of the plain function `ln_normal_quantile`.
+
+**Sources:** `spec/normal_quantile.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### erfi
+
+**In plain words:** Gives the imaginary error function: erf of an imaginary argument, divided by i.
+
+**Inputs:** `x`. The value and the failures are those of the plain function `erfi`.
+
+**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### ln_erfc
+
+**In plain words:** Gives the natural logarithm of erfc(x) without underflow in the tail.
+
+**Inputs:** `x`. The value and the failures are those of the plain function `ln_erfc`.
+
+**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### normal_cdf
+
+**In plain words:** Gives the chance that a standard normal variable is at or below `x`.
+
+**Inputs:** `x`. The value and the failures are those of the plain function `normal_cdf`.
+
+**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+
+
+#### ln_normal_cdf
+
+**In plain words:** Gives the natural logarithm of the standard normal chance at or below `x`. It does not underflow in the tail.
+
+**Inputs:** `x`. The value and the failures are those of the plain function `ln_normal_cdf`.
+
+**Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
+

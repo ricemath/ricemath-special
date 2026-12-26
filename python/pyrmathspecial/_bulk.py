@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: ANN401, PLR2004, PLC0415
+# ruff: noqa: ANN401, PLR2004, PLC0415, RUF100
 """One call for a whole array: ``call_batch`` (buffer protocol) and ``call_array`` (NumPy extra)."""
 
 import ctypes

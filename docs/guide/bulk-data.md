@@ -1,0 +1,153 @@
+# Bulk data: one call for a whole column
+
+A table with many rows needs one function result for each row. A call for each row is slow in
+Python, because the loop costs more than the formula. One bulk call does the loop in the library.
+In the project `ricemath-psychro`, one function took 1086 ns for each row in a Python loop and
+18.8 ns in one bulk call. Measured numbers for this library are in
+[benchmarks](../benchmarks.md#bulk-calls) and `docs/bulk-facts.json`.
+
+The bulk call is in Rust (`ricemath_special::bulk`), in the C library (`rm_special_call_batch`) and in
+Python (`call_batch` and `call_array`). Other languages have no bulk call.
+
+## Rules
+
+- Each row uses the plain function with the same name, and has its bits. A bulk call has no
+  formula of its own.
+- Sources: for a row, the sources are those of the plain function. Read the "Sources" line of the
+  function in [the function pages](../pages/functions.md), and its spec file in `spec/`. A function
+  with no citation stays on `docs/missing-citations.txt`.
+- A bad row does not stop the call. Its result is NaN and its status is not 0.
+- An input column of length 1 is used for every row.
+- A mistake in the call itself (unknown function, wrong column count, columns of other lengths)
+  is found before any value is written.
+
+| Status | Meaning |
+|---|---|
+| 0 | the row has a value |
+| 1 | invalid input |
+| 2 | no value (a pole, an end point or an overflow) |
+| 3 | no convergence |
+
+## One column
+
+Give one input column and get one result column.
+
+```rust
+use ricemath_special::bulk::{call_batch, function_id};
+
+let id = function_id("erf").unwrap();
+let x = [0.0, 0.5, 1.0, 2.0];
+let mut out = [0.0; 4];
+let mut status = [0; 4];
+call_batch(id, &[&x], &mut [&mut out[..]], &mut status).unwrap();
+for i in 0..4 {
+    assert_eq!(out[i].to_bits(), ricemath_special::erf(x[i]).unwrap().to_bits());
+    assert_eq!(status[i], 0);
+}
+```
+
+In Python: `values, status = pyrmathspecial.call_array("erf", [0.0, 0.5, 1.0, 2.0])`.
+
+## One constant input
+
+A column of length 1 is used for every row. Here `a` is 2.5 for all rows.
+
+```rust
+use ricemath_special::bulk::{call_batch, function_id};
+
+let id = function_id("gamma_p").unwrap();
+let x = [0.5, 1.0, 2.0, 4.0];
+let mut out = [0.0; 4];
+let mut status = [-1; 4];
+call_batch(id, &[&[2.5], &x], &mut [&mut out[..]], &mut status).unwrap();
+for i in 0..4 {
+    let plain = ricemath_special::gamma_p(2.5_f64, x[i]).unwrap();
+    assert_eq!(out[i].to_bits(), plain.to_bits());
+}
+assert_eq!(status, [0; 4]);
+```
+
+## Failed rows
+
+A row that fails has NaN and a status that is not 0. The other rows keep the bits of the plain call.
+
+```rust
+use ricemath_special::bulk::{call_batch, function_id, STATUS_OK};
+
+let id = function_id("ln_gamma").unwrap();
+let x = [1.0, 2.5, f64::NAN, 4.0];
+let mut out = [0.0; 4];
+let mut status = [0; 4];
+call_batch(id, &[&x], &mut [&mut out[..]], &mut status).unwrap();
+assert!(out[2].is_nan());
+assert_ne!(status[2], STATUS_OK);
+for i in [0, 1, 3] {
+    assert_eq!(status[i], STATUS_OK);
+    assert_eq!(out[i].to_bits(), ricemath_special::ln_gamma(x[i]).unwrap().to_bits());
+}
+```
+
+In Python, `status[k] != 0` marks the bad rows of `call_array`.
+
+## Chunks of a large file
+
+Read a part of the file, call, write, and read the next part. Memory stays small and the result
+equals one call on the whole file, because each row depends on its own inputs only.
+
+```rust
+use ricemath_special::bulk::{call_batch, function_id};
+
+let id = function_id("erfc").unwrap();
+let column: Vec<f64> = (0..1000).map(|i| f64::from(i) * 0.01 - 2.0).collect();
+let mut joined = Vec::new();
+for chunk in column.chunks(256) {
+    let mut out = vec![0.0; chunk.len()];
+    let mut status = vec![0; chunk.len()];
+    call_batch(id, &[chunk], &mut [&mut out[..]], &mut status).unwrap();
+    joined.extend(out);
+}
+let mut whole = vec![0.0; column.len()];
+let mut status = vec![0; column.len()];
+call_batch(id, &[&column[..]], &mut [&mut whole[..]], &mut status).unwrap();
+for (a, b) in joined.iter().zip(&whole) {
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+```
+
+## Threads
+
+Cut the rows into parts, with the same cut for every column, the output and the status. Call each
+part on its own thread. The joined result equals one call bit for bit.
+
+```rust
+use ricemath_special::bulk::{call_batch, function_id};
+
+let id = function_id("erfcx").unwrap();
+let x: Vec<f64> = (0..1003).map(|i| f64::from(i) * 0.013 - 2.0).collect();
+let mut whole = vec![0.0; x.len()];
+let mut whole_status = vec![0; x.len()];
+call_batch(id, &[&x[..]], &mut [&mut whole[..]], &mut whole_status).unwrap();
+
+let mut parts = vec![0.0; x.len()];
+let mut parts_status = vec![0; x.len()];
+let size = x.len().div_ceil(4);
+std::thread::scope(|s| {
+    let jobs = parts.chunks_mut(size).zip(parts_status.chunks_mut(size));
+    for (k, (out, status)) in jobs.enumerate() {
+        let col = &x[k * size..k * size + out.len()];
+        s.spawn(move || call_batch(id, &[col], &mut [out], status).unwrap());
+    }
+});
+assert_eq!(whole_status, parts_status);
+for (a, b) in whole.iter().zip(&parts) {
+    assert_eq!(a.to_bits(), b.to_bits());
+}
+```
+
+Python releases the interpreter lock during the call, so the same cut works with
+`threading.Thread` and `memoryview` slices.
+
+## More
+
+- [Python bulk calls](../python.md#bulk-calls) and [C bulk calls](../c-api.md#bulk-calls).
+- Which functions have a bulk call: `ricemath_special::bulk::function_info`, or `docs/bulk-facts.json`.
