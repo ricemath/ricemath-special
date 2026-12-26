@@ -6,21 +6,25 @@
 #define PARAMS_ternary double a, double b, double c
 #define PARAMS_order PARAMS_binary
 #define PARAMS_zero PARAMS_binary
+#define PARAMS_nu_x PARAMS_binary
 #define PASS_unary a
 #define PASS_binary a, b
 #define PASS_ternary a, b, c
 #define PASS_order PASS_binary
 #define PASS_zero PASS_binary
+#define PASS_nu_x PASS_binary
 #define TYPE_unary "QB$"
 #define TYPE_binary "QBB$"
 #define TYPE_ternary "QBBB$"
 #define TYPE_order TYPE_binary
 #define TYPE_zero TYPE_binary
+#define TYPE_nu_x TYPE_binary
 #define NAMES_unary "x"
 #define NAMES_binary "a,b"
 #define NAMES_ternary "a,b,c"
 #define NAMES_order "n,x"
 #define NAMES_zero "n,k"
+#define NAMES_nu_x "nu,x"
 #undef UDF
 #define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAMS_##shape);
 #endif
@@ -89,12 +93,12 @@ UDF(struve_h0, STRUVE_H0, unary, "Struve function H0. Dimensionless arguments an
 UDF(struve_h1, STRUVE_H1, unary, "Struve function H1. Dimensionless arguments and result.")
 UDF(struve_l0, STRUVE_L0, unary, "Modified Struve function L0. Dimensionless arguments and result.")
 UDF(struve_l1, STRUVE_L1, unary, "Modified Struve function L1. Dimensionless arguments and result.")
-UDF(bessel_j_nu, BESSEL_J_NU, binary, "Bessel function J of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
-UDF(bessel_y_nu, BESSEL_Y_NU, binary, "Bessel function Y of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
-UDF(bessel_i_nu, BESSEL_I_NU, binary, "Modified Bessel function I of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
-UDF(bessel_k_nu, BESSEL_K_NU, binary, "Modified Bessel function K of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
-UDF(bessel_i_nu_scaled, BESSEL_I_NU_SCALED, binary, "Exponentially scaled modified Bessel function exp(-x) I of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
-UDF(bessel_k_nu_scaled, BESSEL_K_NU_SCALED, binary, "Exponentially scaled modified Bessel function exp(x) K of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
+UDF(bessel_j_nu, BESSEL_J_NU, nu_x, "Bessel function J of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
+UDF(bessel_y_nu, BESSEL_Y_NU, nu_x, "Bessel function Y of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
+UDF(bessel_i_nu, BESSEL_I_NU, nu_x, "Modified Bessel function I of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
+UDF(bessel_k_nu, BESSEL_K_NU, nu_x, "Modified Bessel function K of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
+UDF(bessel_i_nu_scaled, BESSEL_I_NU_SCALED, nu_x, "Exponentially scaled modified Bessel function exp(-x) I of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
+UDF(bessel_k_nu_scaled, BESSEL_K_NU_SCALED, nu_x, "Exponentially scaled modified Bessel function exp(x) K of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
 UDF(bessel_j_zero, BESSEL_J_ZERO, zero, "The k-th positive zero of the Bessel function J of whole order n; n is at most 100 and k is from 1 to 1000. Dimensionless arguments and result.")
 UDF(bessel_y_zero, BESSEL_Y_ZERO, zero, "The k-th positive zero of the Bessel function Y of whole order n; n is at most 100 and k is from 1 to 1000. Dimensionless arguments and result.")
 UDF(bessel_j_prime_zero, BESSEL_J_PRIME_ZERO, zero, "The k-th positive zero of the derivative of the Bessel function J of whole order n; n is at most 100 and k is from 1 to 1000. Dimensionless arguments and result.")

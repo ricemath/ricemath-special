@@ -84,6 +84,15 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.STRUVE_H1` | `x` | `rm_special_struve_h1` |
 | `SPECIAL.STRUVE_L0` | `x` | `rm_special_struve_l0` |
 | `SPECIAL.STRUVE_L1` | `x` | `rm_special_struve_l1` |
+| `SPECIAL.BESSEL_J_NU` | `nu, x` | `rm_special_bessel_j_nu` |
+| `SPECIAL.BESSEL_Y_NU` | `nu, x` | `rm_special_bessel_y_nu` |
+| `SPECIAL.BESSEL_I_NU` | `nu, x` | `rm_special_bessel_i_nu` |
+| `SPECIAL.BESSEL_K_NU` | `nu, x` | `rm_special_bessel_k_nu` |
+| `SPECIAL.BESSEL_I_NU_SCALED` | `nu, x` | `rm_special_bessel_i_nu_scaled` |
+| `SPECIAL.BESSEL_K_NU_SCALED` | `nu, x` | `rm_special_bessel_k_nu_scaled` |
+| `SPECIAL.BESSEL_J_ZERO` | `n, k` | `rm_special_bessel_j_zero` |
+| `SPECIAL.BESSEL_Y_ZERO` | `n, k` | `rm_special_bessel_y_zero` |
+| `SPECIAL.BESSEL_J_PRIME_ZERO` | `n, k` | `rm_special_bessel_j_prime_zero` |
 
 `p` and `q` are probabilities, except `ERF_INV` accepts `p` in [-1, 1] and
 `ERFC_INV` accepts `q` in [0, 2]. `ln_p` is a natural log probability. `df`, `d1`

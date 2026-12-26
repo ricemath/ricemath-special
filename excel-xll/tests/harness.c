@@ -20,6 +20,7 @@ typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
 #define CALL_binary(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
 #define CALL_ternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (out), NULL)
 #define CALL_order(name, a, out) rm_special_##name((uint32_t)(a)[0], (a)[1], (out), NULL)
+#define CALL_nu_x(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
 #define CALL_zero(name, a, out) rm_special_##name((uint32_t)(a)[0], (uint32_t)(a)[1], (out), NULL)
 #define UDF(name, id, shape, help) \
     static int32_t core_##name(const double *args, double *out) { return CALL_##shape(name, args, out); }
@@ -30,6 +31,7 @@ typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
 #define ARITY_ternary 3
 #define ARITY_order 2
 #define ARITY_zero 2
+#define ARITY_nu_x 2
 typedef int (WINAPI *auto_fn)(void);
 typedef XLOPER12 * (WINAPI *info_fn)(const XLOPER12 *);
 static struct {
