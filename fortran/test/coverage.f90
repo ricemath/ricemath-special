@@ -6,7 +6,7 @@
 ! memory and expects the check to name it.
 program coverage
   implicit none
-  integer, parameter :: nexc = 70
+  integer, parameter :: nexc = 75
   ! Exceptions, with the reason of each group. A group is not written yet only when a later
   ! task row owns it; the reason names that family:
   ! - Bessel of integer order (bessel_in .. bessel_yn): the C functions take an integer order
@@ -40,7 +40,8 @@ program coverage
     'zeta_complex', 'hurwitz_zeta_complex', 'riemann_siegel_theta', 'hardy_z',&
     'gram_point', 'zeta_zero', 'stieltjes_gamma', 'dirichlet_l',&
     'dirichlet_character_value', 'dirichlet_character_info', 'function_id', 'function_count',&
-    'function_arity', 'function_name', 'call_batch']
+    'function_arity', 'function_name', 'call_batch', 'call_batch_stats',&
+    'summary_init', 'summary_values_get', 'summary_merge', 'bulk_stats_merge']
   character(len=:), allocatable :: header, source, broken, uheader
   character(len=1024) :: hpath, spath, upath
   integer :: failures, nfound, p, nmiss
