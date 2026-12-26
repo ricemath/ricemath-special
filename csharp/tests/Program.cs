@@ -204,6 +204,12 @@ internal static class Program
         foreach (Match match in Regex.Matches(header, @"(?:int32_t|const char \*)\s*rm_special_(\w+)\(([^;]*)\);"))
         {
             string name = match.Groups[1].Value;
+            // The C bulk entry points are for C and Python only; C# has no binding for them.
+            if (name.StartsWith("function_", StringComparison.Ordinal) || name == "call_batch")
+            {
+                continue;
+            }
+
             bool single = name.EndsWith("_f32", StringComparison.Ordinal);
             string baseName = single ? name[..^4] : name;
             var types = new List<Type>();

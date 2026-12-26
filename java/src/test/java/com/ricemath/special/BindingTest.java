@@ -69,6 +69,8 @@ public final class BindingTest {
         int count = 0;
         while (functions.find()) {
             String name = functions.group(1).substring("rm_special_".length());
+            // The C bulk entry points are for C and Python only; Java has no binding for them.
+            if (name.startsWith("function_") || name.equals("call_batch")) continue;
             boolean single = name.endsWith("_f32");
             String base = single ? name.substring(0, name.length() - 4) : name;
             String declaration = functions.group(2);

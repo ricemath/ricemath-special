@@ -1957,6 +1957,19 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
   0.27895547038929447
   ```
 
+## Bulk calls
+
+`rm_special_call_batch(function, rows, n_inputs, inputs, n_outputs, outputs, row_status)` runs one
+function of the bulk table for `rows` rows in `f64`. `inputs` is an array of `n_inputs` pointers and
+`outputs` an array of one pointer; each points to `rows` values. `row_status` has `rows` entries.
+A bad row gets NaN and a status that is not 0; each value has the bits of the plain call. An error in
+the call itself (an unknown id, a wrong column count: code 1; a null pointer: code 4) is found before any
+value is written. `rm_special_function_id(name, &id)` gives the id of a name (0 and `*id` written), or
+code 1 for an unknown name and nothing written. `rm_special_function_count`, `rm_special_function_arity`
+and `rm_special_function_name` describe the table.
+
+See the [bulk data guide](guide/bulk-data.md) for examples (one column, a constant input, failed rows, chunks, threads) and [benchmarks](benchmarks.md#bulk-calls).
+
 ## Errors
 
 A function returns 0 on success. Otherwise the code is `kind + 256 * (position + 1)`, where position 0 is
