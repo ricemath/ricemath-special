@@ -1,1 +1,2 @@
-start: check state of branch, fix the allow-lint failure in capi/tests/bessel_real_zeros.rs, then finish remaining languages
+Found prior lineage fx15 (same task, contains base); fast-forwarded to it. Next: verify gate-lint issue, check missing languages (fortran, cobol, xll, zeros).
+merged fx15 into branch; checking coverage gaps
