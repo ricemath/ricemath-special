@@ -56,6 +56,22 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.GAMMA_Q` | `a, x` | `rm_special_gamma_q` |
 | `SPECIAL.GAMMA_P_INV` | `a, p` | `rm_special_gamma_p_inv` |
 | `SPECIAL.GAMMA_Q_INV` | `a, q` | `rm_special_gamma_q_inv` |
+| `SPECIAL.CHI2_CDF` | `x, k` | `rm_special_chi2_cdf` |
+| `SPECIAL.CHI2_SF` | `x, k` | `rm_special_chi2_sf` |
+| `SPECIAL.CHI_SQUARE_QUANTILE` | `p, k` | `rm_special_chi_square_quantile` |
+| `SPECIAL.CHI_SQUARE_QUANTILE_UPPER` | `q, k` | `rm_special_chi_square_quantile_upper` |
+| `SPECIAL.POISSON_CDF` | `k, mean` | `rm_special_poisson_cdf` |
+| `SPECIAL.POISSON_SF` | `k, mean` | `rm_special_poisson_sf` |
+| `SPECIAL.STUDENT_T_SF` | `t, df` | `rm_special_student_t_sf` |
+| `SPECIAL.STUDENT_T_PPF` | `p, df` | `rm_special_student_t_ppf` |
+| `SPECIAL.STUDENT_T_TWO_SIDED_QUANTILE` | `confidence, df` | `rm_special_student_t_two_sided_quantile` |
+| `SPECIAL.BINOMIAL_SF` | `k, n, p` | `rm_special_binomial_sf` |
+| `SPECIAL.NEG_BINOMIAL_CDF` | `k, r, p` | `rm_special_neg_binomial_cdf` |
+| `SPECIAL.GAMMA_DIST_CDF` | `x, shape, scale` | `rm_special_gamma_dist_cdf` |
+| `SPECIAL.GAMMA_DIST_SF` | `x, shape, scale` | `rm_special_gamma_dist_sf` |
+| `SPECIAL.GAMMA_DIST_QUANTILE` | `p, shape, scale` | `rm_special_gamma_dist_quantile` |
+| `SPECIAL.F_QUANTILE` | `p, d1, d2` | `rm_special_f_quantile` |
+| `SPECIAL.F_QUANTILE_UPPER` | `q, d1, d2` | `rm_special_f_quantile_upper` |
 | `SPECIAL.DIGAMMA` | `x` | `rm_special_digamma` |
 | `SPECIAL.TRIGAMMA` | `x` | `rm_special_trigamma` |
 | `SPECIAL.POLYGAMMA` | `n, x` | `rm_special_polygamma` |
