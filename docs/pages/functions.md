@@ -3926,3 +3926,22 @@ These functions of the bulk table have a short section here: a plain-words line,
 
 **Sources:** `spec/erfi_normal.yaml`: the spec has no citation that was read, so the function is on `docs/missing-citations.txt`. A bulk call (`call_batch`, `call_array`, `rm_call_array`, `ricemath.special.call_array`, `CallArray`, `callArray`, `Special.callArray`, `SpecialFunctions.CallArray`, `rm_call_array` in Fortran) uses this plain function for each row, so its sources are these. See [bulk data](../guide/bulk-data.md).
 
+
+
+## Statistics of a bulk call (Rust)
+
+#### call_batch_stats
+
+**In plain words:** Calls one table function for a whole column of real numbers, like `call_batch`, and gives statistics of the results in the same pass: a summary (count, failed rows, mean, standard deviation, smallest and largest with their row), rows below and above limits, a histogram and a summary for each group. The result column can be left out, and then nothing is allocated. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile from a histogram is a range between two bin edges.
+
+**Inputs:** the function id, the input columns, the number of rows, the number of the first row, an optional result column, an optional status column and the `BulkStatistics` to fill. The values are those of the plain function of the table.
+
+**Sources:** `spec/bulk.yaml`: Welford (1962), Technometrics 4(3), 419-420, doi:10.1080/00401706.1962.10490022, for the running mean and variance; Chan, Golub and LeVeque (1983), The American Statistician 37(3), 242-247, doi:10.1080/00031305.1983.10483115, for the merge of two summaries. Neither text was read for this row (`locator: "missing"`, `read: none`). Each row uses the plain function, so its sources are those of that function. See [bulk data](../guide/bulk-data.md).
+
+#### call_batch_stats_f32
+
+**In plain words:** The `f32` form of `call_batch_stats`. The statistics are made from the `f32` results converted to `f64`.
+
+**Inputs:** as `call_batch_stats`, with `f32` columns.
+
+**Sources:** `spec/bulk.yaml`: the same as `call_batch_stats` (Welford 1962; Chan, Golub and LeVeque 1983). See [bulk data](../guide/bulk-data.md).
