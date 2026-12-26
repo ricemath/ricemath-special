@@ -127,13 +127,18 @@ func CallArray(name string, columns ...[]float64) (value []float64, status []int
 	value = make([]float64, rows)
 	status = make([]int32, rows)
 	pick := func(c []float64, i int) float64 { return c[min(i, len(c)-1)] }
+	first := columns[0]
+	var second []float64
+	if arity == 2 {
+		second = columns[1]
+	}
 	for i := range value {
 		var v float64
 		var err error
 		if arity == 1 {
-			v, err = e.one(pick(columns[0], i))
+			v, err = e.one(pick(first, i))
 		} else {
-			v, err = e.two(pick(columns[0], i), pick(columns[1], i))
+			v, err = e.two(pick(first, i), pick(second, i))
 		}
 		if err != nil {
 			value[i], status[i] = math.NaN(), bulkStatus(err)
