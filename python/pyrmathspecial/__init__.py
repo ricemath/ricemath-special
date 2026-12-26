@@ -12,7 +12,7 @@ import inspect
 from collections.abc import Callable
 from types import ModuleType
 
-from . import _errors, _functions, _stable, _uncertain
+from . import _bessel, _errors, _functions, _stable, _uncertain
 from ._bulk import call_array as call_array
 from ._bulk import call_batch as call_batch
 from ._native import LIB as _LIB
@@ -48,12 +48,14 @@ globals().update(
     {name: getattr(_ERRORS, name) for name in _ERROR_NAMES},
     **{name: getattr(_FUNCTIONS, name) for name in _functions.NAMES},
     **{name: getattr(_stable, name) for name in _stable.NAMES},
+    **{name: getattr(_bessel, name) for name in _bessel.NAMES},
     __all__=[
         *_ERROR_NAMES,
         "LibraryNotFoundError",
         "NearLimitWarning",
         *_functions.NAMES,
         *_stable.NAMES,
+        *_bessel.NAMES,
         "call_array",
         "call_batch",
         "__version__",
