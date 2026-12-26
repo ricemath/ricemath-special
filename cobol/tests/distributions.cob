@@ -24,7 +24,7 @@
        01 WS-C6        PIC X(64).
        01 WS-C7        PIC X(64).
        01 WS-C8        PIC X(64).
-       01 WS-A         COMP-2 OCCURS 3.
+       01 WS-A         COMP-2 OCCURS 4.
        01 WS-N         BINARY-LONG UNSIGNED VALUE 0.
        01 WS-R64       COMP-2.
        01 WS-R32       COMP-1.
