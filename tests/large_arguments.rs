@@ -9,8 +9,7 @@ use std::time::{Duration, Instant};
 
 use ricemath_special::bessel::{bessel_i_fill, bessel_ie_fill};
 use ricemath_special::polylog::{
-    bose_einstein, fermi_dirac, fermi_dirac_half, fermi_dirac_minus_half,
-    fermi_dirac_three_halves,
+    bose_einstein, fermi_dirac, fermi_dirac_half, fermi_dirac_minus_half, fermi_dirac_three_halves,
 };
 
 const WAIT: Duration = Duration::from_secs(20);
@@ -33,16 +32,10 @@ fn within<R: Send + 'static>(f: impl FnOnce() -> R + Send + 'static) -> (R, Dura
 fn fermi_dirac_minus_half_f32_returns_quickly_and_agrees_with_f64() {
     let x32 = 92_751_079.8_f32;
     let (v32, took) = within(move || fermi_dirac_minus_half::<f32>(x32));
-    assert!(
-        took < Duration::from_millis(10),
-        "f32 took {took:?}"
-    );
+    assert!(took < Duration::from_millis(10), "f32 took {took:?}");
     let v32 = f64::from(v32.expect("f32 value"));
     let v64 = fermi_dirac_minus_half::<f64>(f64::from(x32)).expect("f64 value");
-    assert!(
-        (v32 - v64).abs() <= 1e-6 * v64.abs(),
-        "f32 {v32} f64 {v64}"
-    );
+    assert!((v32 - v64).abs() <= 1e-6 * v64.abs(), "f32 {v32} f64 {v64}");
 }
 
 #[test]
@@ -61,14 +54,20 @@ fn bessel_i_fills_with_five_orders_return_quickly_for_large_x() {
                 out[0]
             );
         });
-        assert!(took_ie < Duration::from_millis(50), "ie at {x} took {took_ie:?}");
+        assert!(
+            took_ie < Duration::from_millis(50),
+            "ie at {x} took {took_ie:?}"
+        );
 
         let (r, took_i) = within(move || {
             let mut out = [0.0_f64; 5];
             bessel_i_fill(x, &mut out)
         });
         assert!(r.is_err(), "i at {x} must overflow, got {r:?}");
-        assert!(took_i < Duration::from_millis(50), "i at {x} took {took_i:?}");
+        assert!(
+            took_i < Duration::from_millis(50),
+            "i at {x} took {took_i:?}"
+        );
     }
 }
 
@@ -92,16 +91,28 @@ fn fermi_and_bose_functions_return_for_large_x_in_f32_and_f64() {
             let (a, b, c, d, e) = r32;
             if let (Ok(a), Ok(_)) = (a, fermi_dirac_minus_half::<f64>(x32_back)) {
                 let w = fermi_dirac_minus_half::<f64>(x32_back).unwrap();
-                assert!((f64::from(a) - w).abs() <= 1e-5 * w.abs(), "F-1/2 f32 at {x32}");
+                assert!(
+                    (f64::from(a) - w).abs() <= 1e-5 * w.abs(),
+                    "F-1/2 f32 at {x32}"
+                );
             }
             if let (Ok(b), Ok(w)) = (b, fermi_dirac_half::<f64>(x32_back)) {
-                assert!((f64::from(b) - w).abs() <= 1e-5 * w.abs(), "F1/2 f32 at {x32}");
+                assert!(
+                    (f64::from(b) - w).abs() <= 1e-5 * w.abs(),
+                    "F1/2 f32 at {x32}"
+                );
             }
             if let (Ok(c), Ok(w)) = (c, fermi_dirac_three_halves::<f64>(x32_back)) {
-                assert!((f64::from(c) - w).abs() <= 1e-5 * w.abs(), "F3/2 f32 at {x32}");
+                assert!(
+                    (f64::from(c) - w).abs() <= 1e-5 * w.abs(),
+                    "F3/2 f32 at {x32}"
+                );
             }
             if let (Ok(d), Ok(w)) = (d, fermi_dirac::<f64>(0.5, x32_back)) {
-                assert!((f64::from(d) - w).abs() <= 1e-5 * w.abs(), "F1/2 general at {x32}");
+                assert!(
+                    (f64::from(d) - w).abs() <= 1e-5 * w.abs(),
+                    "F1/2 general at {x32}"
+                );
             }
             let _ = e;
         }

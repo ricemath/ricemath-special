@@ -1422,6 +1422,9 @@ fn i_fill<T: Float>(x: T, out: &mut [T], scaled: bool) -> Result<(), Error> {
 /// assert!((out[2] - 0.135_747_669_767_038_3).abs() < 1e-14);
 /// ```
 ///
+/// For `x > 1e4` and `n^2 <= 3x` each order is the Hankel series (no backward run), so the cost
+/// is linear in the order count; the unscaled form returns its overflow error at once for large `x`.
+///
 /// # See also
 ///
 /// - [`bessel_jn`]: `J` of any integer order.
