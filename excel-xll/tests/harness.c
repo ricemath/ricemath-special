@@ -347,18 +347,14 @@ static void coverage(void) {
         "f_cdf", "f_sf", "binomial_cdf", "beta_inc_inv", "expint_en", "expint_e1", "gamma_p",
         "gamma_q", "gamma_p_inv", "gamma_q_inv", "digamma", "trigamma", "polygamma",
         "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta",
-<<<<<<< HEAD
+        "chi2_cdf", "chi2_sf", "chi_square_quantile", "chi_square_quantile_upper", "poisson_cdf", "poisson_sf",
+        "student_t_sf", "student_t_ppf", "student_t_two_sided_quantile", "gamma_dist_cdf", "gamma_dist_sf",
+        "gamma_dist_quantile", "f_quantile", "f_quantile_upper", "binomial_sf", "neg_binomial_cdf",
         "struve_h0", "struve_h1", "struve_l0", "struve_l1",
         "airy_ai", "airy_aip", "airy_bi", "airy_bip", "airy_aie", "airy_aipe", "airy_bie", "airy_bipe",
         "bessel_j0", "bessel_j1", "bessel_y0", "bessel_y1", "bessel_i0", "bessel_i1", "bessel_i0e", "bessel_i1e",
         "bessel_k0", "bessel_k1", "bessel_k0e", "bessel_k1e", "cosm1", "entr", "expit", "exprel", "hypot3",
         "log1mexp", "log1pexp", "log1pmx", "log_expit", "logaddexp", "logit"
-=======
-        "chi2_cdf", "chi2_sf", "chi_square_quantile", "chi_square_quantile_upper", "poisson_cdf", "poisson_sf",
-        "student_t_sf", "student_t_ppf", "student_t_two_sided_quantile", "gamma_dist_cdf", "gamma_dist_sf",
-        "gamma_dist_quantile", "f_quantile", "f_quantile_upper", "binomial_sf", "neg_binomial_cdf",
-        "struve_h0", "struve_h1", "struve_l0", "struve_l1"
->>>>>>> 95af4e5e34ede74d31111e060ec51c7b1c1eeba6
     };
     for (unsigned i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
         unsigned found = 0;

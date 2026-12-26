@@ -212,7 +212,9 @@ my %no_propagate = map { $_->[0] => 1 }
 
 sub _no_propagate_name {
     my ($name) = @_;
-    for my $prefix (qw(airy bessel spherical_bessel hyp1f1 hyperu hyp2f1 polylog fermi_dirac bose_einstein)) {
+    for my $prefix (
+        qw(airy bessel spherical_bessel hyp1f1 hyperu hyp2f1 polylog fermi_dirac bose_einstein))
+    {
         return 1 if index( $name, $prefix ) == 0;
     }
     return 0;
