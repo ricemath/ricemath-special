@@ -53,7 +53,8 @@ fn bessel_i_fills_with_five_orders_return_quickly_for_large_x() {
             let r = bessel_ie_fill(x, &mut out);
             assert!(r.is_ok(), "ie at {x}: {r:?}");
             // I_0(x) e^-x ~ (1 + 1/(8x)) / sqrt(2 pi x)
-            let want = (1.0 + 1.0 / (8.0 * x)) / (2.0 * std::f64::consts::PI * x).sqrt();
+            // (the product of the roots: `2 pi x` overflows at the largest finite x)
+            let want = (1.0 + 1.0 / (8.0 * x)) / (2.0 * std::f64::consts::PI).sqrt() / x.sqrt();
             assert!(
                 (out[0] / want - 1.0).abs() < 1e-12,
                 "ie0 at {x}: {} want {want}",
