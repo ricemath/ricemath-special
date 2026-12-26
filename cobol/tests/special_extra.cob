@@ -388,7 +388,6 @@
                    COMPUTE WS-BOUND = WS-K * WS-EPS * WS-SCALE
                ELSE
                    COMPUTE WS-BOUND = 4 * WS-EPS * FUNCTION ABS(WS-O)
-                       + 1.0E-300
                END-IF
                PERFORM COMPARE
            END-IF.
@@ -400,7 +399,7 @@
                END-IF
            ELSE
                COMPUTE WS-ERR = FUNCTION ABS(WS-Y - WS-O)
-               IF WS-ERR > WS-BOUND
+               IF WS-Y NOT = WS-O AND WS-ERR > WS-BOUND
                    PERFORM REPORT-FAIL
                END-IF
            END-IF.
