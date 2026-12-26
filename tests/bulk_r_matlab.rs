@@ -68,7 +68,9 @@ fn a_constant_column_is_used_for_every_row() {
     let m = text("matlab/src/mex_core.c");
     assert!(body(&r, "static SEXP rmr_batch(").contains("wide[i] = REAL(col)[0];"));
     assert!(body(&m, "static void run_batch(").contains("wide[k][i] = mxGetPr(column)[0];"));
-    assert!(text("docs/guide/bulk-data.md").contains("A column of length 1 is used for every row."));
+    assert!(
+        text("docs/guide/bulk-data.md").contains("A column of length 1 is used for every row.")
+    );
 }
 
 /// Given the docs, when they are read, then the guide has an R and a MATLAB section and the facts
