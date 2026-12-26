@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: S101, PLR2004, INP001, E501, RUF100
+# ruff: noqa: S101, S102, PLR2004, INP001, E501, RUF100
 """Given bulk calls with statistics, verify them against a second pass over the stored results.
 
 Plain pytest (this project has no pytest-bdd). Each test names its Given / When / Then criterion.
@@ -229,6 +229,6 @@ def test_guide_example_and_facts() -> None:
     ]
     block = re.search(r"```python\n(.*?)```", section, re.DOTALL)
     assert block is not None
-    exec(compile(block.group(1), "bulk-data.md", "exec"), {})  # noqa: S102
+    exec(compile(block.group(1), "bulk-data.md", "exec"), {})
     facts = (root / "docs" / "bulk-facts.json").read_text(encoding="utf-8")
     assert '"statistics"' in facts

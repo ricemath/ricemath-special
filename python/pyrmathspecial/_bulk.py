@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: ANN401, PLR2004, PLC0415, RUF100
+# ruff: noqa: ANN401, SLF001, PLR2004, PLC0415, RUF100
 """One call for a whole array: ``call_batch`` (buffer protocol) and ``call_array`` (NumPy extra)."""
 
 import ctypes
@@ -213,7 +213,7 @@ def _stats_call(
             message = "the status buffer has the wrong length"
             raise ValueError(message)
         keep.append(hold)
-    code = stats._run(  # noqa: SLF001
+    code = stats._run(
         function, rows, first_row, in_ptrs, len(inputs), out_address, status_address
     )
     del keep
