@@ -283,9 +283,12 @@ static void run_logsumexp(int weighted, int single, const mxArray *x, const mxAr
         vector_fail(result, error_detail, code, &detail);
         return;
     }
-    *result = mxCreateDoubleMatrix(1, 2, mxREAL);
-    mxGetPr(*result)[0] = value;
-    mxGetPr(*result)[1] = sign;
+    mxArray *pair = mxCreateDoubleMatrix(1, 2, mxREAL);
+    double *slots = mxGetPr(pair);
+    slots[0] = value;
+    slots[1] = sign;
+    mxDestroyArray(*result);
+    *result = pair;
 }
 
 static void run_fill(const rm_vector_entry *entry, int single, const mxArray *const *args,
@@ -363,6 +366,28 @@ static mxArray *function_names(void)
     return cells;
 }
 
+/* The calls with five arguments that give a result and an error detail: 'uncertain' and 'vector'. */
+static int run_detail_call(int nlhs, mxArray *plhs[], int nrhs, const mxArray *const *prhs, const char *name)
+{
+    const int is_vector = strcmp(name, "vector") == 0;
+    if (nrhs != 5 || (!is_vector && strcmp(name, "uncertain") != 0)) {
+        return 0;
+    }
+    mxArray *detail_out = mxCreateDoubleMatrix(0, 0, mxREAL);
+    if (is_vector) {
+        plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+        run_vector(&prhs[1], &plhs[0], &detail_out);
+    } else {
+        run_uncertain(&prhs[1], &plhs[0], &detail_out);
+    }
+    if (nlhs > 1) {
+        plhs[1] = detail_out;
+    } else {
+        mxDestroyArray(detail_out);
+    }
+    return 1;
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
@@ -379,25 +404,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         plhs[0] = function_names();
         return;
     }
-    if (nrhs == 5 && strcmp(name, "uncertain") == 0) {
-        mxArray *detail_out = mxCreateDoubleMatrix(0, 0, mxREAL);
-        run_uncertain(&prhs[1], &plhs[0], &detail_out);
-        if (nlhs > 1) {
-            plhs[1] = detail_out;
-        } else {
-            mxDestroyArray(detail_out);
-        }
-        return;
-    }
-    if (nrhs == 5 && strcmp(name, "vector") == 0) {
-        mxArray *detail_out = mxCreateDoubleMatrix(0, 0, mxREAL);
-        plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
-        run_vector(&prhs[1], &plhs[0], &detail_out);
-        if (nlhs > 1) {
-            plhs[1] = detail_out;
-        } else {
-            mxDestroyArray(detail_out);
-        }
+    if (run_detail_call(nlhs, plhs, nrhs, prhs, name) != 0) {
         return;
     }
     const rm_entry *entry = find_entry(name);
