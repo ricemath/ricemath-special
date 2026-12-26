@@ -986,3 +986,16 @@ rm_log_integral_f32 <- function(x) .invoke("log_integral", TRUE, list(x))
 rm_log_integral_offset <- function(x) .invoke("log_integral_offset", FALSE, list(x))
 
 rm_log_integral_offset_f32 <- function(x) .invoke("log_integral_offset", TRUE, list(x))
+
+# One C call for a whole column. Give the function name and one numeric vector (or data frame
+# column) for each input; a vector of length 1 is used for every row. The result is a list with
+# value (NA for a bad row) and status (0 for a good row, else the code of the bulk table).
+rm_call_array <- function(name, ...) {
+  columns <- lapply(list(...), function(item) {
+    if (!is.numeric(item) && !is.logical(item)) {
+      .fail("invalid_input", "columns must be numeric vectors", NA_integer_, "x", "not numeric")
+    }
+    as.double(item)
+  })
+  .Call(rmr_batch, as.character(name)[1L], columns)
+}
