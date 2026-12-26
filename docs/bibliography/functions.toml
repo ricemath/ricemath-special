@@ -1726,3 +1726,168 @@ note = "uncertainty or shortcut form: the plain function it names"
 kind = "same-as"
 of = "struve_l1"
 note = "uncertainty or shortcut form: the plain function it names"
+
+["log1pexp"]
+kind = "derived"
+method = "docs/methods/stable.md#log1pexp"
+refs = []
+
+["log1mexp"]
+kind = "derived"
+method = "docs/methods/stable.md#log1mexp"
+refs = []
+
+["logaddexp"]
+kind = "derived"
+method = "docs/methods/stable.md#logaddexp"
+refs = []
+
+["logsubexp"]
+kind = "derived"
+method = "docs/methods/stable.md#logsubexp"
+refs = []
+
+["logsumexp"]
+kind = "derived"
+method = "docs/methods/stable.md#logsumexp"
+refs = []
+
+["logsumexp_weighted"]
+kind = "derived"
+method = "docs/methods/stable.md#logsumexp_weighted"
+refs = []
+
+["logit"]
+kind = "derived"
+method = "docs/methods/stable.md#logit"
+refs = []
+
+["expit"]
+kind = "derived"
+method = "docs/methods/stable.md#expit"
+refs = []
+
+["log_expit"]
+kind = "derived"
+method = "docs/methods/stable.md#log_expit"
+refs = []
+
+["xlogy"]
+kind = "derived"
+method = "docs/methods/stable.md#xlogy"
+refs = []
+
+["xlog1py"]
+kind = "derived"
+method = "docs/methods/stable.md#xlog1py"
+refs = []
+
+["entr"]
+kind = "derived"
+method = "docs/methods/stable.md#entr"
+refs = []
+
+["rel_entr"]
+kind = "derived"
+method = "docs/methods/stable.md#rel_entr"
+refs = []
+
+["sinc"]
+kind = "derived"
+method = "docs/methods/stable.md#sinc"
+refs = []
+
+["sinc_pi"]
+kind = "derived"
+method = "docs/methods/stable.md#sinc_pi"
+refs = []
+
+["cosm1"]
+kind = "derived"
+method = "docs/methods/stable.md#cosm1"
+refs = []
+
+["exprel"]
+kind = "derived"
+method = "docs/methods/stable.md#exprel"
+refs = []
+
+["powm1"]
+kind = "derived"
+method = "docs/methods/stable.md#powm1"
+refs = []
+
+["sqrt1pm1"]
+kind = "derived"
+method = "docs/methods/stable.md#sqrt1pm1"
+refs = []
+
+["log1pmx"]
+kind = "derived"
+method = "docs/methods/stable.md#log1pmx"
+refs = []
+
+["hypot3"]
+kind = "derived"
+method = "docs/methods/stable.md#hypot3"
+refs = []
+
+["log1pexp_u"]
+kind = "same-as"
+of = "log1pexp"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["log1pexp_propagate"]
+kind = "same-as"
+of = "log1pexp"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["logit_u"]
+kind = "same-as"
+of = "logit"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["logit_propagate"]
+kind = "same-as"
+of = "logit"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["expit_u"]
+kind = "same-as"
+of = "expit"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["expit_propagate"]
+kind = "same-as"
+of = "expit"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["sinc_u"]
+kind = "same-as"
+of = "sinc"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["sinc_propagate"]
+kind = "same-as"
+of = "sinc"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["exprel_u"]
+kind = "same-as"
+of = "exprel"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["exprel_propagate"]
+kind = "same-as"
+of = "exprel"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["xlogy_u"]
+kind = "same-as"
+of = "xlogy"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["xlogy_propagate"]
+kind = "same-as"
+of = "xlogy"
+note = "uncertainty or shortcut form: the plain function it names"
