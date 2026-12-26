@@ -75,14 +75,14 @@ fn stats_case(id: usize) -> io::Result<()> {
         plain_ns.push(start.elapsed().as_secs_f64() * 1e9 / per_row);
         let start = Instant::now();
         for _ in 0..repeats {
-            let mut s = RunningSummary::new();
-            let mut stats = BulkStatistics {
-                summary: Some(&mut s),
+            let mut sum = RunningSummary::new();
+            let mut request = BulkStatistics {
+                summary: Some(&mut sum),
                 ..Default::default()
             };
-            call_batch_stats(id, &[black_box(&x[..])], len, 0, None, None, &mut stats)
+            call_batch_stats(id, &[black_box(&x[..])], len, 0, None, None, &mut request)
                 .map_err(|e| fail(&e.to_string()))?;
-            black_box(&s);
+            black_box(&sum);
         }
         stats_ns.push(start.elapsed().as_secs_f64() * 1e9 / per_row);
     }
