@@ -1485,3 +1485,19 @@ of = "zetac"
 ["zetac_propagate"]
 kind = "same-as"
 of = "zetac"
+
+["call_batch_stats"]
+kind = "derived"
+method = "docs/methods/bulk.md#call_batch_stats"
+refs = [
+  { work = "welford1962", locator = "missing", read = "none", role = "algorithm" },
+  { work = "chan1983", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["call_batch_stats_f32"]
+kind = "derived"
+method = "docs/methods/bulk.md#call_batch_stats_f32"
+refs = [
+  { work = "welford1962", locator = "missing", read = "none", role = "algorithm" },
+  { work = "chan1983", locator = "missing", read = "none", role = "algorithm" },
+]
