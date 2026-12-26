@@ -423,7 +423,7 @@ test_that("Given the header, when the package is loaded, then each function is c
   header <- readLines(need("RICEMATH_SPECIAL_HEADER"))
   pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, (\\w+ \\*sign, )?(uint64_t len, )?rm_special_error_detail.*"
   declared <- sub(pattern, "\\1", grep(pattern, header, value = TRUE))
-  exported <- setdiff(getNamespaceExports("ricemathspecial"), "rm_version")
+  exported <- setdiff(getNamespaceExports("ricemathspecial"), c("rm_version", "rm_call_array"))
   # R has no call with four inputs or with two results: the README names these functions.
   not_offered <- c("ln_hyp1f1", "ln_hyp1f1_f32", "hyp2f1", "hyp2f1_f32", "hyp2f1_regularized", "hyp2f1_regularized_f32")
   expect_setequal(exported, paste0("rm_", setdiff(declared, not_offered)))
