@@ -147,8 +147,8 @@ code 257, kind invalid_input, field a
 
 ### Larger program
 
-The program is `capi/examples/example.c`. The gate builds it with the static and with the shared library and
-compares each output with the block below.
+The program is `capi/examples/example.c`. It is built with the static and with the shared library. Each
+output is the same as the block below.
 
 <!-- expected output of capi/examples/example.c -->
 ```text

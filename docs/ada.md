@@ -1100,10 +1100,6 @@ A nominal value outside the range of the input is an error, as in the plain call
 
 The inverse error functions are not in the Ada package. Results can differ from the Rust crate in the last bits, because the Ada runtime has its own math functions. The tests hold each result within the same bounds as the Rust tests.
 
-## Tests
-
-From the repository root, `tools/gate.sh` runs all checks and ends with `GATE GREEN`. The Ada steps build with warnings as errors, check the format, run `gnatcheck` and `gnatprove`, and run the AUnit tests for `Float` and `Long_Float`. `Docs_Tests` checks this page: the example code, the example output, and a section for each public function.
-
 ## Release notes
 
 Newest first.
@@ -1113,6 +1109,14 @@ Newest first.
 ## Licence
 
 MIT or Apache-2.0, at your option.
+
+## Technical notes
+
+### Tests
+
+From the repository root, `tools/gate.sh` runs all checks and ends with `GATE GREEN`. The Ada steps build with warnings as errors, check the format, run `gnatcheck` and `gnatprove`, and run the AUnit tests for `Float` and `Long_Float`. `Docs_Tests` checks this page: the example code, the example output, and a section for each public function.
+
+`tests/ada_uncertain_coverage.rs` runs in the gate. It reads the C header and `ada/ricemath_special-uncertain.ads` and fails, with the name of the function, when a function with a `_u` or `_propagate` form has no Measured overload in Ada.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
@@ -1171,8 +1175,6 @@ M14 : constant U.Result := U.Expint_En (2, (1.5, 0.05));
 P15 : constant Pg.R.Result := Pg.Polygamma (2, 1.5);
 M15 : constant U.Result := U.Polygamma (2, (1.5, 0.05));
 ```
-
-`tests/ada_uncertain_coverage.rs` runs in the gate. It reads the C header and `ada/ricemath_special-uncertain.ads` and fails, with the name of the function, when a function with a `_u` or `_propagate` form has no Measured overload in Ada.
 
 ## Bessel functions of order 0 and 1
 
