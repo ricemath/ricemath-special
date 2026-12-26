@@ -69,7 +69,7 @@ async function replay(m, file, precision) {
 /**
  * Replay of the real-order and zero data: the columns after the arguments are the references of the
  * outputs (a pair has two, a zero list is read at the last index). A "-" reference is outside the f64 range
- * and is not checked. A refused call ("not supported", the series loses digits) is allowed for real order and is counted.
+ * and is not checked. A refused call (kind 2: not supported, or the result is not finite) is allowed for real order and is counted.
  */
 async function replayReal(m, file, argCount, outputs) {
   const f = m.f64;
@@ -89,7 +89,7 @@ async function replayReal(m, file, argCount, outputs) {
     try {
       got = f[camel(name)](...args);
     } catch (e) {
-      assert.ok(e instanceof SpecialError && e.kind === 2 && e.field === '' || e.message.includes('not supported'), `${line}: ${e}`);
+      assert.ok(e instanceof SpecialError && e.kind === 2, `${line}: ${e}`);
       refused++;
       continue;
     }
