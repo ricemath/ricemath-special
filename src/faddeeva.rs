@@ -352,6 +352,14 @@ fn erfc_f64(x: f64, y: f64) -> Result<C, Error> {
 ///
 /// - [`erf_complex`]: the error function of complex argument.
 /// - [`voigt_profile`]: the real part of `w` as a line profile.
+///
+/// # References
+///
+/// Method: `docs/methods/faddeeva.md#faddeeva_w`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn faddeeva_w<T: Float>(re: T, im: T) -> Result<(T, T), Error> {
     let (x, y) = check_z(re, im)?;
     pair(w_all(x, y)?)
@@ -380,6 +388,14 @@ pub fn faddeeva_w<T: Float>(re: T, im: T) -> Result<(T, T), Error> {
 ///
 /// - [`erfc_complex`]: the complement.
 /// - [`erfi_complex`]: the imaginary error function.
+///
+/// # References
+///
+/// Method: `docs/methods/faddeeva.md#erf_complex`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn erf_complex<T: Float>(re: T, im: T) -> Result<(T, T), Error> {
     let (x, y) = check_z(re, im)?;
     pair(erf_f64(x, y)?)
@@ -406,6 +422,14 @@ pub fn erf_complex<T: Float>(re: T, im: T) -> Result<(T, T), Error> {
 /// # See also
 ///
 /// - [`erf_complex`]: the error function.
+///
+/// # References
+///
+/// Method: `docs/methods/faddeeva.md#erfc_complex`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn erfc_complex<T: Float>(re: T, im: T) -> Result<(T, T), Error> {
     let (x, y) = check_z(re, im)?;
     pair(erfc_f64(x, y)?)
@@ -433,6 +457,14 @@ pub fn erfc_complex<T: Float>(re: T, im: T) -> Result<(T, T), Error> {
 ///
 /// - [`erf_complex`]: the error function.
 /// - [`erfi`](crate::erfcx::erfi): the real argument.
+///
+/// # References
+///
+/// Method: `docs/methods/faddeeva.md#erfi_complex`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn erfi_complex<T: Float>(re: T, im: T) -> Result<(T, T), Error> {
     let (x, y) = check_z(re, im)?;
     let e = erf_f64(-y, x)?; // erf(i z) = erf(-y + i x)
@@ -505,6 +537,14 @@ fn voigt_part<T: Float>(x: T, sigma: T, gamma: T, i: usize) -> Result<T, Error> 
 ///
 /// - [`voigt_profile_dx`], [`voigt_profile_dsigma`], [`voigt_profile_dgamma`]: the derivatives.
 /// - [`faddeeva_w`]: the function behind it.
+///
+/// # References
+///
+/// Method: `docs/methods/faddeeva.md#voigt_profile`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn voigt_profile<T: Float>(x: T, sigma: T, gamma: T) -> Result<T, Error> {
     voigt_part(x, sigma, gamma, 0)
 }
@@ -530,6 +570,14 @@ pub fn voigt_profile<T: Float>(x: T, sigma: T, gamma: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`voigt_profile`]: the profile.
+///
+/// # References
+///
+/// Method: `docs/methods/faddeeva.md#voigt_profile_dx`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn voigt_profile_dx<T: Float>(x: T, sigma: T, gamma: T) -> Result<T, Error> {
     voigt_part(x, sigma, gamma, 1)
 }
@@ -555,6 +603,14 @@ pub fn voigt_profile_dx<T: Float>(x: T, sigma: T, gamma: T) -> Result<T, Error> 
 /// # See also
 ///
 /// - [`voigt_profile`]: the profile.
+///
+/// # References
+///
+/// Method: `docs/methods/faddeeva.md#voigt_profile_dsigma`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn voigt_profile_dsigma<T: Float>(x: T, sigma: T, gamma: T) -> Result<T, Error> {
     voigt_part(x, sigma, gamma, 2)
 }
@@ -580,6 +636,14 @@ pub fn voigt_profile_dsigma<T: Float>(x: T, sigma: T, gamma: T) -> Result<T, Err
 /// # See also
 ///
 /// - [`voigt_profile`]: the profile.
+///
+/// # References
+///
+/// Method: `docs/methods/faddeeva.md#voigt_profile_dgamma`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn voigt_profile_dgamma<T: Float>(x: T, sigma: T, gamma: T) -> Result<T, Error> {
     voigt_part(x, sigma, gamma, 3)
 }
@@ -622,6 +686,10 @@ const VOIGT_RULE: NRule<3> = NRule {
 /// # See also
 ///
 /// - [`voigt_profile`]: the plain function.
+///
+/// # References
+///
+/// Same method and sources as [`voigt_profile`]; method: `docs/methods/faddeeva.md#voigt_profile`.
 pub fn voigt_profile_u<T: Float>(
     x: Measured<T>,
     sigma: Measured<T>,
