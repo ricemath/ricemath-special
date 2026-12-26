@@ -1099,7 +1099,7 @@ rm_call_array <- function(name, ...) {
   .Call(rmr_batch, as.character(name)[1L], columns)
 }
 
-rm_zeta_complex <-function(re, im) .invoke("zeta_complex", FALSE, list(re, im))
+rm_zeta_complex <- function(re, im) .invoke("zeta_complex", FALSE, list(re, im))
 
 rm_zeta_complex_f32 <- function(re, im) .invoke("zeta_complex", TRUE, list(re, im))
 
