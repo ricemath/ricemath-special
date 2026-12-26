@@ -76,10 +76,7 @@ fn collect(dir: &Path, out: &mut String) {
         let path = entry.expect("entry").path();
         if path.is_dir() {
             collect(&path, out);
-        } else if path
-            .extension()
-            .is_some_and(|e| e == "cob" || e == "cpy")
-        {
+        } else if path.extension().is_some_and(|e| e == "cob" || e == "cpy") {
             out.push_str(&fs::read_to_string(&path).expect("read file"));
             out.push('\n');
         }
@@ -131,7 +128,10 @@ fn exceptions_have_a_reason_and_are_not_called() {
     let names = cobol_names(&folder_text());
     for (n, why) in EXCEPTIONS {
         assert!(REQUIRED.contains(n), "{n} is not in REQUIRED");
-        assert!(why.len() > 20 && !why.contains("not written yet"), "{n}: reason");
+        assert!(
+            why.len() > 20 && !why.contains("not written yet"),
+            "{n}: reason"
+        );
         assert!(!names.contains(*n), "remove {n} from EXCEPTIONS");
     }
 }
@@ -161,7 +161,13 @@ fn cobol_special_extra_replays_the_reference_files() {
     fs::create_dir_all(&dir).expect("scratch");
     let target = dir.join("capi-target");
     let build = Command::new(env!("CARGO"))
-        .args(["build", "--offline", "--release", "-p", "ricemath-special-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--release",
+            "-p",
+            "ricemath-special-capi",
+        ])
         .arg("--manifest-path")
         .arg(root().join("Cargo.toml"))
         .env("CARGO_TARGET_DIR", &target)
@@ -179,7 +185,11 @@ fn cobol_special_extra_replays_the_reference_files() {
         .args(["-lpthread", "-ldl", "-lm"])
         .output()
         .expect("cobc");
-    assert!(cc.status.success(), "{}", String::from_utf8_lossy(&cc.stderr));
+    assert!(
+        cc.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cc.stderr)
+    );
     let run = Command::new(&exe)
         .arg(root().join("tests/data/airy/airy.tsv"))
         .arg(root().join("tests/data/bessel/bessel.tsv"))
@@ -187,5 +197,8 @@ fn cobol_special_extra_replays_the_reference_files() {
         .output()
         .expect("run");
     let text = String::from_utf8_lossy(&run.stdout);
-    assert!(run.status.success() && text.contains("specialx: ok"), "{text}");
+    assert!(
+        run.status.success() && text.contains("specialx: ok"),
+        "{text}"
+    );
 }
