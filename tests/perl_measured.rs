@@ -27,9 +27,24 @@ fn every_perl_function_has_a_propagate_export() {
     let header = read("capi/include/ricemath_special_uncertain.h");
     let names = perl_functions(&module);
     assert!(names.len() >= 48, "table rows found: {}", names.len());
+    // The hypergeometric and polylogarithm functions have no measured form; the Perl page says so.
+    let plain_only = [
+        "gamma_sign",
+        "hyp1f1",
+        "hyp1f1_regularized",
+        "hyperu",
+        "hyp2f1",
+        "hyp2f1_regularized",
+        "polylog",
+        "fermi_dirac",
+        "fermi_dirac_minus_half",
+        "fermi_dirac_half",
+        "fermi_dirac_three_halves",
+        "bose_einstein",
+    ];
     for name in names
         .iter()
-        .filter(|n| *n != "gamma_sign" && !has_no_uncertain_form(n))
+        .filter(|n| !plain_only.contains(&n.as_str()) && !has_no_uncertain_form(n))
     {
         for suffix in ["", "_f32"] {
             let symbol = format!("rm_special_{name}_propagate{suffix}(");

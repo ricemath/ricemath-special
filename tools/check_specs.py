@@ -35,6 +35,7 @@ MODULES = [
     "faddeeva",
     "hyp1f1",
     "hyp2f1",
+    "distributions",
     "polylog",
     "fresnel",
     "trig_integrals",
