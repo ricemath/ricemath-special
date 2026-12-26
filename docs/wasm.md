@@ -263,6 +263,18 @@ types check: 3 exports, 5 declarations, 27 members match
 wasm replay: 7196 fixture rows with equal bits (f64 4057, f32 3139), 15 wrapper checks
 ```
 
+## Bulk call
+
+`callArray(name, ...columns)` of `m.f64` takes one `Float64Array` for each input and gives
+`{ value: Float64Array, status: Int32Array }`. It makes one call across the wasm boundary
+(`rm_special_wasm_call_bulk`) for the whole column; the loop is inside the module. A bad row has NaN and its
+code in `status` (0 value, 1 invalid input, 2 no value, 3 no convergence). A column of length 1 is used for
+every row. A mistake in the call gives a `SpecialError` with code 100. See [bulk data](guide/bulk-data.md).
+
+```js
+const { value, status } = m.f64.callArray("gamma_p", Float64Array.of(2.5), Float64Array.of(0.5, 1, 2, 4));
+```
+
 ## Example
 
 The program is `wasm/js/example.mjs`. The gate compares its output with the block below,
@@ -289,3 +301,7 @@ gammaP(2.5, NaN): code 513, kindName invalid_input, position 1, field x, reason 
 ## Stable helper functions
 
 The module has the 20 stable helper functions of the Rust module `stable`, for 64-bit and 32-bit floats: `special.f64.log1pexp(x)` and `special.f32.log1pexp(x)`, and the same for `log1mexp`, `logaddexp`, `logsubexp`, `logsumexp`, `logsumexpWeighted`, `logit`, `expit`, `logExpit`, `xlogy`, `xlog1py`, `entr`, `relEntr`, `sinc`, `sincPi`, `cosm1`, `exprel`, `powm1`, `sqrt1pm1`, `log1pmx` and `hypot3`. Inputs are dimensionless numbers. `logsumexp` takes one array. `logsumexpWeighted` returns `{log, sign}`. A bad input throws an error. The test is `wasm/tests/stable.mjs`. It replays `tests/data/stable.dat` and `stable_f32.dat` in place and tests `logit(2)`.
+
+## Distribution functions
+
+The wrapper has the 16 distribution functions of the Rust module `distributions`, on `m.f64` and `m.f32`: `chi2Cdf`, `chi2Sf`, `chiSquareQuantile`, `chiSquareQuantileUpper`, `gammaDistCdf`, `gammaDistSf`, `gammaDistQuantile`, `poissonCdf`, `poissonSf`, `studentTSf`, `studentTPpf`, `studentTTwoSidedQuantile`, `fQuantile`, `fQuantileUpper`, `binomialSf` and `negBinomialCdf`. The argument order is that of the Rust function. Inputs are plain numbers; `x`, `scale` and the gamma quantile share one unit. Each call returns one number. A bad argument throws `SpecialError` with `field` set to the name of the argument (shape arguments are checked first); an infinite quantile (`studentTPpf` at `p = 0` or `1`) or an overflow throws `SpecialError` of kind `NO_VALUE`. The module numbers these functions from 400. No function is left out. The plain call is `m.f64.chi2Cdf(2, 2)`, which gives 0.6321205588285577. The script `wasm/tests/distributions.mjs` replays `tests/data/distributions/distributions.tsv` in place at the tolerance of each row and tests invalid input; the gate runs it.
