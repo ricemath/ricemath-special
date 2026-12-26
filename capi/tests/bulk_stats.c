@@ -327,14 +327,26 @@ static int scenario_groups(void) {
 
 int main(int argc, char **argv) {
     int bad;
-    if (argc != 2) return 2;
-    if (!strcmp(argv[1], "summary")) bad = scenario_summary();
-    else if (!strcmp(argv[1], "null")) bad = scenario_null();
-    else if (!strcmp(argv[1], "size")) bad = scenario_size();
-    else if (!strcmp(argv[1], "chunks")) bad = scenario_chunks();
-    else if (!strcmp(argv[1], "merge")) bad = scenario_merge();
-    else if (!strcmp(argv[1], "groups")) bad = scenario_groups();
-    else return 2;
-    if (!bad) printf("%s ok\n", argv[1]);
+    if (argc != 2) {
+        return 2;
+    }
+    if (!strcmp(argv[1], "summary")) {
+        bad = scenario_summary();
+    } else if (!strcmp(argv[1], "null")) {
+        bad = scenario_null();
+    } else if (!strcmp(argv[1], "size")) {
+        bad = scenario_size();
+    } else if (!strcmp(argv[1], "chunks")) {
+        bad = scenario_chunks();
+    } else if (!strcmp(argv[1], "merge")) {
+        bad = scenario_merge();
+    } else if (!strcmp(argv[1], "groups")) {
+        bad = scenario_groups();
+    } else {
+        return 2;
+    }
+    if (!bad) {
+        printf("%s ok\n", argv[1]);
+    }
     return bad;
 }
