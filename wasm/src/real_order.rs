@@ -7,6 +7,7 @@ use ricemath_special::{bessel_real as r, bessel_zeros as z};
 /// First number of these functions.
 pub(crate) const REAL_BASE: u32 = 500;
 /// Number of these functions.
+#[cfg(test)]
 const COUNT: u32 = 12;
 
 /// Core argument names of a function, for the error detail.
