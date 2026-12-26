@@ -85,7 +85,7 @@ static unsigned reference_file(HMODULE library, const char *path, int has_order,
         ++rows;
         differences += reference_line(library, line, has_order, tolerance, &skipped);
     }
-    differences += (ferror(input) != 0) + (fclose(input) != 0);
+    differences += (ferror(input) != 0 ? 1U : 0U) + (fclose(input) != 0 ? 1U : 0U);
     (void)printf("XLL reference %s: %u rows, %u skipped, %u differences\n", path, rows, skipped, differences);
     return rows > 150 ? differences : differences + 1;
 }
