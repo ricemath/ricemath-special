@@ -200,7 +200,6 @@ def java_sections() -> dict[str, str]:
 def _plain_section(name: str, base: str) -> str:
     """A section for a function that java/README.md does not list: the fields come from functions.md."""
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
-<<<<<<< HEAD
     found = re.search(rf"^#{{3,4}} {base}\n\n(.*?)(?=^#{{2,4}} |\Z)", text, re.MULTILINE | re.DOTALL)
     fields = []
     if found:
@@ -209,11 +208,6 @@ def _plain_section(name: str, base: str) -> str:
             if hit:
                 fields.append(f"**{label}:** {hit.group(1)}")
     return f"{name}\n\nsignature\n\n" + "\n\n".join(fields) + "\n"
-=======
-    found = re.search(rf"^#{{3,4}} {base}\n\n\*\*In plain words:\*\* (.+)$", text, re.MULTILINE)
-    paragraph = found.group(1) if found else ""
-    return f"{name}\n\nsignature\n\n**In plain words:** {paragraph}\n"
->>>>>>> origin/dev-001
 
 
 def readme_functions(decls: list) -> str:

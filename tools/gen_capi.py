@@ -29,10 +29,6 @@ FIXED = {
         "int32_t rm_special_logsumexp_weighted(const double *x, const double *w, uint64_t len, "
         "double *out, double *sign, rm_special_error_detail *detail);\n"
         "int32_t rm_special_logsumexp_weighted_f32(const float *x, const float *w, uint64_t len, "
-<<<<<<< HEAD
-        "float *out, float *sign, rm_special_error_detail *detail);"
-    ),
-=======
         "float *out, float *sign, rm_special_error_detail *detail);"),
     ("$name(re: $ty, im: $ty, q: u32, n: u32, out: *mut $ty, "
      "detail: *mut RmSpecialErrorDetail) -> i32"): "\n".join(
@@ -52,7 +48,6 @@ FIXED = {
         "/* props points to four values: 1 if principal, 1 if even, the order, the conductor */\n"
         "int32_t rm_special_dirichlet_character_info(uint32_t q, uint32_t n, uint32_t *props, "
         "rm_special_error_detail *detail);"),
->>>>>>> origin/dev-001
 }
 GROUPS = {
     "gamma": "gamma",
@@ -98,7 +93,9 @@ EXTRA_MODULES = (
     | dict.fromkeys(["normal_quantile", "normal_quantile_upper", "ln_normal_quantile"], "erf_inv")
     | dict.fromkeys(["binomial", "ln_binomial", "ln_pochhammer"], "gamma_ratio")
     | dict.fromkeys(
-<<<<<<< HEAD
+        ["zeta_complex", "hurwitz_zeta_complex", "riemann_siegel_theta", "hardy_z", "gram_point",
+         "zeta_zero", "stieltjes_gamma"], "zeta_complex")
+    | dict.fromkeys(
         ["beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "binomial_cdf"], "incomplete_beta"
     )
     | dict.fromkeys(
@@ -122,12 +119,6 @@ EXTRA_MODULES = (
         ],
         "distributions",
     )
-=======
-        ["zeta_complex", "hurwitz_zeta_complex", "riemann_siegel_theta", "hardy_z", "gram_point",
-         "zeta_zero", "stieltjes_gamma"], "zeta_complex")
-    | dict.fromkeys(
-        ["beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "binomial_cdf"], "incomplete_beta")
->>>>>>> origin/dev-001
     | dict.fromkeys(["expint_en", "expint_e1"], "incomplete_gamma")
     | dict.fromkeys(
         ["polygamma", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"], "polygamma"
@@ -369,67 +360,7 @@ def functions(line: str, number: int) -> list[str]:
         fail(number, line)
     result = group_comment(short)
     for symbol, kind in ((name, "double"), (single, "float")):
-<<<<<<< HEAD
-        if match[1] in ("_fill", "_zeros"):
-            lead = kind + " x, " if match[1] == "_fill" else ""
-            result.append(
-                "int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
-                "rm_special_error_detail *detail);"
-            )
-            continue
-        if match[1] == "_cpair":
-            result.extend(
-                (
-                    "/* out points to two values: the real and the imaginary part */",
-                    "int32_t "
-                    + symbol
-                    + "("
-                    + kind
-                    + " re, "
-                    + kind
-                    + " im, "
-                    + kind
-                    + " *out, rm_special_error_detail *detail);",
-                )
-            )
-            continue
-        if match[1] == "_pair":
-            result.extend(
-                (
-                    "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-                    "int32_t "
-                    + symbol
-                    + "("
-                    + kind
-                    + " x, "
-                    + kind
-                    + " *out_a, "
-                    + kind
-                    + " *out_b, rm_special_error_detail *detail);",
-                )
-            )
-            continue
-        if match[1] == "_quad":
-            result.extend(
-                (
-                    "/* out points to four values: Ai, Ai', Bi, Bi' */",
-                    "int32_t "
-                    + symbol
-                    + "("
-                    + kind
-                    + " x, "
-                    + kind
-                    + " *out, rm_special_error_detail *detail);",
-                )
-            )
-            continue
-        inputs = ", ".join(
-            (ORDER_TYPES.get(match[1], kind) if arg == "n" else kind) + " " + arg for arg in args
-        )
-        result.append(f"int32_t {symbol}({inputs}, {kind} *out, rm_special_error_detail *detail);")
-=======
         result.extend(declare(match[1], symbol, kind, args, (index_type, short)))
->>>>>>> origin/dev-001
     return result
 
 

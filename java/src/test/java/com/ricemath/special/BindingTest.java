@@ -391,7 +391,6 @@ public final class BindingTest {
         catch (SpecialException error) { require(error.field.equals("b"), "thread detail"); }
     }
 
-<<<<<<< HEAD
     /** Replay tests/data/distributions/distributions.tsv with the tolerance of each row; error rows must throw. */
     private static void distributions() throws Exception {
         int count = 0;
@@ -426,7 +425,8 @@ public final class BindingTest {
         }
         require(count >= 1000 && errors >= 1, "incomplete distributions replay");
         System.out.println("distributions: " + count + " rows, " + errors + " errors");
-=======
+    }
+
     private static void zetaFamily() {
         double[] z = Special.zetaComplex(2.0, 0.0);
         require(Math.abs(z[0] - Math.PI * Math.PI / 6.0) < 1e-12 && Math.abs(z[1]) < 1e-12, "zeta(2)");
@@ -441,7 +441,6 @@ public final class BindingTest {
         try { Special.dirichletL(2.0, 0.0, 0, 1); throw new AssertionError("no exception"); }
         catch (SpecialException error) { require(error.kind == SpecialException.Kind.INVALID_INPUT, "modulus 0"); }
         System.out.println("zeta family: values and errors");
->>>>>>> origin/dev-001
     }
 
     /** Run all checks from the repository root.
