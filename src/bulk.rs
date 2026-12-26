@@ -551,7 +551,15 @@ pub fn call_batch_stats(
     stats: &mut BulkStatistics<'_, '_>,
 ) -> Result<(), BatchError> {
     let e = TABLE.get(function).ok_or(BatchError::UnknownFunction)?;
-    run_stats((e.k64, f64::NAN), inputs, rows, first_row, output, row_status, stats)
+    run_stats(
+        (e.k64, f64::NAN),
+        inputs,
+        rows,
+        first_row,
+        output,
+        row_status,
+        stats,
+    )
 }
 
 /// Calls the table function `function` (an id) for `rows` rows, in `f32`, and gives statistics
@@ -599,5 +607,13 @@ pub fn call_batch_stats_f32(
     stats: &mut BulkStatistics<'_, '_>,
 ) -> Result<(), BatchError> {
     let e = TABLE.get(function).ok_or(BatchError::UnknownFunction)?;
-    run_stats((e.k32, f32::NAN), inputs, rows, first_row, output, row_status, stats)
+    run_stats(
+        (e.k32, f32::NAN),
+        inputs,
+        rows,
+        first_row,
+        output,
+        row_status,
+        stats,
+    )
 }

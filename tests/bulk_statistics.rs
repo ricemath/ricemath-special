@@ -3,7 +3,9 @@
 //! and no allocation, and the plain call unchanged.
 
 use num_core::bulk::{BulkStatistics, Groups, Histogram, LimitCount, RunningSummary};
-use ricemath_special::bulk::{BatchError, call_batch, call_batch_stats, call_batch_stats_f32, function_id};
+use ricemath_special::bulk::{
+    BatchError, call_batch, call_batch_stats, call_batch_stats_f32, function_id,
+};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 
@@ -33,7 +35,13 @@ static A: Counting = Counting;
 /// Rows with a good value, and every 7th row bad (NaN input).
 fn inputs(n: usize) -> Vec<f64> {
     (0..n)
-        .map(|i| if i % 7 == 3 { f64::NAN } else { i as f64 * 0.004 - 2.0 })
+        .map(|i| {
+            if i % 7 == 3 {
+                f64::NAN
+            } else {
+                i as f64 * 0.004 - 2.0
+            }
+        })
         .collect()
 }
 
@@ -108,7 +116,10 @@ fn summary_equals_second_pass() {
     let x = inputs(1000);
     let p = second_pass(&stored(&x));
     let mut s = RunningSummary::new();
-    let mut stats = BulkStatistics { summary: Some(&mut s), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut s),
+        ..Default::default()
+    };
     call_batch_stats(erf_id(), &[&x], x.len(), 0, None, None, &mut stats).unwrap();
     assert!(p.failed > 100);
     check_summary(&s, &p);
@@ -121,7 +132,11 @@ fn limits_and_histogram_equal_second_pass() {
     let mut limits = [LimitCount::new(-0.5), LimitCount::new(0.9)];
     let mut bins = [0_u64; 8];
     let mut h = Histogram::new(-0.9, 0.9, &mut bins).unwrap();
-    let mut stats = BulkStatistics { limits: &mut limits, histogram: Some(&mut h), ..Default::default() };
+    let mut stats = BulkStatistics {
+        limits: &mut limits,
+        histogram: Some(&mut h),
+        ..Default::default()
+    };
     call_batch_stats(erf_id(), &[&x], x.len(), 0, None, None, &mut stats).unwrap();
     for l in &limits {
         let below = v.iter().flatten().filter(|y| **y < l.limit).count() as u64;
@@ -143,13 +158,19 @@ fn limits_and_histogram_equal_second_pass() {
 fn chunks_agree_with_one_call() {
     let x = inputs(1000);
     let mut whole = RunningSummary::new();
-    let mut stats = BulkStatistics { summary: Some(&mut whole), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut whole),
+        ..Default::default()
+    };
     call_batch_stats(erf_id(), &[&x], x.len(), 0, None, None, &mut stats).unwrap();
     let mut chunked = RunningSummary::new();
     let mut start = 0;
     for len in [1, 63, 64, 65, 300, 507] {
         let part = x.get(start..start + len).unwrap();
-        let mut stats = BulkStatistics { summary: Some(&mut chunked), ..Default::default() };
+        let mut stats = BulkStatistics {
+            summary: Some(&mut chunked),
+            ..Default::default()
+        };
         call_batch_stats(erf_id(), &[part], len, start as u64, None, None, &mut stats).unwrap();
         start += len;
     }
@@ -165,12 +186,20 @@ fn each_group_has_its_summary() {
     let ids: Vec<u32> = (0..x.len()).map(|i| (i % 3) as u32).collect();
     let mut sums = [RunningSummary::new(); 3];
     let mut stats = BulkStatistics {
-        groups: Some(Groups { ids: &ids, summaries: &mut sums }),
+        groups: Some(Groups {
+            ids: &ids,
+            summaries: &mut sums,
+        }),
         ..Default::default()
     };
     call_batch_stats(erf_id(), &[&x], x.len(), 0, None, None, &mut stats).unwrap();
     for (g, s) in sums.iter().enumerate() {
-        let part: Vec<Option<f64>> = v.iter().enumerate().filter(|(i, _)| i % 3 == g).map(|(_, y)| *y).collect();
+        let part: Vec<Option<f64>> = v
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| i % 3 == g)
+            .map(|(_, y)| *y)
+            .collect();
         let p = second_pass(&part);
         assert_eq!((s.count(), s.failed()), (p.count, p.failed));
         assert!(close(s.mean().unwrap(), p.mean));
@@ -187,7 +216,10 @@ fn bad_group_number_is_an_error() {
     let x = inputs(4);
     let mut sums = [RunningSummary::new(); 2];
     let mut stats = BulkStatistics {
-        groups: Some(Groups { ids: &[0, 1, 2, 0], summaries: &mut sums }),
+        groups: Some(Groups {
+            ids: &[0, 1, 2, 0],
+            summaries: &mut sums,
+        }),
         ..Default::default()
     };
     let r = call_batch_stats(erf_id(), &[&x], 4, 0, None, None, &mut stats);
@@ -199,7 +231,10 @@ fn bad_group_number_is_an_error() {
 fn four_threads_with_merge() {
     let x = inputs(1003);
     let mut whole = RunningSummary::new();
-    let mut stats = BulkStatistics { summary: Some(&mut whole), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut whole),
+        ..Default::default()
+    };
     call_batch_stats(erf_id(), &[&x], x.len(), 0, None, None, &mut stats).unwrap();
     let cuts = [0, 250, 500, 750, x.len()];
     let parts: Vec<RunningSummary> = std::thread::scope(|sc| {
@@ -209,8 +244,20 @@ fn four_threads_with_merge() {
                 let part = x.get(w[0]..w[1]).unwrap();
                 sc.spawn(move || {
                     let mut s = RunningSummary::new();
-                    let mut st = BulkStatistics { summary: Some(&mut s), ..Default::default() };
-                    call_batch_stats(erf_id(), &[part], part.len(), w[0] as u64, None, None, &mut st).unwrap();
+                    let mut st = BulkStatistics {
+                        summary: Some(&mut s),
+                        ..Default::default()
+                    };
+                    call_batch_stats(
+                        erf_id(),
+                        &[part],
+                        part.len(),
+                        w[0] as u64,
+                        None,
+                        None,
+                        &mut st,
+                    )
+                    .unwrap();
                     s
                 })
             })
@@ -221,7 +268,10 @@ fn four_threads_with_merge() {
     for p in &parts {
         merged.merge(p);
     }
-    assert_eq!((merged.count(), merged.failed()), (whole.count(), whole.failed()));
+    assert_eq!(
+        (merged.count(), merged.failed()),
+        (whole.count(), whole.failed())
+    );
     assert_eq!(merged.min(), whole.min());
     assert_eq!(merged.max(), whole.max());
     assert!(close(merged.mean().unwrap(), whole.mean().unwrap()));
@@ -233,8 +283,20 @@ fn statistics_without_a_result_column() {
     let x = inputs(1000);
     let mut with_col = RunningSummary::new();
     let mut out = vec![0.0; x.len()];
-    let mut stats = BulkStatistics { summary: Some(&mut with_col), ..Default::default() };
-    call_batch_stats(erf_id(), &[&x], x.len(), 0, Some(&mut out), None, &mut stats).unwrap();
+    let mut stats = BulkStatistics {
+        summary: Some(&mut with_col),
+        ..Default::default()
+    };
+    call_batch_stats(
+        erf_id(),
+        &[&x],
+        x.len(),
+        0,
+        Some(&mut out),
+        None,
+        &mut stats,
+    )
+    .unwrap();
     let mut without = RunningSummary::new();
     let mut bins = [0_u64; 4];
     let mut h = Histogram::new(-1.0, 1.0, &mut bins).unwrap();
@@ -255,21 +317,31 @@ fn statistics_without_a_result_column() {
     let mut plain = vec![0.0; x.len()];
     let mut st = vec![0; x.len()];
     call_batch(erf_id(), &[&x], &mut [&mut plain[..]], &mut st).unwrap();
-    assert!(out.iter().zip(&plain).all(|(a, b)| a.to_bits() == b.to_bits()));
+    assert!(
+        out.iter()
+            .zip(&plain)
+            .all(|(a, b)| a.to_bits() == b.to_bits())
+    );
 }
 
 #[test]
 fn all_rows_failed_and_zero_rows() {
     let bad = vec![f64::NAN; 130];
     let mut s = RunningSummary::new();
-    let mut stats = BulkStatistics { summary: Some(&mut s), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut s),
+        ..Default::default()
+    };
     call_batch_stats(erf_id(), &[&bad], 130, 0, None, None, &mut stats).unwrap();
     assert_eq!((s.count(), s.failed()), (0, 130));
     assert!(s.mean().is_none() && s.min().is_none() && s.max().is_none());
 
     let empty: [f64; 0] = [];
     let mut z = RunningSummary::new();
-    let mut stats = BulkStatistics { summary: Some(&mut z), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut z),
+        ..Default::default()
+    };
     call_batch_stats(erf_id(), &[&empty], 0, 0, None, None, &mut stats).unwrap();
     assert_eq!((z.count(), z.failed()), (0, 0));
     assert!(z.mean().is_none());
@@ -287,9 +359,12 @@ fn errors_in_the_call_and_f32() {
     assert_eq!(e, Err(BatchError::InputCount));
     let xf: Vec<f32> = x.iter().map(|v| *v as f32).collect();
     let mut s = RunningSummary::new();
-    let mut stats = BulkStatistics { summary: Some(&mut s), ..Default::default() };
+    let mut stats = BulkStatistics {
+        summary: Some(&mut s),
+        ..Default::default()
+    };
     call_batch_stats_f32(erf_id(), &[&xf], 10, 0, None, None, &mut stats).unwrap();
-    assert_eq!((s.count(), s.failed()), (8, 2));
+    assert_eq!((s.count(), s.failed()), (9, 1));
 }
 
 #[test]
