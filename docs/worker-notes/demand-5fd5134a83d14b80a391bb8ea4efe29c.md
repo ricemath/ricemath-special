@@ -3,3 +3,4 @@ start: study BULK-4 stats in capi/python, then add to r/ matlab/ csharp/
 R patched (generated files patched by script; gen_r.py is stale vs generated so cannot rerun). next: run R build+test
 R done+tested (44 pass). next MATLAB
 matlab: mex_core.c + gen_mex.py edited, regenerated; next build mex + tests
+matlab done 7/7. next: mh lint, then csharp
