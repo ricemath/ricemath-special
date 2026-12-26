@@ -995,7 +995,7 @@ let plain = erf(0.5_f64)?;                              // a number
 let result = erf_u(Measured::new(0.5_f64, 0.01)?)?;     // value and std_dev
 ```
 
-`result.value` has the bits of `plain`. `result.std_dev` is the standard deviation of the result. An input near a limit gives a warning. See the [guide](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+`Measured` is the type shared by the ricemath libraries (`ricemath-core`, module `measured`). `result.value` has the bits of `plain`. `result.std_dev` is the standard deviation of the result. An input near a limit gives a warning. See the [guide](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Sources
 
