@@ -1921,7 +1921,7 @@ Calls the C function `rm_special_bessel_ik_nu`. An input that the library cannot
 
 ### besselJZero
 
-`double besselJZero(long n, long k)` and a `float` overload with float arguments.
+`double besselJZero(long n, long k)` and `float besselJZeroF32(long n, long k)`, because the arguments do not show the precision.
 
 Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
 
@@ -1929,7 +1929,7 @@ Calls the C function `rm_special_bessel_j_zero`. An input that the library canno
 
 ### besselYZero
 
-`double besselYZero(long n, long k)` and a `float` overload with float arguments.
+`double besselYZero(long n, long k)` and `float besselYZeroF32(long n, long k)`, because the arguments do not show the precision.
 
 Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
 
@@ -1937,7 +1937,7 @@ Calls the C function `rm_special_bessel_y_zero`. An input that the library canno
 
 ### besselJPrimeZero
 
-`double besselJPrimeZero(long n, long k)` and a `float` overload with float arguments.
+`double besselJPrimeZero(long n, long k)` and `float besselJPrimeZeroF32(long n, long k)`, because the arguments do not show the precision.
 
 Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
 

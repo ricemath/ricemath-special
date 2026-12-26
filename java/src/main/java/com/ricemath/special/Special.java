@@ -4075,7 +4075,7 @@ public final class Special {
      * @return the k-th positive zero
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float besselJZero(long n, long k) {
+    public static float besselJZeroF32(long n, long k) {
         return Native.call("rm_special_bessel_j_zero_f32", true, Native.unsigned(n), Native.unsigned(k)).floatValue();
     }
 
@@ -4095,7 +4095,7 @@ public final class Special {
      * @return the k-th positive zero
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float besselYZero(long n, long k) {
+    public static float besselYZeroF32(long n, long k) {
         return Native.call("rm_special_bessel_y_zero_f32", true, Native.unsigned(n), Native.unsigned(k)).floatValue();
     }
 
@@ -4115,7 +4115,7 @@ public final class Special {
      * @return the k-th positive zero
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
-    public static float besselJPrimeZero(long n, long k) {
+    public static float besselJPrimeZeroF32(long n, long k) {
         return Native.call("rm_special_bessel_j_prime_zero_f32", true, Native.unsigned(n), Native.unsigned(k)).floatValue();
     }
 

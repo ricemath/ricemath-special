@@ -101,7 +101,10 @@ public final class BindingTest {
                     || base.equals("faddeeva_w") || base.endsWith("_complex")
                     || declaration.contains("out_a");
             Class<?> element = single ? float.class : double.class;
-            Method method = Special.class.getMethod(camel(base), parameters.toArray(Class<?>[]::new));
+            // Without a float or double argument the precision is not in the signature: the float method ends in F32.
+            boolean precisionInSignature = parameters.stream().anyMatch(c -> c == element || c == element.arrayType());
+            String javaName = single && !precisionInSignature ? camel(base) + "F32" : camel(base);
+            Method method = Special.class.getMethod(javaName, parameters.toArray(Class<?>[]::new));
             require(method.getReturnType() == (base.equals("error_kind") ? SpecialException.Kind.class
                     : base.equals("error_kind_name") || base.equals("version") ? String.class
                     : array ? element.arrayType() : element), "return type " + name);
