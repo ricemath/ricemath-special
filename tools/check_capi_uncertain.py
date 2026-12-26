@@ -52,12 +52,13 @@ def missing(names: set[str], plain: str, header: str, exceptions: dict[str, str]
 def check(names: set[str], plain: str, header: str, exceptions: dict[str, str]) -> list[str]:
     """All problems, one text each."""
     problems = [f"exception without a technical reason: {n}" for n in bad_exceptions(exceptions)]
-    problems += [f"no _u or _propagate C call: {n}" for n in missing(names, plain, header, exceptions)]
+    absent = missing(names, plain, header, exceptions)
+    problems += [f"no _u or _propagate C call: {n}" for n in absent]
     return problems
 
 
 def self_test() -> int:
-    """A removed call fails and names the function; a bad reason fails."""
+    """Check that a removed call fails and names the function, and a bad reason fails."""
     names = {"alpha", "beta"}
     plain = "int32_t rm_special_alpha(double x);\nint32_t rm_special_beta(double x);\n"
     header = "int32_t rm_special_alpha_u(rm_measured x);\nint32_t rm_special_beta_propagate(a);\n"
