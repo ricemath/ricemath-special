@@ -2624,11 +2624,7 @@ static const rm_entry rm_table[] = {
 
 };
 
-<<<<<<< HEAD
-enum { RM_TABLE_SIZE = 133 };
-=======
-enum { RM_TABLE_SIZE = 139 };
->>>>>>> origin/dev-001
+enum { RM_TABLE_SIZE = 144 };
 
 typedef struct rm_uresult {
     double value, sd, grad[4];
