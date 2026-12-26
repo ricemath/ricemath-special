@@ -220,6 +220,18 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 | `SPECIAL.AIRY_AIP_ZEROS` | `len`: whole number of zeros, 1 or more. | [`AIRY_AIP_ZEROS`](#airy_aip_zeros) |
 | `SPECIAL.AIRY_BI_ZEROS` | `len`: whole number of zeros, 1 or more. | [`AIRY_BI_ZEROS`](#airy_bi_zeros) |
 | `SPECIAL.AIRY_BIP_ZEROS` | `len`: whole number of zeros, 1 or more. | [`AIRY_BIP_ZEROS`](#airy_bip_zeros) |
+| `SPECIAL.BESSEL_J_NU` | `nu`: finite real order, -200 to 200; `x`: finite real number, 0 to 100000. A region where the series loses digits gives an error. | [`BESSEL_J_NU`](#bessel_j_nu) |
+| `SPECIAL.BESSEL_Y_NU` | `nu`: finite real order, -200 to 200; `x`: finite real number, 0 to 100000. A region where the series loses digits gives an error. | [`BESSEL_Y_NU`](#bessel_y_nu) |
+| `SPECIAL.BESSEL_I_NU` | `nu`: finite real order, -200 to 200; `x`: finite real number, 0 to 100000. A region where the series loses digits gives an error. | [`BESSEL_I_NU`](#bessel_i_nu) |
+| `SPECIAL.BESSEL_K_NU` | `nu`: finite real order, -200 to 200; `x`: finite real number, 0 to 100000. A region where the series loses digits gives an error. | [`BESSEL_K_NU`](#bessel_k_nu) |
+| `SPECIAL.BESSEL_I_NU_SCALED` | `nu`: finite real order, -200 to 200; `x`: finite real number, 0 to 100000. A region where the series loses digits gives an error. | [`BESSEL_I_NU_SCALED`](#bessel_i_nu_scaled) |
+| `SPECIAL.BESSEL_K_NU_SCALED` | `nu`: finite real order, -200 to 200; `x`: finite real number, 0 to 100000. A region where the series loses digits gives an error. | [`BESSEL_K_NU_SCALED`](#bessel_k_nu_scaled) |
+| `SPECIAL.BESSEL_JY_NU` | `nu`: finite real order, -200 to 200; `x`: finite real number, 0 to 100000. A region where the series loses digits gives an error. | [`BESSEL_JY_NU`](#bessel_jy_nu) |
+| `SPECIAL.BESSEL_IK_NU` | `nu`: finite real order, -200 to 200; `x`: finite real number, 0 to 100000. A region where the series loses digits gives an error. | [`BESSEL_IK_NU`](#bessel_ik_nu) |
+| `SPECIAL.BESSEL_J_ZERO` | `n`: whole order, 0 to 100; `k`: whole index of the zero, 1 to 1000. | [`BESSEL_J_ZERO`](#bessel_j_zero) |
+| `SPECIAL.BESSEL_Y_ZERO` | `n`: whole order, 0 to 100; `k`: whole index of the zero, 1 to 1000. | [`BESSEL_Y_ZERO`](#bessel_y_zero) |
+| `SPECIAL.BESSEL_J_PRIME_ZERO` | `n`: whole order, 0 to 100; `k`: whole index of the zero, 1 to 1000. | [`BESSEL_J_PRIME_ZERO`](#bessel_j_prime_zero) |
+| `SPECIAL.BESSEL_J_ZEROS` | `n`: whole order, 0 to 100; `len`: whole number of zeros, 0 to 1000. | [`BESSEL_J_ZEROS`](#bessel_j_zeros) |
 | `SPECIAL.LOG1PEXP` | `x`: dimensionless real number. | [`LOG1PEXP`](#log1pexp) |
 | `SPECIAL.LOG1MEXP` | `x`: dimensionless real number at most 0; 0 gives minus infinity. | [`LOG1MEXP`](#log1mexp) |
 | `SPECIAL.LOGADDEXP` | `a`: dimensionless real number. `b`: dimensionless real number. | [`LOGADDEXP`](#logaddexp) |
@@ -2250,6 +2262,282 @@ Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimension
 <!-- function example -->
 ```text
 =SPECIAL.AIRY_BIP_ZEROS(3) | -2.29443968261 | -4.07315508907 | -5.51239572966
+```
+
+- **Method:** The same Rust core as for every language, called through the WebAssembly module.
+
+### `BESSEL_J_NU`
+
+- **In plain words:** Gives the Bessel function J of real order nu.
+
+- **Call:** `=SPECIAL.BESSEL_J_NU(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | finite real order, -200 to 200 | see the meaning. |
+| `x` | number (cell or typed value) | none | finite real number, 0 to 100000. A region where the series loses digits gives an error | see the meaning. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits of the table (invalid input), or the function has no value there (no value). Excel shows `#NUM!` for an invalid input or no value, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_J_NU(0.5, 1.5) | 0.649838074754
+```
+
+- **Method:** The same Rust core as for every language, called through the WebAssembly module.
+
+### `BESSEL_Y_NU`
+
+- **In plain words:** Gives the Bessel function Y of real order nu.
+
+- **Call:** `=SPECIAL.BESSEL_Y_NU(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | finite real order, -200 to 200 | see the meaning. |
+| `x` | number (cell or typed value) | none | finite real number, 0 to 100000. A region where the series loses digits gives an error | see the meaning. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits of the table (invalid input), or the function has no value there (no value). Excel shows `#NUM!` for an invalid input or no value, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_Y_NU(0.5, 1.5) | -0.0460831658931
+```
+
+- **Method:** The same Rust core as for every language, called through the WebAssembly module.
+
+### `BESSEL_I_NU`
+
+- **In plain words:** Gives the modified Bessel function I of real order nu.
+
+- **Call:** `=SPECIAL.BESSEL_I_NU(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | finite real order, -200 to 200 | see the meaning. |
+| `x` | number (cell or typed value) | none | finite real number, 0 to 100000. A region where the series loses digits gives an error | see the meaning. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits of the table (invalid input), or the function has no value there (no value). Excel shows `#NUM!` for an invalid input or no value, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_I_NU(0.5, 1.5) | 1.3871617204
+```
+
+- **Method:** The same Rust core as for every language, called through the WebAssembly module.
+
+### `BESSEL_K_NU`
+
+- **In plain words:** Gives the modified Bessel function K of real order nu.
+
+- **Call:** `=SPECIAL.BESSEL_K_NU(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | finite real order, -200 to 200 | see the meaning. |
+| `x` | number (cell or typed value) | none | finite real number, 0 to 100000. A region where the series loses digits gives an error | see the meaning. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits of the table (invalid input), or the function has no value there (no value). Excel shows `#NUM!` for an invalid input or no value, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_K_NU(0.5, 1.5) | 0.228335052228
+```
+
+- **Method:** The same Rust core as for every language, called through the WebAssembly module.
+
+### `BESSEL_I_NU_SCALED`
+
+- **In plain words:** Gives the scaled modified Bessel function exp(-x) I of real order nu.
+
+- **Call:** `=SPECIAL.BESSEL_I_NU_SCALED(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | finite real order, -200 to 200 | see the meaning. |
+| `x` | number (cell or typed value) | none | finite real number, 0 to 100000. A region where the series loses digits gives an error | see the meaning. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits of the table (invalid input), or the function has no value there (no value). Excel shows `#NUM!` for an invalid input or no value, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_I_NU_SCALED(0.5, 1.5) | 0.309517616825
+```
+
+- **Method:** The same Rust core as for every language, called through the WebAssembly module.
+
+### `BESSEL_K_NU_SCALED`
+
+- **In plain words:** Gives the scaled modified Bessel function exp(x) K of real order nu.
+
+- **Call:** `=SPECIAL.BESSEL_K_NU_SCALED(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | finite real order, -200 to 200 | see the meaning. |
+| `x` | number (cell or typed value) | none | finite real number, 0 to 100000. A region where the series loses digits gives an error | see the meaning. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits of the table (invalid input), or the function has no value there (no value). Excel shows `#NUM!` for an invalid input or no value, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_K_NU_SCALED(0.5, 1.5) | 1.02332670795
+```
+
+- **Method:** The same Rust core as for every language, called through the WebAssembly module.
+
+### `BESSEL_JY_NU`
+
+- **In plain words:** Gives the Bessel functions J and Y of real order nu in one row.
+
+- **Call:** `=SPECIAL.BESSEL_JY_NU(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | finite real order, -200 to 200 | see the meaning. |
+| `x` | number (cell or typed value) | none | finite real number, 0 to 100000. A region where the series loses digits gives an error | see the meaning. |
+
+- **Result:** one row of numbers that spills into the cells to the right, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits of the table (invalid input), or the function has no value there (no value). Excel shows `#NUM!` for an invalid input or no value, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_JY_NU(0.5, 1.5) | 0.649838074754 | -0.0460831658931
+```
+
+- **Method:** The same Rust core as for every language, called through the WebAssembly module.
+
+### `BESSEL_IK_NU`
+
+- **In plain words:** Gives the modified Bessel functions I and K of real order nu in one row.
+
+- **Call:** `=SPECIAL.BESSEL_IK_NU(nu, x)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | number (cell or typed value) | none | finite real order, -200 to 200 | see the meaning. |
+| `x` | number (cell or typed value) | none | finite real number, 0 to 100000. A region where the series loses digits gives an error | see the meaning. |
+
+- **Result:** one row of numbers that spills into the cells to the right, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits of the table (invalid input), or the function has no value there (no value). Excel shows `#NUM!` for an invalid input or no value, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_IK_NU(0.5, 1.5) | 1.3871617204 | 0.228335052228
+```
+
+- **Method:** The same Rust core as for every language, called through the WebAssembly module.
+
+### `BESSEL_J_ZERO`
+
+- **In plain words:** Gives the k-th positive zero of the Bessel function J of whole order n.
+
+- **Call:** `=SPECIAL.BESSEL_J_ZERO(n, k)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number (cell or typed value) | none | whole order, 0 to 100 | see the meaning. |
+| `k` | number (cell or typed value) | none | whole index of the zero, 1 to 1000 | see the meaning. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits of the table (invalid input), or the function has no value there (no value). Excel shows `#NUM!` for an invalid input or no value, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_J_ZERO(0, 1) | 2.4048255577
+```
+
+- **Method:** The same Rust core as for every language, called through the WebAssembly module.
+
+### `BESSEL_Y_ZERO`
+
+- **In plain words:** Gives the k-th positive zero of the Bessel function Y of whole order n.
+
+- **Call:** `=SPECIAL.BESSEL_Y_ZERO(n, k)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number (cell or typed value) | none | whole order, 0 to 100 | see the meaning. |
+| `k` | number (cell or typed value) | none | whole index of the zero, 1 to 1000 | see the meaning. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits of the table (invalid input), or the function has no value there (no value). Excel shows `#NUM!` for an invalid input or no value, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_Y_ZERO(1, 2) | 5.42968104079
+```
+
+- **Method:** The same Rust core as for every language, called through the WebAssembly module.
+
+### `BESSEL_J_PRIME_ZERO`
+
+- **In plain words:** Gives the k-th positive zero of the derivative of the Bessel function J of whole order n.
+
+- **Call:** `=SPECIAL.BESSEL_J_PRIME_ZERO(n, k)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number (cell or typed value) | none | whole order, 0 to 100 | see the meaning. |
+| `k` | number (cell or typed value) | none | whole index of the zero, 1 to 1000 | see the meaning. |
+
+- **Result:** one number in the cell, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits of the table (invalid input), or the function has no value there (no value). Excel shows `#NUM!` for an invalid input or no value, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_J_PRIME_ZERO(1, 1) | 1.84118378134
+```
+
+- **Method:** The same Rust core as for every language, called through the WebAssembly module.
+
+### `BESSEL_J_ZEROS`
+
+- **In plain words:** Gives the first positive zeros of the Bessel function J of whole order n, in one row.
+
+- **Call:** `=SPECIAL.BESSEL_J_ZEROS(n, len)`
+- **Inputs:** one number or one cell that holds a number for each argument. No range argument is accepted.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number (cell or typed value) | none | whole order, 0 to 100 | see the meaning. |
+| `len` | number (cell or typed value) | none | whole number of zeros, 0 to 1000 | see the meaning. |
+
+- **Result:** one row of numbers that spills into the cells to the right, no unit.
+- **Errors:** An input is NaN, infinite or outside the limits of the table (invalid input), or the function has no value there (no value). Excel shows `#NUM!` for an invalid input or no value, and `#VALUE!` if the iteration limit is reached. Hover over the cell to read the cause. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```text
+=SPECIAL.BESSEL_J_ZEROS(0, 3) | 2.4048255577 | 5.52007811029 | 8.65372791291
 ```
 
 - **Method:** The same Rust core as for every language, called through the WebAssembly module.
