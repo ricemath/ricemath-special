@@ -33,6 +33,8 @@
        01 WS-FMT       PIC X(4) VALUE Z"%lf".
        01 WS-SC        BINARY-LONG.
        01 WS-A         COMP-2 OCCURS 3.
+       01 WS-W         COMP-2 OCCURS 3.
+       01 WS-SIGN      COMP-2.
        01 WS-NA        BINARY-LONG.
        01 WS-ARGS      PIC X(120).
        01 WS-ORD       BINARY-LONG.
@@ -339,6 +341,43 @@
                CALL "rm_special_hypot3" USING BY VALUE WS-A(1) BY VALUE WS-A(2)
                    BY VALUE WS-A(3)
                    BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
+           WHEN "sinc"
+               CALL "rm_special_sinc" USING BY VALUE WS-A(1)
+                   BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
+           WHEN "sinc_pi"
+               CALL "rm_special_sinc_pi" USING BY VALUE WS-A(1)
+                   BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
+           WHEN "sqrt1pm1"
+               CALL "rm_special_sqrt1pm1" USING BY VALUE WS-A(1)
+                   BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
+           WHEN "logsubexp"
+               CALL "rm_special_logsubexp" USING BY VALUE WS-A(1) BY VALUE WS-A(2)
+                   BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
+           WHEN "powm1"
+               CALL "rm_special_powm1" USING BY VALUE WS-A(1) BY VALUE WS-A(2)
+                   BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
+           WHEN "rel_entr"
+               CALL "rm_special_rel_entr" USING BY VALUE WS-A(1) BY VALUE WS-A(2)
+                   BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
+           WHEN "xlog1py"
+               CALL "rm_special_xlog1py" USING BY VALUE WS-A(1) BY VALUE WS-A(2)
+                   BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
+           WHEN "xlogy"
+               CALL "rm_special_xlogy" USING BY VALUE WS-A(1) BY VALUE WS-A(2)
+                   BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
+           WHEN "logsumexp"
+               MOVE 3 TO WS-LEN
+               CALL "rm_special_logsumexp" USING BY REFERENCE WS-A(1)
+                   BY VALUE WS-LEN BY REFERENCE WS-Y
+                   BY REFERENCE RM-DETAIL RETURNING WS-RC
+           WHEN "spherical_bessel_j"
+               CALL "rm_special_spherical_bessel_j" USING BY VALUE WS-ORD
+                   BY VALUE WS-A(1)
+                   BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
+           WHEN "spherical_bessel_y"
+               CALL "rm_special_spherical_bessel_y" USING BY VALUE WS-ORD
+                   BY VALUE WS-A(1)
+                   BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
            WHEN OTHER
                MOVE 1 TO WS-SKIP
            END-EVALUATE.
@@ -416,5 +455,30 @@
                BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
            IF WS-RC = 0
                DISPLAY "specialx: bessel_j0 accepted NaN"
+               ADD 1 TO WS-FAILS
+           END-IF
+           PERFORM WEIGHTED-CHECK.
+
+*> logsumexp_weighted has no reference rows: x = (0, 0) with weights (1, 1) gives ln 2 and sign 1; a NaN x is an invalid input.
+       WEIGHTED-CHECK.
+           MOVE 0 TO WS-A(1) WS-A(2)
+           MOVE 1 TO WS-W(1) WS-W(2)
+           MOVE 2 TO WS-LEN
+           INITIALIZE RM-DETAIL
+           CALL "rm_special_logsumexp_weighted" USING BY REFERENCE WS-A(1)
+               BY REFERENCE WS-W(1) BY VALUE WS-LEN BY REFERENCE WS-Y
+               BY REFERENCE WS-SIGN BY REFERENCE RM-DETAIL RETURNING WS-RC
+           COMPUTE WS-ERR = FUNCTION ABS(WS-Y - FUNCTION LOG(2))
+           IF WS-RC NOT = 0 OR WS-ERR > 0.000000000001 OR WS-SIGN NOT = 1
+               DISPLAY "specialx: logsumexp_weighted sum status " WS-RC
+               ADD 1 TO WS-FAILS
+           END-IF
+           MOVE WS-NAN TO WS-A(1)
+           INITIALIZE RM-DETAIL
+           CALL "rm_special_logsumexp_weighted" USING BY REFERENCE WS-A(1)
+               BY REFERENCE WS-W(1) BY VALUE WS-LEN BY REFERENCE WS-Y
+               BY REFERENCE WS-SIGN BY REFERENCE RM-DETAIL RETURNING WS-RC
+           IF WS-RC = 0
+               DISPLAY "specialx: logsumexp_weighted accepted NaN"
                ADD 1 TO WS-FAILS
            END-IF.

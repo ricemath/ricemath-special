@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- COBOL: 12 more functions of the C library are called with `CALL` (`logsubexp`, `logsumexp`, `logsumexp_weighted`, `powm1`, `rel_entr`, `sinc`, `sinc_pi`, `spherical_bessel_j`, `spherical_bessel_y`, `sqrt1pm1`, `xlog1py`, `xlogy`); `cobol/tests/special_extra.cob` replays their reference rows and `tests/cobol_special_coverage.rs` now requires all 54
 - COBOL: the 42 Airy, Bessel and stable helper functions of the C library (`airy_ai`, `bessel_j0`, `logit` and the others) are called with `CALL` and have a test program, `cobol/tests/special_extra.cob`, that replays the reference files; a coverage test fails when one is not in `cobol/`
 - Excel XLL: the add-in has `SPECIAL.LOGSUBEXP`, `POWM1`, `REL_ENTR`, `SINC`, `SINC_PI`, `SQRT1PM1`, `XLOG1PY` and `XLOGY`; `logsumexp` and `logsumexp_weighted` are named on the page as not in the XLL (they take a vector). `tests/xll_coverage.rs` now covers these names.
 - Excel XLL: the add-in has the 42 Airy, Bessel and stable helper functions of the C library that it did not have, and the two spherical Bessel functions (`SPECIAL.AIRY_AI`, `SPECIAL.BESSEL_J0`, `SPECIAL.LOGIT`, the list functions `SPECIAL.AIRY`, `*_ZEROS` and `*_FILL`, and others). `tests/xll_coverage.rs` fails when a C header function of these families is not in the XLL, and `excel-xll/tests/reference.inc` replays the Airy and Bessel reference data.
