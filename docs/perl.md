@@ -135,7 +135,6 @@ Each function takes plain numbers and returns one number. Each function has a `f
 | [`struve_h1`](#struve-functions) | `struve_h1_f32` |
 | [`struve_l0`](#struve-functions) | `struve_l0_f32` |
 | [`struve_l1`](#struve-functions) | `struve_l1_f32` |
-<<<<<<< HEAD
 | [`airy_ai`](#airy-functions) | `airy_ai_f32` |
 | [`airy_aip`](#airy-functions) | `airy_aip_f32` |
 | [`airy_bi`](#airy-functions) | `airy_bi_f32` |
@@ -170,7 +169,6 @@ Each function takes plain numbers and returns one number. Each function has a `f
 | [`bessel_ke_fill`](#bessel-fill-functions) | `bessel_ke_fill_f32` |
 | [`spherical_bessel_j`](#spherical-bessel-functions) | `spherical_bessel_j_f32` |
 | [`spherical_bessel_y`](#spherical-bessel-functions) | `spherical_bessel_y_f32` |
-=======
 | [`hyp1f1`](#hyp1f1) | `hyp1f1_f32` |
 | [`hyp1f1_regularized`](#hyp1f1_regularized) | `hyp1f1_regularized_f32` |
 | [`hyperu`](#hyperu) | `hyperu_f32` |
@@ -182,7 +180,6 @@ Each function takes plain numbers and returns one number. Each function has a `f
 | [`fermi_dirac_half`](#fermi_dirac_half) | `fermi_dirac_half_f32` |
 | [`fermi_dirac_three_halves`](#fermi_dirac_three_halves) | `fermi_dirac_three_halves_f32` |
 | [`bose_einstein`](#bose_einstein) | `bose_einstein_f32` |
->>>>>>> origin/dev-001
 
 ### `beta`
 
@@ -1499,7 +1496,6 @@ printf "%.10g\n", struve_l1(0);
 0
 ```
 
-<<<<<<< HEAD
 ### Airy functions
 
 - **In plain words:** `airy_ai` and `airy_bi` are the Airy functions Ai and Bi. `airy_aip` and `airy_bip` are their derivatives. The names with `e` (`airy_aie`, `airy_aipe`, `airy_bie`, `airy_bipe`) are the scaled forms that do not overflow or underflow for large `|x|`.
@@ -1802,7 +1798,8 @@ printf "%.10g\n", spherical_bessel_y(1, 1);
 
 ```text
 -1.381773291
-=======
+```
+
 ### `hyp1f1`
 
 - **In plain words:** Gives Kummer's function M(a, b, x) (1F1).
@@ -1999,7 +1996,6 @@ printf "%.10g\n", bose_einstein(1, -1);
 
 ```text
 0.4087542873
->>>>>>> origin/dev-001
 ```
 
 ## Measured inputs
