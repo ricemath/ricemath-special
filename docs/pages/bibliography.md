@@ -77,7 +77,7 @@ no author named (0), Handbooks of special functions, no title named in the spec 
 
 ## scipy-special
 
-SciPy developers (2025), scipy.special 1.16.3 (reference values only; its code was not read or ported). Kind: code. Checked: no.
+SciPy developers (2025), SciPy special functions 1.16.3 (reference values only; its code was not read or ported). Kind: code. Checked: no.
 
 - `beta`: not read, locator missing
 - `beta_inc_inv`: not read, locator missing

@@ -116,7 +116,7 @@ fn ln_beta_core<T: Float>(a: T, b: T) -> T {
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
 /// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
-/// - SciPy developers (2025), scipy.special 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+/// - SciPy developers (2025), SciPy special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
@@ -176,7 +176,7 @@ pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
 /// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
-/// - SciPy developers (2025), scipy.special 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+/// - SciPy developers (2025), SciPy special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///

@@ -125,6 +125,49 @@ def spec_work_reads(root):
                 yield spec.name, w.group(1).strip("\"'"), r.group(1)
 
 
+def check_ref(d, name, ref):
+    w = ref.get("work")
+    read = ref.get("read")
+    errors = []
+    if w not in d.works:
+        errors.append(f"{name}: ref names work {w!r} that is not in works.toml")
+    if read not in READS:
+        errors.append(f"{name}: ref {w}: read must be direct, via or none")
+    if ref.get("role") not in ROLES:
+        errors.append(f"{name}: ref {w}: role must be one of {sorted(ROLES)}")
+    if read == "via" and ref.get("via") not in d.works:
+        errors.append(f"{name}: ref {w}: read is via; `via` must be the key of a work")
+    if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
+        errors.append(f"{name}: ref {w}: a direct or via ref needs a locator (page, section)")
+    return errors
+
+
+def check_entry(d, src_text, name, entry):
+    errors = []
+    base = name.split("::")[0]
+    if "::" not in name and name not in d.public:
+        errors.append(f"{name}: entry for a name that is not a public function in src/")
+    if "::" in name and not re.search(rf"\b{re.escape(base)}\b", src_text):
+        errors.append(f"{name}: type {base} does not exist in src/")
+    kind = entry.get("kind")
+    if kind not in KINDS:
+        return [*errors, f"{name}: kind must be one of {sorted(KINDS)}"]
+    if kind == "same-as":
+        if entry.get("of") not in d.funcs:
+            errors.append(f"{name}: same-as needs `of` = a function that has an entry")
+        if entry.get("refs"):
+            errors.append(f"{name}: same-as has no refs")
+    else:
+        method = entry.get("method", "")
+        if "#" not in method:
+            errors.append(f"{name}: method must be docs/methods/<module>.md#<heading>")
+        elif not d.has_section(entry):
+            errors.append(f"{name}: heading missing for {method}; write the section")
+    for ref in entry.get("refs", []):
+        errors += check_ref(d, name, ref)
+    return errors
+
+
 def check(root):
     d = Data(root)
     errors = []
@@ -134,42 +177,32 @@ def check(root):
                 f"{name}: public function with no entry; add [\"{name}\"] to docs/bibliography/"
                 "functions.toml and a section to docs/methods, or add it to docs/missing-citations.txt"
             )
+    src_text = "".join(p.read_text(encoding="utf-8") for p in (root / "src").glob("*.rs"))
     for name, entry in sorted(d.funcs.items()):
-        base = name.split("::")[0]
-        if "::" not in name and name not in d.public:
-            errors.append(f"{name}: entry for a name that is not a public function in src/")
-        if "::" in name and not re.search(rf"\b{re.escape(base)}\b", "".join(
-            p.read_text(encoding="utf-8") for p in (root / "src").glob("*.rs")
-        )):
-            errors.append(f"{name}: type {base} does not exist in src/")
-        kind = entry.get("kind")
-        if kind not in KINDS:
-            errors.append(f"{name}: kind must be one of {sorted(KINDS)}")
-            continue
-        if kind == "same-as":
-            if entry.get("of") not in d.funcs:
-                errors.append(f"{name}: same-as needs `of` = a function that has an entry")
-            if entry.get("refs"):
-                errors.append(f"{name}: same-as has no refs")
-        else:
-            method = entry.get("method", "")
-            if "#" not in method:
-                errors.append(f"{name}: method must be docs/methods/<module>.md#<heading>")
-            elif not d.has_section(entry):
-                errors.append(f"{name}: heading missing for {method}; write the section")
-        for ref in entry.get("refs", []):
-            w = ref.get("work")
-            if w not in d.works:
-                errors.append(f"{name}: ref names work {w!r} that is not in works.toml")
-            read = ref.get("read")
-            if read not in READS:
-                errors.append(f"{name}: ref {w}: read must be direct, via or none")
-            if ref.get("role") not in ROLES:
-                errors.append(f"{name}: ref {w}: role must be one of {sorted(ROLES)}")
-            if read == "via" and ref.get("via") not in d.works:
-                errors.append(f"{name}: ref {w}: read is via; `via` must be the key of a work")
-            if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
-                errors.append(f"{name}: ref {w}: a direct or via ref needs a locator (page, section)")
+        errors += check_entry(d, src_text, name, entry)
+    errors += check_gaps(d)
+    errors += check_specs(root, d)
+    for rel, text in sorted(render(root, d).items()):
+        path = root / rel
+        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            errors.append(f"{rel}: differs from what --write gives; run tools/bibliography.py --write")
+    return errors
+
+
+def check_specs(root, d):
+    errors = []
+    for spec, work, read in spec_work_reads(root):
+        reg = [r for e in d.funcs.values() for r in e.get("refs", []) if r.get("work") == work]
+        top = max((RANK[r["read"]] for r in reg if r.get("read") in RANK), default=0)
+        if work not in d.works:
+            errors.append(f"spec/{spec}: work {work!r} is not in works.toml")
+        elif RANK.get(read, 0) > top:
+            errors.append(f"spec/{spec}: read {read} for {work} says more than the register")
+    return errors
+
+
+def check_gaps(d):
+    errors = []
     for name in sorted(d.gaps):
         if d.complete(name):
             errors.append(f"{name}: complete, so remove it from docs/missing-citations.txt")
@@ -183,17 +216,6 @@ def check(root):
     for name in sorted(d.public):
         if name in d.funcs and name not in d.gaps and not d.complete(name):
             errors.append(f"{name}: not complete; add it to docs/missing-citations.txt with a reason")
-    for spec, work, read in spec_work_reads(root):
-        reg = [r for e in d.funcs.values() for r in e.get("refs", []) if r.get("work") == work]
-        top = max((RANK[r["read"]] for r in reg if r.get("read") in RANK), default=0)
-        if work not in d.works:
-            errors.append(f"spec/{spec}: work {work!r} is not in works.toml")
-        elif RANK.get(read, 0) > top:
-            errors.append(f"spec/{spec}: read {read} for {work} says more than the register")
-    for rel, text in sorted(render(root, d).items()):
-        path = root / rel
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
-            errors.append(f"{rel}: differs from what --write gives; run tools/bibliography.py --write")
     return errors
 
 
@@ -214,7 +236,10 @@ def ref_text(d, ref):
 def bibtex(d):
     out = []
     for key, w in sorted(d.works.items()):
-        typ = {"paper": "article", "book": "book", "report": "techreport"}.get(w.get("kind"), "misc")
+        kind = w.get("kind")
+        typ = {"paper": "article", "book": "book", "report": "techreport"}.get(kind, "misc")
+        if kind not in WORK_KINDS:
+            typ = "misc"
         out.append(f"@{typ}{{{key},")
         out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
         out.append("  title = {" + w.get("title", key) + "},")
@@ -255,38 +280,51 @@ def counts(d):
     return total, total - gaps, gaps
 
 
+def render_readme(root, d):
+    readme = root / "README.md"
+    if not readme.is_file():
+        return None
+    text = readme.read_text(encoding="utf-8")
+    if BEGIN not in text or END not in text:
+        return None
+    total, done, gaps = counts(d)
+    line = (
+        f"{done} of {total} public functions show a complete source and method; "
+        f"{gaps} are in the gap list ([sources](docs/pages/bibliography.md))."
+    )
+    head, rest = text.split(BEGIN, 1)
+    _, tail = rest.split(END, 1)
+    return f"{head}{BEGIN}\n{line}\n{END}{tail}"
+
+
+def render_functions_page(root, d):
+    funcs_page = root / "docs" / "pages" / "functions.md"
+    if not funcs_page.is_file():
+        return None
+    lines = funcs_page.read_text(encoding="utf-8").split("\n")
+    changed = False
+    for i, ln in enumerate(lines):
+        m = re.match(r"^(#+) `?(\w+)`?\s*$", ln)
+        if not (m and m.group(2) in d.funcs and i + 2 < len(lines)):
+            continue
+        src = sources_line(d, m.group(2))
+        if lines[i + 2].startswith("Sources: ") and lines[i + 2] != src:
+            lines[i + 2] = src
+            changed = True
+    return "\n".join(lines) if changed else None
+
+
 def render(root, d):
     out = {
         "docs/bibliography/works.bib": bibtex(d),
         "docs/pages/bibliography.md": page(d),
     }
-    total, done, gaps = counts(d)
-    readme = root / "README.md"
-    if readme.is_file():
-        text = readme.read_text(encoding="utf-8")
-        if BEGIN in text and END in text:
-            line = (
-                f"{done} of {total} public functions show a complete source and method; "
-                f"{gaps} are in the gap list ([sources](docs/pages/bibliography.md))."
-            )
-            head, rest = text.split(BEGIN, 1)
-            _, tail = rest.split(END, 1)
-            out["README.md"] = f"{head}{BEGIN}\n{line}\n{END}{tail}"
-    funcs_page = root / "docs" / "pages" / "functions.md"
-    if funcs_page.is_file():
-        text = funcs_page.read_text(encoding="utf-8")
-        lines = text.split("\n")
-        changed = False
-        for i, ln in enumerate(lines):
-            m = re.match(r"^(#+) `?(\w+)`?\s*$", ln)
-            if m and m.group(2) in d.funcs and i + 2 < len(lines):
-                src = sources_line(d, m.group(2))
-                if lines[i + 2].startswith("Sources: "):
-                    if lines[i + 2] != src:
-                        lines[i + 2] = src
-                        changed = True
-        if changed:
-            out["docs/pages/functions.md"] = "\n".join(lines)
+    for rel, text in (
+        ("README.md", render_readme(root, d)),
+        ("docs/pages/functions.md", render_functions_page(root, d)),
+    ):
+        if text is not None:
+            out[rel] = text
     by_file = {}
     for name in d.funcs:
         if name in d.public:
