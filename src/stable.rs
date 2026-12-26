@@ -51,6 +51,12 @@ fn ln2<T: Float>() -> T {
 /// # See also
 ///
 /// - [`log_expit`]: log of the logistic function.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#log1pexp`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn log1pexp<T: Float>(x: T) -> T {
     if x > T::ZERO {
         x + (-x).exp().ln_1p()
@@ -80,6 +86,12 @@ pub fn log1pexp<T: Float>(x: T) -> T {
 /// # See also
 ///
 /// - [`log1pexp`]: the form with a plus sign.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#log1mexp`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn log1mexp<T: Float>(x: T) -> Result<T, Error> {
     if x.is_nan() || x > T::ZERO {
         return Err(bad("x", "must be at most 0"));
@@ -110,6 +122,12 @@ pub fn log1mexp<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`logsumexp`]: the sum of many terms.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#logaddexp`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn logaddexp<T: Float>(a: T, b: T) -> T {
     if a.is_nan() || b.is_nan() {
         return T::NAN;
@@ -142,6 +160,12 @@ pub fn logaddexp<T: Float>(a: T, b: T) -> T {
 /// # See also
 ///
 /// - [`log1mexp`]: the one-argument form.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#logsubexp`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn logsubexp<T: Float>(a: T, b: T) -> Result<T, Error> {
     if a.is_nan() || b.is_nan() {
         return Err(bad("a", "must not be NaN"));
@@ -181,6 +205,12 @@ pub fn logsubexp<T: Float>(a: T, b: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`logaddexp`]: the two-term form.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#logsumexp`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn logsumexp<T: Float>(xs: &[T]) -> T {
     let mut m = -T::INFINITY;
     let mut at = 0;
@@ -227,6 +257,12 @@ pub fn logsumexp<T: Float>(xs: &[T]) -> T {
 /// # See also
 ///
 /// - [`logsumexp`]: the form with weights 1.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#logsumexp_weighted`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn logsumexp_weighted<T: Float>(xs: &[T], weights: &[T]) -> Result<(T, T), Error> {
     if xs.len() != weights.len() {
         return Err(bad("weights", "must have the length of xs"));
@@ -288,6 +324,12 @@ pub fn logsumexp_weighted<T: Float>(xs: &[T], weights: &[T]) -> Result<(T, T), E
 /// # See also
 ///
 /// - [`expit`]: the inverse function.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#logit`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn logit<T: Float>(p: T) -> Result<T, Error> {
     if p.is_nan() || p < T::ZERO || p > T::ONE {
         return Err(bad("p", "must be in [0, 1]"));
@@ -323,6 +365,12 @@ pub fn logit<T: Float>(p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`logit`]: the inverse function.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#expit`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn expit<T: Float>(x: T) -> T {
     if x >= T::ZERO {
         T::ONE / (T::ONE + (-x).exp())
@@ -348,6 +396,12 @@ pub fn expit<T: Float>(x: T) -> T {
 /// # See also
 ///
 /// - [`expit`]: the function itself.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#log_expit`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn log_expit<T: Float>(x: T) -> T {
     -log1pexp(-x)
 }
@@ -369,6 +423,12 @@ pub fn log_expit<T: Float>(x: T) -> T {
 /// # See also
 ///
 /// - [`xlog1py`]: the form with ln(1 + y).
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#xlogy`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn xlogy<T: Float>(x: T, y: T) -> T {
     if x.is_nan() || y.is_nan() {
         return T::NAN;
@@ -393,6 +453,12 @@ pub fn xlogy<T: Float>(x: T, y: T) -> T {
 /// # See also
 ///
 /// - [`xlogy`]: the form with ln y.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#xlog1py`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn xlog1py<T: Float>(x: T, y: T) -> T {
     if x.is_nan() || y.is_nan() {
         return T::NAN;
@@ -417,6 +483,12 @@ pub fn xlog1py<T: Float>(x: T, y: T) -> T {
 /// # See also
 ///
 /// - [`rel_entr`]: the relative entropy term.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#entr`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn entr<T: Float>(x: T) -> T {
     if x.is_nan() {
         T::NAN
@@ -447,6 +519,12 @@ pub fn entr<T: Float>(x: T) -> T {
 /// # See also
 ///
 /// - [`entr`]: the entropy term.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#rel_entr`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn rel_entr<T: Float>(x: T, y: T) -> T {
     if x.is_nan() || y.is_nan() {
         return T::NAN;
@@ -486,6 +564,12 @@ pub fn rel_entr<T: Float>(x: T, y: T) -> T {
 /// # See also
 ///
 /// - [`sinc_pi`]: the normalized form.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#sinc`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn sinc<T: Float>(x: T) -> T {
     if x == T::ZERO {
         T::ONE
@@ -517,6 +601,12 @@ pub fn sinc<T: Float>(x: T) -> T {
 /// # See also
 ///
 /// - [`sinc`]: the form without pi.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#sinc_pi`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn sinc_pi<T: Float>(x: T) -> T {
     if x == T::ZERO {
         return T::ONE;
@@ -558,6 +648,12 @@ pub fn sinc_pi<T: Float>(x: T) -> T {
 /// # See also
 ///
 /// - [`exprel`]: a similar cancellation-free form.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#cosm1`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn cosm1<T: Float>(x: T) -> T {
     let s = (x * T::HALF).sin();
     -(T::TWO * s * s)
@@ -580,6 +676,12 @@ pub fn cosm1<T: Float>(x: T) -> T {
 /// # See also
 ///
 /// - [`powm1`]: a similar cancellation-free form.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#exprel`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn exprel<T: Float>(x: T) -> T {
     if x == T::ZERO {
         return T::ONE;
@@ -617,6 +719,12 @@ pub fn exprel<T: Float>(x: T) -> T {
 /// # See also
 ///
 /// - [`exprel`]: a similar cancellation-free form.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#powm1`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn powm1<T: Float>(x: T, y: T) -> Result<T, Error> {
     if x.is_nan() || y.is_nan() {
         return Err(bad("x", "must not be NaN"));
@@ -660,6 +768,12 @@ pub fn powm1<T: Float>(x: T, y: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`log1pmx`]: a similar cancellation-free form.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#sqrt1pm1`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn sqrt1pm1<T: Float>(x: T) -> Result<T, Error> {
     if x.is_nan() || x < -T::ONE {
         return Err(bad("x", "must be at least -1"));
@@ -691,6 +805,12 @@ pub fn sqrt1pm1<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`sqrt1pm1`]: a similar cancellation-free form.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#log1pmx`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn log1pmx<T: Float>(x: T) -> Result<T, Error> {
     if x.is_nan() || x <= -T::ONE {
         return Err(bad("x", "must be above -1"));
@@ -736,6 +856,12 @@ pub fn log1pmx<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`logsumexp`]: a similar overflow-free sum.
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#hypot3`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn hypot3<T: Float>(x: T, y: T, z: T) -> T {
     let (a, b, c) = (x.abs(), y.abs(), z.abs());
     if a == T::INFINITY || b == T::INFINITY || c == T::INFINITY {
@@ -828,6 +954,10 @@ const XLOGY_RULE: NRule<2> = NRule {
 /// # See also
 ///
 /// - [`log1pexp`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`log1pexp`]; method: `docs/methods/stable.md#log1pexp`.
 pub fn log1pexp_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, |v| Ok(log1pexp(v)), &LOG1PEXP_RULE)
 }
@@ -853,6 +983,10 @@ pub fn log1pexp_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainErr
 /// # See also
 ///
 /// - [`log1pexp`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`log1pexp`]; method: `docs/methods/stable.md#log1pexp`.
 pub fn log1pexp_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -889,6 +1023,10 @@ pub fn log1pexp_propagate<T: Float>(
 /// # See also
 ///
 /// - [`logit`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`logit`]; method: `docs/methods/stable.md#logit`.
 pub fn logit_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(p, logit::<T>, &LOGIT_RULE)
 }
@@ -914,6 +1052,10 @@ pub fn logit_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 /// # See also
 ///
 /// - [`logit`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`logit`]; method: `docs/methods/stable.md#logit`.
 pub fn logit_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -944,6 +1086,10 @@ pub fn logit_propagate<T: Float>(
 /// # See also
 ///
 /// - [`expit`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`expit`]; method: `docs/methods/stable.md#expit`.
 pub fn expit_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, |v| Ok(expit(v)), &EXPIT_RULE)
 }
@@ -969,6 +1115,10 @@ pub fn expit_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 /// # See also
 ///
 /// - [`expit`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`expit`]; method: `docs/methods/stable.md#expit`.
 pub fn expit_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -999,6 +1149,10 @@ pub fn expit_propagate<T: Float>(
 /// # See also
 ///
 /// - [`sinc`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`sinc`]; method: `docs/methods/stable.md#sinc`.
 pub fn sinc_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, |v| Ok(sinc(v)), &SINC_RULE)
 }
@@ -1024,6 +1178,10 @@ pub fn sinc_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> 
 /// # See also
 ///
 /// - [`sinc`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`sinc`]; method: `docs/methods/stable.md#sinc`.
 pub fn sinc_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -1054,6 +1212,10 @@ pub fn sinc_propagate<T: Float>(
 /// # See also
 ///
 /// - [`exprel`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`exprel`]; method: `docs/methods/stable.md#exprel`.
 pub fn exprel_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, |v| Ok(exprel(v)), &EXPREL_RULE)
 }
@@ -1079,6 +1241,10 @@ pub fn exprel_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError
 /// # See also
 ///
 /// - [`exprel`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`exprel`]; method: `docs/methods/stable.md#exprel`.
 pub fn exprel_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -1110,6 +1276,10 @@ pub fn exprel_propagate<T: Float>(
 /// # See also
 ///
 /// - [`xlogy`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`xlogy`]; method: `docs/methods/stable.md#xlogy`.
 pub fn xlogy_u<T: Float>(x: Measured<T>, y: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([x, y], |v| Ok(xlogy(v[0], v[1])), &XLOGY_RULE)
 }
@@ -1135,6 +1305,10 @@ pub fn xlogy_u<T: Float>(x: Measured<T>, y: Measured<T>) -> Result<Uncertain<T>,
 /// # See also
 ///
 /// - [`xlogy`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`xlogy`]; method: `docs/methods/stable.md#xlogy`.
 pub fn xlogy_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
