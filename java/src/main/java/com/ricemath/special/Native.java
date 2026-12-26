@@ -195,6 +195,21 @@ final class Native {
         }
     }
 
+    // Calls rm_special_dirichlet_character_info(q, n, props, detail). Returns {principal, even, order, conductor}.
+    static long[] info(int q, int n) {
+        MethodHandle function = handle("rm_special_dirichlet_character_info", FunctionDescriptor.of(ValueLayout.JAVA_INT,
+                ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment props = arena.allocate(16, 4);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = (int) invoke(function, q, n, props, detail);
+            if (code != 0) throw SpecialException.read(detail);
+            long[] result = new long[4];
+            for (int i = 0; i < 4; i++) result[i] = Integer.toUnsignedLong(props.getAtIndex(ValueLayout.JAVA_INT, i));
+            return result;
+        }
+    }
+
     private static final System.Logger LOG =System.getLogger("com.ricemath.special");
 
     // Calls rm_special_<name>_propagate with n inputs; correlation null means the identity.

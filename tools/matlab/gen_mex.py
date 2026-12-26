@@ -36,7 +36,7 @@ def parse_header() -> list[dict]:
             note = line.startswith(("/* stable helpers:", "/* out gets"))
             if GROUP.match(line) and not line.startswith("/* Generated") and not note:
                 group = GROUP.match(line).group(1)
-                pending = group.startswith("out points to two values")
+                pending = "out points to two values" in group
             continue
         args = [tuple(a.rsplit(" ", 1)) for a in match.group(2).split(", ")]
         found[match.group(1)] = {"group": group, "args": args, "pair": pending}

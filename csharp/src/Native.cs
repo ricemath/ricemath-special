@@ -20,6 +20,9 @@ internal struct ComplexPairF32
 
 internal static partial class Native
 {
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_dirichlet_character_info")]
+    internal static unsafe partial int DirichletCharacterInfo(uint q, uint n, uint* props, ref ErrorDetail detail);
+
     static Native()
     {
         Loader.Install();
