@@ -4,12 +4,8 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
-<<<<<<< HEAD
 - C library, C#, R, MATLAB and Octave: the Bessel functions of real order (`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, the two scaled forms, the pairs `bessel_jy_nu` and `bessel_ik_nu`) and the Bessel zeros (`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`), each with an `_f32` form. MATLAB and R do not have the pairs, and R does not have the zero functions. Java, Python, Perl, Fortran, COBOL and the Excel XLL do not have them yet, and no language has the `_u` forms.
-=======
 - Go: native port of `Hyp1F1`, `Hyp1F1Regularized`, `LnHyp1F1`, `HyperU`, `Hyp2F1`, `Hyp2F1Regularized`, `Polylog`, `FermiDirac` (and the three named orders) and `BoseEinstein` (plain forms). Ada, JavaScript and Excel follow in a later row.
-
->>>>>>> origin/dev-001
 - C library, C#, Java, Python and MATLAB/Octave: `hyp1f1`, `hyp1f1_regularized`, `hyperu`, `ln_hyp1f1`, `hyp2f1`, `hyp2f1_regularized`, `polylog`, `fermi_dirac` (and the three named orders) and `bose_einstein`, each with an `_f32` form; "not supported" arrives as the usual error of each language. Perl, R, Fortran, COBOL and Excel follow.
 - Rust: the module `distributions` with chi-square, gamma, Poisson, Student t (survival, quantile, two-sided critical value), F quantiles, binomial survival and negative binomial cdf functions (16 functions, thin calls of the incomplete gamma and beta functions). No other language has them yet.
 - Bulk calls (Rust `bulk::call_batch`, C `rm_special_call_batch`, Python `call_batch` and `call_array`): the guide `docs/guide/bulk-data.md` (its Rust examples run as doctests), the measured table in `docs/benchmarks.md` (`benches/bulk_calls.rs`, `benches/bulk_calls.py`), `docs/bulk-facts.json` (the gate compares its counts with the code), and a `Sources` line for each bulk function in `docs/pages/functions.md`.

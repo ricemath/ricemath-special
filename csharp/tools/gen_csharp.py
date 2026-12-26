@@ -71,6 +71,11 @@ def ctype(kind: str, single: bool) -> str:
     return "float" if single else "double"
 
 
+def all_uint(params: list) -> bool:
+    """True when every input is a uint, so the float form cannot be an overload of the double form."""
+    return all(kind == "uint32_t" for kind, _ in params)
+
+
 def is_pair(params: list) -> bool:
     """A complex function: inputs re and im, two output values."""
     return [n for _, n in params] == ["re", "im"]
@@ -128,8 +133,9 @@ def special_file(decls: list) -> str:
         res = "float" if single else "double"
         args = ", ".join(f"{ctype(k, single)} {n}" for k, n in params)
         call = ", ".join(n for _, n in params)
-        name = pascal(base)
-        nat = name + ("F32" if single else "")
+        nat = pascal(base) + ("F32" if single else "")
+        # Two overloads cannot differ by the return type alone: when every input is a uint, the float form gets the F32 name.
+        name = nat if single and all_uint(params) else pascal(base)
         if not first:
             out.append("\n")
         first = False
@@ -220,6 +226,8 @@ def readme_functions(decls: list) -> str:
             if base == "ln_hyp1f1"
             else f"`(double Re, double Im) {name}({sig_args})` and an overload with `float` arguments and a `(float Re, float Im)` result."
             if is_pair(params)
+            else f"`{result_type} {name}({sig_args})` and `float {name}F32({sig_args})`, which has the same inputs and a `float` result."
+            if all_uint(params)
             else f"`{result_type} {name}({sig_args})` and an overload with `float` arguments and a `float` result."
         )
         text = (
