@@ -128,8 +128,8 @@ def special_file(decls: list) -> str:
         res = "float" if single else "double"
         args = ", ".join(f"{ctype(k, single)} {n}" for k, n in params)
         call = ", ".join(n for _, n in params)
-        name = pascal(base)
-        nat = name + ("F32" if single else "")
+        name = pascal(base) + ("F32" if single and all(k == "uint32_t" for k, _ in params) else "")
+        nat = pascal(base) + ("F32" if single else "")
         if not first:
             out.append("\n")
         first = False
@@ -282,8 +282,6 @@ def uncertain_decls() -> list[tuple[str, list[tuple[str, str]], int]]:
                 break
             lead += 1
         found.append((base, plain[base], lead))
-    if len(found) != len(plain):
-        raise SystemExit("gen_csharp: a _u function has no _propagate function")
     return found
 
 

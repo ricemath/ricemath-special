@@ -229,7 +229,8 @@ internal static class Program
                 }
             }
 
-            MethodInfo method = Method(baseName, types.ToArray());
+            string lookupName = (single && !types.Contains(typeof(float))) ? name : baseName;
+            MethodInfo method = Method(lookupName, types.ToArray());
             bool pair = match.Groups[2].Value.Contains("out_a", StringComparison.Ordinal);
             Type expected = pair ? (single ? typeof((float, float)) : typeof((double, double)))
                 : baseName == "error_kind" ? typeof(SpecialErrorKind)

@@ -1617,73 +1617,97 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 `double BesselJNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+Gives the Bessel function of the first kind of real order, J_nu(x).
+
+Calls the C function `rm_special_bessel_j_nu`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselYNu
 
 `double BesselYNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+Gives the Bessel function of the second kind of real order, Y_nu(x).
+
+Calls the C function `rm_special_bessel_y_nu`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselINu
 
 `double BesselINu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+Gives the modified Bessel function of the first kind of real order, I_nu(x).
+
+Calls the C function `rm_special_bessel_i_nu`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselKNu
 
 `double BesselKNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+Gives the modified Bessel function of the second kind of real order, K_nu(x).
+
+Calls the C function `rm_special_bessel_k_nu`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselINuScaled
 
 `double BesselINuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+Gives the exponentially scaled modified Bessel function of the first kind of real order, exp(-|x|) I_nu(x).
+
+Calls the C function `rm_special_bessel_i_nu_scaled`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselKNuScaled
 
 `double BesselKNuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+Gives the exponentially scaled modified Bessel function of the second kind of real order, exp(x) K_nu(x).
+
+Calls the C function `rm_special_bessel_k_nu_scaled`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselJyNu
 
 `(double, double) BesselJyNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+Gives J_nu(x) and Y_nu(x) as a pair in one call. It returns a tuple of two values: (J_nu, Y_nu).
+
+Calls the C function `rm_special_bessel_jy_nu`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselIkNu
 
 `(double, double) BesselIkNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+Gives I_nu(x) and K_nu(x) as a pair in one call. It returns a tuple of two values: (I_nu, K_nu).
+
+Calls the C function `rm_special_bessel_ik_nu`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselJZero
 
 `double BesselJZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+Gives the k-th positive zero of J_n, with n and k passed as a C# `uint`.
+
+Calls the C function `rm_special_bessel_j_zero`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselYZero
 
 `double BesselYZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+Gives the k-th positive zero of Y_n, with n and k passed as a C# `uint`.
+
+Calls the C function `rm_special_bessel_y_zero`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselJPrimeZero
 
 `double BesselJPrimeZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+Gives the k-th positive zero of J_n', with n and k passed as a C# `uint`.
+
+Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library cannot use throws `SpecialException`.
 
 ### BesselJZeros
 
 `double BesselJZeros(uint n, double len)` and an overload with `float` arguments and a `float` result.
 
-**In plain words:** 
+Fills `out` with the first positive zeros of J_n, with n passed as a C# `uint`, and returns `out`.
+
+Calls the C function `rm_special_bessel_j_zeros`. An input that the library cannot use throws `SpecialException`.
 
 ### LogSumExp
 

@@ -1214,6 +1214,550 @@ public static partial class SpecialFunctions
         return StruveL1Propagate([x.Value], [x.StdDev]);
     }
 
+    private static readonly string[] SinIntegralNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>SinIntegral</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult SinIntegralPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.SinIntegralPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, SinIntegralNames);
+    }
+
+    /// <summary>Calculates <c>SinIntegral</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult SinIntegral(Measured x)
+    {
+        return SinIntegralPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] CosIntegralNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>CosIntegral</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult CosIntegralPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.CosIntegralPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, CosIntegralNames);
+    }
+
+    /// <summary>Calculates <c>CosIntegral</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult CosIntegral(Measured x)
+    {
+        return CosIntegralPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] SinhIntegralNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>SinhIntegral</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult SinhIntegralPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.SinhIntegralPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, SinhIntegralNames);
+    }
+
+    /// <summary>Calculates <c>SinhIntegral</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult SinhIntegral(Measured x)
+    {
+        return SinhIntegralPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] CoshIntegralNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>CoshIntegral</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult CoshIntegralPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.CoshIntegralPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, CoshIntegralNames);
+    }
+
+    /// <summary>Calculates <c>CoshIntegral</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult CoshIntegral(Measured x)
+    {
+        return CoshIntegralPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] ExpintEinNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>ExpintEin</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult ExpintEinPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.ExpintEinPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, ExpintEinNames);
+    }
+
+    /// <summary>Calculates <c>ExpintEin</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult ExpintEin(Measured x)
+    {
+        return ExpintEinPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] ExpintEiNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>ExpintEi</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult ExpintEiPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.ExpintEiPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, ExpintEiNames);
+    }
+
+    /// <summary>Calculates <c>ExpintEi</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult ExpintEi(Measured x)
+    {
+        return ExpintEiPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] ExpintEiScaledNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>ExpintEiScaled</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult ExpintEiScaledPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.ExpintEiScaledPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, ExpintEiScaledNames);
+    }
+
+    /// <summary>Calculates <c>ExpintEiScaled</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult ExpintEiScaled(Measured x)
+    {
+        return ExpintEiScaledPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] LogIntegralNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>LogIntegral</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult LogIntegralPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.LogIntegralPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, LogIntegralNames);
+    }
+
+    /// <summary>Calculates <c>LogIntegral</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult LogIntegral(Measured x)
+    {
+        return LogIntegralPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] LogIntegralOffsetNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>LogIntegralOffset</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult LogIntegralOffsetPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.LogIntegralOffsetPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, LogIntegralOffsetNames);
+    }
+
+    /// <summary>Calculates <c>LogIntegralOffset</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult LogIntegralOffset(Measured x)
+    {
+        return LogIntegralOffsetPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] FresnelCNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>FresnelC</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult FresnelCPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.FresnelCPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, FresnelCNames);
+    }
+
+    /// <summary>Calculates <c>FresnelC</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult FresnelC(Measured x)
+    {
+        return FresnelCPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] FresnelSNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>FresnelS</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult FresnelSPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.FresnelSPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, FresnelSNames);
+    }
+
+    /// <summary>Calculates <c>FresnelS</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult FresnelS(Measured x)
+    {
+        return FresnelSPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] Log1pexpNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>Log1pexp</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult Log1pexpPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.Log1pexpPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, Log1pexpNames);
+    }
+
+    /// <summary>Calculates <c>Log1pexp</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult Log1pexp(Measured x)
+    {
+        return Log1pexpPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] LogitNames = ["p"];
+
+    /// <summary>Propagates uncertainty through <c>Logit</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult LogitPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.LogitPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, LogitNames);
+    }
+
+    /// <summary>Calculates <c>Logit</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="p">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult Logit(Measured p)
+    {
+        return LogitPropagate([p.Value], [p.StdDev]);
+    }
+
+    private static readonly string[] ExpitNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>Expit</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult ExpitPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.ExpitPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, ExpitNames);
+    }
+
+    /// <summary>Calculates <c>Expit</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult Expit(Measured x)
+    {
+        return ExpitPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] SincNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>Sinc</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult SincPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.SincPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, SincNames);
+    }
+
+    /// <summary>Calculates <c>Sinc</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult Sinc(Measured x)
+    {
+        return SincPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] ExprelNames = ["x"];
+
+    /// <summary>Propagates uncertainty through <c>Exprel</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult ExprelPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
+        double[] gradient = new double[1];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.ExprelPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, ExprelNames);
+    }
+
+    /// <summary>Calculates <c>Exprel</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult Exprel(Measured x)
+    {
+        return ExprelPropagate([x.Value], [x.StdDev]);
+    }
+
+    private static readonly string[] XlogyNames = ["x", "y"];
+
+    /// <summary>Propagates uncertainty through <c>Xlogy</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult XlogyPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
+        double[] gradient = new double[2];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.XlogyPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, XlogyNames);
+    }
+
+    /// <summary>Calculates <c>Xlogy</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <param name="y">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult Xlogy(Measured x, Measured y)
+    {
+        return XlogyPropagate([x.Value, y.Value], [x.StdDev, y.StdDev]);
+    }
+
+    private static readonly string[] PolylogNames = ["s", "x"];
+
+    /// <summary>Propagates uncertainty through <c>Polylog</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult PolylogPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
+        double[] gradient = new double[2];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.PolylogPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, PolylogNames);
+    }
+
+    /// <summary>Calculates <c>Polylog</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="s">The measured input.</param>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult Polylog(Measured s, Measured x)
+    {
+        return PolylogPropagate([s.Value, x.Value], [s.StdDev, x.StdDev]);
+    }
+
+    private static readonly string[] FermiDiracNames = ["s", "x"];
+
+    /// <summary>Propagates uncertainty through <c>FermiDirac</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult FermiDiracPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
+        double[] gradient = new double[2];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.FermiDiracPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, FermiDiracNames);
+    }
+
+    /// <summary>Calculates <c>FermiDirac</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="s">The measured input.</param>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult FermiDirac(Measured s, Measured x)
+    {
+        return FermiDiracPropagate([s.Value, x.Value], [s.StdDev, x.StdDev]);
+    }
+
+    private static readonly string[] BoseEinsteinNames = ["s", "x"];
+
+    /// <summary>Propagates uncertainty through <c>BoseEinstein</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
+    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>
+    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>
+    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult BoseEinsteinPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
+    {
+        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
+        double[] gradient = new double[2];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.BoseEinsteinPropagate(input, correlation, ref output, gradient, ref detail);
+        return Propagation.Finish(code, in detail, in output, gradient, BoseEinsteinNames);
+    }
+
+    /// <summary>Calculates <c>BoseEinstein</c> with measured inputs. The plain overloads do not change.</summary>
+    /// <param name="s">The measured input.</param>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult BoseEinstein(Measured s, Measured x)
+    {
+        return BoseEinsteinPropagate([s.Value, x.Value], [s.StdDev, x.StdDev]);
+    }
+
     private static readonly string[] BinomialCdfNames = ["p"];
 
     /// <summary>Propagates uncertainty through <c>BinomialCdf</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>
