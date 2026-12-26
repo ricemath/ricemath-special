@@ -185,6 +185,18 @@ Every argument must be finite. Domains and endpoint errors follow the
 | `expint_ei_scaled` | `rm_special_expint_ei_scaled` | `expint_ei_scaled_f32` | `rm_special_expint_ei_scaled_f32` |
 | `log_integral` | `rm_special_log_integral` | `log_integral_f32` | `rm_special_log_integral_f32` |
 | `log_integral_offset` | `rm_special_log_integral_offset` | `log_integral_offset_f32` | `rm_special_log_integral_offset_f32` |
+| `bessel_j_nu` | `rm_special_bessel_j_nu` | `bessel_j_nu_f32` | `rm_special_bessel_j_nu_f32` |
+| `bessel_y_nu` | `rm_special_bessel_y_nu` | `bessel_y_nu_f32` | `rm_special_bessel_y_nu_f32` |
+| `bessel_i_nu` | `rm_special_bessel_i_nu` | `bessel_i_nu_f32` | `rm_special_bessel_i_nu_f32` |
+| `bessel_k_nu` | `rm_special_bessel_k_nu` | `bessel_k_nu_f32` | `rm_special_bessel_k_nu_f32` |
+| `bessel_i_nu_scaled` | `rm_special_bessel_i_nu_scaled` | `bessel_i_nu_scaled_f32` | `rm_special_bessel_i_nu_scaled_f32` |
+| `bessel_k_nu_scaled` | `rm_special_bessel_k_nu_scaled` | `bessel_k_nu_scaled_f32` | `rm_special_bessel_k_nu_scaled_f32` |
+| `bessel_jy_nu` | `rm_special_bessel_jy_nu` | `bessel_jy_nu_f32` | `rm_special_bessel_jy_nu_f32` |
+| `bessel_ik_nu` | `rm_special_bessel_ik_nu` | `bessel_ik_nu_f32` | `rm_special_bessel_ik_nu_f32` |
+| `bessel_j_zero` | `rm_special_bessel_j_zero` | `bessel_j_zero_f32` | `rm_special_bessel_j_zero_f32` |
+| `bessel_y_zero` | `rm_special_bessel_y_zero` | `bessel_y_zero_f32` | `rm_special_bessel_y_zero_f32` |
+| `bessel_j_prime_zero` | `rm_special_bessel_j_prime_zero` | `bessel_j_prime_zero_f32` | `rm_special_bessel_j_prime_zero_f32` |
+| `bessel_j_zeros` | `rm_special_bessel_j_zeros` | `bessel_j_zeros_f32` | `rm_special_bessel_j_zeros_f32` |
 
 | Other public name | Meaning |
 |---|---|
