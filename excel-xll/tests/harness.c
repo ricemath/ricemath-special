@@ -211,7 +211,7 @@ static void exercise_family(HMODULE library, unsigned index) {
 static void check_family_domain(HMODULE library) {
     static const struct { const char *procedure; double args[3]; } invalid[] = {
         {"xll_log1mexp", {0.5, 0.0, 0.0}}, {"xll_logit", {2.0, 0.0, 0.0}}, {"xll_log1pmx", {-2.0, 0.0, 0.0}},
-        {"xll_xlogy", {1.0, -1.0, 0.0}}, {"xll_sqrt1pm1", {-2.0, 0.0, 0.0}}, {"xll_rel_entr", {1.0, -1.0, 0.0}},
+        {"xll_logsubexp", {0.0, 1.0, 0.0}}, {"xll_sqrt1pm1", {-2.0, 0.0, 0.0}}, {"xll_powm1", {-2.0, 0.5, 0.0}},
         {"xll_bessel_y0", {-1.0, 0.0, 0.0}}, {"xll_bessel_k0", {-1.0, 0.0, 0.0}}
     };
     for (unsigned i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {

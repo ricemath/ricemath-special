@@ -181,7 +181,7 @@ form, because the C library has none for them.
 
 Eight more stable helper functions have a row: `SPECIAL.LOGSUBEXP`, `SPECIAL.POWM1`,
 `SPECIAL.REL_ENTR`, `SPECIAL.SINC`, `SPECIAL.SINC_PI`, `SPECIAL.SQRT1PM1`, `SPECIAL.XLOG1PY` and
-`SPECIAL.XLOGY`. An input outside the domain gives `#NUM!`, for example `SPECIAL.XLOGY(1, -1)`.
+`SPECIAL.XLOGY`. An input outside the domain gives `#NUM!`, for example `SPECIAL.SQRT1PM1(-2)`, `SPECIAL.LOGSUBEXP(0, 1)` and `SPECIAL.POWM1(-2, 0.5)`.
 `SPECIAL.LOGSUMEXP` and `SPECIAL.LOGSUMEXP_WEIGHTED` are not in the XLL: they take a vector of
 values (and a vector of weights), and each XLL row takes scalar numbers. Use `SPECIAL.LOGADDEXP`
 for two values, or the C library for a vector.
