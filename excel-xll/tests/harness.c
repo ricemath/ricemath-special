@@ -178,7 +178,8 @@ static int same_bits(double left, double right) {
 /* The Airy, Bessel and stable helper functions: some accept NaN or infinity, so the UDF is compared with the C call. */
 static int is_family(const char *name) {
     static const char *const stable[] = {"cosm1", "entr", "expit", "exprel", "hypot3", "log1mexp", "log1pexp",
-                                         "log1pmx", "log_expit", "logaddexp", "logit"};
+                                         "log1pmx", "log_expit", "logaddexp", "logit", "logsubexp", "powm1",
+                                         "rel_entr", "sinc", "sinc_pi", "sqrt1pm1", "xlog1py", "xlogy"};
     if (strncmp(name, "airy_", 5) == 0 || strncmp(name, "bessel_", 7) == 0) { return 1; }
     for (unsigned i = 0; i < sizeof(stable) / sizeof(stable[0]); ++i) {
         if (strcmp(name, stable[i]) == 0) { return 1; }
@@ -210,6 +211,7 @@ static void exercise_family(HMODULE library, unsigned index) {
 static void check_family_domain(HMODULE library) {
     static const struct { const char *procedure; double args[3]; } invalid[] = {
         {"xll_log1mexp", {0.5, 0.0, 0.0}}, {"xll_logit", {2.0, 0.0, 0.0}}, {"xll_log1pmx", {-2.0, 0.0, 0.0}},
+        {"xll_xlogy", {1.0, -1.0, 0.0}}, {"xll_sqrt1pm1", {-2.0, 0.0, 0.0}}, {"xll_rel_entr", {1.0, -1.0, 0.0}},
         {"xll_bessel_y0", {-1.0, 0.0, 0.0}}, {"xll_bessel_k0", {-1.0, 0.0, 0.0}}
     };
     for (unsigned i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
@@ -365,7 +367,8 @@ static void coverage(void) {
         "airy_ai", "airy_aip", "airy_bi", "airy_bip", "airy_aie", "airy_aipe", "airy_bie", "airy_bipe",
         "bessel_j0", "bessel_j1", "bessel_y0", "bessel_y1", "bessel_i0", "bessel_i1", "bessel_i0e", "bessel_i1e",
         "bessel_k0", "bessel_k1", "bessel_k0e", "bessel_k1e", "cosm1", "entr", "expit", "exprel", "hypot3",
-        "log1mexp", "log1pexp", "log1pmx", "log_expit", "logaddexp", "logit"
+        "log1mexp", "log1pexp", "log1pmx", "log_expit", "logaddexp", "logit",
+        "logsubexp", "powm1", "rel_entr", "sinc", "sinc_pi", "sqrt1pm1", "xlog1py", "xlogy"
     };
     for (unsigned i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
         unsigned found = 0;
