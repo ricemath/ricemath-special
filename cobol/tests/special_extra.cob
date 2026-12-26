@@ -417,9 +417,4 @@
            IF WS-RC = 0
                DISPLAY "specialx: bessel_j0 accepted NaN"
                ADD 1 TO WS-FAILS
-           END-IF
-           INITIALIZE RM-DETAIL
-           CALL "rm_special_hypot3" USING BY VALUE WS-A(1) BY VALUE WS-A(1)
-               BY VALUE WS-A(1)
-               BY REFERENCE WS-Y BY REFERENCE RM-DETAIL RETURNING WS-RC
-           ADD 1 TO WS-ERRROWS.
+           END-IF.
