@@ -435,7 +435,7 @@ test_that("Given the header, when the package is loaded, then each function is c
   header <- readLines(need("RICEMATH_SPECIAL_HEADER"))
   pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, (\\w+ \\*sign, )?(uint64_t len, )?rm_special_error_detail.*"
   declared <- sub(pattern, "\\1", grep(pattern, header, value = TRUE))
-  exported <- setdiff(getNamespaceExports("ricemathspecial"), "rm_version")
+  exported <- setdiff(getNamespaceExports("ricemathspecial"), c("rm_version", "rm_call_array"))
   # R has no call with four inputs or with two results: the README names these functions.
   not_offered <- c("ln_hyp1f1", "ln_hyp1f1_f32", "hyp2f1", "hyp2f1_f32", "hyp2f1_regularized", "hyp2f1_regularized_f32",
                    "bessel_j_zero", "bessel_j_zero_f32", "bessel_y_zero", "bessel_y_zero_f32",
@@ -447,7 +447,22 @@ test_that("Given the header, when the package is loaded, then each function is c
     bessel_run$seen, airy_run$seen, hyper_run$seen, lv_run$seen, paste0("rm_", zeros_single, "_f32"),
     paste0("rm_", trig_ei_names), paste0("rm_", trig_ei_names, "_f32"),
     paste0("rm_", stable$function., ifelse(stable$single, "_f32", "")),
+<<<<<<< HEAD
     weighted_checked, nu_checked
+=======
+    # The distribution functions are replayed by test-distributions.R from their own reference file.
+    paste0("rm_", c("chi2_cdf", "chi2_sf", "chi_square_quantile", "chi_square_quantile_upper", "poisson_cdf",
+      "poisson_sf", "student_t_sf", "student_t_ppf", "student_t_two_sided_quantile", "gamma_dist_cdf",
+      "gamma_dist_sf", "gamma_dist_quantile", "f_quantile", "f_quantile_upper", "binomial_sf", "neg_binomial_cdf")),
+    paste0("rm_", c("chi2_cdf", "chi2_sf", "chi_square_quantile", "chi_square_quantile_upper", "poisson_cdf",
+      "poisson_sf", "student_t_sf", "student_t_ppf", "student_t_two_sided_quantile", "gamma_dist_cdf",
+      "gamma_dist_sf", "gamma_dist_quantile", "f_quantile", "f_quantile_upper", "binomial_sf", "neg_binomial_cdf"), "_f32"),
+    # Replayed by test-zeta.R
+    paste0("rm_", rep(c("zeta_complex", "hurwitz_zeta_complex", "riemann_siegel_theta", "hardy_z", "gram_point",
+                        "zeta_zero", "stieltjes_gamma", "dirichlet_l", "dirichlet_character_value"), each = 2L),
+           c("", "_f32")),
+    weighted_checked
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
   )
   expect_identical(setdiff(exported, seen), character(0))
 })

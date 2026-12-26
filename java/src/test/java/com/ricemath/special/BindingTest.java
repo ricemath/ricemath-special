@@ -69,6 +69,8 @@ public final class BindingTest {
         int count = 0;
         while (functions.find()) {
             String name = functions.group(1).substring("rm_special_".length());
+            // The C bulk entry points are for C and Python only; Java has no binding for them.
+            if (name.startsWith("function_") || name.equals("call_batch")) continue;
             boolean single = name.endsWith("_f32");
             String base = single ? name.substring(0, name.length() - 4) : name;
             String declaration = functions.group(2);
@@ -97,12 +99,24 @@ public final class BindingTest {
             boolean array = declaration.contains("uint64_t len")
                     || base.equals("airy") || base.equals("airy_scaled") || base.equals("ln_hyp1f1")
                     || base.equals("faddeeva_w") || base.endsWith("_complex")
+                    || base.equals("dirichlet_l") || base.equals("dirichlet_character_value")
                     || declaration.contains("out_a");
             Class<?> element = single ? float.class : double.class;
+<<<<<<< HEAD
             boolean hasFloatParam = parameters.contains(float.class) || parameters.contains(float[].class);
             String methodName = (single && !hasFloatParam) ? camel(base) + "F32" : camel(base);
             Method method = Special.class.getMethod(methodName, parameters.toArray(Class<?>[]::new));
             require(method.getReturnType() == (base.equals("error_kind") ? SpecialException.Kind.class
+=======
+            // Without a float or double argument the precision is not in the signature: the float method ends in F32 (the complex zeta family ends in Float).
+            boolean precisionInSignature = parameters.stream().anyMatch(c -> c == element || c == element.arrayType());
+            boolean floatSuffix = java.util.Set.of("gram_point", "zeta_zero", "stieltjes_gamma", "dirichlet_character_value").contains(base);
+            String javaName = single && floatSuffix ? camel(base) + "Float"
+                    : single && !precisionInSignature ? camel(base) + "F32" : camel(base);
+            Method method = Special.class.getMethod(javaName, parameters.toArray(Class<?>[]::new));
+            require(method.getReturnType() == (base.equals("dirichlet_character_info") ? long[].class
+                    : base.equals("error_kind") ? SpecialException.Kind.class
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
                     : base.equals("error_kind_name") || base.equals("version") ? String.class
                     : array ? element.arrayType() : element), "return type " + name);
             require(page.contains("### " + camel(base)), "missing documentation " + base);
@@ -389,12 +403,65 @@ public final class BindingTest {
         catch (SpecialException error) { require(error.field.equals("b"), "thread detail"); }
     }
 
+    /** Replay tests/data/distributions/distributions.tsv with the tolerance of each row; error rows must throw. */
+    private static void distributions() throws Exception {
+        int count = 0;
+        int errors = 0;
+        for (String line : Files.readAllLines(Path.of("tests/data/distributions/distributions.tsv"))) {
+            if (line.isEmpty() || line.startsWith("#") || line.startsWith("function")) continue;
+            String[] row = line.split("\t");
+            boolean three = row[0].startsWith("gamma_dist") || row[0].startsWith("f_quantile")
+                || row[0].startsWith("binomial") || row[0].startsWith("neg_binomial");
+            double a = number(row[1]);
+            double b = number(row[2]);
+            double c = row[3].equals("-") ? 0.5 : number(row[3]);
+            Method method = three
+                ? Special.class.getMethod(camel(row[0]), double.class, double.class, double.class)
+                : Special.class.getMethod(camel(row[0]), double.class, double.class);
+            Object[] args = three ? new Object[] {a, b, c} : new Object[] {a, b};
+            if (!row[7].equals("-")) {
+                try {
+                    method.invoke(null, args);
+                    throw new AssertionError("no error " + line);
+                } catch (InvocationTargetException error) {
+                    require(error.getCause() instanceof SpecialException, "error class " + line);
+                    errors++;
+                }
+                continue;
+            }
+            double got = (Double) method.invoke(null, args);
+            double want = Double.parseDouble(row[4]);
+            double err = want == 0.0 ? Math.abs(got) : Math.abs((got - want) / want);
+            require(err <= Double.parseDouble(row[6]), "distributions " + line + " got " + got);
+            count++;
+        }
+        require(count >= 1000 && errors >= 1, "incomplete distributions replay");
+        System.out.println("distributions: " + count + " rows, " + errors + " errors");
+    }
+
+    private static void zetaFamily() {
+        double[] z = Special.zetaComplex(2.0, 0.0);
+        require(Math.abs(z[0] - Math.PI * Math.PI / 6.0) < 1e-12 && Math.abs(z[1]) < 1e-12, "zeta(2)");
+        float[] zf = Special.zetaComplex(2.0f, 0.0f);
+        require(Math.abs(zf[0] - Math.PI * Math.PI / 6.0) < 1e-5, "zeta(2) float");
+        double[] one = Special.dirichletCharacterValue(1, 1, 1);
+        require(one[0] == 1.0 && one[1] == 0.0, "chi(1) of the trivial character");
+        long[] info = Special.dirichletCharacterInfo(1, 1);
+        require(info.length == 4 && info[0] == 1 && info[1] == 1, "trivial character info");
+        try { Special.zetaComplex(1.0, 0.0); throw new AssertionError("no exception"); }
+        catch (SpecialException error) { require(error.kind != null, "zeta pole"); }
+        try { Special.dirichletL(2.0, 0.0, 0, 1); throw new AssertionError("no exception"); }
+        catch (SpecialException error) { require(error.kind == SpecialException.Kind.INVALID_INPUT, "modulus 0"); }
+        System.out.println("zeta family: values and errors");
+    }
+
     /** Run all checks from the repository root.
      * @param args C reference result path
      * @throws Exception if a check fails
      */
     public static void main(String[] args) throws Exception {
         coverage();
+        zetaFamily();
         fixtures(false);
         fixtures(true);
         reference(Path.of(args[0]));
@@ -404,6 +471,7 @@ public final class BindingTest {
         dataTables("tests/data/faddeeva/faddeeva_f32.tsv", false, true);
         lambertVoigtErrors();
         trigEi();
+        distributions();
         stable(false);
         stable(true);
         bessel();

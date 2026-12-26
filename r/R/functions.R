@@ -24,6 +24,22 @@
   gamma_q_inv = c("a", "q"),
   beta_inc = c("a", "b", "x"),
   beta_inc_inv = c("a", "b", "p"),
+  chi2_cdf = c("x", "k"),
+  chi2_sf = c("x", "k"),
+  chi_square_quantile = c("p", "k"),
+  chi_square_quantile_upper = c("q", "k"),
+  poisson_cdf = c("k", "mean"),
+  poisson_sf = c("k", "mean"),
+  student_t_sf = c("t", "df"),
+  student_t_ppf = c("p", "df"),
+  student_t_two_sided_quantile = c("confidence", "df"),
+  gamma_dist_cdf = c("x", "shape", "scale"),
+  gamma_dist_sf = c("x", "shape", "scale"),
+  gamma_dist_quantile = c("p", "shape", "scale"),
+  f_quantile = c("p", "d1", "d2"),
+  f_quantile_upper = c("q", "d1", "d2"),
+  binomial_sf = c("k", "n", "p"),
+  neg_binomial_cdf = c("k", "r", "p"),
   log1pexp = c("x"),
   log1mexp = c("x"),
   logaddexp = c("a", "b"),
@@ -135,6 +151,15 @@
   erf_complex = c("re", "im"),
   erfc_complex = c("re", "im"),
   erfi_complex = c("re", "im"),
+  zeta_complex = c("re", "im"),
+  hurwitz_zeta_complex = c("re", "im", "a"),
+  riemann_siegel_theta = c("t"),
+  hardy_z = c("t"),
+  gram_point = c("n"),
+  zeta_zero = c("n"),
+  stieltjes_gamma = c("k"),
+  dirichlet_l = c("re", "im", "q", "n"),
+  dirichlet_character_value = c("q", "n", "m"),
   voigt_profile = c("x", "sigma", "gamma"),
   voigt_profile_dx = c("x", "sigma", "gamma"),
   voigt_profile_dsigma = c("x", "sigma", "gamma"),
@@ -164,8 +189,10 @@
   bessel_k_nu_scaled = c("nu", "x")
 )
 
-.uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y")
-.int_names <- c("bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn", "bessel_kne")
+.uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y", "zeta_zero", "stieltjes_gamma")
+# The positions of the unsigned 32-bit arguments of the Dirichlet functions.
+.uint_args <- list(dirichlet_l = 3:4, dirichlet_character_value = 1:3)
+.int_names <- c("gram_point", "bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn", "bessel_kne")
 .len_names <- c("bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
 .vec_names <- c("logsumexp")
 .weighted_names <- c("logsumexp_weighted")
@@ -349,6 +376,14 @@
             "not a whole number in range")
     }
   }
+  # Some arguments of the Dirichlet functions are unsigned 32-bit integers in the C library.
+  for (i in .uint_args[[name]]) {
+    n <- values[[i]]
+    if (!is.finite(n) || n < 0 || n > 4294967295 || n != floor(n)) {
+      .fail("invalid_input", paste0(.functions[[name]][[i]], " must be a whole number from 0 to 4294967295"),
+            NA_integer_, .functions[[name]][[i]], "not a whole number in range")
+    }
+  }
   # The order of these functions is a signed 32-bit integer in the C library.
   if (name %in% .int_names) {
     n <- values[[1L]]
@@ -464,6 +499,70 @@ rm_beta_inc_f32 <- function(a, b, x) .invoke("beta_inc", TRUE, list(a, b, x))
 rm_beta_inc_inv <- function(a, b, p) .invoke("beta_inc_inv", FALSE, list(a, b, p))
 
 rm_beta_inc_inv_f32 <- function(a, b, p) .invoke("beta_inc_inv", TRUE, list(a, b, p))
+
+rm_chi2_cdf <- function(x, k) .invoke("chi2_cdf", FALSE, list(x, k))
+
+rm_chi2_cdf_f32 <- function(x, k) .invoke("chi2_cdf", TRUE, list(x, k))
+
+rm_chi2_sf <- function(x, k) .invoke("chi2_sf", FALSE, list(x, k))
+
+rm_chi2_sf_f32 <- function(x, k) .invoke("chi2_sf", TRUE, list(x, k))
+
+rm_chi_square_quantile <- function(p, k) .invoke("chi_square_quantile", FALSE, list(p, k))
+
+rm_chi_square_quantile_f32 <- function(p, k) .invoke("chi_square_quantile", TRUE, list(p, k))
+
+rm_chi_square_quantile_upper <- function(q, k) .invoke("chi_square_quantile_upper", FALSE, list(q, k))
+
+rm_chi_square_quantile_upper_f32 <- function(q, k) .invoke("chi_square_quantile_upper", TRUE, list(q, k))
+
+rm_poisson_cdf <- function(k, mean) .invoke("poisson_cdf", FALSE, list(k, mean))
+
+rm_poisson_cdf_f32 <- function(k, mean) .invoke("poisson_cdf", TRUE, list(k, mean))
+
+rm_poisson_sf <- function(k, mean) .invoke("poisson_sf", FALSE, list(k, mean))
+
+rm_poisson_sf_f32 <- function(k, mean) .invoke("poisson_sf", TRUE, list(k, mean))
+
+rm_student_t_sf <- function(t, df) .invoke("student_t_sf", FALSE, list(t, df))
+
+rm_student_t_sf_f32 <- function(t, df) .invoke("student_t_sf", TRUE, list(t, df))
+
+rm_student_t_ppf <- function(p, df) .invoke("student_t_ppf", FALSE, list(p, df))
+
+rm_student_t_ppf_f32 <- function(p, df) .invoke("student_t_ppf", TRUE, list(p, df))
+
+rm_student_t_two_sided_quantile <- function(confidence, df) .invoke("student_t_two_sided_quantile", FALSE, list(confidence, df))
+
+rm_student_t_two_sided_quantile_f32 <- function(confidence, df) .invoke("student_t_two_sided_quantile", TRUE, list(confidence, df))
+
+rm_gamma_dist_cdf <- function(x, shape, scale) .invoke("gamma_dist_cdf", FALSE, list(x, shape, scale))
+
+rm_gamma_dist_cdf_f32 <- function(x, shape, scale) .invoke("gamma_dist_cdf", TRUE, list(x, shape, scale))
+
+rm_gamma_dist_sf <- function(x, shape, scale) .invoke("gamma_dist_sf", FALSE, list(x, shape, scale))
+
+rm_gamma_dist_sf_f32 <- function(x, shape, scale) .invoke("gamma_dist_sf", TRUE, list(x, shape, scale))
+
+rm_gamma_dist_quantile <- function(p, shape, scale) .invoke("gamma_dist_quantile", FALSE, list(p, shape, scale))
+
+rm_gamma_dist_quantile_f32 <- function(p, shape, scale) .invoke("gamma_dist_quantile", TRUE, list(p, shape, scale))
+
+rm_f_quantile <- function(p, d1, d2) .invoke("f_quantile", FALSE, list(p, d1, d2))
+
+rm_f_quantile_f32 <- function(p, d1, d2) .invoke("f_quantile", TRUE, list(p, d1, d2))
+
+rm_f_quantile_upper <- function(q, d1, d2) .invoke("f_quantile_upper", FALSE, list(q, d1, d2))
+
+rm_f_quantile_upper_f32 <- function(q, d1, d2) .invoke("f_quantile_upper", TRUE, list(q, d1, d2))
+
+rm_binomial_sf <- function(k, n, p) .invoke("binomial_sf", FALSE, list(k, n, p))
+
+rm_binomial_sf_f32 <- function(k, n, p) .invoke("binomial_sf", TRUE, list(k, n, p))
+
+rm_neg_binomial_cdf <- function(k, r, p) .invoke("neg_binomial_cdf", FALSE, list(k, r, p))
+
+rm_neg_binomial_cdf_f32 <- function(k, r, p) .invoke("neg_binomial_cdf", TRUE, list(k, r, p))
 
 rm_log1pexp <- function(x) .invoke("log1pexp", FALSE, list(x))
 
@@ -1016,3 +1115,52 @@ rm_bessel_i_nu_scaled_f32 <- function(nu, x) .invoke("bessel_i_nu_scaled", TRUE,
 rm_bessel_k_nu_scaled <- function(nu, x) .invoke("bessel_k_nu_scaled", FALSE, list(nu, x))
 
 rm_bessel_k_nu_scaled_f32 <- function(nu, x) .invoke("bessel_k_nu_scaled", TRUE, list(nu, x))
+
+# One C call for a whole column. Give the function name and one numeric vector (or data frame
+# column) for each input; a vector of length 1 is used for every row. The result is a list with
+# value (NA for a bad row) and status (0 for a good row, else the code of the bulk table).
+rm_call_array <- function(name, ...) {
+  columns <- lapply(list(...), function(item) {
+    if (!is.numeric(item) && !is.logical(item)) {
+      .fail("invalid_input", "columns must be numeric vectors", NA_integer_, "x", "not numeric")
+    }
+    as.double(item)
+  })
+  .Call(rmr_batch, as.character(name)[1L], columns)
+}
+
+rm_zeta_complex <- function(re, im) .invoke("zeta_complex", FALSE, list(re, im))
+
+rm_zeta_complex_f32 <- function(re, im) .invoke("zeta_complex", TRUE, list(re, im))
+
+rm_hurwitz_zeta_complex <- function(re, im, a) .invoke("hurwitz_zeta_complex", FALSE, list(re, im, a))
+
+rm_hurwitz_zeta_complex_f32 <- function(re, im, a) .invoke("hurwitz_zeta_complex", TRUE, list(re, im, a))
+
+rm_riemann_siegel_theta <- function(t) .invoke("riemann_siegel_theta", FALSE, list(t))
+
+rm_riemann_siegel_theta_f32 <- function(t) .invoke("riemann_siegel_theta", TRUE, list(t))
+
+rm_hardy_z <- function(t) .invoke("hardy_z", FALSE, list(t))
+
+rm_hardy_z_f32 <- function(t) .invoke("hardy_z", TRUE, list(t))
+
+rm_gram_point <- function(n) .invoke("gram_point", FALSE, list(n))
+
+rm_gram_point_f32 <- function(n) .invoke("gram_point", TRUE, list(n))
+
+rm_zeta_zero <- function(n) .invoke("zeta_zero", FALSE, list(n))
+
+rm_zeta_zero_f32 <- function(n) .invoke("zeta_zero", TRUE, list(n))
+
+rm_stieltjes_gamma <- function(k) .invoke("stieltjes_gamma", FALSE, list(k))
+
+rm_stieltjes_gamma_f32 <- function(k) .invoke("stieltjes_gamma", TRUE, list(k))
+
+rm_dirichlet_l <- function(re, im, q, n) .invoke("dirichlet_l", FALSE, list(re, im, q, n))
+
+rm_dirichlet_l_f32 <- function(re, im, q, n) .invoke("dirichlet_l", TRUE, list(re, im, q, n))
+
+rm_dirichlet_character_value <- function(q, n, m) .invoke("dirichlet_character_value", FALSE, list(q, n, m))
+
+rm_dirichlet_character_value_f32 <- function(q, n, m) .invoke("dirichlet_character_value", TRUE, list(q, n, m))

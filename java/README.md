@@ -104,6 +104,16 @@ Unsigned 64-bit fields use Java long bits; use `Long.toUnsignedString` to displa
 The message includes the kind and every detail field. Successful calculations return only a value.
 The example catches an invalid second beta argument and continues normally.
 
+## Bulk call
+
+`Special.callArray(name, double[]... columns)` calculates a whole column with one call into the C library.
+It gives a `BulkResult`: `value()` and `status()` (0 value, 1 invalid input, 2 no value, 3 no convergence).
+A bad row has NaN. A column of length 1 is used for every row. A wrong call throws `SpecialException`.
+
+```java bulk
+BulkResult out = Special.callArray("ln_gamma", new double[] {1, 2.5, Double.NaN, 4});
+```
+
 ## Functions
 
 All inputs and results are dimensionless, except that a normal standard score measures standard deviations.
@@ -1468,6 +1478,214 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 **In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The arrays must have the same length.
 
+### chi2Cdf
+
+`double chi2Cdf(double x, double k)` and a `float` overload with float arguments.
+
+**In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### chi2Sf
+
+`double chi2Sf(double x, double k)` and a `float` overload with float arguments.
+
+**In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### chiSquareQuantile
+
+`double chiSquareQuantile(double p, double k)` and a `float` overload with float arguments.
+
+**In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### chiSquareQuantileUpper
+
+`double chiSquareQuantileUpper(double q, double k)` and a `float` overload with float arguments.
+
+**In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
+
+**Inputs:** `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### poissonCdf
+
+`double poissonCdf(double k, double mean)` and a `float` overload with float arguments.
+
+**In plain words:** Chance of at most `k` events when `mean` events are expected.
+
+**Inputs:** `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### poissonSf
+
+`double poissonSf(double k, double mean)` and a `float` overload with float arguments.
+
+**In plain words:** Chance of more than `k` events when `mean` events are expected.
+
+**Inputs:** As `poisson_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### studentTSf
+
+`double studentTSf(double t, double df)` and a `float` overload with float arguments.
+
+**In plain words:** Chance that a Student t value is above `t`.
+
+**Inputs:** `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### studentTPpf
+
+`double studentTPpf(double p, double df)` and a `float` overload with float arguments.
+
+**In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
+
+**Inputs:** `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### studentTTwoSidedQuantile
+
+`double studentTTwoSidedQuantile(double confidence, double df)` and a `float` overload with float arguments.
+
+**In plain words:** Critical value of a two-sided Student t interval.
+
+**Inputs:** `confidence`: from 0 to 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### gammaDistCdf
+
+`double gammaDistCdf(double x, double shape, double scale)` and a `float` overload with float arguments.
+
+**In plain words:** Chance that a gamma value is at most `x`.
+
+**Inputs:** `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### gammaDistSf
+
+`double gammaDistSf(double x, double shape, double scale)` and a `float` overload with float arguments.
+
+**In plain words:** Chance that a gamma value is above `x`.
+
+**Inputs:** As `gamma_dist_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### gammaDistQuantile
+
+`double gammaDistQuantile(double p, double shape, double scale)` and a `float` overload with float arguments.
+
+**In plain words:** The `x` where the gamma chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### fQuantile
+
+`double fQuantile(double p, double d1, double d2)` and a `float` overload with float arguments.
+
+**In plain words:** The `x` where the F chance of at most `x` is `p`.
+
+**Inputs:** `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### fQuantileUpper
+
+`double fQuantileUpper(double q, double d1, double d2)` and a `float` overload with float arguments.
+
+**In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
+
+**Inputs:** `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### binomialSf
+
+`double binomialSf(double k, double n, double p)` and a `float` overload with float arguments.
+
+**In plain words:** Chance of more than `k` successes in `n` trials.
+
+**Inputs:** `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### negBinomialCdf
+
+`double negBinomialCdf(double k, double r, double p)` and a `float` overload with float arguments.
+
+**In plain words:** Chance of at most `k` failures before the `r`-th success.
+
+**Inputs:** `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
 ## Numbers with an uncertainty
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
@@ -1859,7 +2077,11 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 `double besselJNu(double nu, double x)` and a `float` overload with float arguments.
 
+<<<<<<< HEAD
 Gives the Bessel function of the first kind of real order, J_nu(x).
+=======
+Gives the Bessel function of real order nu. See the C function for the domain.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_j_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1867,7 +2089,11 @@ Calls the C function `rm_special_bessel_j_nu`. An input that the library cannot 
 
 `double besselYNu(double nu, double x)` and a `float` overload with float arguments.
 
+<<<<<<< HEAD
 Gives the Bessel function of the second kind of real order, Y_nu(x).
+=======
+Gives the Bessel function of real order nu. See the C function for the domain.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_y_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1875,7 +2101,11 @@ Calls the C function `rm_special_bessel_y_nu`. An input that the library cannot 
 
 `double besselINu(double nu, double x)` and a `float` overload with float arguments.
 
+<<<<<<< HEAD
 Gives the modified Bessel function of the first kind of real order, I_nu(x).
+=======
+Gives the Bessel function of real order nu. See the C function for the domain.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_i_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1883,7 +2113,11 @@ Calls the C function `rm_special_bessel_i_nu`. An input that the library cannot 
 
 `double besselKNu(double nu, double x)` and a `float` overload with float arguments.
 
+<<<<<<< HEAD
 Gives the modified Bessel function of the second kind of real order, K_nu(x).
+=======
+Gives the Bessel function of real order nu. See the C function for the domain.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_k_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1891,7 +2125,11 @@ Calls the C function `rm_special_bessel_k_nu`. An input that the library cannot 
 
 `double besselINuScaled(double nu, double x)` and a `float` overload with float arguments.
 
+<<<<<<< HEAD
 Gives the exponentially scaled modified Bessel function of the first kind of real order, exp(-|x|) I_nu(x).
+=======
+Gives the Bessel function of real order nu. See the C function for the domain.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_i_nu_scaled`. An input that the library cannot use throws `SpecialException`.
 
@@ -1899,7 +2137,11 @@ Calls the C function `rm_special_bessel_i_nu_scaled`. An input that the library 
 
 `double besselKNuScaled(double nu, double x)` and a `float` overload with float arguments.
 
+<<<<<<< HEAD
 Gives the exponentially scaled modified Bessel function of the second kind of real order, exp(x) K_nu(x).
+=======
+Gives the Bessel function of real order nu. See the C function for the domain.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_k_nu_scaled`. An input that the library cannot use throws `SpecialException`.
 
@@ -1907,7 +2149,11 @@ Calls the C function `rm_special_bessel_k_nu_scaled`. An input that the library 
 
 `double[] besselJyNu(double nu, double x)` and a `float` overload with float arguments.
 
+<<<<<<< HEAD
 Gives J_nu(x) and Y_nu(x) as a pair in one call. It returns a two-element array: (J_nu, Y_nu).
+=======
+Gives both functions of real order nu as a pair in one call. It returns a two-element array: (J_nu, Y_nu).
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_jy_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1915,41 +2161,191 @@ Calls the C function `rm_special_bessel_jy_nu`. An input that the library cannot
 
 `double[] besselIkNu(double nu, double x)` and a `float` overload with float arguments.
 
+<<<<<<< HEAD
 Gives I_nu(x) and K_nu(x) as a pair in one call. It returns a two-element array: (I_nu, K_nu).
+=======
+Gives both functions of real order nu as a pair in one call. It returns a two-element array: (I_nu, K_nu).
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_ik_nu`. An input that the library cannot use throws `SpecialException`.
 
 ### besselJZero
 
+<<<<<<< HEAD
 `double besselJZero(long n, long k)` and `float besselJZeroF32(long n, long k)`.
 
 Gives the k-th positive zero of J_n, with n and k passed as a Java long.
+=======
+`double besselJZero(long n, long k)` and `float besselJZeroF32(long n, long k)`, because the arguments do not show the precision.
+
+Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_j_zero`. An input that the library cannot use throws `SpecialException`.
 
 ### besselYZero
 
+<<<<<<< HEAD
 `double besselYZero(long n, long k)` and `float besselYZeroF32(long n, long k)`.
 
 Gives the k-th positive zero of Y_n, with n and k passed as a Java long.
+=======
+`double besselYZero(long n, long k)` and `float besselYZeroF32(long n, long k)`, because the arguments do not show the precision.
+
+Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_y_zero`. An input that the library cannot use throws `SpecialException`.
 
 ### besselJPrimeZero
 
+<<<<<<< HEAD
 `double besselJPrimeZero(long n, long k)` and `float besselJPrimeZeroF32(long n, long k)`.
 
 Gives the k-th positive zero of J_n', with n and k passed as a Java long.
+=======
+`double besselJPrimeZero(long n, long k)` and `float besselJPrimeZeroF32(long n, long k)`, because the arguments do not show the precision.
+
+Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library cannot use throws `SpecialException`.
 
 ### besselJZeros
 
+<<<<<<< HEAD
 `double[] besselJZeros(long n, double[] out)` and a `float` overload `float[] besselJZeros(long n, float[] out)`.
 
 Fills `out` with the first positive zeros of J_n, with n passed as a Java long, and returns `out`.
 
 Calls the C function `rm_special_bessel_j_zeros`. An input that the library cannot use throws `SpecialException`.
+=======
+`double[] besselJZeros(long n, double[] out)` and a `float` overload with float arguments.
+
+Fills out with the first zeros of J_n, nearest to 0 first. The length of out is the count.
+
+Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+
+### zetaComplex
+
+`double[] zetaComplex(double re, double im)` and a `float` overload with float arguments.
+
+**In plain words:** The Riemann zeta function of s = re + i im.
+
+**Inputs:** re and im are finite real numbers. s = 1 has no value. All values have no unit.
+
+**Result:** an array of two values: the real part, then the imaginary part.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### hurwitzZetaComplex
+
+`double[] hurwitzZetaComplex(double re, double im, double a)` and a `float` overload with float arguments.
+
+**In plain words:** The Hurwitz zeta function of s = re + i im with shift a.
+
+**Inputs:** re and im are finite real numbers; a is finite and greater than 0. All values have no unit.
+
+**Result:** an array of two values: the real part, then the imaginary part.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### riemannSiegelTheta
+
+`double riemannSiegelTheta(double t)` and a `float` overload with float arguments.
+
+**In plain words:** The Riemann-Siegel theta function of t.
+
+**Inputs:** t is a finite real number. The value is in radians.
+
+**Result:** theta(t).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### hardyZ
+
+`double hardyZ(double t)` and a `float` overload with float arguments.
+
+**In plain words:** The Hardy Z function of t, a real function whose zeros are the zeros of zeta on the critical line.
+
+**Inputs:** t is a finite real number. All values have no unit.
+
+**Result:** Z(t).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### gramPoint
+
+`double gramPoint(int n)` and `float` result: `gramPointFloat` with the same inputs.
+
+**In plain words:** The n-th Gram point, where theta(t) = n pi.
+
+**Inputs:** n is an integer from -1 upward, passed as a Java int.
+
+**Result:** the Gram point t.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### zetaZero
+
+`double zetaZero(long n)` and `float` result: `zetaZeroFloat` with the same inputs.
+
+**In plain words:** The imaginary part of the n-th nontrivial zero of zeta.
+
+**Inputs:** n is an integer from 1, passed as a Java long.
+
+**Result:** the height t of the zero.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### stieltjesGamma
+
+`double stieltjesGamma(long k)` and `float` result: `stieltjesGammaFloat` with the same inputs.
+
+**In plain words:** The Stieltjes constant of order k.
+
+**Inputs:** k is an integer from 0, passed as a Java long.
+
+**Result:** gamma_k.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### dirichletL
+
+`double[] dirichletL(double re, double im, long q, long n)` and a `float` overload with float arguments.
+
+**In plain words:** The Dirichlet L-function of s = re + i im for the character with the Conrey label q, n.
+
+**Inputs:** re and im are finite real numbers; q and n are integers passed as Java long values.
+
+**Result:** an array of two values: the real part, then the imaginary part.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### dirichletCharacterValue
+
+`double[] dirichletCharacterValue(long q, long n, long m)` and `float` result: `dirichletCharacterValueFloat` with the same inputs.
+
+**In plain words:** The value chi(m) of the character with the Conrey label q, n.
+
+**Inputs:** q, n and m are integers passed as Java long values.
+
+**Result:** an array of two values: the real part, then the imaginary part.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### dirichletCharacterInfo
+
+`long[] dirichletCharacterInfo(long q, long n)`.
+
+**In plain words:** Properties of the character with the Conrey label q, n.
+
+**Inputs:** q and n are integers passed as Java long values.
+
+**Result:** an array of four values: 1 if the character is principal, 1 if it is even, its order, its conductor. There is no `float` overload.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+>>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 ## Release notes
 

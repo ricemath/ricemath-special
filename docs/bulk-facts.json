@@ -1,0 +1,20 @@
+{
+  "functions_with_bulk_call": 47,
+  "languages": ["c", "csharp", "fortran", "go", "java", "javascript", "matlab", "python", "r", "rust"],
+  "command": {
+    "rust": "cargo bench --offline --locked --bench bulk_calls",
+    "r": "RICEMATH_SPECIAL_INCLUDE=$PWD/capi/include RICEMATH_SPECIAL_LIBRARY=$PWD/target/release/libricemath_special_capi.a R CMD INSTALL r",
+    "matlab": "mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_special_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_special_mex.mex",
+    "python": "cargo build --release -p ricemath-special-capi && PYTHONPATH=python python3 benches/bulk_calls.py"
+  },
+  "measurements": [
+    {"function": "erf", "rows": 1000, "language": "python", "kind": "loop", "ns_per_row": 5732.08},
+    {"function": "erf", "rows": 1000, "language": "python", "kind": "bulk", "ns_per_row": 569.62},
+    {"function": "erf", "rows": 1000, "language": "rust", "kind": "loop", "ns_per_row": 530.69},
+    {"function": "erf", "rows": 1000, "language": "rust", "kind": "bulk", "ns_per_row": 538.34},
+    {"function": "erf", "rows": 100000, "language": "python", "kind": "loop", "ns_per_row": 6031.87},
+    {"function": "erf", "rows": 100000, "language": "python", "kind": "bulk", "ns_per_row": 555.01},
+    {"function": "erf", "rows": 100000, "language": "rust", "kind": "loop", "ns_per_row": 548.57},
+    {"function": "erf", "rows": 100000, "language": "rust", "kind": "bulk", "ns_per_row": 550.84}
+  ]
+}

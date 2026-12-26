@@ -179,6 +179,12 @@ export interface Functions {
   lnPochhammer(x: number | Measured, n: number | Measured): MeasuredResult;
 
   call(name: string, args: number[]): Float64Array;
+  /**
+   * One call across the module boundary for a whole column. A column of length 1 is used for every
+   * row. A bad row has NaN in `value` and a status that is not 0 (1 invalid input, 2 no value,
+   * 3 no convergence).
+   */
+  callArray(name: string, ...columns: Float64Array[]): { value: Float64Array; status: Int32Array };
   beta(a: number, b: number): number;
   beta(a: number | Measured, b: number | Measured): MeasuredResult;
   betaInc(a: number, b: number, x: number): number;
@@ -218,6 +224,59 @@ export interface Functions {
   sqrt1pm1(x: number): number;
   log1pmx(x: number): number;
   hypot3(x: number, y: number, z: number): number;
+
+  /** Bessel J of real order nu. Large x or nu near a whole number may be refused. */
+  besselJNu(nu: number, x: number): number;
+  /** Bessel Y of real order nu. */
+  besselYNu(nu: number, x: number): number;
+  /** Modified Bessel I of real order nu. */
+  besselINu(nu: number, x: number): number;
+  /** Modified Bessel K of real order nu. */
+  besselKNu(nu: number, x: number): number;
+  /** exp(-x) I of real order nu. */
+  besselINuScaled(nu: number, x: number): number;
+  /** exp(x) K of real order nu. */
+  besselKNuScaled(nu: number, x: number): number;
+  /** The pair [J, Y] of real order nu. */
+  besselJyNu(nu: number, x: number): [number, number];
+  /** The pair [I, K] of real order nu. */
+  besselIkNu(nu: number, x: number): [number, number];
+  /** The k-th positive zero of J of whole order n. */
+  besselJZero(n: number, k: number): number;
+  /** The k-th positive zero of Y of whole order n. */
+  besselYZero(n: number, k: number): number;
+  /** The k-th positive zero of the derivative of J of whole order n. */
+  besselJPrimeZero(n: number, k: number): number;
+  /** The first len positive zeros of J of whole order n. */
+  besselJZeros(n: number, len: number): Float64Array;
+
+  /** Chi-square P(X <= x), x >= 0, k > 0. Plain numbers. */
+  chi2Cdf(x: number, k: number): number;
+  /** Chi-square P(X > x). */
+  chi2Sf(x: number, k: number): number;
+  /** Chi-square quantile for a lower-tail probability p in [0, 1]. */
+  chiSquareQuantile(p: number, k: number): number;
+  /** Chi-square quantile for an upper-tail probability q in [0, 1]. */
+  chiSquareQuantileUpper(q: number, k: number): number;
+  /** Gamma distribution P(shape, x / scale); x and scale share one unit. */
+  gammaDistCdf(x: number, shape: number, scale: number): number;
+  gammaDistSf(x: number, shape: number, scale: number): number;
+  /** Gamma quantile, in the unit of scale. */
+  gammaDistQuantile(p: number, shape: number, scale: number): number;
+  /** Poisson P(X <= k) for a whole k >= 0 and mean >= 0. */
+  poissonCdf(k: number, mean: number): number;
+  poissonSf(k: number, mean: number): number;
+  /** Student t P(T > t). */
+  studentTSf(t: number, df: number): number;
+  /** Student t quantile; SpecialError (no value) at p = 0 and 1. */
+  studentTPpf(p: number, df: number): number;
+  studentTTwoSidedQuantile(confidence: number, df: number): number;
+  fQuantile(p: number, d1: number, d2: number): number;
+  fQuantileUpper(q: number, d1: number, d2: number): number;
+  /** Binomial P(X > k) for whole k and n. */
+  binomialSf(k: number, n: number, p: number): number;
+  /** Negative binomial P(X <= k): k failures before the r-th success. */
+  negBinomialCdf(k: number, r: number, p: number): number;
 
   /** zeta(s) for s = re + i im, as [re, im]. |re| <= 200, |im| <= 10000, not s = 1. */
   zetaComplex(re: number, im: number): [number, number];
@@ -273,6 +332,7 @@ export interface Special {
     memory: WebAssembly.Memory;
     rm_special_wasm_args(count: number): number;
     rm_special_wasm_call(id: number): number;
+    rm_special_wasm_call_bulk(id: number, rows: number, lenA: number, lenB: number): number;
     rm_special_wasm_call_f32(id: number): number;
     rm_special_wasm_call_u(id: number): number;
     rm_special_wasm_call_u_f32(id: number): number;

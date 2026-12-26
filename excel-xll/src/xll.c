@@ -50,6 +50,18 @@ static XLOPER12 *order(int32_t (*function)(uint32_t, double, double *, rm_specia
     int32_t code = function((uint32_t)n, x, &value, NULL);
     return finish(code, value);
 }
+static XLOPER12 *nu_x(int32_t (*function)(double, double, double *, rm_special_error_detail *), double nu, double x) {
+    return binary(function, nu, x);
+}
+static XLOPER12 *zero(int32_t (*function)(uint32_t, uint32_t, double *, rm_special_error_detail *), double n, double k) {
+    if (!(n >= 0.0 && n <= (double)UINT32_MAX) || n != (double)(uint32_t)n ||
+        !(k >= 0.0 && k <= (double)UINT32_MAX) || k != (double)(uint32_t)k) {
+        return finish(RM_SPECIAL_INVALID_INPUT, 0.0);
+    }
+    double value = 0.0;
+    int32_t code = function((uint32_t)n, (uint32_t)k, &value, NULL);
+    return finish(code, value);
+}
 #include "xll_u.h"
 static XLOPER12 *unary_u(int32_t (*function)(rm_measured, rm_measured_out *, rm_special_error_detail *),
                          const char *names, double a, double sa) {

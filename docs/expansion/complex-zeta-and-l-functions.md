@@ -3,7 +3,9 @@
 Row: SPECIAL-COMPLEX-ZETA-AND-L-FUNCTIONS-RS. Module: `src/zeta_complex/` (`mod.rs`, and `consts.rs` that
 `tools/oracle/gen_zeta_complex.py` writes). Test: `tests/zeta_complex.rs`. Data: `tests/data/zeta_complex/`.
 Spec: `spec/zeta_complex.yaml`. A complex number is a pair `(re, im)`. Later tasks for other languages read
-the signatures below.
+the signatures below. Languages that have the functions now: C, C#, Java and R; MATLAB and Octave have the real-valued
+ones and the pair-valued ones are not offered there (one return value per call). Python, Perl, Fortran, COBOL and
+Excel do not have them yet.
 
 ## Signatures
 
@@ -82,7 +84,7 @@ integer argument; the characters are exact.
   `re < 0` (the sum cancels; use `zeta_complex` for `a = 1`).
 - Zeros above `n = 10000` and `|im| > 10^4` for `zeta_complex`: outside the measured range.
 - A second oracle with the algorithm of Borwein: not used; mpmath is the only reference.
-- Languages: Go has all of these functions now (`go/zeta_complex.go`); Ada has all but the two `_u` forms (`ada/ricemath_special-zeta_complex.ads`); JavaScript has them in `wasm/js/special.js`; Excel does not offer them: a pair or a character record does not fit one cell, and the real ones have no Excel fixture rows yet. C, Python and the others: later tasks. `capi/` and the language folders are not changed.
+- C, C#, Java and R have the functions now (`capi/src/lib.rs`, `capi/tests/zeta_complex.rs`, `csharp/`, `java/`, `r/`). Go has all of these functions (`go/zeta_complex.go`); Ada has all but the two `_u` forms (`ada/ricemath_special-zeta_complex.ads`); JavaScript has them in `wasm/js/special.js`. MATLAB and Octave have the five functions with one real result (`riemann_siegel_theta`, `hardy_z`, `gram_point`, `zeta_zero`, `stieltjes_gamma`); the functions with a complex result are named on its page as not offered. Excel does not offer them: a pair or a character record does not fit one cell, and the real ones have no Excel fixture rows yet. Python, Perl, Fortran and COBOL do not have them yet. The C forms of `riemann_siegel_theta_u` and `hardy_z_u` are not exported yet.
 
 ## Sources
 

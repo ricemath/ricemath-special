@@ -17,6 +17,81 @@ if (status /= 0) print '(a)', rm_error_kind_name(status)
 
 If the status is not 0, `rm_error_kind(status)` tells the kind of the error, and the optional last argument `detail` tells which input was wrong.
 
+## Airy, Bessel and stable helper functions
+
+The module has the Airy functions (`rm_airy`, `rm_airy_scaled`, `rm_airy_ai`, `rm_airy_aip`, `rm_airy_bi`, `rm_airy_bip`, the scaled forms `rm_airy_aie`, `rm_airy_aipe`, `rm_airy_bie`, `rm_airy_bipe`, and the zeros `rm_airy_ai_zeros`, `rm_airy_aip_zeros`, `rm_airy_bi_zeros`, `rm_airy_bip_zeros`), the Bessel functions of order 0 and 1 (`rm_bessel_j0`, `rm_bessel_j1`, `rm_bessel_y0`, `rm_bessel_y1`, `rm_bessel_i0`, `rm_bessel_i1`, `rm_bessel_i0e`, `rm_bessel_i1e`, `rm_bessel_k0`, `rm_bessel_k1`, `rm_bessel_k0e`, `rm_bessel_k1e`), the fill subroutines (`rm_bessel_j_fill`, `rm_bessel_y_fill`, `rm_bessel_i_fill`, `rm_bessel_ie_fill`, `rm_bessel_k_fill`, `rm_bessel_ke_fill`) and the stable helpers (`rm_cosm1`, `rm_expit`, `rm_exprel`, `rm_hypot3`, `rm_log1mexp`, `rm_log1pexp`, `rm_log1pmx`, `rm_log_expit`, `rm_logaddexp`, `rm_logit`). Each has a double and a single precision form under one generic name. These calls give a plain number only.
+
+- `call rm_airy(x, v, status)` writes Ai, Ai', Bi and Bi' to `v(4)`.
+- A fill subroutine writes the values of order 0 to `size(result) - 1` to `result(:)`. A zeros subroutine writes the first `size(result)` zeros.
+- An invalid input gives `rm_invalid_input` in `status`; a pole or an overflow gives `rm_no_value`.
+
+The tests `airy_bessel` and `stable` compare the results with the reference data of `tests/data`. The test `coverage` reads the C header and fails when a function is not in the module and not in its list of exceptions.
+
+## Bulk call
+
+`call rm_call_array(name, value, status, call_status, x1, x2)` calculates a whole column with one call into
+the C library. `x2` is only for a function of two inputs. `value` and `status` have one entry for each row
+(0 value, 1 invalid input, 2 no value, 3 no convergence); a bad row has NaN. A column of length 1 is used
+for every row. `call_status` is 0, or 1 when the call itself is wrong (unknown name, wrong number of columns,
+columns of other lengths); then nothing is written.
+
+```fortran
+call rm_call_array('ln_gamma', value, status, call_status, [1.0_c_double, 2.5_c_double, 4.0_c_double])
+```
+
+<!-- distribution functions -->
+
+## Distribution functions
+
+These subroutines give the tail and quantile of a named distribution. Each has a `real(c_double)` and a `real(c_float)` form under one generic name. The status is 0 when the call works. `detail` is optional.
+
+| Call | What it does | Inputs |
+|---|---|---|
+| `call rm_chi2_cdf(x, k, result, status)` | Chance that a chi-square value with `k` degrees of freedom is at most `x`. | `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0. |
+| `call rm_chi2_sf(x, k, result, status)` | Chance that a chi-square value is above `x`: the p-value of a chi-square test. | `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0. |
+| `call rm_chi_square_quantile(p, k, result, status)` | The `x` where the chi-square chance of at most `x` is `p`. | `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0. |
+| `call rm_chi_square_quantile_upper(q, k, result, status)` | The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value. | `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0. |
+| `call rm_poisson_cdf(k, mean, result, status)` | Chance of at most `k` events when `mean` events are expected. | `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0. |
+| `call rm_poisson_sf(k, mean, result, status)` | Chance of more than `k` events when `mean` events are expected. | As `poisson_cdf`. |
+| `call rm_student_t_sf(t, df, result, status)` | Chance that a Student t value is above `t`. | `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0. |
+| `call rm_student_t_ppf(p, df, result, status)` | The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text). | `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0. |
+| `call rm_student_t_two_sided_quantile(confidence, df, result, status)` | Critical value of a two-sided Student t interval. | `confidence`: from 0 to 1. `df`: finite and greater than 0. |
+| `call rm_gamma_dist_cdf(x, shape, scale, result, status)` | Chance that a gamma value is at most `x`. | `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0. |
+| `call rm_gamma_dist_sf(x, shape, scale, result, status)` | Chance that a gamma value is above `x`. | As `gamma_dist_cdf`. |
+| `call rm_gamma_dist_quantile(p, shape, scale, result, status)` | The `x` where the gamma chance of at most `x` is `p`. | `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`. |
+| `call rm_f_quantile(p, d1, d2, result, status)` | The `x` where the F chance of at most `x` is `p`. | `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0. |
+| `call rm_f_quantile_upper(q, d1, d2, result, status)` | The `x` where the F chance of more than `x` is `q` (an F critical value). | `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0. |
+| `call rm_binomial_sf(k, n, p, result, status)` | Chance of more than `k` successes in `n` trials. | `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1. |
+| `call rm_neg_binomial_cdf(k, r, p, result, status)` | Chance of at most `k` failures before the `r`-th success. | `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1. |
+
+### Spreadsheet names
+
+This table maps spreadsheet names to the functions of this library, with the argument order of each. Call the function that the table names. The page does not claim equal results.
+
+| Spreadsheet name | Call | Notes |
+|---|---|---|
+| `CHISQ.DIST(x, k, TRUE)` | `rm_chi2_cdf(x, k)` | |
+| `CHISQ.DIST.RT(x, k)` | `rm_chi2_sf(x, k)` | |
+| `CHISQ.INV(p, k)` | `rm_chi_square_quantile(p, k)` | |
+| `CHISQ.INV.RT(q, k)` | `rm_chi_square_quantile_upper(q, k)` | |
+| `T.DIST(t, df, TRUE)` | `rm_student_t_cdf(df, t)` | The argument order differs. |
+| `T.DIST.2T(t, df)` | `2 * rm_student_t_sf(t, df)` | For `t` at least 0. |
+| `T.INV(p, df)` | `rm_student_t_ppf(p, df)` | |
+| `T.INV.2T(a, df)` | `rm_student_t_two_sided_quantile(1 - a, df)` | |
+| `F.DIST(x, d1, d2, TRUE)` | `rm_f_cdf(d1, d2, x)` | The argument order differs. |
+| `F.DIST.RT(x, d1, d2)` | `rm_f_sf(d1, d2, x)` | The argument order differs. |
+| `F.INV(p, d1, d2)` | `rm_f_quantile(p, d1, d2)` | |
+| `F.INV.RT(q, d1, d2)` | `rm_f_quantile_upper(q, d1, d2)` | |
+| `GAMMA.DIST(x, shape, scale, TRUE)` | `rm_gamma_dist_cdf(x, shape, scale)` | |
+| `GAMMA.INV(p, shape, scale)` | `rm_gamma_dist_quantile(p, shape, scale)` | |
+| `POISSON.DIST(k, mean, TRUE)` | `rm_poisson_cdf(k, mean)` | |
+| `BETA.DIST(x, a, b, TRUE)` | `rm_beta_inc(a, b, x)` | The argument order differs. |
+| `BETA.INV(p, a, b)` | `rm_beta_inc_inv(a, b, p)` | The argument order differs. |
+| `BINOM.DIST(k, n, p, TRUE)` | `rm_binomial_cdf(k, n, p)` | |
+| `NEGBINOM.DIST(k, r, p, TRUE)` | `rm_neg_binomial_cdf(k, r, p)` | |
+ Each name is a subroutine: `call rm_name(arguments, result, status)`.
+
+
 ## Numbers with an uncertainty (optional)
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
@@ -46,3 +121,32 @@ Plain calls do not change: their names, arguments, errors and results are the sa
 Functions with a measured call: `rm_gamma`, `rm_ln_gamma`, `rm_digamma`, `rm_trigamma`, `rm_erf`, `rm_erfc`, `rm_erfcx`, `rm_dawson`, `rm_beta`, `rm_ln_beta`, `rm_gamma_ratio`, `rm_pochhammer`, `rm_gamma_p`, `rm_gamma_q`, `rm_gamma_p_inv`, `rm_gamma_q_inv`, `rm_beta_inc`, `rm_beta_inc_inv`.
 
 The module also reaches the C functions with the ending `_propagate` through these calls.
+
+<!-- bessel functions of real order and zeros -->
+
+## Bessel functions of real order and Bessel zeros
+
+Each subroutine has a `real(c_double)` and a `real(c_float)` form under one generic name. The status is 0 when the call works, and `detail` is optional.
+
+| Call | What it does | Inputs |
+|---|---|---|
+| `call rm_bessel_j_nu(nu, x, result, status)` | Bessel function J of real order `nu`. | `nu`: order, no unit, at most 200 in size. `x`: no unit, 0 to 100000. |
+| `call rm_bessel_y_nu(nu, x, result, status)` | Bessel function Y of real order `nu`. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_i_nu(nu, x, result, status)` | Modified Bessel function I of real order `nu`. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_k_nu(nu, x, result, status)` | Modified Bessel function K of real order `nu`. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_i_nu_scaled(nu, x, result, status)` | `exp(-x)` times I. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_k_nu_scaled(nu, x, result, status)` | `exp(x)` times K. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_jy_nu(nu, x, j, y, status)` | The pair J and Y; each value is the same as the single call. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_ik_nu(nu, x, i, k, status)` | The pair I and K. | Same as `rm_bessel_j_nu`. |
+| `call rm_bessel_j_zero(n, k, result, status)` | The k-th positive zero of J of whole order `n`. | `n`: 0 to 100. `k`: 1 to 1000. |
+| `call rm_bessel_y_zero(n, k, result, status)` | The k-th positive zero of Y of whole order `n`. | Same as `rm_bessel_j_zero`. |
+| `call rm_bessel_j_prime_zero(n, k, result, status)` | The k-th positive zero of the derivative of J (for `n = 0` the zero at 0 is not counted). | Same as `rm_bessel_j_zero`. |
+| `call rm_bessel_j_zeros(n, result, status)` | Fills the array `result` with the first `size(result)` zeros of J (at most 1000). | `n`: 0 to 100. |
+
+```fortran
+call rm_bessel_j_zero(0, 1, r, status)   ! r = 2.404825557695773, status = 0
+call rm_bessel_j_nu(-0.5_c_double, 0.0_c_double, r, status, detail)
+! status is rm_no_value; rm_detail_reason(detail) is 'not supported'
+```
+
+An order or index outside the limits gives `rm_invalid_input`. A point that the library does not answer, for example J at `x = 0` with a negative order that is not whole, gives `rm_no_value` with the text "not supported". `bessel_j_zeros` is the only fill call; an array longer than 1000 gives a status. The test `fortran/test/bessel_real.f90` replays the reference files of `tests/data/bessel_real` and `tests/data/bessel_zeros`.

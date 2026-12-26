@@ -97,11 +97,22 @@ gamma(single(4.5)) = 11.6317281723
 gamma(NaN): empty = 1, status = 257, field = x
 ```
 
+## Bulk call: a whole array
+
+`[y, status] = ricemath.special.call_array(name, x1, ...)` calculates one function of the bulk table
+for all rows with one call into the C library. `y` is a double array of the input shape. `status` is an
+`int32` array: 0 for a good row, 1 invalid input, 2 no value, 3 no convergence. A bad row has NaN in
+`y`. A scalar input is used for every row. See `docs/guide/bulk-data.md`.
+
+```matlab
+[y, status] = ricemath.special.call_array('gamma_p', 2.5, [0.5 1 2 4]);
+```
+
 ## Functions
 
 The table lists each function. Each name links to its section. Every function works on `double` and on `single` values; the Inputs and Result lines tell how.
 
-The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex` and `erfi_complex` are not offered here. Each returns a real part and an imaginary part, and the one-value call of this package cannot return two values. Use the C library for them.
+The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`, `zeta_complex`, `hurwitz_zeta_complex`, `dirichlet_l` and `dirichlet_character_value` are not offered here. Each returns a real part and an imaginary part, and the one-value call of this package cannot return two values. The function `dirichlet_character_info` is not offered because it returns four values. Use the C library for them.
 The function `ln_hyp1f1` is not offered here. It returns two values, the log of the absolute value of M and its sign, and the one-value call of this package cannot return two values. Use the C library for it.
 
 | Function | Call |
@@ -185,6 +196,11 @@ The function `ln_hyp1f1` is not offered here. It returns two values, the log of 
 | [`expint_ei_scaled`](#expint_ei_scaled) | `ricemath.special.expint_ei_scaled(x)` |
 | [`log_integral`](#log_integral) | `ricemath.special.log_integral(x)` |
 | [`log_integral_offset`](#log_integral_offset) | `ricemath.special.log_integral_offset(x)` |
+| [`riemann_siegel_theta`](#riemann_siegel_theta) | `ricemath.special.riemann_siegel_theta(t)` |
+| [`hardy_z`](#hardy_z) | `ricemath.special.hardy_z(t)` |
+| [`gram_point`](#gram_point) | `ricemath.special.gram_point(n)` |
+| [`zeta_zero`](#zeta_zero) | `ricemath.special.zeta_zero(k)` |
+| [`stieltjes_gamma`](#stieltjes_gamma) | `ricemath.special.stieltjes_gamma(k)` |
 | [`log1pexp`](#log1pexp) | `ricemath.special.log1pexp(x)` |
 | [`log1mexp`](#log1mexp) | `ricemath.special.log1mexp(x)` |
 | [`logaddexp`](#logaddexp) | `ricemath.special.logaddexp(a, b)` |
@@ -3326,6 +3342,446 @@ fprintf('%.12g\n', ricemath.special.bose_einstein(2, 0));
 
 MATLAB and Octave do not offer `logsumexp`, `logsumexp_weighted` and their `_f32` forms. The wrappers of this package take one value for each argument, and the C export takes a pointer and a length. Use `log(sum(exp(x - max(x)))) + max(x)` for a vector, or the C library directly.
 
+<!-- distribution functions -->
+
+### Distribution functions
+
+These functions give the tail and quantile of a named distribution. The plain call comes first in each section. Each has a `single` form with the same name.
+
+### `chi2_cdf`
+
+- **In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
+
+- **Call:** `y = ricemath.special.chi2_cdf(x, k)`, or `[y, err] = ricemath.special.chi2_cdf(x, k)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none, except as the line above says | Argument `x`. | As the line above says. |
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+
+- **Limits:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.chi2_cdf(2.0, 2.0));
+```
+```text
+0.632120558829
+```
+
+### `chi2_sf`
+
+- **In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
+
+- **Call:** `y = ricemath.special.chi2_sf(x, k)`, or `[y, err] = ricemath.special.chi2_sf(x, k)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none, except as the line above says | Argument `x`. | As the line above says. |
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+
+- **Limits:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.chi2_sf(100.0, 3.0));
+```
+```text
+1.55415943139e-21
+```
+
+### `chi_square_quantile`
+
+- **In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
+
+- **Call:** `y = ricemath.special.chi_square_quantile(p, k)`, or `[y, err] = ricemath.special.chi_square_quantile(p, k)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | none, except as the line above says | Argument `p`. | As the line above says. |
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+
+- **Limits:** `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.chi_square_quantile(0.95, 9.0));
+```
+```text
+16.9189776046
+```
+
+### `chi_square_quantile_upper`
+
+- **In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
+
+- **Call:** `y = ricemath.special.chi_square_quantile_upper(q, k)`, or `[y, err] = ricemath.special.chi_square_quantile_upper(q, k)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `double` or `single` array | none, except as the line above says | Argument `q`. | As the line above says. |
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+
+- **Limits:** `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.chi_square_quantile_upper(0.05, 9.0));
+```
+```text
+16.9189776046
+```
+
+### `poisson_cdf`
+
+- **In plain words:** Chance of at most `k` events when `mean` events are expected.
+
+- **Call:** `y = ricemath.special.poisson_cdf(k, mean)`, or `[y, err] = ricemath.special.poisson_cdf(k, mean)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+| `mean` | `double` or `single` array | none, except as the line above says | Argument `mean`. | As the line above says. |
+
+- **Limits:** `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.poisson_cdf(3.0, 2.5));
+```
+```text
+0.757576133133
+```
+
+### `poisson_sf`
+
+- **In plain words:** Chance of more than `k` events when `mean` events are expected.
+
+- **Call:** `y = ricemath.special.poisson_sf(k, mean)`, or `[y, err] = ricemath.special.poisson_sf(k, mean)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+| `mean` | `double` or `single` array | none, except as the line above says | Argument `mean`. | As the line above says. |
+
+- **Limits:** As `poisson_cdf`.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.poisson_sf(3.0, 2.5));
+```
+```text
+0.242423866867
+```
+
+### `student_t_sf`
+
+- **In plain words:** Chance that a Student t value is above `t`.
+
+- **Call:** `y = ricemath.special.student_t_sf(t, df)`, or `[y, err] = ricemath.special.student_t_sf(t, df)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `double` or `single` array | none, except as the line above says | Argument `t`. | As the line above says. |
+| `df` | `double` or `single` array | none, except as the line above says | Argument `df`. | As the line above says. |
+
+- **Limits:** `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.student_t_sf(0.0, 5.0));
+```
+```text
+0.5
+```
+
+### `student_t_ppf`
+
+- **In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
+
+- **Call:** `y = ricemath.special.student_t_ppf(p, df)`, or `[y, err] = ricemath.special.student_t_ppf(p, df)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | none, except as the line above says | Argument `p`. | As the line above says. |
+| `df` | `double` or `single` array | none, except as the line above says | Argument `df`. | As the line above says. |
+
+- **Limits:** `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.student_t_ppf(0.975, 326.0));
+```
+```text
+1.96726752226
+```
+
+### `student_t_two_sided_quantile`
+
+- **In plain words:** Critical value of a two-sided Student t interval.
+
+- **Call:** `y = ricemath.special.student_t_two_sided_quantile(confidence, df)`, or `[y, err] = ricemath.special.student_t_two_sided_quantile(confidence, df)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `confidence` | `double` or `single` array | none, except as the line above says | Argument `confidence`. | As the line above says. |
+| `df` | `double` or `single` array | none, except as the line above says | Argument `df`. | As the line above says. |
+
+- **Limits:** `confidence`: from 0 to 1. `df`: finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.student_t_two_sided_quantile(0.95, 326.0));
+```
+```text
+1.96726752226
+```
+
+### `gamma_dist_cdf`
+
+- **In plain words:** Chance that a gamma value is at most `x`.
+
+- **Call:** `y = ricemath.special.gamma_dist_cdf(x, shape, scale)`, or `[y, err] = ricemath.special.gamma_dist_cdf(x, shape, scale)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none, except as the line above says | Argument `x`. | As the line above says. |
+| `shape` | `double` or `single` array | none, except as the line above says | Argument `shape`. | As the line above says. |
+| `scale` | `double` or `single` array | none, except as the line above says | Argument `scale`. | As the line above says. |
+
+- **Limits:** `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.gamma_dist_cdf(4.0, 2.0, 3.0));
+```
+```text
+0.384940011063
+```
+
+### `gamma_dist_sf`
+
+- **In plain words:** Chance that a gamma value is above `x`.
+
+- **Call:** `y = ricemath.special.gamma_dist_sf(x, shape, scale)`, or `[y, err] = ricemath.special.gamma_dist_sf(x, shape, scale)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | none, except as the line above says | Argument `x`. | As the line above says. |
+| `shape` | `double` or `single` array | none, except as the line above says | Argument `shape`. | As the line above says. |
+| `scale` | `double` or `single` array | none, except as the line above says | Argument `scale`. | As the line above says. |
+
+- **Limits:** As `gamma_dist_cdf`.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.gamma_dist_sf(4.0, 2.0, 3.0));
+```
+```text
+0.615059988937
+```
+
+### `gamma_dist_quantile`
+
+- **In plain words:** The `x` where the gamma chance of at most `x` is `p`.
+
+- **Call:** `y = ricemath.special.gamma_dist_quantile(p, shape, scale)`, or `[y, err] = ricemath.special.gamma_dist_quantile(p, shape, scale)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | none, except as the line above says | Argument `p`. | As the line above says. |
+| `shape` | `double` or `single` array | none, except as the line above says | Argument `shape`. | As the line above says. |
+| `scale` | `double` or `single` array | none, except as the line above says | Argument `scale`. | As the line above says. |
+
+- **Limits:** `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.gamma_dist_quantile(0.3849400110633042, 2.0, 3.0));
+```
+```text
+4
+```
+
+### `f_quantile`
+
+- **In plain words:** The `x` where the F chance of at most `x` is `p`.
+
+- **Call:** `y = ricemath.special.f_quantile(p, d1, d2)`, or `[y, err] = ricemath.special.f_quantile(p, d1, d2)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | none, except as the line above says | Argument `p`. | As the line above says. |
+| `d1` | `double` or `single` array | none, except as the line above says | Argument `d1`. | As the line above says. |
+| `d2` | `double` or `single` array | none, except as the line above says | Argument `d2`. | As the line above says. |
+
+- **Limits:** `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.f_quantile(0.95, 2.0, 12.0));
+```
+```text
+3.88529383465
+```
+
+### `f_quantile_upper`
+
+- **In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
+
+- **Call:** `y = ricemath.special.f_quantile_upper(q, d1, d2)`, or `[y, err] = ricemath.special.f_quantile_upper(q, d1, d2)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `double` or `single` array | none, except as the line above says | Argument `q`. | As the line above says. |
+| `d1` | `double` or `single` array | none, except as the line above says | Argument `d1`. | As the line above says. |
+| `d2` | `double` or `single` array | none, except as the line above says | Argument `d2`. | As the line above says. |
+
+- **Limits:** `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.f_quantile_upper(0.05, 2.0, 12.0));
+```
+```text
+3.88529383465
+```
+
+### `binomial_sf`
+
+- **In plain words:** Chance of more than `k` successes in `n` trials.
+
+- **Call:** `y = ricemath.special.binomial_sf(k, n, p)`, or `[y, err] = ricemath.special.binomial_sf(k, n, p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+| `n` | `double` or `single` array | none, except as the line above says | Argument `n`. | As the line above says. |
+| `p` | `double` or `single` array | none, except as the line above says | Argument `p`. | As the line above says. |
+
+- **Limits:** `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.binomial_sf(7.0, 10.0, 0.5));
+```
+```text
+0.0546875
+```
+
+### `neg_binomial_cdf`
+
+- **In plain words:** Chance of at most `k` failures before the `r`-th success.
+
+- **Call:** `y = ricemath.special.neg_binomial_cdf(k, r, p)`, or `[y, err] = ricemath.special.neg_binomial_cdf(k, r, p)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none, except as the line above says | Argument `k`. | As the line above says. |
+| `r` | `double` or `single` array | none, except as the line above says | Argument `r`. | As the line above says. |
+| `p` | `double` or `single` array | none, except as the line above says | Argument `p`. | As the line above says. |
+
+- **Limits:** `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1.
+- **Result:** A real number; for a chance, from 0 to 1.
+- **Errors:** MATLAB throws `ricemath:special:invalid_input` for an input outside the limits and `ricemath:special:no_value` for a result that is not finite. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.neg_binomial_cdf(2.0, 3.0, 0.5));
+```
+```text
+0.5
+```
+
+### Spreadsheet names
+
+This table maps spreadsheet names to the functions of this library, with the argument order of each. Call the function that the table names. The page does not claim equal results.
+
+| Spreadsheet name | Call | Notes |
+|---|---|---|
+| `CHISQ.DIST(x, k, TRUE)` | `ricemath.special.chi2_cdf(x, k)` | |
+| `CHISQ.DIST.RT(x, k)` | `ricemath.special.chi2_sf(x, k)` | |
+| `CHISQ.INV(p, k)` | `ricemath.special.chi_square_quantile(p, k)` | |
+| `CHISQ.INV.RT(q, k)` | `ricemath.special.chi_square_quantile_upper(q, k)` | |
+| `T.DIST(t, df, TRUE)` | `ricemath.special.student_t_cdf(df, t)` | The argument order differs. |
+| `T.DIST.2T(t, df)` | `2 * ricemath.special.student_t_sf(t, df)` | For `t` at least 0. |
+| `T.INV(p, df)` | `ricemath.special.student_t_ppf(p, df)` | |
+| `T.INV.2T(a, df)` | `ricemath.special.student_t_two_sided_quantile(1 - a, df)` | |
+| `F.DIST(x, d1, d2, TRUE)` | `ricemath.special.f_cdf(d1, d2, x)` | The argument order differs. |
+| `F.DIST.RT(x, d1, d2)` | `ricemath.special.f_sf(d1, d2, x)` | The argument order differs. |
+| `F.INV(p, d1, d2)` | `ricemath.special.f_quantile(p, d1, d2)` | |
+| `F.INV.RT(q, d1, d2)` | `ricemath.special.f_quantile_upper(q, d1, d2)` | |
+| `GAMMA.DIST(x, shape, scale, TRUE)` | `ricemath.special.gamma_dist_cdf(x, shape, scale)` | |
+| `GAMMA.INV(p, shape, scale)` | `ricemath.special.gamma_dist_quantile(p, shape, scale)` | |
+| `POISSON.DIST(k, mean, TRUE)` | `ricemath.special.poisson_cdf(k, mean)` | |
+| `BETA.DIST(x, a, b, TRUE)` | `ricemath.special.beta_inc(a, b, x)` | The argument order differs. |
+| `BETA.INV(p, a, b)` | `ricemath.special.beta_inc_inv(a, b, p)` | The argument order differs. |
+| `BINOM.DIST(k, n, p, TRUE)` | `ricemath.special.binomial_cdf(k, n, p)` | |
+| `NEGBINOM.DIST(k, r, p, TRUE)` | `ricemath.special.neg_binomial_cdf(k, r, p)` | |
+
+
 ## Errors
 
 Every numerical function supports `y = ricemath.special.f(...)` and
@@ -3676,6 +4132,131 @@ fprintf('%.12g\n', ricemath.special.log_integral_offset(2.5));
 ```
 ```text
 0.622130887389
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `riemann_siegel_theta`
+
+- **In plain words:** Gives the Riemann-Siegel theta function, the phase of the zeta function on the critical line.
+
+- **Call:** `y = ricemath.special.riemann_siegel_theta(t)`, or `[y, err] = ricemath.special.riemann_siegel_theta(t)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `double` or `single` array | none | real, in radians per unit of height | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `t` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.riemann_siegel_theta(20));
+```
+```text
+1.18689480844
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `hardy_z`
+
+- **In plain words:** Gives the Hardy Z function Z(t), the real value of zeta(1/2 + it) with its phase removed.
+
+- **Call:** `y = ricemath.special.hardy_z(t)`, or `[y, err] = ricemath.special.hardy_z(t)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `double` or `single` array | none | real height on the critical line | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `t` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.hardy_z(10));
+```
+```text
+-1.54919454618
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `gram_point`
+
+- **In plain words:** Gives the Gram point g(n), where theta(t) equals n times pi.
+
+- **Call:** `y = ricemath.special.gram_point(n)`, or `[y, err] = ricemath.special.gram_point(n)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `double` or `single` array | none | integer index | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `n` is not a valid index (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.gram_point(0));
+```
+```text
+17.8455995404
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `zeta_zero`
+
+- **In plain words:** Gives the height of the k-th non-trivial zero of zeta on the critical line.
+
+- **Call:** `y = ricemath.special.zeta_zero(k)`, or `[y, err] = ricemath.special.zeta_zero(k)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none | integer, 1 or more | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `k` is 0 (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.zeta_zero(1));
+```
+```text
+14.1347251417
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `stieltjes_gamma`
+
+- **In plain words:** Gives the Stieltjes constant gamma_k.
+
+- **Call:** `y = ricemath.special.stieltjes_gamma(k)`, or `[y, err] = ricemath.special.stieltjes_gamma(k)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none | integer, 0 or more | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `k` is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.stieltjes_gamma(1));
+```
+```text
+-0.0728158454837
 ```
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.

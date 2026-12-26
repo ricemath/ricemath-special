@@ -986,7 +986,7 @@ R1 : constant PG.R.Result := PG.Dilog (0.5);
 R1 : constant PG.R.Result := PG.Dirichlet_Eta (2.0);
 ```
 
-Not in this language: erf_inv, erfc_inv
+Not in this language: erf_inv, erfc_inv, call_array
 
 ## Fresnel, sine, cosine and exponential integrals
 
@@ -1195,3 +1195,7 @@ The procedures `Airy` and `Airy_Scaled` give the four values in a `Quad` record.
 ## Stable helper functions
 
 The generic package `Ricemath_Special.Stable` has the 20 stable helper functions of the Rust module `stable`: `Log1p_Exp`, `Log1m_Exp`, `Log_Add_Exp`, `Log_Sub_Exp`, `Log_Sum_Exp`, `Log_Sum_Exp_Weighted`, `Logit`, `Expit`, `Log_Expit`, `Xlogy`, `Xlog1py`, `Entr`, `Rel_Entr`, `Sinc`, `Sinc_Pi`, `Cosm1`, `Exprel`, `Powm1`, `Sqrt1pm1`, `Log1pmx` and `Hypot3`. Instantiate it with a 32-bit or 64-bit float type. Inputs are dimensionless numbers. A function with a limited input returns a `Result` record: `Ok` is true and `Value` holds the number, or `Ok` is false and the error is set. `Log_Sum_Exp` takes one array. The test is `ada/tests/stable_tests.adb`. It replays `tests/data/stable.dat` and `stable_f32.dat` in place and tests `Logit (2)`.
+
+## Distribution functions
+
+The generic package `Ricemath_Special.Distributions` (instantiate it with `Float` or `Long_Float`) has the 16 distribution functions of the Rust module `distributions`: `Chi2_Cdf`, `Chi2_Sf`, `Chi_Square_Quantile`, `Chi_Square_Quantile_Upper`, `Gamma_Dist_Cdf`, `Gamma_Dist_Sf`, `Gamma_Dist_Quantile`, `Poisson_Cdf`, `Poisson_Sf`, `Student_T_Sf`, `Student_T_Ppf`, `Student_T_Two_Sided_Quantile`, `F_Quantile`, `F_Quantile_Upper`, `Binomial_Sf` and `Neg_Binomial_Cdf`. The argument order is that of the Rust function. Inputs are plain numbers; `X`, `Scale` and the gamma quantile share one unit. Each function returns a `R.Result`: `Ok` is true and `Value` holds the number, or `Ok` is false and `Failure` is `Invalid_Input` with the name of the argument (shape arguments first) or `No_Value` for an infinite quantile or an overflow. No function is left out. The call is `D.Chi2_Cdf (2.0, 2.0)`, which gives 0.6321205588285577. The test is `ada/tests/distributions_tests.adb`: it replays `tests/data/distributions/distributions.tsv` in place at the tolerance of the Rust test and tests invalid inputs.
