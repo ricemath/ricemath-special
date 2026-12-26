@@ -152,6 +152,8 @@ fn the_facts_file_equals_the_code_and_a_wrong_count_fails() {
         "python/pyrmathspecial",
         "r/src",
         "matlab/src",
+        "go",
+        "wasm/js",
     ] {
         fs::create_dir_all(dir.join(d)).unwrap();
     }
@@ -164,6 +166,8 @@ fn the_facts_file_equals_the_code_and_a_wrong_count_fails() {
         "python/pyrmathspecial/_bulk.py",
         "r/src/ricemath.c",
         "matlab/src/mex_core.c",
+        "go/bulk.go",
+        "wasm/js/special.js",
     ] {
         fs::copy(root().join(f), dir.join(f)).unwrap();
     }
