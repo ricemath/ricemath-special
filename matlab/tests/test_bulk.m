@@ -6,7 +6,8 @@ function test_bulk()
 end
 
 %!test
-%! % Given one bad row, when the bulk call runs, then good rows equal the plain call and the status marks the bad row.
+%! % Given one bad row, when the bulk call runs, then good rows equal the plain call
+%! % and the status array marks the bad row.
 %! x = [1 2.5 NaN 4 0];
 %! [y, status] = ricemath.special.call_array('ln_gamma', x);
 %! assert(size(y), size(x));
