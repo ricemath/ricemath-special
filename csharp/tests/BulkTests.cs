@@ -39,7 +39,8 @@ internal static class BulkTests
             Require(BitConverter.DoubleToInt64Bits(cv[i]) == BitConverter.DoubleToInt64Bits(SpecialFunctions.GammaP(2.5, p[i])), "bulk constant bits");
         }
 
-        Require(SpecialFunctions.CallArray("ln_gamma", []).Value.Length == 0, "bulk empty column");
+        double[] none = [];
+        Require(SpecialFunctions.CallArray("ln_gamma", none).Value.Length == 0, "bulk empty column");
         Action[] wrong =
         [
             () => SpecialFunctions.CallArray("no_such_function", x),
