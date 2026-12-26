@@ -104,6 +104,39 @@ int32_t rm_special_beta_inc_f32(float a, float b, float x, float *out, rm_specia
 /* inverse incomplete beta */
 int32_t rm_special_beta_inc_inv(double a, double b, double p, double *out, rm_special_error_detail *detail);
 int32_t rm_special_beta_inc_inv_f32(float a, float b, float p, float *out, rm_special_error_detail *detail);
+/* distribution functions */
+int32_t rm_special_chi2_cdf(double x, double k, double *out, rm_special_error_detail *detail);
+int32_t rm_special_chi2_cdf_f32(float x, float k, float *out, rm_special_error_detail *detail);
+int32_t rm_special_chi2_sf(double x, double k, double *out, rm_special_error_detail *detail);
+int32_t rm_special_chi2_sf_f32(float x, float k, float *out, rm_special_error_detail *detail);
+int32_t rm_special_chi_square_quantile(double p, double k, double *out, rm_special_error_detail *detail);
+int32_t rm_special_chi_square_quantile_f32(float p, float k, float *out, rm_special_error_detail *detail);
+int32_t rm_special_chi_square_quantile_upper(double q, double k, double *out, rm_special_error_detail *detail);
+int32_t rm_special_chi_square_quantile_upper_f32(float q, float k, float *out, rm_special_error_detail *detail);
+int32_t rm_special_poisson_cdf(double k, double mean, double *out, rm_special_error_detail *detail);
+int32_t rm_special_poisson_cdf_f32(float k, float mean, float *out, rm_special_error_detail *detail);
+int32_t rm_special_poisson_sf(double k, double mean, double *out, rm_special_error_detail *detail);
+int32_t rm_special_poisson_sf_f32(float k, float mean, float *out, rm_special_error_detail *detail);
+int32_t rm_special_student_t_sf(double t, double df, double *out, rm_special_error_detail *detail);
+int32_t rm_special_student_t_sf_f32(float t, float df, float *out, rm_special_error_detail *detail);
+int32_t rm_special_student_t_ppf(double p, double df, double *out, rm_special_error_detail *detail);
+int32_t rm_special_student_t_ppf_f32(float p, float df, float *out, rm_special_error_detail *detail);
+int32_t rm_special_student_t_two_sided_quantile(double confidence, double df, double *out, rm_special_error_detail *detail);
+int32_t rm_special_student_t_two_sided_quantile_f32(float confidence, float df, float *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_dist_cdf(double x, double shape, double scale, double *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_dist_cdf_f32(float x, float shape, float scale, float *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_dist_sf(double x, double shape, double scale, double *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_dist_sf_f32(float x, float shape, float scale, float *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_dist_quantile(double p, double shape, double scale, double *out, rm_special_error_detail *detail);
+int32_t rm_special_gamma_dist_quantile_f32(float p, float shape, float scale, float *out, rm_special_error_detail *detail);
+int32_t rm_special_f_quantile(double p, double d1, double d2, double *out, rm_special_error_detail *detail);
+int32_t rm_special_f_quantile_f32(float p, float d1, float d2, float *out, rm_special_error_detail *detail);
+int32_t rm_special_f_quantile_upper(double q, double d1, double d2, double *out, rm_special_error_detail *detail);
+int32_t rm_special_f_quantile_upper_f32(float q, float d1, float d2, float *out, rm_special_error_detail *detail);
+int32_t rm_special_binomial_sf(double k, double n, double p, double *out, rm_special_error_detail *detail);
+int32_t rm_special_binomial_sf_f32(float k, float n, float p, float *out, rm_special_error_detail *detail);
+int32_t rm_special_neg_binomial_cdf(double k, double r, double p, double *out, rm_special_error_detail *detail);
+int32_t rm_special_neg_binomial_cdf_f32(float k, float r, float p, float *out, rm_special_error_detail *detail);
 /* stable helpers */
 int32_t rm_special_log1pexp(double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_log1pexp_f32(float x, float *out, rm_special_error_detail *detail);

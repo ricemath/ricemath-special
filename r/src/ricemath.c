@@ -42,6 +42,22 @@ static const struct entry TABLE[] = {
     E(gamma_q_inv, D2),
     E(beta_inc, D3),
     E(beta_inc_inv, D3),
+    E(chi2_cdf, D2),
+    E(chi2_sf, D2),
+    E(chi_square_quantile, D2),
+    E(chi_square_quantile_upper, D2),
+    E(poisson_cdf, D2),
+    E(poisson_sf, D2),
+    E(student_t_sf, D2),
+    E(student_t_ppf, D2),
+    E(student_t_two_sided_quantile, D2),
+    E(gamma_dist_cdf, D3),
+    E(gamma_dist_sf, D3),
+    E(gamma_dist_quantile, D3),
+    E(f_quantile, D3),
+    E(f_quantile_upper, D3),
+    E(binomial_sf, D3),
+    E(neg_binomial_cdf, D3),
     E(log1pexp, D1),
     E(log1mexp, D1),
     E(logaddexp, D2),
@@ -195,8 +211,8 @@ static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, 
     case V4:
         code = ((int32_t (*)(double, double *, detail_t *))e->f64)((double)a[0], out, d);
         break;
-    case D2:
     case C2:
+    case D2:
         code = ((int32_t (*)(double, double, double *, detail_t *))e->f64)((double)a[0], (double)a[1], out, d);
         break;
     case D3:
@@ -272,8 +288,8 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
     case V4:
         code = ((int32_t (*)(float, float *, detail_t *))e->f32)((float)a[0], out, d);
         break;
-    case D2:
     case C2:
+    case D2:
         code = ((int32_t (*)(float, float, float *, detail_t *))e->f32)((float)a[0], (float)a[1], out, d);
         break;
     case D3:
