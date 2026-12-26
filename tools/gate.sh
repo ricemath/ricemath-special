@@ -246,9 +246,13 @@ for pkg_tool in cargo rustc cc gcc ld as ar; do
 done
 pkg_log="$pkg_tmp/test.log"
 pkg_root=$PWD
+# The target folder is named by the compiler version: build output of another compiler gives E0514.
+pkg_rustc_id=$("$(rustup which rustc)" -vV | awk '/^(release|commit-hash):/ { printf "%s-", $2 }')
+pkg_rustc_id=${pkg_rustc_id%-}
+test -n "$pkg_rustc_id" || fail "cannot read the rustc version for the package test"
 (
   cd "$pkg_dir"
-  env PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test" RUSTDOC="$(rustup which rustdoc)" \
+  env PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test-$pkg_rustc_id" RUSTDOC="$(rustup which rustdoc)" \
     cargo test --offline $J --config "$pkg_patch"
 ) 2>&1 | tee "$pkg_log"
 awk '/^test result: ok\./ { n += $4 } END { exit !(n > 0) }' "$pkg_log" \
