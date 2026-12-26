@@ -19,6 +19,7 @@ with Gamma_Tests;
 with Beta_Tests;
 with Incomplete_Gamma_Tests;
 with Gamma_Inv_Tests;
+with Distributions_Tests;
 with Erf_Inv_Tests;
 with Polygamma_Tests;
 with Uncertain_Tests;
@@ -411,6 +412,14 @@ is
       Gamma_Inv_Tests;
    end Check_Gamma_Inv;
 
+   procedure Check_Distributions
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Distributions_Tests;
+   end Check_Distributions;
+
    procedure Check_Erf_Inv (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -433,6 +442,9 @@ is
 
    overriding procedure Register_Tests (T : in out Test) is
    begin
+      Register_Routine
+        (T, Check_Distributions'Unrestricted_Access,
+         "distribution functions");
       Register_Routine
         (T, Check_Uncertain'Unrestricted_Access, "uncertain calls");
       Register_Routine
