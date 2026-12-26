@@ -201,8 +201,13 @@ fn jy_hankel(n: u32, x: f64) -> Option<(f64, f64)> {
 /// `e^-x I_n(x)` for `x > 25` and `n^2 <= 3x`.
 fn i_hankel(n: u32, x: f64) -> Option<f64> {
     let (_, _, a) = hankel_sums(n, x)?;
-    // Product of the roots: `2 pi x` itself overflows for `x` near the largest finite value.
-    Some(a / (libm::sqrt(2.0 * core::f64::consts::PI) * libm::sqrt(x)))
+    let two_pi_x = 2.0 * core::f64::consts::PI * x;
+    if two_pi_x.is_finite() {
+        Some(a / libm::sqrt(two_pi_x))
+    } else {
+        // `2 pi x` overflows for `x` near the largest finite value: the product of the roots.
+        Some(a / (libm::sqrt(2.0 * core::f64::consts::PI) * libm::sqrt(x)))
+    }
 }
 
 fn small_order(n: u32, x: f64) -> bool {
