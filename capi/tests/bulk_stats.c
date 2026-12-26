@@ -126,9 +126,15 @@ static int summary_case(size_t n, int all_failed) {
 }
 
 static int scenario_summary(void) {
-    if (!summary_case(N, 0)) return fail("partly failed");
-    if (!summary_case(N, 1)) return fail("all failed");
-    if (!summary_case(0, 0)) return fail("zero rows");
+    if (!summary_case(N, 0)) {
+        return fail("partly failed");
+    }
+    if (!summary_case(N, 1)) {
+        return fail("all failed");
+    }
+    if (!summary_case(0, 0)) {
+        return fail("zero rows");
+    }
     return 0;
 }
 
@@ -140,9 +146,15 @@ static int scenario_null(void) {
     column(x, N, 0);
     cols[0] = x;
     outs[0] = a;
-    if (rm_special_call_batch(erf_id(), N, 1, cols, 1, outs, sa) != 0) return fail("plain");
-    if (rm_special_call_batch_stats(erf_id(), N, 0, 1, cols, b, sb, NULL) != 0) return fail("null");
-    if (memcmp(a, b, sizeof a) != 0 || memcmp(sa, sb, sizeof sa) != 0) return fail("bits");
+    if (rm_special_call_batch(erf_id(), N, 1, cols, 1, outs, sa) != 0) {
+        return fail("plain");
+    }
+    if (rm_special_call_batch_stats(erf_id(), N, 0, 1, cols, b, sb, NULL) != 0) {
+        return fail("null");
+    }
+    if (memcmp(a, b, sizeof a) != 0 || memcmp(sa, sb, sizeof sa) != 0) {
+        return fail("bits");
+    }
     return 0;
 }
 
@@ -194,11 +206,15 @@ static int scenario_chunks(void) {
             return fail("chunk call");
         }
     }
-    if (!same_values(&s, &p)) return fail("chunks differ from the whole");
+    if (!same_values(&s, &p)) {
+        return fail("chunks differ from the whole");
+    }
     {
         rm_special_summary_values v;
         rm_special_summary_values_get(&s, &v);
-        if (v.max_row != p.max_row || v.min_row != p.min_row) return fail("row");
+        if (v.max_row != p.max_row || v.min_row != p.min_row) {
+            return fail("row");
+        }
     }
     return 0;
 }
@@ -244,7 +260,9 @@ static int scenario_merge(void) {
     pass_t p;
     size_t i;
     column(x, N, 0);
-    for (i = 0; i < N; i++) ids[i] = (uint32_t)(i % 3);
+    for (i = 0; i < N; i++) {
+        ids[i] = (uint32_t)(i % 3);
+    }
     second_pass(x, N, 0, res, &p);
     part_init(&a, ids, N);
     part_init(&b, ids, N);
@@ -252,7 +270,9 @@ static int scenario_merge(void) {
     if (call_part(&a, x, 0, 400) || call_part(&b, x, 400, N) || call_part(&w, x, 0, N)) {
         return fail("calls");
     }
-    if (rm_special_bulk_stats_merge(&a.st, &b.st) != 0) return fail("merge");
+    if (rm_special_bulk_stats_merge(&a.st, &b.st) != 0) {
+        return fail("merge");
+    }
     {
         rm_special_summary_values va, vw;
         rm_special_summary_values_get(&a.sum, &va);
@@ -261,9 +281,13 @@ static int scenario_merge(void) {
             va.max != vw.max || va.min_row != vw.min_row || va.max_row != vw.max_row) {
             return fail("exact parts");
         }
-        if (!near(va.mean, vw.mean) || !near(va.std_dev, vw.std_dev)) return fail("mean sd");
+        if (!near(va.mean, vw.mean) || !near(va.std_dev, vw.std_dev)) {
+            return fail("mean sd");
+        }
     }
-    if (!same_values(&a.sum, &p)) return fail("against second pass");
+    if (!same_values(&a.sum, &p)) {
+        return fail("against second pass");
+    }
     if (memcmp(a.bins, w.bins, sizeof a.bins) != 0 || a.st.hist_below != w.st.hist_below ||
         a.st.hist_above != w.st.hist_above || a.lim[0].below != w.lim[0].below ||
         a.lim[1].at_or_above != w.lim[1].at_or_above) {
@@ -271,7 +295,9 @@ static int scenario_merge(void) {
     }
     /* A merge with other limits changes nothing and is refused. */
     b.lim[0].limit = 9.0;
-    if (rm_special_bulk_stats_merge(&a.st, &b.st) != 1) return fail("limit mismatch");
+    if (rm_special_bulk_stats_merge(&a.st, &b.st) != 1) {
+        return fail("limit mismatch");
+    }
     return 0;
 }
 
@@ -285,21 +311,33 @@ static int scenario_groups(void) {
     const double *cols[1];
     double *outs[1];
     column(x, N, 0);
-    for (i = 0; i < N; i++) ids[i] = (uint32_t)((i * 7) % 3);
+    for (i = 0; i < N; i++) ids[i] = (uint32_t)((i * 7) {
+        % 3);
+    }
     cols[0] = x;
     outs[0] = out;
     rm_special_call_batch(erf_id(), N, 1, cols, 1, outs, stat);
     for (i = 0; i < N; i++) {
-        if (stat[i] != 0 || !isfinite(out[i])) continue;
+        if (stat[i] != 0 || !isfinite(out[i])) {
+            continue;
+        }
         below0 += out[i] < 0.0;
         below5 += out[i] < 0.5;
-        if (out[i] < -1.0) hb++;
-        else if (out[i] >= 1.0) ha++;
-        else bins[(size_t)((out[i] + 1.0) / 2.0 * NB)]++;
+        if (out[i] < -1.0) {
+            hb++;
+        } else if (out[i] >= 1.0) {
+            ha++;
+        } else {
+            bins[(size_t)((out[i] + 1.0) / 2.0 * NB)]++;
+        }
     }
     part_init(&q, ids, N);
-    if (call_part(&q, x, 0, N)) return fail("call");
-    if (q.lim[0].below != below0 || q.lim[1].below != below5) return fail("limits");
+    if (call_part(&q, x, 0, N)) {
+        return fail("call");
+    }
+    if (q.lim[0].below != below0 || q.lim[1].below != below5) {
+        return fail("limits");
+    }
     if (memcmp(q.bins, bins, sizeof bins) != 0 || q.st.hist_below != hb || q.st.hist_above != ha) {
         return fail("bins");
     }
