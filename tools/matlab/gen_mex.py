@@ -422,7 +422,8 @@ def call_array_wrapper(copyright_line: str) -> str:
         "        opt.(options{k}) = options{k + 1};\n"
         "    end\n"
         "    if ~isstruct(opt.Statistics)\n"
-        "        error('ricemath:special:usage', 'the Statistics option needs a struct from bulk_stats');\n"
+        "        error('ricemath:special:usage', ...\n"
+        "              'the Statistics option needs a struct from bulk_stats');\n"
         "    end\n"
         "end\n"
     )

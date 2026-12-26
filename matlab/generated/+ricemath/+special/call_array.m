@@ -60,6 +60,7 @@ function opt = read_options(options)
         opt.(options{k}) = options{k + 1};
     end
     if ~isstruct(opt.Statistics)
-        error('ricemath:special:usage', 'the Statistics option needs a struct from bulk_stats');
+        error('ricemath:special:usage', ...
+              'the Statistics option needs a struct from bulk_stats');
     end
 end
