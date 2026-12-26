@@ -255,7 +255,10 @@ unsafe fn summaries<'a>(p: *mut RmSpecialSummary, n: usize) -> &'a mut [RunningS
 /// # Safety
 /// `summaries` is null or points to `n` writable summaries.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_special_summary_init(summaries: *mut RmSpecialSummary, n: usize) -> i32 {
+pub unsafe extern "C" fn rm_special_summary_init(
+    summaries: *mut RmSpecialSummary,
+    n: usize,
+) -> i32 {
     if summaries.is_null() {
         return RM_SPECIAL_NULL_POINTER;
     }
@@ -352,10 +355,8 @@ unsafe fn parts<'a>(s: &RmSpecialBulkStats) -> Option<Parts<'a>> {
     unsafe {
         Some(Parts {
             summary: s.summary.cast::<RunningSummary>().as_mut(),
-            limits: (s.n_limits > 0)
-                .then(|| core::slice::from_raw_parts_mut(s.limits, s.n_limits)),
-            counts: (s.n_bins > 0)
-                .then(|| core::slice::from_raw_parts_mut(s.bin_counts, s.n_bins)),
+            limits: (s.n_limits > 0).then(|| core::slice::from_raw_parts_mut(s.limits, s.n_limits)),
+            counts: (s.n_bins > 0).then(|| core::slice::from_raw_parts_mut(s.bin_counts, s.n_bins)),
             groups: (s.n_groups > 0).then(|| summaries(s.groups, s.n_groups)),
             ids: if s.n_group_ids > 0 {
                 core::slice::from_raw_parts(s.group_ids, s.n_group_ids)
@@ -495,9 +496,17 @@ pub unsafe extern "C" fn rm_special_call_batch_stats(
     // SAFETY: nonnull, and the caller guarantees `rows` readable values.
     let b = unsafe { core::slice::from_raw_parts(second, rows) };
     // SAFETY: when nonnull, the caller guarantees `rows` writable values with no overlap.
-    let out = unsafe { output.as_mut().map(|p| core::slice::from_raw_parts_mut(p, rows)) };
+    let out = unsafe {
+        output
+            .as_mut()
+            .map(|p| core::slice::from_raw_parts_mut(p, rows))
+    };
     // SAFETY: when nonnull, the caller guarantees `rows` writable entries with no overlap.
-    let status = unsafe { row_status.as_mut().map(|p| core::slice::from_raw_parts_mut(p, rows)) };
+    let status = unsafe {
+        row_status
+            .as_mut()
+            .map(|p| core::slice::from_raw_parts_mut(p, rows))
+    };
     let cols: [&[f64]; 2] = [a, b];
     let Some(cols) = cols.get(..n_inputs) else {
         return RM_SPECIAL_INVALID_INPUT;
@@ -510,7 +519,9 @@ pub unsafe extern "C" fn rm_special_call_batch_stats(
         None => None,
         Some(c) => {
             let ids_end = u64::try_from(c.n_group_ids).ok();
-            let needed = u64::try_from(rows).ok().and_then(|r| r.checked_add(first_row));
+            let needed = u64::try_from(rows)
+                .ok()
+                .and_then(|r| r.checked_add(first_row));
             // A group number for each row of the call: ids[row] for row in the whole file.
             if c.n_groups > 0 && needed.zip(ids_end).is_none_or(|(n, e)| n > e) {
                 return RM_SPECIAL_INVALID_INPUT;
@@ -524,14 +535,34 @@ pub unsafe extern "C" fn rm_special_call_batch_stats(
         }
     };
     #[cfg(feature = "std")]
-    let call = || stats_work(info.id, cols, rows, first_row, out, status, parts_of, &mut outside);
+    let call = || {
+        stats_work(
+            info.id,
+            cols,
+            rows,
+            first_row,
+            out,
+            status,
+            parts_of,
+            &mut outside,
+        )
+    };
     #[cfg(feature = "std")]
     let code = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) {
         Ok(code) => code,
         Err(_) => return RM_SPECIAL_PANIC,
     };
     #[cfg(not(feature = "std"))]
-    let code = stats_work(info.id, cols, rows, first_row, out, status, parts_of, &mut outside);
+    let code = stats_work(
+        info.id,
+        cols,
+        rows,
+        first_row,
+        out,
+        status,
+        parts_of,
+        &mut outside,
+    );
     if code == RM_SPECIAL_OK && !stats.is_null() {
         // SAFETY: nonnull; the structure is writable and has the supported size.
         unsafe {
@@ -560,7 +591,9 @@ pub unsafe extern "C" fn rm_special_bulk_stats_merge(
         return RM_SPECIAL_NULL_POINTER;
     }
     // SAFETY: nonnull, and the first field is readable.
-    if !unsafe { stats_size_ok(into) && stats_size_ok(other) } || core::ptr::eq(into.cast_const(), other) {
+    if !unsafe { stats_size_ok(into) && stats_size_ok(other) }
+        || core::ptr::eq(into.cast_const(), other)
+    {
         return RM_SPECIAL_INVALID_INPUT;
     }
     // SAFETY: the size is the supported size, so the whole structure is readable.

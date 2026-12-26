@@ -22,11 +22,18 @@ fn run_scenario(name: &str) -> TestResult {
     }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let built = Command::new(cargo)
-        .args(["build", "--offline", "--locked", "-p", "ricemath-special-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-special-capi",
+        ])
         .status()?;
     assert!(built.success(), "build of the static library");
     let root = root();
-    let dir = std::env::temp_dir().join(format!("ricemath-bulk-stats-{name}-{}", std::process::id()));
+    let dir =
+        std::env::temp_dir().join(format!("ricemath-bulk-stats-{name}-{}", std::process::id()));
     fs::create_dir_all(&dir)?;
     let exe = dir.join("bulk_stats");
     let status = Command::new("cc")
