@@ -29,8 +29,25 @@ FIXED = {
         "int32_t rm_special_logsumexp_weighted(const double *x, const double *w, uint64_t len, "
         "double *out, double *sign, rm_special_error_detail *detail);\n"
         "int32_t rm_special_logsumexp_weighted_f32(const float *x, const float *w, uint64_t len, "
-        "float *out, float *sign, rm_special_error_detail *detail);"
-    ),
+        "float *out, float *sign, rm_special_error_detail *detail);"),
+    ("$name(re: $ty, im: $ty, q: u32, n: u32, out: *mut $ty, "
+     "detail: *mut RmSpecialErrorDetail) -> i32"): "\n".join(
+        "/* Dirichlet L-function; the character has the Conrey label q, n; "
+        "out points to two values: the real and the imaginary part */\n"
+        f"int32_t rm_special_dirichlet_l{sfx}({k} re, {k} im, uint32_t q, uint32_t n, {k} *out, "
+        "rm_special_error_detail *detail);" for sfx, k in (("", "double"), ("_f32", "float"))),
+    ("$name(q: u32, n: u32, m: u32, out: *mut $ty, "
+     "detail: *mut RmSpecialErrorDetail) -> i32"): "\n".join(
+        "/* the value chi(m) of the character with the Conrey label q, n; "
+        "out points to two values: the real and the imaginary part */\n"
+        f"int32_t rm_special_dirichlet_character_value{sfx}(uint32_t q, uint32_t n, uint32_t m, "
+        f"{k} *out, rm_special_error_detail *detail);"
+        for sfx, k in (("", "double"), ("_f32", "float"))),
+    ("rm_special_dirichlet_character_info(q: u32, n: u32, props: *mut u32, "
+     "detail: *mut RmSpecialErrorDetail) -> i32"): (
+        "/* props points to four values: 1 if principal, 1 if even, the order, the conductor */\n"
+        "int32_t rm_special_dirichlet_character_info(uint32_t q, uint32_t n, uint32_t *props, "
+        "rm_special_error_detail *detail);"),
 }
 GROUPS = {
     "gamma": "gamma",
@@ -75,6 +92,9 @@ EXTRA_MODULES = (
     | dict.fromkeys(["erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf"], "erfcx")
     | dict.fromkeys(["normal_quantile", "normal_quantile_upper", "ln_normal_quantile"], "erf_inv")
     | dict.fromkeys(["binomial", "ln_binomial", "ln_pochhammer"], "gamma_ratio")
+    | dict.fromkeys(
+        ["zeta_complex", "hurwitz_zeta_complex", "riemann_siegel_theta", "hardy_z", "gram_point",
+         "zeta_zero", "stieltjes_gamma"], "zeta_complex")
     | dict.fromkeys(
         ["beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "binomial_cdf"], "incomplete_beta"
     )
@@ -244,6 +264,8 @@ def export(line: str, number: int) -> str:
         "$name($a: $ty, $b: $ty, $c: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(a: $ty, b: $ty, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(re: $ty, im: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name(re: $ty, im: $ty, a: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name($arg: $argty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
     )
     if signature in extra:
         return ""
@@ -295,7 +317,8 @@ def functions(line: str, number: int) -> list[str]:
     if split is not None:
         return split
     pattern = (
-        r'f([1234]|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok[123])!\("(?:[^"\\]|\\.)*", '
+        r'f([1234]|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok[123])'
+        r'!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
     )
     match = re.fullmatch(pattern, line)
@@ -307,8 +330,15 @@ def functions(line: str, number: int) -> list[str]:
     expected_core = "ricemath_special::" + (module + "::" if module else "") + short
     if match[1] == "_cpair":
         args = ["re", "im"]
+    if match[1] == "_cpair_a":
+        args = ["re", "im", "a"]
+    index_type = ""
+    if match[1] == "_idx":
+        index_type, args = args[0], [args[1]]
     counts = {
         "_cpair": 2,
+        "_cpair_a": 3,
+        "_idx": 1,
         "_ok1": 1,
         "_ok2": 2,
         "_ok3": 3,
@@ -330,64 +360,38 @@ def functions(line: str, number: int) -> list[str]:
         fail(number, line)
     result = group_comment(short)
     for symbol, kind in ((name, "double"), (single, "float")):
-        if match[1] in ("_fill", "_zeros"):
-            lead = kind + " x, " if match[1] == "_fill" else ""
-            result.append(
-                "int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
-                "rm_special_error_detail *detail);"
-            )
-            continue
-        if match[1] == "_cpair":
-            result.extend(
-                (
-                    "/* out points to two values: the real and the imaginary part */",
-                    "int32_t "
-                    + symbol
-                    + "("
-                    + kind
-                    + " re, "
-                    + kind
-                    + " im, "
-                    + kind
-                    + " *out, rm_special_error_detail *detail);",
-                )
-            )
-            continue
-        if match[1] == "_pair":
-            result.extend(
-                (
-                    "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-                    "int32_t "
-                    + symbol
-                    + "("
-                    + kind
-                    + " x, "
-                    + kind
-                    + " *out_a, "
-                    + kind
-                    + " *out_b, rm_special_error_detail *detail);",
-                )
-            )
-            continue
-        if match[1] == "_quad":
-            result.extend(
-                (
-                    "/* out points to four values: Ai, Ai', Bi, Bi' */",
-                    "int32_t "
-                    + symbol
-                    + "("
-                    + kind
-                    + " x, "
-                    + kind
-                    + " *out, rm_special_error_detail *detail);",
-                )
-            )
-            continue
-        inputs = ", ".join(
-            (ORDER_TYPES.get(match[1], kind) if arg == "n" else kind) + " " + arg for arg in args
-        )
-        result.append(f"int32_t {symbol}({inputs}, {kind} *out, rm_special_error_detail *detail);")
+        result.extend(declare(match[1], symbol, kind, args, (index_type, short)))
     return result
+
+
+def declare(form: str, symbol: str, kind: str, args: list[str],
+            extra: tuple[str, str]) -> list[str]:
+    """Return the C declaration lines of one export of one floating type."""
+    index_type, short = extra
+    tail = kind + " *out, rm_special_error_detail *detail);"
+    head = "int32_t " + symbol + "("
+    cpair = "/* out points to two values: the real and the imaginary part */"
+    fixed = {
+        "_cpair": [cpair, head + kind + " re, " + kind + " im, " + tail],
+        "_cpair_a": [cpair, head + kind + " re, " + kind + " im, " + kind + " a, " + tail],
+        "_quad": ["/* out points to four values: Ai, Ai', Bi, Bi' */",
+                  head + kind + " x, " + tail],
+        "_fill": [head + kind + " x, " + kind + " *out, uint64_t len, "
+                  "rm_special_error_detail *detail);"],
+        "_zeros": [head + kind + " *out, uint64_t len, rm_special_error_detail *detail);"],
+    }
+    if form in fixed:
+        return fixed[form]
+    if form == "_idx":
+        ctype = {"i32": "int32_t", "u32": "uint32_t"}[index_type]
+        return [head + ctype + " " + args[0] + ", " + tail]
+    if form == "_pair":
+        return ["/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
+                head + kind + " x, " + kind + " *out_a, " + kind
+                + " *out_b, rm_special_error_detail *detail);"]
+    inputs = ", ".join(
+        (ORDER_TYPES.get(form, kind) if arg == "n" else kind) + " " + arg for arg in args)
+    return [f"{head}{inputs}, {tail}"]
 
 
 def constant(line: str, number: int) -> str:
@@ -436,7 +440,8 @@ def generate(source: str) -> str:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
         elif re.match(
-            r"fs?(?:\d+(?:_pair)?|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok\d)!\((?!@)", line
+            r"fs?(?:\d+(?:_pair)?|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok\d)!\((?!@)",
+            line,
         ):
             output.extend(functions(line, number))
     return "\n".join([*output, BULK, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])

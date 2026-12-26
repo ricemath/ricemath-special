@@ -101,7 +101,7 @@ gamma(NaN): empty = 1, status = 257, field = x
 
 The table lists each function. Each name links to its section. Every function works on `double` and on `single` values; the Inputs and Result lines tell how.
 
-The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex` and `erfi_complex` are not offered here. Each returns a real part and an imaginary part, and the one-value call of this package cannot return two values. Use the C library for them.
+The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`, `zeta_complex`, `hurwitz_zeta_complex`, `dirichlet_l` and `dirichlet_character_value` are not offered here. Each returns a real part and an imaginary part, and the one-value call of this package cannot return two values. The function `dirichlet_character_info` is not offered because it returns four values. Use the C library for them.
 The function `ln_hyp1f1` is not offered here. It returns two values, the log of the absolute value of M and its sign, and the one-value call of this package cannot return two values. Use the C library for it.
 
 | Function | Call |
@@ -185,6 +185,11 @@ The function `ln_hyp1f1` is not offered here. It returns two values, the log of 
 | [`expint_ei_scaled`](#expint_ei_scaled) | `ricemath.special.expint_ei_scaled(x)` |
 | [`log_integral`](#log_integral) | `ricemath.special.log_integral(x)` |
 | [`log_integral_offset`](#log_integral_offset) | `ricemath.special.log_integral_offset(x)` |
+| [`riemann_siegel_theta`](#riemann_siegel_theta) | `ricemath.special.riemann_siegel_theta(t)` |
+| [`hardy_z`](#hardy_z) | `ricemath.special.hardy_z(t)` |
+| [`gram_point`](#gram_point) | `ricemath.special.gram_point(n)` |
+| [`zeta_zero`](#zeta_zero) | `ricemath.special.zeta_zero(k)` |
+| [`stieltjes_gamma`](#stieltjes_gamma) | `ricemath.special.stieltjes_gamma(k)` |
 | [`log1pexp`](#log1pexp) | `ricemath.special.log1pexp(x)` |
 | [`log1mexp`](#log1mexp) | `ricemath.special.log1mexp(x)` |
 | [`logaddexp`](#logaddexp) | `ricemath.special.logaddexp(a, b)` |
@@ -3676,6 +3681,131 @@ fprintf('%.12g\n', ricemath.special.log_integral_offset(2.5));
 ```
 ```text
 0.622130887389
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `riemann_siegel_theta`
+
+- **In plain words:** Gives the Riemann-Siegel theta function, the phase of the zeta function on the critical line.
+
+- **Call:** `y = ricemath.special.riemann_siegel_theta(t)`, or `[y, err] = ricemath.special.riemann_siegel_theta(t)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `double` or `single` array | none | real, in radians per unit of height | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `t` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.riemann_siegel_theta(20));
+```
+```text
+1.18689480844
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `hardy_z`
+
+- **In plain words:** Gives the Hardy Z function Z(t), the real value of zeta(1/2 + it) with its phase removed.
+
+- **Call:** `y = ricemath.special.hardy_z(t)`, or `[y, err] = ricemath.special.hardy_z(t)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `double` or `single` array | none | real height on the critical line | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `t` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.hardy_z(10));
+```
+```text
+-1.54919454618
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `gram_point`
+
+- **In plain words:** Gives the Gram point g(n), where theta(t) equals n times pi.
+
+- **Call:** `y = ricemath.special.gram_point(n)`, or `[y, err] = ricemath.special.gram_point(n)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `double` or `single` array | none | integer index | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `n` is not a valid index (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.gram_point(0));
+```
+```text
+17.8455995404
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `zeta_zero`
+
+- **In plain words:** Gives the height of the k-th non-trivial zero of zeta on the critical line.
+
+- **Call:** `y = ricemath.special.zeta_zero(k)`, or `[y, err] = ricemath.special.zeta_zero(k)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none | integer, 1 or more | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `k` is 0 (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.zeta_zero(1));
+```
+```text
+14.1347251417
+```
+
+- **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
+
+### `stieltjes_gamma`
+
+- **In plain words:** Gives the Stieltjes constant gamma_k.
+
+- **Call:** `y = ricemath.special.stieltjes_gamma(k)`, or `[y, err] = ricemath.special.stieltjes_gamma(k)`.
+- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `double` or `single` array | none | integer, 0 or more | see the function page; NaN is invalid. |
+
+- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
+- **Errors:** `k` is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.stieltjes_gamma(1));
+```
+```text
+-0.0728158454837
 ```
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.

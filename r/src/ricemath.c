@@ -13,9 +13,9 @@ typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
-   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
+   int32_t. C2 takes two reals and gives two values (real and imaginary part), I1 and U1 take one integer, C3 takes three reals and CL two reals and two uint32_t (CL and C3 give two values), U3 takes three uint32_t and gives two values, V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
    (joined in one vector, 2 * len values) and gives a value and a sign. */
-enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, C2, VEC, WEIGHTED };
+enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, C2, VEC, I1, U1, C3, CL, U3, WEIGHTED };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 
@@ -190,6 +190,15 @@ static const struct entry TABLE[] = {
     E(expint_ei_scaled, D1),
     E(log_integral, D1),
     E(log_integral_offset, D1),
+    E(zeta_complex, C2),
+    E(hurwitz_zeta_complex, C3),
+    E(riemann_siegel_theta, D1),
+    E(hardy_z, D1),
+    E(gram_point, I1),
+    E(zeta_zero, U1),
+    E(stieltjes_gamma, U1),
+    E(dirichlet_l, CL),
+    E(dirichlet_character_value, U3),
 };
 
 static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, size_t n, size_t m, detail_t *d)
@@ -217,6 +226,23 @@ static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, 
     case I2:
         code = ((int32_t (*)(int32_t, double, double *, detail_t *))e->f64)((int32_t)a[0], (double)a[1],
                                                                       out, d);
+        break;
+    case I1:
+        code = ((int32_t (*)(int32_t, double *, detail_t *))e->f64)((int32_t)a[0], out, d);
+        break;
+    case U1:
+        code = ((int32_t (*)(uint32_t, double *, detail_t *))e->f64)((uint32_t)a[0], out, d);
+        break;
+    case C3:
+        code = ((int32_t (*)(double, double, double, double *, detail_t *))e->f64)((double)a[0], (double)a[1], (double)a[2], out, d);
+        break;
+    case CL:
+        code = ((int32_t (*)(double, double, uint32_t, uint32_t, double *, detail_t *))e->f64)((double)a[0], (double)a[1],
+                                                                          (uint32_t)a[2], (uint32_t)a[3], out, d);
+        break;
+    case U3:
+        code = ((int32_t (*)(uint32_t, uint32_t, uint32_t, double *, detail_t *))e->f64)((uint32_t)a[0], (uint32_t)a[1],
+                                                                          (uint32_t)a[2], out, d);
         break;
     case FILL:
         code = ((int32_t (*)(double, double *, uint64_t, detail_t *))e->f64)((double)a[0], out,
@@ -277,6 +303,23 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
     case I2:
         code = ((int32_t (*)(int32_t, float, float *, detail_t *))e->f32)((int32_t)a[0], (float)a[1],
                                                                       out, d);
+        break;
+    case I1:
+        code = ((int32_t (*)(int32_t, float *, detail_t *))e->f32)((int32_t)a[0], out, d);
+        break;
+    case U1:
+        code = ((int32_t (*)(uint32_t, float *, detail_t *))e->f32)((uint32_t)a[0], out, d);
+        break;
+    case C3:
+        code = ((int32_t (*)(float, float, float, float *, detail_t *))e->f32)((float)a[0], (float)a[1], (float)a[2], out, d);
+        break;
+    case CL:
+        code = ((int32_t (*)(float, float, uint32_t, uint32_t, float *, detail_t *))e->f32)((float)a[0], (float)a[1],
+                                                                          (uint32_t)a[2], (uint32_t)a[3], out, d);
+        break;
+    case U3:
+        code = ((int32_t (*)(uint32_t, uint32_t, uint32_t, float *, detail_t *))e->f32)((uint32_t)a[0], (uint32_t)a[1],
+                                                                          (uint32_t)a[2], out, d);
         break;
     case FILL:
         code = ((int32_t (*)(float, float *, uint64_t, detail_t *))e->f32)((float)a[0], out,
@@ -490,12 +533,13 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
     if (e->shape == WEIGHTED) {
         m /= 2;
     }
-    int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS) ? 1 : e->shape == D3 ? 3 : 2;
+    int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS || e->shape == I1 || e->shape == U1) ? 1
+               : (e->shape == D3 || e->shape == C3 || e->shape == U3) ? 3 : e->shape == CL ? 4 : 2;
     if (TYPEOF(args) != REALSXP || (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
-    int vector = e->shape == C2 || e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
-    double count = e->shape == C2 ? 2 : e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
+    int vector = (e->shape == C2 || e->shape == C3 || e->shape == CL || e->shape == U3) || e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
+    double count = (e->shape == C2 || e->shape == C3 || e->shape == CL || e->shape == U3) ? 2 : e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
                  : e->shape == ZEROS ? REAL(args)[0] : 1;
     if (!(count >= 0 && count <= 10000000 && count == floor(count))) {
         Rf_error("wrong length");
