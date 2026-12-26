@@ -97,6 +97,17 @@ gamma(single(4.5)) = 11.6317281723
 gamma(NaN): empty = 1, status = 257, field = x
 ```
 
+## Bulk call: a whole array
+
+`[y, status] = ricemath.special.call_array(name, x1, ...)` calculates one function of the bulk table
+for all rows with one call into the C library. `y` is a double array of the input shape. `status` is an
+`int32` array: 0 for a good row, 1 invalid input, 2 no value, 3 no convergence. A bad row has NaN in
+`y`. A scalar input is used for every row. See `docs/guide/bulk-data.md`.
+
+```matlab
+[y, status] = ricemath.special.call_array('gamma_p', 2.5, [0.5 1 2 4]);
+```
+
 ## Functions
 
 The table lists each function. Each name links to its section. Every function works on `double` and on `single` values; the Inputs and Result lines tell how.
