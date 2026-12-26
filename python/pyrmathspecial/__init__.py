@@ -74,6 +74,8 @@ def _with_measured(plain: Callable[..., float], name: str, suffix: str) -> Calla
 
 if _NATIVE_PYO3 is not None:
     for _name, *_ in _FUNCTIONS_TABLE:
+        if _name in _functions.PLAIN_ONLY:
+            continue
         for _suffix in ("", "_f32"):
             globals()[_name + _suffix] = _with_measured(
                 getattr(_NATIVE_PYO3, _name + _suffix),

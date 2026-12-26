@@ -1101,6 +1101,150 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
+### Hyp1f1
+
+`double Hyp1f1(double a, double b, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Kummer function M(a, b, x).
+
+**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### Hyp1f1Regularized
+
+`double Hyp1f1Regularized(double a, double b, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Kummer function divided by Gamma(b).
+
+**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### Hyperu
+
+`double Hyperu(double a, double b, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Tricomi function U(a, b, x).
+
+**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### LnHyp1f1
+
+`double[] LnHyp1f1(double a, double b, double x)` and an overload with `float` arguments and a `float[]` result.
+
+**In plain words:** Gives the pair ln|M(a, b, x)| and the sign of M.
+
+**Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** An array of two values: ln|M| and the sign of M (1 or -1).
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### Hyp2f1
+
+`double Hyp2f1(double a, double b, double c, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Gauss hypergeometric function F(a, b; c; x).
+
+**Inputs:** a, b, c, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### Hyp2f1Regularized
+
+`double Hyp2f1Regularized(double a, double b, double c, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Gauss hypergeometric function divided by Gamma(c).
+
+**Inputs:** a, b, c, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### Polylog
+
+`double Polylog(double s, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the polylogarithm Li_s(x).
+
+**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### FermiDirac
+
+`double FermiDirac(double s, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Fermi-Dirac integral F_s(x).
+
+**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### FermiDiracMinusHalf
+
+`double FermiDiracMinusHalf(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Fermi-Dirac integral of order -1/2.
+
+**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### FermiDiracHalf
+
+`double FermiDiracHalf(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Fermi-Dirac integral of order 1/2.
+
+**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### FermiDiracThreeHalves
+
+`double FermiDiracThreeHalves(double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Fermi-Dirac integral of order 3/2.
+
+**Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
+### BoseEinstein
+
+`double BoseEinstein(double s, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Bose-Einstein integral G_s(x).
+
+**Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
+
+**Result:** One number with no unit.
+
+**It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
 ### LambertW0
 
 `double LambertW0(double x)` and an overload with `float` arguments and a `float` result.

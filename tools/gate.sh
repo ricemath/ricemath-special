@@ -8,7 +8,7 @@ export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
 cd "$(dirname "$0")/.."
-export CARGO_NET_OFFLINE=true
+export CARGO_NET_OFFLINE=true RICEMATH_REPO_TESTS=1
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -320,6 +320,8 @@ step "Java: C reference, header coverage, fixture replay, errors and four thread
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/reference.c -L target/release -lricemath_special_capi -lm -o target/java/reference
 LD_LIBRARY_PATH=target/release target/java/reference > target/java/reference.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BindingTest target/java/reference.tsv
+step "Java: hypergeometric and polylog replay of the reference files, one invalid input"
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.HypergeometricTest
 step "Java: uncertainty core types and Propagate methods"
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyCoreTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyOverloadTest
