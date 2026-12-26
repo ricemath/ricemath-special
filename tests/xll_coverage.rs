@@ -10,18 +10,45 @@ use std::path::PathBuf;
 
 /// Names of the stable helper functions in scope (the Airy and Bessel names are found by prefix).
 const STABLE: &[&str] = &[
-    "cosm1", "entr", "expit", "exprel", "hypot3", "log1mexp", "log1pexp", "log1pmx", "log_expit",
-    "logaddexp", "logit",
+    "cosm1",
+    "entr",
+    "expit",
+    "exprel",
+    "hypot3",
+    "log1mexp",
+    "log1pexp",
+    "log1pmx",
+    "log_expit",
+    "logaddexp",
+    "logit",
 ];
 
 /// Functions with no XLL row, each with its reason.
 const EXCEPTIONS: &[(&str, &str)] = &[
-    ("bessel_jn", "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_j_fill gives the orders 0 to len-1"),
-    ("bessel_yn", "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_y_fill gives the orders 0 to len-1"),
-    ("bessel_in", "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_i_fill gives the orders 0 to len-1"),
-    ("bessel_ine", "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_ie_fill gives the orders 0 to len-1"),
-    ("bessel_kn", "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_k_fill gives the orders 0 to len-1"),
-    ("bessel_kne", "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_ke_fill gives the orders 0 to len-1"),
+    (
+        "bessel_jn",
+        "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_j_fill gives the orders 0 to len-1",
+    ),
+    (
+        "bessel_yn",
+        "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_y_fill gives the orders 0 to len-1",
+    ),
+    (
+        "bessel_in",
+        "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_i_fill gives the orders 0 to len-1",
+    ),
+    (
+        "bessel_ine",
+        "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_ie_fill gives the orders 0 to len-1",
+    ),
+    (
+        "bessel_kn",
+        "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_k_fill gives the orders 0 to len-1",
+    ),
+    (
+        "bessel_kne",
+        "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_ke_fill gives the orders 0 to len-1",
+    ),
 ];
 
 fn root() -> PathBuf {
@@ -88,7 +115,9 @@ fn problems(
             out.push(format!("exception {name} has no real reason"));
         }
         if xll.contains(*name) {
-            out.push(format!("exception {name} is in the XLL: remove it from EXCEPTIONS"));
+            out.push(format!(
+                "exception {name} is in the XLL: remove it from EXCEPTIONS"
+            ));
         }
     }
     out
@@ -105,8 +134,17 @@ fn xll_names() -> BTreeSet<String> {
 fn every_family_function_is_in_the_xll() {
     let header = header_functions(&read("capi/include/ricemath_special.h"));
     assert!(header.len() >= 48, "header names found: {}", header.len());
-    let found = problems(&header, &xll_names(), &read("docs/excel-xll.md"), EXCEPTIONS);
-    assert!(found.is_empty(), "XLL coverage problems:\n{}", found.join("\n"));
+    let found = problems(
+        &header,
+        &xll_names(),
+        &read("docs/excel-xll.md"),
+        EXCEPTIONS,
+    );
+    assert!(
+        found.is_empty(),
+        "XLL coverage problems:\n{}",
+        found.join("\n")
+    );
 }
 
 // Given a copy of the lists without one function, when the check runs, then it fails and names the function.
@@ -124,6 +162,11 @@ fn a_missing_function_is_named() {
 #[test]
 fn an_exception_needs_a_reason() {
     let header = BTreeSet::new();
-    let found = problems(&header, &BTreeSet::new(), "", &[("bessel_jn", "not written yet")]);
+    let found = problems(
+        &header,
+        &BTreeSet::new(),
+        "",
+        &[("bessel_jn", "not written yet")],
+    );
     assert_eq!(found.len(), 1, "{found:?}");
 }
