@@ -225,6 +225,31 @@ export interface Functions {
   log1pmx(x: number): number;
   hypot3(x: number, y: number, z: number): number;
 
+  /** Bessel J of real order nu. Large x or nu near a whole number may be refused. */
+  besselJNu(nu: number, x: number): number;
+  /** Bessel Y of real order nu. */
+  besselYNu(nu: number, x: number): number;
+  /** Modified Bessel I of real order nu. */
+  besselINu(nu: number, x: number): number;
+  /** Modified Bessel K of real order nu. */
+  besselKNu(nu: number, x: number): number;
+  /** exp(-x) I of real order nu. */
+  besselINuScaled(nu: number, x: number): number;
+  /** exp(x) K of real order nu. */
+  besselKNuScaled(nu: number, x: number): number;
+  /** The pair [J, Y] of real order nu. */
+  besselJyNu(nu: number, x: number): [number, number];
+  /** The pair [I, K] of real order nu. */
+  besselIkNu(nu: number, x: number): [number, number];
+  /** The k-th positive zero of J of whole order n. */
+  besselJZero(n: number, k: number): number;
+  /** The k-th positive zero of Y of whole order n. */
+  besselYZero(n: number, k: number): number;
+  /** The k-th positive zero of the derivative of J of whole order n. */
+  besselJPrimeZero(n: number, k: number): number;
+  /** The first len positive zeros of J of whole order n. */
+  besselJZeros(n: number, len: number): Float64Array;
+
   /** Chi-square P(X <= x), x >= 0, k > 0. Plain numbers. */
   chi2Cdf(x: number, k: number): number;
   /** Chi-square P(X > x). */

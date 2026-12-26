@@ -102,7 +102,12 @@ public final class BindingTest {
                     || base.equals("dirichlet_l") || base.equals("dirichlet_character_value")
                     || declaration.contains("out_a");
             Class<?> element = single ? float.class : double.class;
-            Method method = Special.class.getMethod(camel(base) + (single && java.util.Set.of("gram_point", "zeta_zero", "stieltjes_gamma", "dirichlet_character_value").contains(base) ? "Float" : ""), parameters.toArray(Class<?>[]::new));
+            // Without a float or double argument the precision is not in the signature: the float method ends in F32 (the complex zeta family ends in Float).
+            boolean precisionInSignature = parameters.stream().anyMatch(c -> c == element || c == element.arrayType());
+            boolean floatSuffix = java.util.Set.of("gram_point", "zeta_zero", "stieltjes_gamma", "dirichlet_character_value").contains(base);
+            String javaName = single && floatSuffix ? camel(base) + "Float"
+                    : single && !precisionInSignature ? camel(base) + "F32" : camel(base);
+            Method method = Special.class.getMethod(javaName, parameters.toArray(Class<?>[]::new));
             require(method.getReturnType() == (base.equals("dirichlet_character_info") ? long[].class
                     : base.equals("error_kind") ? SpecialException.Kind.class
                     : base.equals("error_kind_name") || base.equals("version") ? String.class

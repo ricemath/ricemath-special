@@ -3646,6 +3646,26 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **How it fits:** The values are the same as in Rust; the reference files in `tests/data` are replayed by the tests of the C library, Python, R and Octave.
 
+## Bessel functions of real order and Bessel zeros in other languages
+
+**What it is:** The Rust functions of the modules `bessel_real` and `bessel_zeros` are now in the C library and in some languages over it. `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled` and `bessel_k_nu_scaled` take the order `nu` and `x`, both real numbers with no unit (`|nu| <= 200`, `0 <= x <= 100000`). The result has no unit. `bessel_jy_nu` and `bessel_ik_nu` give a pair. `bessel_j_zero`, `bessel_y_zero` and `bessel_j_prime_zero` take the order `n` and the index `k` (both whole numbers, `n <= 100`, `1 <= k <= 1000`) and give the k-th positive zero. `bessel_j_zeros` fills a buffer with the first zeros of `J_n`.
+
+**Which languages have them:**
+- C: all 8 real-order functions and the 4 zero functions, each with an `_f32` form. Call `rm_special_bessel_j_zero(0, 1, &y, NULL)` first; it gives `2.404825557695773`. A pair has two out-pointers `out_a` and `out_b`: `(J, Y)` for `bessel_jy_nu` and `(I, K)` for `bessel_ik_nu`. `bessel_j_zeros` takes `n`, a buffer `out` and its length `len`.
+- C#: the same functions, through the generated bindings.
+- MATLAB and Octave: the 6 single-result real-order functions and `bessel_j_zero`, `bessel_y_zero` and `bessel_j_prime_zero`. They are not offered for the two pairs and for `bessel_j_zeros`: the generator reads only functions with one result pointer.
+- R: the 6 single-result real-order functions. R does not offer the two pairs, `bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero` and `bessel_j_zeros`: its generator reads one result pointer, and the zero functions take two whole numbers or a buffer.
+- Java: all 8 real-order functions and the 4 zero functions, each with a `float` form (the name ends in `F32` when the call has no `float` argument). A failure throws `SpecialException`.
+- Python: all 8 real-order functions and the 4 zero functions, each with an `_f32` form, through the C library. The compiled module of the wheel does not have them yet: `pyrmathspecial.bessel_j_zero(0, 1)` gives `2.404825557695773`. A failure raises `InvalidInputError` or `NoValueError`; "not supported" is a `NoValueError` with that text.
+- Not yet added: the compiled module of the Python wheel, Perl, Fortran, COBOL and the Excel XLL. Their wrappers are written by hand and were not changed in this step. These languages have no function of this section, or (Python wheel) only the C-library layer has it.
+- The `_u` forms of the six real-order functions are not in the C library. The generators of C#, R and MATLAB require a `_propagate` function for each measured form, and the Rust module has none.
+
+**Errors:** An input outside the limits gives the status `invalid_input`. A region that the Rust code does not answer ("not supported", for example `J` at `x = 0` with a negative order that is not whole) gives the status `no_value` and the text "not supported" in the detail; in R it is the condition `ricemath_no_value`. An order `n` above 100 or an index outside 1 to 1000 gives `invalid_input` with the text "not supported". A null out-pointer gives `null_pointer` and writes nothing. A panic never crosses the C call.
+
+**Example:** In C, `rm_special_bessel_j_zero(0, 1, &y, NULL)` gives `y = 2.404825557695773`.
+
+**How it fits:** The values are the same as in Rust; the reference files `tests/data/bessel_real/ik.tsv`, `jy.tsv` and `tests/data/bessel_zeros/zeros.tsv` are replayed in place by `python/tests/test_bessel_real.py` (Python) and `capi/tests/bessel_real_zeros.rs` (C library, with the zero table) and `r/tests/testthat/test-bessel-real.R` (R, the J and Y table).
+
 ## Zeta function of complex argument, Hardy Z, zeros of zeta and Dirichlet L-functions
 
 These functions compute the Riemann zeta function and the Dirichlet L-functions for a complex number `s`, the real function `Z(t)` whose zeros are the zeros of zeta on the line `Re s = 1/2`, and the places of these zeros. Plots of the zeros of zeta, studies of the distribution of primes and checks of number theory results need them. They are in the Rust module `zeta_complex`, in the C library (`rm_special_zeta_complex` and the names of the same pattern, with `_f32` forms), in C#, Go, Ada and JavaScript (`ZetaComplex`, `HurwitzZetaComplex`, `RiemannSiegelTheta`, `HardyZ`, `GramPoint`, `ZetaZero`, `StieltjesGamma`, `DirichletL` and the character type). Excel does not have them, because a pair or a character record does not fit one cell. Ada has all but `riemann_siegel_theta_u` and `hardy_z_u`. The other languages do not have them yet. In C and C# a complex result is a pair of two values, and a Dirichlet character is given by its Conrey label `q`, `n`. A complex number is a pair `(re, im)`.

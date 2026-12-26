@@ -3573,6 +3573,367 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 - **Method:** I_p(r, k + 1) with `beta_inc`.
 
+### `bessel_j_nu`
+
+- **In plain words:** Gives the Bessel function of the first kind `J_nu(x)` of real order `nu`.
+
+- **Call:** `def bessel_j_nu(nu: float, x: float) -> float)`. The f32 form is `bessel_j_nu_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nu` | `float` | none | Order, a real number. | Finite. |
+  | `x` | `float` | none | Argument. | Finite; the region of the note. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `nu` or `x` is not finite or is outside the region. Pass a value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The region is not answered (the reason is "not supported"), or the result has no finite value here. Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bessel_j_nu(0.5, 2.0))
+  ```
+
+  ```text
+  0.5130161365618278
+  ```
+
+- **Method:** see the note `docs/expansion/bessel-real-order-rs.md`.
+
+### `bessel_y_nu`
+
+- **In plain words:** Gives the Bessel function of the second kind `Y_nu(x)` of real order `nu`.
+
+- **Call:** `def bessel_y_nu(nu: float, x: float) -> float)`. The f32 form is `bessel_y_nu_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nu` | `float` | none | Order, a real number. | Finite. |
+  | `x` | `float` | none | Argument. | Finite; the region of the note. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `nu` or `x` is not finite or is outside the region. Pass a value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The region is not answered (the reason is "not supported"), or the result has no finite value here. Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bessel_y_nu(0.5, 2.0))
+  ```
+
+  ```text
+  0.2347857104062485
+  ```
+
+- **Method:** see the note `docs/expansion/bessel-real-order-rs.md`.
+
+### `bessel_i_nu`
+
+- **In plain words:** Gives the modified Bessel function of the first kind `I_nu(x)` of real order `nu`.
+
+- **Call:** `def bessel_i_nu(nu: float, x: float) -> float)`. The f32 form is `bessel_i_nu_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nu` | `float` | none | Order, a real number. | Finite. |
+  | `x` | `float` | none | Argument. | Finite; the region of the note. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `nu` or `x` is not finite or is outside the region. Pass a value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The region is not answered (the reason is "not supported"), or the result has no finite value here. Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bessel_i_nu(0.5, 2.0))
+  ```
+
+  ```text
+  2.0462368630890553
+  ```
+
+- **Method:** see the note `docs/expansion/bessel-real-order-rs.md`.
+
+### `bessel_k_nu`
+
+- **In plain words:** Gives the modified Bessel function of the second kind `K_nu(x)` of real order `nu`.
+
+- **Call:** `def bessel_k_nu(nu: float, x: float) -> float)`. The f32 form is `bessel_k_nu_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nu` | `float` | none | Order, a real number. | Finite. |
+  | `x` | `float` | none | Argument. | Finite; the region of the note. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `nu` or `x` is not finite or is outside the region. Pass a value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The region is not answered (the reason is "not supported"), or the result has no finite value here. Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bessel_k_nu(0.5, 2.0))
+  ```
+
+  ```text
+  0.1199377719680614
+  ```
+
+- **Method:** see the note `docs/expansion/bessel-real-order-rs.md`.
+
+### `bessel_i_nu_scaled`
+
+- **In plain words:** Gives `exp(-x) * I_nu(x)`, the scaled modified Bessel function of the first kind. Use it when `I_nu(x)` is too big to store.
+
+- **Call:** `def bessel_i_nu_scaled(nu: float, x: float) -> float)`. The f32 form is `bessel_i_nu_scaled_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nu` | `float` | none | Order, a real number. | Finite. |
+  | `x` | `float` | none | Argument. | Finite; the region of the note. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `nu` or `x` is not finite or is outside the region. Pass a value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The region is not answered (the reason is "not supported"), or the result has no finite value here. Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bessel_i_nu_scaled(0.5, 2.0))
+  ```
+
+  ```text
+  0.2769280454353551
+  ```
+
+- **Method:** see the note `docs/expansion/bessel-real-order-rs.md`.
+
+### `bessel_k_nu_scaled`
+
+- **In plain words:** Gives `exp(x) * K_nu(x)`, the scaled modified Bessel function of the second kind. Use it when `K_nu(x)` is too small to store.
+
+- **Call:** `def bessel_k_nu_scaled(nu: float, x: float) -> float)`. The f32 form is `bessel_k_nu_scaled_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nu` | `float` | none | Order, a real number. | Finite. |
+  | `x` | `float` | none | Argument. | Finite; the region of the note. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `nu` or `x` is not finite or is outside the region. Pass a value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The region is not answered (the reason is "not supported"), or the result has no finite value here. Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bessel_k_nu_scaled(0.5, 2.0))
+  ```
+
+  ```text
+  0.8862269254527576
+  ```
+
+- **Method:** see the note `docs/expansion/bessel-real-order-rs.md`.
+
+### `bessel_jy_nu`
+
+- **In plain words:** Gives the pair `(J_nu(x), Y_nu(x))` in one call.
+
+- **Call:** `def bessel_jy_nu(nu: float, x: float) -> tuple[float, float])`. The f32 form is `bessel_jy_nu_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nu` | `float` | none | Order, a real number. | Finite. |
+  | `x` | `float` | none | Argument. | Finite; the region of the note. |
+
+- **Result:** A pair `(J, Y)` of `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `nu` or `x` is not finite or is outside the region. Pass a value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The region is not answered (the reason is "not supported"), or the result has no finite value here. Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bessel_jy_nu(0.5, 2.0))
+  ```
+
+  ```text
+  (0.5130161365618278, 0.2347857104062485)
+  ```
+
+- **Method:** see the note `docs/expansion/bessel-real-order-rs.md`. Both values come from one calculation.
+
+### `bessel_ik_nu`
+
+- **In plain words:** Gives the pair `(I_nu(x), K_nu(x))` in one call.
+
+- **Call:** `def bessel_ik_nu(nu: float, x: float) -> tuple[float, float])`. The f32 form is `bessel_ik_nu_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nu` | `float` | none | Order, a real number. | Finite. |
+  | `x` | `float` | none | Argument. | Finite; the region of the note. |
+
+- **Result:** A pair `(I, K)` of `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `nu` or `x` is not finite or is outside the region. Pass a value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The region is not answered (the reason is "not supported"), or the result has no finite value here. Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bessel_ik_nu(0.5, 2.0))
+  ```
+
+  ```text
+  (2.0462368630890553, 0.1199377719680614)
+  ```
+
+- **Method:** see the note `docs/expansion/bessel-real-order-rs.md`. Both values come from one calculation.
+
+### `bessel_j_zero`
+
+- **In plain words:** Gives the `k`-th positive zero of `J_n(x)`.
+
+- **Call:** `def bessel_j_zero(n: int, k: int) -> float)`. The f32 form is `bessel_j_zero_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `n` | `float` | none | Order, a whole number. | 0 to 100. |
+  | `k` | `float` | none | Index of the zero, counted from 1. | 1 to 1000. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `n` or `k` is outside the limits. Pass a value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The region is not answered (the reason is "not supported"), or the result has no finite value here. Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bessel_j_zero(0, 1))
+  ```
+
+  ```text
+  2.404825557695773
+  ```
+
+- **Method:** see the note `docs/expansion/bessel-zeros-rs.md`. A zero is a constant: there is no measured form.
+
+### `bessel_y_zero`
+
+- **In plain words:** Gives the `k`-th positive zero of `Y_n(x)`.
+
+- **Call:** `def bessel_y_zero(n: int, k: int) -> float)`. The f32 form is `bessel_y_zero_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `n` | `float` | none | Order, a whole number. | 0 to 100. |
+  | `k` | `float` | none | Index of the zero, counted from 1. | 1 to 1000. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `n` or `k` is outside the limits. Pass a value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The region is not answered (the reason is "not supported"), or the result has no finite value here. Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bessel_y_zero(0, 1))
+  ```
+
+  ```text
+  0.8935769662791675
+  ```
+
+- **Method:** see the note `docs/expansion/bessel-zeros-rs.md`. A zero is a constant: there is no measured form.
+
+### `bessel_j_prime_zero`
+
+- **In plain words:** Gives the `k`-th positive zero of the derivative `J_n'(x)`.
+
+- **Call:** `def bessel_j_prime_zero(n: int, k: int) -> float)`. The f32 form is `bessel_j_prime_zero_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `n` | `float` | none | Order, a whole number. | 0 to 100. |
+  | `k` | `float` | none | Index of the zero, counted from 1. | 1 to 1000. |
+
+- **Result:** `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `n` or `k` is outside the limits. Pass a value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The region is not answered (the reason is "not supported"), or the result has no finite value here. Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bessel_j_prime_zero(0, 1))
+  ```
+
+  ```text
+  3.8317059702075125
+  ```
+
+- **Method:** see the note `docs/expansion/bessel-zeros-rs.md`. A zero is a constant: there is no measured form.
+
+### `bessel_j_zeros`
+
+- **In plain words:** Gives a list of the first `count` positive zeros of `J_n(x)`.
+
+- **Call:** `def bessel_j_zeros(n: int, count: int) -> list[float])`. The f32 form is `bessel_j_zeros_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `n` | `float` | none | Order, a whole number. | 0 to 100. |
+  | `count` | `float` | none | How many zeros to give. | 0 to 1000. |
+
+- **Result:** A `list` of `float`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `n` or `count` is outside the limits. Pass a value inside the limits of the inputs table.
+  - `NoValueError` (also `ArithmeticError`): The region is not answered (the reason is "not supported"), or the result has no finite value here. Change the input.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.bessel_j_zeros(0, 3))
+  ```
+
+  ```text
+  [2.404825557695773, 5.5200781102863115, 8.653727912911013]
+  ```
+
+- **Method:** see the note `docs/expansion/bessel-zeros-rs.md`. The list equals `bessel_j_zero(n, 1)` to `bessel_j_zero(n, count)`.
+
+
 ## Errors
 
 A failed call raises an exception. The function does not return an error value.
