@@ -235,7 +235,7 @@ for (a, b) in whole.iter().zip(&parts) {
 Python releases the interpreter lock during the call, so the same cut works with
 `threading.Thread` and `memoryview` slices.
 
-## Statistics of the results (Rust)
+## Statistics of the results
 
 With a very large table you may want only an answer about the results, not the results. In Rust,
 `call_batch_stats` (and `call_batch_stats_f32`) gives statistics in the same pass. Pass `None` for the
@@ -260,7 +260,31 @@ call_batch_stats(id, &[&x], x.len(), 0, None, None, &mut stats).unwrap();
 assert_eq!((summary.count(), summary.failed()), (3, 1));
 ```
 
-The statistics describe the results of the formula, not the uncertainty of the inputs. A percentile
+### Python
+
+`call_array` and `call_batch` take the same parts as optional keyword parameters: `summary=True`,
+`limits=[...]`, `histogram=(low, high, bins)` and `groups=ids` (a group number for each row of the
+whole file). They then return a `BulkStatistics` with the named fields `summary`, `limits`,
+`histogram` and `groups`, and the method `merge`. `values=False` gives the statistics only: no result
+array is made. `first_row=` is the number of the first row of the call in the whole file, and
+`stats=` continues the statistics of an earlier chunk. The calculation is in the library, not in a
+Python loop. With no such parameter the return value is the same as before.
+
+```python
+import numpy as np
+from pyrmathspecial import call_array
+
+x = np.array([0.0, 0.5, np.nan, 2.0])
+_values, _status, stats = call_array("erf", [x], summary=True, values=False)
+assert (stats.summary.count, stats.summary.failed) == (3, 1)
+```
+
+For threads, give each thread its own call and join the objects with `merge`. The C form is
+`rm_special_call_batch_stats` (see the [C bulk calls](../c-api.md#bulk-calls)).
+
+### What the statistics mean
+
+The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile
 from a histogram is a range between two bin edges, not one number. Sources: Welford (1962) for the
 running mean and variance and Chan, Golub and LeVeque (1983) for the merge; see `spec/bulk.yaml`.
 

@@ -15,6 +15,9 @@ program coverage
   !   functions, Faddeeva, Voigt, exponential integrals Ei, Fresnel, Lambert W and Wright omega:
   !   these families return complex values, pairs or branch choices that the one-value module
   !   interface does not carry yet; each family has its own row.
+  ! - Bulk statistics (call_batch_stats, summary_init, summary_values_get, summary_merge,
+  !   bulk_stats_merge): the summary handle is reached through the C interface only; the
+  !   Fortran module has no generic for it.
   ! - Hypergeometric, polylogarithm, Fermi-Dirac and Bose-Einstein, complex zeta, Riemann-Siegel,
   !   Hardy Z, Gram points, zeta zeros, Stieltjes constants and Dirichlet functions: these families
   !   are not in the module yet.
