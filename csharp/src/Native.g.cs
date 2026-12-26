@@ -941,7 +941,60 @@ internal static partial class Native
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_sin_cos_integral_f32")]
     internal static partial int SinCosIntegralF32(float x, out float first, out float second, ref ErrorDetail detail);
 
-<<<<<<< HEAD
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_zeta_complex")]
+    internal static partial int ZetaComplex(double re, double im, out ComplexPair result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_zeta_complex_f32")]
+    internal static partial int ZetaComplexF32(float re, float im, out ComplexPairF32 result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_hurwitz_zeta_complex")]
+    internal static partial int HurwitzZetaComplex(double re, double im, double a, out ComplexPair result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_hurwitz_zeta_complex_f32")]
+    internal static partial int HurwitzZetaComplexF32(float re, float im, float a, out ComplexPairF32 result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_riemann_siegel_theta")]
+    internal static partial int RiemannSiegelTheta(double t, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_riemann_siegel_theta_f32")]
+    internal static partial int RiemannSiegelThetaF32(float t, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_hardy_z")]
+    internal static partial int HardyZ(double t, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_hardy_z_f32")]
+    internal static partial int HardyZF32(float t, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_gram_point")]
+    internal static partial int GramPoint(int n, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_gram_point_f32")]
+    internal static partial int GramPointF32(int n, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_zeta_zero")]
+    internal static partial int ZetaZero(uint n, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_zeta_zero_f32")]
+    internal static partial int ZetaZeroF32(uint n, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_stieltjes_gamma")]
+    internal static partial int StieltjesGamma(uint k, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_stieltjes_gamma_f32")]
+    internal static partial int StieltjesGammaF32(uint k, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_dirichlet_l")]
+    internal static partial int DirichletL(double re, double im, uint q, uint n, out ComplexPair result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_dirichlet_l_f32")]
+    internal static partial int DirichletLF32(float re, float im, uint q, uint n, out ComplexPairF32 result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_dirichlet_character_value")]
+    internal static partial int DirichletCharacterValue(uint q, uint n, uint m, out ComplexPair result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_dirichlet_character_value_f32")]
+    internal static partial int DirichletCharacterValueF32(uint q, uint n, uint m, out ComplexPairF32 result, ref ErrorDetail detail);
+
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_nu")]
     internal static partial int BesselJNu(double nu, double x, out double result, ref ErrorDetail detail);
 
@@ -1013,61 +1066,6 @@ internal static partial class Native
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_zeros_f32")]
     internal static partial int BesselJZerosF32(uint n, float len, out float result, ref ErrorDetail detail);
-=======
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_zeta_complex")]
-    internal static partial int ZetaComplex(double re, double im, out ComplexPair result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_zeta_complex_f32")]
-    internal static partial int ZetaComplexF32(float re, float im, out ComplexPairF32 result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_hurwitz_zeta_complex")]
-    internal static partial int HurwitzZetaComplex(double re, double im, double a, out ComplexPair result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_hurwitz_zeta_complex_f32")]
-    internal static partial int HurwitzZetaComplexF32(float re, float im, float a, out ComplexPairF32 result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_riemann_siegel_theta")]
-    internal static partial int RiemannSiegelTheta(double t, out double result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_riemann_siegel_theta_f32")]
-    internal static partial int RiemannSiegelThetaF32(float t, out float result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_hardy_z")]
-    internal static partial int HardyZ(double t, out double result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_hardy_z_f32")]
-    internal static partial int HardyZF32(float t, out float result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_gram_point")]
-    internal static partial int GramPoint(int n, out double result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_gram_point_f32")]
-    internal static partial int GramPointF32(int n, out float result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_zeta_zero")]
-    internal static partial int ZetaZero(uint n, out double result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_zeta_zero_f32")]
-    internal static partial int ZetaZeroF32(uint n, out float result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_stieltjes_gamma")]
-    internal static partial int StieltjesGamma(uint k, out double result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_stieltjes_gamma_f32")]
-    internal static partial int StieltjesGammaF32(uint k, out float result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_dirichlet_l")]
-    internal static partial int DirichletL(double re, double im, uint q, uint n, out ComplexPair result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_dirichlet_l_f32")]
-    internal static partial int DirichletLF32(float re, float im, uint q, uint n, out ComplexPairF32 result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_dirichlet_character_value")]
-    internal static partial int DirichletCharacterValue(uint q, uint n, uint m, out ComplexPair result, ref ErrorDetail detail);
-
-    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_dirichlet_character_value_f32")]
-    internal static partial int DirichletCharacterValueF32(uint q, uint n, uint m, out ComplexPairF32 result, ref ErrorDetail detail);
->>>>>>> origin/dev-001
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind")]
     internal static partial int ErrorKind(int code);

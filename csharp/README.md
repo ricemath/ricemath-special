@@ -1614,6 +1614,115 @@ Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one cal
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
 
 <<<<<<< HEAD
+
+### ZetaComplex
+
+`(double Re, double Im) ZetaComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The Riemann zeta function of s = re + i im.
+
+**Inputs:** re and im are finite real numbers. s = 1 has no value. All values have no unit.
+
+**Result:** a pair (Re, Im).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### HurwitzZetaComplex
+
+`(double Re, double Im) HurwitzZetaComplex(double re, double im, double a)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The Hurwitz zeta function of s = re + i im with shift a.
+
+**Inputs:** re and im are finite real numbers; a is finite and greater than 0. All values have no unit.
+
+**Result:** a pair (Re, Im).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### RiemannSiegelTheta
+
+`double RiemannSiegelTheta(double t)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Riemann-Siegel theta function of t.
+
+**Inputs:** t is a finite real number. The value is in radians.
+
+**Result:** theta(t).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### HardyZ
+
+`double HardyZ(double t)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** The Hardy Z function of t, a real function whose zeros are the zeros of zeta on the critical line.
+
+**Inputs:** t is a finite real number. All values have no unit.
+
+**Result:** Z(t).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### GramPoint
+
+`double GramPoint(int n)` and `float GramPointF32(int n)`, which has the same inputs and a `float` result.
+
+**In plain words:** The n-th Gram point, where theta(t) = n pi.
+
+**Inputs:** n is an integer from -1 upward, passed as a Java int.
+
+**Result:** the Gram point t.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### ZetaZero
+
+`double ZetaZero(uint n)` and `float ZetaZeroF32(uint n)`, which has the same inputs and a `float` result.
+
+**In plain words:** The imaginary part of the n-th nontrivial zero of zeta.
+
+**Inputs:** n is an integer from 1, passed as a C# `uint`.
+
+**Result:** the height t of the zero.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### StieltjesGamma
+
+`double StieltjesGamma(uint k)` and `float StieltjesGammaF32(uint k)`, which has the same inputs and a `float` result.
+
+**In plain words:** The Stieltjes constant of order k.
+
+**Inputs:** k is an integer from 0, passed as a C# `uint`.
+
+**Result:** gamma_k.
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### DirichletL
+
+`(double Re, double Im) DirichletL(double re, double im, uint q, uint n)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The Dirichlet L-function of s = re + i im for the character with the Conrey label q, n.
+
+**Inputs:** re and im are finite real numbers; q and n are integers passed as C# `uint` values.
+
+**Result:** a pair (Re, Im).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+### DirichletCharacterValue
+
+`(double Re, double Im) DirichletCharacterValue(uint q, uint n, uint m)` and an overload with `float` arguments and a `(float Re, float Im)` result.
+
+**In plain words:** The value chi(m) of the character with the Conrey label q, n.
+
+**Inputs:** q, n and m are integers passed as C# `uint` values.
+
+**Result:** a pair (Re, Im).
+
+**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
 ### BesselJNu
 
 `double BesselJNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
@@ -1710,114 +1819,6 @@ Fills out with the first zeros of J_n, nearest to 0 first. The length of out is 
 
 Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 =======
-### ZetaComplex
-
-`(double Re, double Im) ZetaComplex(double re, double im)` and an overload with `float` arguments and a `(float Re, float Im)` result.
-
-**In plain words:** The Riemann zeta function of s = re + i im.
-
-**Inputs:** re and im are finite real numbers. s = 1 has no value. All values have no unit.
-
-**Result:** a pair (Re, Im).
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### HurwitzZetaComplex
-
-`(double Re, double Im) HurwitzZetaComplex(double re, double im, double a)` and an overload with `float` arguments and a `(float Re, float Im)` result.
-
-**In plain words:** The Hurwitz zeta function of s = re + i im with shift a.
-
-**Inputs:** re and im are finite real numbers; a is finite and greater than 0. All values have no unit.
-
-**Result:** a pair (Re, Im).
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### RiemannSiegelTheta
-
-`double RiemannSiegelTheta(double t)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The Riemann-Siegel theta function of t.
-
-**Inputs:** t is a finite real number. The value is in radians.
-
-**Result:** theta(t).
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### HardyZ
-
-`double HardyZ(double t)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The Hardy Z function of t, a real function whose zeros are the zeros of zeta on the critical line.
-
-**Inputs:** t is a finite real number. All values have no unit.
-
-**Result:** Z(t).
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### GramPoint
-
-`double GramPoint(int n)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The n-th Gram point, where theta(t) = n pi.
-
-**Inputs:** n is an integer from -1 upward, passed as a Java int.
-
-**Result:** the Gram point t.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### ZetaZero
-
-`double ZetaZero(uint n)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The imaginary part of the n-th nontrivial zero of zeta.
-
-**Inputs:** n is an integer from 1, passed as a C# `uint`.
-
-**Result:** the height t of the zero.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### StieltjesGamma
-
-`double StieltjesGamma(uint k)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** The Stieltjes constant of order k.
-
-**Inputs:** k is an integer from 0, passed as a C# `uint`.
-
-**Result:** gamma_k.
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### DirichletL
-
-`(double Re, double Im) DirichletL(double re, double im, uint q, uint n)` and an overload with `float` arguments and a `(float Re, float Im)` result.
-
-**In plain words:** The Dirichlet L-function of s = re + i im for the character with the Conrey label q, n.
-
-**Inputs:** re and im are finite real numbers; q and n are integers passed as C# `uint` values.
-
-**Result:** a pair (Re, Im).
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
-
-### DirichletCharacterValue
-
-`(double Re, double Im) DirichletCharacterValue(uint q, uint n, uint m)` and an overload with `float` arguments and a `(float Re, float Im)` result.
-
-**In plain words:** The value chi(m) of the character with the Conrey label q, n.
-
-**Inputs:** q, n and m are integers passed as C# `uint` values.
-
-**Result:** a pair (Re, Im).
-
-**It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
->>>>>>> origin/dev-001
 
 ### LogSumExp
 
