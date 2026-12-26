@@ -530,17 +530,10 @@ fn run_stats<T: Copy + Into<f64>>(
 ///
 /// # References
 ///
-/// The running mean and variance of the summary are updated one value at a time with the
-/// method of Welford (1962), and two summaries are merged with the pairwise formulas that
-/// Chan, Golub and `LeVeque` (1983) analyse; both are in `num_core::bulk`. Each row uses the
-/// plain function: see the `# References` part of that function. The full references are in
-/// `spec/bulk.yaml`:
+/// Method: `docs/methods/bulk.md#call_batch_stats`. Sources (a locator is written only if it was read):
 ///
-/// - Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and
-///   Products. Technometrics 4(3), 419-420. doi:10.1080/00401706.1962.10490022
-/// - Chan, T. F., Golub, G. H. and `LeVeque`, R. J. (1983). Algorithms for Computing the Sample
-///   Variance: Analysis and Recommendations. The American Statistician 37(3), 242-247.
-///   doi:10.1080/00031305.1983.10483115
+/// - Welford, B. P. (1962), Note on a Method for Calculating Corrected Sums of Squares and Products (locator: missing; not read; role: algorithm)
+/// - Chan, T. F., Golub, G. H., LeVeque, R. J. (1983), Algorithms for Computing the Sample Variance: Analysis and Recommendations (locator: missing; not read; role: algorithm)
 pub fn call_batch_stats(
     function: usize,
     inputs: &[&[f64]],
@@ -595,8 +588,10 @@ pub fn call_batch_stats(
 ///
 /// # References
 ///
-/// As [`call_batch_stats`]: Welford (1962) and Chan, Golub and `LeVeque` (1983); see
-/// `spec/bulk.yaml`.
+/// Method: `docs/methods/bulk.md#call_batch_stats_f32`. Sources (a locator is written only if it was read):
+///
+/// - Welford, B. P. (1962), Note on a Method for Calculating Corrected Sums of Squares and Products (locator: missing; not read; role: algorithm)
+/// - Chan, T. F., Golub, G. H., LeVeque, R. J. (1983), Algorithms for Computing the Sample Variance: Analysis and Recommendations (locator: missing; not read; role: algorithm)
 pub fn call_batch_stats_f32(
     function: usize,
     inputs: &[&[f32]],

@@ -12,6 +12,13 @@ Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Fo
 - `erfc`: not read, locator missing
 - `ln_beta`: not read, locator missing
 
+## chan1983
+
+Chan, T. F., Golub, G. H., LeVeque, R. J. (1983), Algorithms for Computing the Sample Variance: Analysis and Recommendations. Kind: article. Checked: Crossref register 2026-12-25.
+
+- `call_batch_stats`: not read, locator missing
+- `call_batch_stats_f32`: not read, locator missing
+
 ## dlmf
 
 NIST (2026), NIST Digital Library of Mathematical Functions. Kind: web. Checked: no.
@@ -93,6 +100,13 @@ Project owner (2026), Task text that asked for the real-order Bessel functions a
 - `bessel_j_zero`: not read, locator missing
 - `bessel_j_zeros`: not read, locator missing
 - `bessel_y_zero`: not read, locator missing
+
+## welford1962
+
+Welford, B. P. (1962), Note on a Method for Calculating Corrected Sums of Squares and Products. Kind: article. Checked: Crossref register 2026-12-25.
+
+- `call_batch_stats`: not read, locator missing
+- `call_batch_stats_f32`: not read, locator missing
 
 ## Gaps
 
