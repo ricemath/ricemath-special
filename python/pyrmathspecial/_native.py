@@ -77,6 +77,10 @@ _COUNTS = (
         ),
     ),
     (2, ("binomial", "ln_binomial", "ln_pochhammer", "hurwitz_zeta", "student_t_cdf")),
+    (3, ("hyp1f1", "hyp1f1_regularized", "hyperu")),
+    (4, ("hyp2f1", "hyp2f1_regularized")),
+    (2, ("polylog", "fermi_dirac", "bose_einstein")),
+    (1, ("fermi_dirac_minus_half", "fermi_dirac_half", "fermi_dirac_three_halves")),
 )
 # Functions with a leading unsigned 32-bit integer argument and one real argument.
 _INTEGER_FIRST = ("expint_en", "polygamma")

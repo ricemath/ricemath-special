@@ -1,5 +1,5 @@
 function [y, err] = wright_omega_prime(x)
-%WRIGHT_OMEGA_PRIME Special function wright_omega_prime (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%WRIGHT_OMEGA_PRIME Special function wright_omega_prime (group: ), element by element.
 %   Y = ricemath.special.wright_omega_prime(x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

@@ -128,6 +128,15 @@
   airy_aip_zeros = c("len"),
   airy_bi_zeros = c("len"),
   airy_bip_zeros = c("len"),
+  hyp1f1 = c("a", "b", "x"),
+  hyp1f1_regularized = c("a", "b", "x"),
+  hyperu = c("a", "b", "x"),
+  polylog = c("s", "x"),
+  fermi_dirac = c("s", "x"),
+  fermi_dirac_minus_half = c("x"),
+  fermi_dirac_half = c("x"),
+  fermi_dirac_three_halves = c("x"),
+  bose_einstein = c("s", "x"),
   lambert_w0 = c("x"),
   lambert_wm1 = c("x"),
   wright_omega = c("x"),
@@ -881,6 +890,42 @@ rm_airy_bi_zeros_f32 <- function(len) .invoke("airy_bi_zeros", TRUE, list(len))
 rm_airy_bip_zeros <- function(len) .invoke("airy_bip_zeros", FALSE, list(len))
 
 rm_airy_bip_zeros_f32 <- function(len) .invoke("airy_bip_zeros", TRUE, list(len))
+
+rm_hyp1f1 <- function(a, b, x) .invoke("hyp1f1", FALSE, list(a, b, x))
+
+rm_hyp1f1_f32 <- function(a, b, x) .invoke("hyp1f1", TRUE, list(a, b, x))
+
+rm_hyp1f1_regularized <- function(a, b, x) .invoke("hyp1f1_regularized", FALSE, list(a, b, x))
+
+rm_hyp1f1_regularized_f32 <- function(a, b, x) .invoke("hyp1f1_regularized", TRUE, list(a, b, x))
+
+rm_hyperu <- function(a, b, x) .invoke("hyperu", FALSE, list(a, b, x))
+
+rm_hyperu_f32 <- function(a, b, x) .invoke("hyperu", TRUE, list(a, b, x))
+
+rm_polylog <- function(s, x) .invoke("polylog", FALSE, list(s, x))
+
+rm_polylog_f32 <- function(s, x) .invoke("polylog", TRUE, list(s, x))
+
+rm_fermi_dirac <- function(s, x) .invoke("fermi_dirac", FALSE, list(s, x))
+
+rm_fermi_dirac_f32 <- function(s, x) .invoke("fermi_dirac", TRUE, list(s, x))
+
+rm_fermi_dirac_minus_half <- function(x) .invoke("fermi_dirac_minus_half", FALSE, list(x))
+
+rm_fermi_dirac_minus_half_f32 <- function(x) .invoke("fermi_dirac_minus_half", TRUE, list(x))
+
+rm_fermi_dirac_half <- function(x) .invoke("fermi_dirac_half", FALSE, list(x))
+
+rm_fermi_dirac_half_f32 <- function(x) .invoke("fermi_dirac_half", TRUE, list(x))
+
+rm_fermi_dirac_three_halves <- function(x) .invoke("fermi_dirac_three_halves", FALSE, list(x))
+
+rm_fermi_dirac_three_halves_f32 <- function(x) .invoke("fermi_dirac_three_halves", TRUE, list(x))
+
+rm_bose_einstein <- function(s, x) .invoke("bose_einstein", FALSE, list(s, x))
+
+rm_bose_einstein_f32 <- function(s, x) .invoke("bose_einstein", TRUE, list(s, x))
 
 rm_lambert_w0 <- function(x) .invoke("lambert_w0", FALSE, list(x))
 

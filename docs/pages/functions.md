@@ -3257,6 +3257,18 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 
 **How it fits:** `G_s(x) = Li_{s+1}(e^x)`; [polylog](#polylog) and [fermi_dirac](#fermi_dirac) are the related functions.
 
+## Hypergeometric functions and polylogarithm in other languages
+
+The functions `hyp1f1`, `hyp1f1_regularized`, `hyperu`, `ln_hyp1f1`, `hyp2f1`, `hyp2f1_regularized`, `polylog`, `fermi_dirac`, `fermi_dirac_minus_half`, `fermi_dirac_half`, `fermi_dirac_three_halves` and `bose_einstein` are also in the C library (`rm_special_<name>` and `rm_special_<name>_f32`), C#, Java, Python (ctypes and pyo3) and MATLAB and Octave. The plain call comes first: the inputs are real numbers with no unit, the result is one real number.
+
+**Errors:** an input outside the region of the function gives the usual invalid-input error of the language. A point where the library cannot reach the stated accuracy gives the no-value error with the reason "not supported". It is never a NaN without a message.
+
+**Pair result:** `ln_hyp1f1` gives two numbers: the natural logarithm of the absolute value of M, and the sign of M. C writes both into a buffer of two values; Java and C# give an array of two; Python gives a tuple.
+
+**Guaranteed region:** see the table of each Rust note: `docs/expansion/kummer-hypergeometric-rs.md`, `docs/expansion/gauss-hypergeometric-rs.md` and `docs/expansion/polylog-and-fermi-dirac-rs.md`.
+
+**Not yet in these languages:** Perl, R, Fortran, COBOL, Excel (XLL) and the other bindings. The `_u` and `_propagate` forms are not in the C library for these functions yet.
+
 ## Fresnel and trigonometric integrals
 
 These functions are in the modules `ricemath_special::fresnel` and `ricemath_special::trig_integrals`. They take `f32` or `f64`. The arguments are plain real numbers with no unit. The values are within 4 ulp of the exact value, except near a zero of `Ci` or `Chi`, where the error is absolute and below 2e-16. The measured error and the method are in `docs/expansion/fresnel-and-trig-integrals-rs.md`. The forms for measured arguments (`_u` and `_propagate`) exist for `fresnel_c`, `fresnel_s`, `sin_integral`, `cos_integral`, `sinh_integral` and `cosh_integral`. Languages: C, Python, R and MATLAB (single results), Go and JavaScript (all functions; Go `Fresnel` and `SinCosIntegral` return a struct, JavaScript `fresnel` and `sinCosIntegral` return an array). Ada and the Excel add-in do not have them yet: see docs/ada.md and docs/excel.md.
@@ -3545,7 +3557,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 ## Zeta function of complex argument, Hardy Z, zeros of zeta and Dirichlet L-functions
 
-These functions compute the Riemann zeta function and the Dirichlet L-functions for a complex number `s`, the real function `Z(t)` whose zeros are the zeros of zeta on the line `Re s = 1/2`, and the places of these zeros. Plots of the zeros of zeta, studies of the distribution of primes and checks of number theory results need them. They are in the Rust module `zeta_complex`; no other language has them yet. A complex number is a pair `(re, im)`.
+These functions compute the Riemann zeta function and the Dirichlet L-functions for a complex number `s`, the real function `Z(t)` whose zeros are the zeros of zeta on the line `Re s = 1/2`, and the places of these zeros. Plots of the zeros of zeta, studies of the distribution of primes and checks of number theory results need them. They are in the Rust module `zeta_complex` and in Go, Ada and JavaScript (`ZetaComplex`, `HurwitzZetaComplex`, `RiemannSiegelTheta`, `HardyZ`, `GramPoint`, `ZetaZero`, `StieltjesGamma`, `DirichletL` and the character type); Excel does not have them, because a pair or a character record does not fit one cell. Ada has all but `riemann_siegel_theta_u` and `hardy_z_u`. A complex number is a pair `(re, im)`.
 
 ### zeta_complex
 

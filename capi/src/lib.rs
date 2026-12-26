@@ -1611,6 +1611,85 @@ f_zeros!("Fills `out[0..len]` with the zeros `bi_zeros` nearest to 0 first; see 
 #[rustfmt::skip]
 f_zeros!("Fills `out[0..len]` with the zeros `bip_zeros` nearest to 0 first; see the core module.", rm_special_airy_bip_zeros, rm_special_airy_bip_zeros_f32, ricemath_special::airy::airy_bip_zeros, out);
 
+macro_rules! f4 {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, $a:ident, $b:ident, $c:ident, $d:ident) => {
+        f3!(@emit $doc, $name, $f32, $core, $a, $b, $c, $d);
+    };
+}
+
+// Three inputs; the core crate has one function for f64 and one for f32.
+macro_rules! fs3 {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, $core32:path, $a:ident, $b:ident, $c:ident) => {
+        fs3!(@emit $doc, $name, $core, f64, $a, $b, $c);
+        fs3!(@emit $doc, $f32, $core32, f32, $a, $b, $c);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty, $a:ident, $b:ident, $c:ident) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` must be null or aligned and writable for one value.
+        /// `detail` is null, or aligned and valid for a write of one struct,
+        /// and it does not overlap `out`. Overlap is not checked.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($a: $ty, $b: $ty, $c: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe { call(out, &[stringify!($a), stringify!($b), stringify!($c)], || $core($a, $b, $c)) };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+// Three inputs, two outputs: the value and the sign (core returns a pair).
+macro_rules! fs3_pair {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, $core32:path, a, b, x) => {
+        fs3_pair!(@emit $doc, $name, $core, f64);
+        fs3_pair!(@emit $doc, $f32, $core32, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for two values.
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(a: $ty, b: $ty, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe {
+                call_buffer(out, 2, &["a", "b", "x", "out"], 3, |slice| {
+                    $core(a, b, x).map(|(v, sign)| slice.copy_from_slice(&[v, sign]))
+                })
+            };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+#[rustfmt::skip]
+fs3!("Kummer's function `M(a, b, x)` (1F1); the guaranteed region is in the core note.", rm_special_hyp1f1, rm_special_hyp1f1_f32, ricemath_special::hyp1f1::hyp1f1, ricemath_special::hyp1f1::hyp1f1_f32, a, b, x);
+#[rustfmt::skip]
+fs3!("The regularized Kummer function `M(a, b, x) / Gamma(b)`.", rm_special_hyp1f1_regularized, rm_special_hyp1f1_regularized_f32, ricemath_special::hyp1f1::hyp1f1_regularized, ricemath_special::hyp1f1::hyp1f1_regularized_f32, a, b, x);
+#[rustfmt::skip]
+fs3!("Tricomi's function `U(a, b, x)`.", rm_special_hyperu, rm_special_hyperu_f32, ricemath_special::hyp1f1::hyperu, ricemath_special::hyp1f1::hyperu_f32, a, b, x);
+#[rustfmt::skip]
+fs3_pair!("The pair `ln |M(a, b, x)|` and the sign of `M(a, b, x)`; out points to two values.", rm_special_ln_hyp1f1, rm_special_ln_hyp1f1_f32, ricemath_special::hyp1f1::ln_hyp1f1, ricemath_special::hyp1f1::ln_hyp1f1_f32, a, b, x);
+#[rustfmt::skip]
+f4!("The Gauss hypergeometric function `F(a, b; c; x)` (2F1).", rm_special_hyp2f1, rm_special_hyp2f1_f32, ricemath_special::hyp2f1::hyp2f1, a, b, c, x);
+#[rustfmt::skip]
+f4!("The regularized Gauss function `F(a, b; c; x) / Gamma(c)`.", rm_special_hyp2f1_regularized, rm_special_hyp2f1_regularized_f32, ricemath_special::hyp2f1::hyp2f1_regularized, a, b, c, x);
+#[rustfmt::skip]
+f2!("The polylogarithm `Li_s(x)` for real order `s` and `x <= 1`.", rm_special_polylog, rm_special_polylog_f32, ricemath_special::polylog::polylog, s, x);
+#[rustfmt::skip]
+f2!("The Fermi-Dirac integral `F_s(x)` of order `s > -1`, with the factor `1/Gamma(s+1)`.", rm_special_fermi_dirac, rm_special_fermi_dirac_f32, ricemath_special::polylog::fermi_dirac, s, x);
+#[rustfmt::skip]
+f1!("The Fermi-Dirac integral of order -1/2.", rm_special_fermi_dirac_minus_half, rm_special_fermi_dirac_minus_half_f32, ricemath_special::polylog::fermi_dirac_minus_half, x);
+#[rustfmt::skip]
+f1!("The Fermi-Dirac integral of order 1/2.", rm_special_fermi_dirac_half, rm_special_fermi_dirac_half_f32, ricemath_special::polylog::fermi_dirac_half, x);
+#[rustfmt::skip]
+f1!("The Fermi-Dirac integral of order 3/2.", rm_special_fermi_dirac_three_halves, rm_special_fermi_dirac_three_halves_f32, ricemath_special::polylog::fermi_dirac_three_halves, x);
+#[rustfmt::skip]
+f2!("The Bose-Einstein integral `G_s(x)` for `x < 0` (`x = 0` needs `s > 0`).", rm_special_bose_einstein, rm_special_bose_einstein_f32, ricemath_special::polylog::bose_einstein, s, x);
 #[rustfmt::skip]
 f1!("The function `lambert_w0`: W0(x), x >= -1/e; see the core module for its domain.", rm_special_lambert_w0, rm_special_lambert_w0_f32, ricemath_special::lambert_w::lambert_w0, x);
 #[rustfmt::skip]

@@ -22,6 +22,7 @@ _NAMES = _functions.NAMES
 # Inputs are made by a seeded generator: they are call arguments, not expected values.
 _SEED = 20261207
 _COUNT = 40
+_THREE = 3
 
 
 def _equal(actual: object, expected: object) -> None:
@@ -66,14 +67,14 @@ def _outcome(function: Callable[..., float], args: tuple[float, ...]) -> tuple[o
         return (type(error).__name__, str(error), vars(error))
     except native.SpecialError as error:
         return (type(error).__name__, str(error), vars(error))
-    if isinstance(value, tuple):
-        return ("pair", *(struct.pack("<d", part).hex() for part in value))
-    return ("value", struct.pack("<d", value).hex())
+    # A pair function (ln_hyp1f1) gives two numbers; the others give one.
+    values = value if isinstance(value, tuple) else (value,)
+    return ("value", *(struct.pack("<d", item).hex() for item in values))
 
 
 def test_every_ctypes_function_exists() -> None:
     """Scenario: every ctypes function exists in the pyo3 module."""
-    _equal(len(_NAMES), 132)
+    _equal(len(_NAMES), 156)
     _equal([name for name in _NAMES if not callable(getattr(native, name, None))], [])
     exported = vars(pyrmathspecial)["__all__"]
     _equal(sorted(name for name in exported if name in _NAMES), sorted(_NAMES))
@@ -100,7 +101,8 @@ def test_keyword_calls_match(name: str) -> None:
     """Scenario: signatures match (a keyword call gives the same result)."""
     ours, theirs = getattr(native, name), getattr(_functions, name)
     names = list(inspect.signature(theirs).parameters)
-    keywords = dict(zip(names, _adapt(name, (3.0, 2.5, 0.25)), strict=False))
+    values = (3.0, 2.5, 0.25) if len(names) <= _THREE else (3.0, 2.5, 4.0, 0.25)
+    keywords = dict(zip(names, _adapt(name, values), strict=False))
     _equal(_outcome(lambda: ours(**keywords), ()), _outcome(lambda: theirs(**keywords), ()))
 
 
