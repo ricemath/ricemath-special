@@ -35,8 +35,14 @@ const STABLE: &[&str] = &[
 
 /// Functions with no XLL row, each with its reason.
 const EXCEPTIONS: &[(&str, &str)] = &[
-    ("logsumexp", "takes a vector of values (a pointer and a length); every XLL row takes scalar numbers, and logaddexp gives the pair form"),
-    ("logsumexp_weighted", "takes two vectors (values and weights) and a pointer for the sign; every XLL row takes scalar numbers"),
+    (
+        "logsumexp",
+        "takes a vector of values (a pointer and a length); every XLL row takes scalar numbers, and logaddexp gives the pair form",
+    ),
+    (
+        "logsumexp_weighted",
+        "takes two vectors (values and weights) and a pointer for the sign; every XLL row takes scalar numbers",
+    ),
     (
         "bessel_jn",
         "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_j_fill gives the orders 0 to len-1",
