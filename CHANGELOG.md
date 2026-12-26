@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `uncertain` are now the shared types of `ricemath-core` (`ricemath_core::measured`), exported again at the same paths, with `Fraction` for `Measured::from_fraction`. `Measured::new` gives the shared `num_core::measured::UncertainError`; `From` makes the error of this library from it, with the same text. `Measured` has no public field. Values, warnings and error texts do not change.
 - Go, Ada, JavaScript and WebAssembly, and the Excel add-in: the 16 distribution functions of the Rust module `distributions` (`Chi2Cdf`, `Chi2_Cdf`, `chi2Cdf`, `SPECIAL.CHI2_CDF` and 15 more), with tests that replay `tests/data/distributions/distributions.tsv`.
 - Perl: `Math::RiceMath::Special` has the 34 Airy and Bessel functions of the C library that it did not have (`airy_ai`, `bessel_j0`, the fill and zeros functions, `spherical_bessel_j` and others, each with an `_f32` form). `perl/t/12-airy-bessel.t` replays the reference data, and `tests/perl_special_coverage.rs` fails when a C header name of these families is not in the module. See docs/perl.md.
 
