@@ -447,9 +447,6 @@ test_that("Given the header, when the package is loaded, then each function is c
     bessel_run$seen, airy_run$seen, hyper_run$seen, lv_run$seen, paste0("rm_", zeros_single, "_f32"),
     paste0("rm_", trig_ei_names), paste0("rm_", trig_ei_names, "_f32"),
     paste0("rm_", stable$function., ifelse(stable$single, "_f32", "")),
-<<<<<<< HEAD
-    weighted_checked, nu_checked
-=======
     # The distribution functions are replayed by test-distributions.R from their own reference file.
     paste0("rm_", c("chi2_cdf", "chi2_sf", "chi_square_quantile", "chi_square_quantile_upper", "poisson_cdf",
       "poisson_sf", "student_t_sf", "student_t_ppf", "student_t_two_sided_quantile", "gamma_dist_cdf",
@@ -461,8 +458,7 @@ test_that("Given the header, when the package is loaded, then each function is c
     paste0("rm_", rep(c("zeta_complex", "hurwitz_zeta_complex", "riemann_siegel_theta", "hardy_z", "gram_point",
                         "zeta_zero", "stieltjes_gamma", "dirichlet_l", "dirichlet_character_value"), each = 2L),
            c("", "_f32")),
-    weighted_checked
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
+    weighted_checked, nu_checked
   )
   expect_identical(setdiff(exported, seen), character(0))
 })

@@ -281,7 +281,6 @@ final class Native {
             long[] result = new long[4];
             for (int i = 0; i < 4; i++) result[i] = Integer.toUnsignedLong(props.getAtIndex(ValueLayout.JAVA_INT, i));
             return result;
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
         }
     }
 
