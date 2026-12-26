@@ -56,3 +56,7 @@ an independent mpmath `quad` of the integrals on every 30th row of the integral 
 | `_f32` forms | not added | the functions are generic: `f32` works with the same names (tests: `single_precision`) |
 | slope in `s` | not given | the `_u` forms need a standard deviation of 0 for `s` |
 | `capi/` and the language folders | not changed | later rows |
+
+## Languages
+
+The functions of this note are in the C library, C#, Java, Python (ctypes and pyo3) and MATLAB/Octave. Perl, R, Fortran, COBOL and the Excel XLL do not have them yet (a later row). See `docs/pages/functions.md`.

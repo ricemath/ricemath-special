@@ -1,5 +1,5 @@
 function [y, err] = lambert_w0_branch(p)
-%LAMBERT_W0_BRANCH Special function lambert_w0_branch (group: out points to four values: Ai, Ai', Bi, Bi'), element by element.
+%LAMBERT_W0_BRANCH Special function lambert_w0_branch (group: ), element by element.
 %   Y = ricemath.special.lambert_w0_branch(p) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):
