@@ -1792,12 +1792,15 @@ printf "%.10g\n", spherical_bessel_j(1, 1);
 ```text
 0.3011686789
 ```
+
 ```perl
 printf "%.10g\n", spherical_bessel_y(1, 1);
 ```
 
 ```text
 -1.381773291
+```
+
 ### `hyp1f1`
 
 - **In plain words:** Gives Kummer's function M(a, b, x) (1F1).
