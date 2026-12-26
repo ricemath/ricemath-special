@@ -96,7 +96,7 @@ class Data:
             return False
         kind = entry.get("kind")
         if kind == "same-as":
-            return self.complete(entry.get("of", ""), seen + (name,))
+            return self.complete(entry.get("of", ""), (*seen, name))
         if kind in ("definition", "derived"):
             return self.has_section(entry)
         return any(
@@ -170,7 +170,7 @@ def check_entry(d, src_text, name, entry):
 def check(root):
     d = Data(root)
     errors = [
-        f"{name}: public function with no entry; add [\"{name}\"] to docs/bibliography/"
+        f'{name}: public function with no entry; add ["{name}"] to docs/bibliography/'
         "functions.toml and a section to docs/methods, or add it to docs/missing-citations.txt"
         for name in sorted(d.public)
         if name not in d.funcs and name not in d.gaps
@@ -374,15 +374,15 @@ def rewrite_rustdoc(d, text, names):
             last = max((i for i in block if lines[i].startswith("///")), default=None)
             if last is None:
                 continue
-            lines[last + 1:last + 1] = ["///", "/// # References", "///"] + references_lines(d, name)
+            lines[last + 1:last + 1] = ["///", "/// # References", "///", *references_lines(d, name)]
             continue
         end = ref
         while end + 1 < idx and lines[end + 1].startswith("///"):
             end += 1
         tail = [ln for ln in lines[ref:end + 1] if ln.startswith("/// A bulk call")]
-        new = ["/// # References", "///"] + references_lines(d, name)
+        new = ["/// # References", "///", *references_lines(d, name)]
         if tail:
-            new += ["///"] + tail
+            new += ["///", *tail]
         lines[ref:end + 1] = new
     return "\n".join(lines)
 
