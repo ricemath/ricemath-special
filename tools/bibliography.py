@@ -16,7 +16,15 @@ import sys
 import tomllib
 from collections.abc import Iterator
 
-KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
+KINDS = {
+    "published",
+    "textbook",
+    "derived",
+    "definition",
+    "algorithm",
+    "constants",
+    "same-as",
+}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
@@ -39,11 +47,15 @@ def load_toml(path: pathlib.Path) -> dict:
 def public_functions(root: pathlib.Path) -> dict[str, pathlib.Path]:
     """Map each top-level `pub fn` of src/*.rs and src/*/mod.rs to its file."""
     result = {}
-    files = sorted((root / "src").glob("*.rs")) + sorted((root / "src").glob("*/mod.rs"))
+    files = sorted((root / "src").glob("*.rs")) + sorted(
+        (root / "src").glob("*/mod.rs")
+    )
     for path in files:
         if "generated" in path.parts or path.name == "lib.rs":
             continue
-        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
+        for name in re.findall(
+            r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE
+        ):
             result.setdefault(name, path)
     return result
 
@@ -83,7 +95,9 @@ def headings(path: pathlib.Path) -> set[str]:
         return set()
     return {
         anchor(m)
-        for m in re.findall(r"^#{1,6}\s+(.*?)\s*$", path.read_text(encoding="utf-8"), re.MULTILINE)
+        for m in re.findall(
+            r"^#{1,6}\s+(.*?)\s*$", path.read_text(encoding="utf-8"), re.MULTILINE
+        )
     }
 
 
@@ -94,8 +108,14 @@ class Data:
         """Load the register."""
         self.root = root
         bib = root / "docs" / "bibliography"
-        self.works = load_toml(bib / "works.toml") if (bib / "works.toml").is_file() else {}
-        self.funcs = load_toml(bib / "functions.toml") if (bib / "functions.toml").is_file() else {}
+        self.works = (
+            load_toml(bib / "works.toml") if (bib / "works.toml").is_file() else {}
+        )
+        self.funcs = (
+            load_toml(bib / "functions.toml")
+            if (bib / "functions.toml").is_file()
+            else {}
+        )
         self.gaps = read_gaps(root / "docs" / "missing-citations.txt")
         self.first = read_names(bib / "first-gaps.txt")
         self.public = public_functions(root)
@@ -151,7 +171,9 @@ def check_ref(d: "Data", name: str, ref: dict) -> list[str]:
     if read == "via" and ref.get("via") not in d.works:
         errors.append(f"{name}: ref {w}: read is via; `via` must be the key of a work")
     if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
-        errors.append(f"{name}: ref {w}: a direct or via ref needs a locator (page, section)")
+        errors.append(
+            f"{name}: ref {w}: a direct or via ref needs a locator (page, section)"
+        )
     return errors
 
 
@@ -191,7 +213,9 @@ def check(root: pathlib.Path) -> list[str]:
         for name in sorted(d.public)
         if name not in d.funcs and name not in d.gaps
     ]
-    src_text = "".join(p.read_text(encoding="utf-8") for p in (root / "src").glob("*.rs"))
+    src_text = "".join(
+        p.read_text(encoding="utf-8") for p in (root / "src").glob("*.rs")
+    )
     for name, entry in sorted(d.funcs.items()):
         errors += check_entry(d, src_text, name, entry)
     errors += check_gaps(d)
@@ -209,12 +233,19 @@ def check_specs(root: pathlib.Path, d: "Data") -> list[str]:
     """Check the spec citations against the register."""
     errors = []
     for spec, work, read in spec_work_reads(root):
-        reg = [r for e in d.funcs.values() for r in e.get("refs", []) if r.get("work") == work]
+        reg = [
+            r
+            for e in d.funcs.values()
+            for r in e.get("refs", [])
+            if r.get("work") == work
+        ]
         top = max((RANK[r["read"]] for r in reg if r.get("read") in RANK), default=0)
         if work not in d.works:
             errors.append(f"spec/{spec}: work {work!r} is not in works.toml")
         elif RANK.get(read, 0) > top:
-            errors.append(f"spec/{spec}: read {read} for {work} says more than the register")
+            errors.append(
+                f"spec/{spec}: read {read} for {work} says more than the register"
+            )
     return errors
 
 
@@ -223,7 +254,9 @@ def check_gaps(d: "Data") -> list[str]:
     errors = []
     for name in sorted(d.gaps):
         if d.complete(name):
-            errors.append(f"{name}: complete, so remove it from docs/missing-citations.txt")
+            errors.append(
+                f"{name}: complete, so remove it from docs/missing-citations.txt"
+            )
         if name not in d.first:
             errors.append(
                 f"{name}: not in docs/bibliography/first-gaps.txt; the list only gets shorter"
@@ -251,10 +284,11 @@ def work_line(key: str, w: dict) -> str:
 
 def ref_text(d: "Data", ref: dict) -> str:
     """Write one ref in plain words."""
-    w = d.works.get(ref.get("work"), {})
+    wk = str(ref.get("work"))
+    w = d.works.get(wk, {})
     loc = ref.get("locator", "missing")
     return (
-        f"{work_line(ref.get('work'), w)} (locator: {loc}; "
+        f"{work_line(wk, w)} (locator: {loc}; "
         f"{READ_WORDS.get(ref.get('read'), '?')}; role: {ref.get('role')})"
     )
 
@@ -264,19 +298,33 @@ def bibtex(d: "Data") -> str:
     out = []
     for key, w in sorted(d.works.items()):
         kind = w.get("kind")
-        typ = {"paper": "article", "book": "book", "report": "techreport"}.get(kind, "misc")
+        typ = {"paper": "article", "book": "book", "report": "techreport"}.get(
+            kind, "misc"
+        )
         if kind not in WORK_KINDS:
             typ = "misc"
-        out.append(f"@{typ}{{{key},")
-        out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
-        out.append("  title = {" + w.get("title", key) + "},")
+        out.extend(
+            (
+                f"@{typ}{{{key},",
+                "  author = {" + " and ".join(w.get("authors", [])) + "},",
+                "  title = {" + w.get("title", key) + "},",
+            )
+        )
         out.append(f"  year = {{{w.get('year', '')}}},")
-        for k in ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url"):
+        for k in (
+            "container",
+            "volume",
+            "issue",
+            "pages",
+            "publisher",
+            "edition",
+            "doi",
+            "url",
+        ):
             if k in w:
                 tag = "journal" if k == "container" else k
                 out.append(f"  {tag} = {{{w[k]}}},")
-        out.append("}")
-        out.append("")
+        out.extend(("}", ""))
     return "\n".join(out)
 
 
@@ -289,8 +337,7 @@ def page(d: "Data") -> str:
         "",
     ]
     for key, w in sorted(d.works.items()):
-        lines.append(f"## {key}")
-        lines.append("")
+        lines.extend((f"## {key}", ""))
         lines.append(
             f"{work_line(key, w)}. Kind: {w.get('kind')}. Checked: {w.get('checked', 'no')}."
         )
@@ -303,8 +350,7 @@ def page(d: "Data") -> str:
         ]
         lines += used or ["- no function uses this work"]
         lines.append("")
-    lines.append("## Gaps")
-    lines.append("")
+    lines.extend(("## Gaps", ""))
     for name, reason in sorted(d.gaps.items()):
         lines.append(f"- `{name}`: {reason or 'no reason written'}")
     return "\n".join(lines) + "\n"
@@ -397,12 +443,15 @@ def references_lines(d: "Data", name: str) -> list[str]:
         f"/// Method: `{e.get('method', '')}`. Sources (a locator is written only if it was read):",
         "///",
     ]
-    out.extend("/// - " + ref_text(d, r).replace("SciPy", "`SciPy`") for r in e.get("refs", []))
+    out.extend(
+        "/// - " + ref_text(d, r).replace("SciPy", "`SciPy`") for r in e.get("refs", [])
+    )
     if not e.get("refs"):
         out.append("/// - none: the method is written in the page named above.")
     if name in d.gaps:
-        out.append("///")
-        out.append(f"/// Gap: {d.gaps[name] or 'in docs/missing-citations.txt'}.")
+        out.extend(
+            ("///", f"/// Gap: {d.gaps[name] or 'in docs/missing-citations.txt'}.")
+        )
     return out
 
 
@@ -410,13 +459,14 @@ def rewrite_rustdoc(d: "Data", text: str, names: list[str]) -> str:
     """Rewrite the References part of the rustdoc."""
     lines = text.split("\n")
     for name in names:
-        idx = next((i for i, ln in enumerate(lines) if re.match(rf"^pub fn {name}\b", ln)), None)
+        idx = next(
+            (i for i, ln in enumerate(lines) if re.match(rf"^pub fn {name}\b", ln)),
+            None,
+        )
         if idx is None:
             continue
         start = idx
-        while start > 0 and (
-            lines[start - 1].startswith("///") or lines[start - 1].startswith("#[")
-        ):
+        while start > 0 and lines[start - 1].startswith(("///", "#[")):
             start -= 1
         block = range(start, idx)
         ref = next((i for i in block if lines[i].strip() == "/// # References"), None)
