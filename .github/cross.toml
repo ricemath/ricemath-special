@@ -1,0 +1,13 @@
+# Used by the emulated job of release-ci.yml (CROSS_CONFIG). One table for each target of the matrix.
+# The two targets with `runner = "native"` run the test binary under the QEMU handlers of the host.
+[target.i686-unknown-linux-gnu]
+
+[target.armv7-unknown-linux-gnueabihf]
+
+[target.s390x-unknown-linux-gnu]
+runner = "native"
+
+[target.riscv64gc-unknown-linux-gnu]
+
+[target.powerpc64le-unknown-linux-gnu]
+runner = "native"

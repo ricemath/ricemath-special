@@ -18,6 +18,8 @@ env:
   LIB_WASM_PACKAGE: ricemath-special-wasm
   LIB_PYTHON_PACKAGE: pyrmathspecial
   LIB_REPLAY_EXAMPLE: fixture_results
+  # Until the shared core crate is published, cargo needs this patch for the packaged crate.
+  LIB_CORE_PATCH: 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
   # Official Rust image on Alpine (Rust 1.100.1, edition 2024 capable); the digest is the multi-architecture index.
   LIB_MUSL_IMAGE: 'rust:1.100.1-alpine@sha256:68c96a48cf7f805dc474b7f73379b03b79753d9894bf35d2fbdfa5c59b06e8b0'
   CARGO_TERM_COLOR: never

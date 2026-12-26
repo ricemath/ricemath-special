@@ -137,6 +137,39 @@ exit 73
     }
     assert.doesNotMatch(gate, /\bhave(?:_go)?\b|xll_ready|if .*command -v|if .*rustup target/);
   });
+  test('Given release-ci.yml, when read, then native, Alpine and emulated test the unpacked package', () => {
+    const release = readFileSync(join(here, 'release-ci.yml'), 'utf8');
+    const job = (name) => {
+      const start = release.indexOf(`\n  ${name}:`);
+      assert.ok(start >= 0, `job ${name}`);
+      const next = release.slice(start + 1).search(/\n  [a-z]+:\n/);
+      return next < 0 ? release.slice(start) : release.slice(start, start + 1 + next);
+    };
+    const native = job('native');
+    const musl = job('musl');
+    const emulated = job('emulated');
+    for (const [name, text] of [['native', native], ['musl', musl], ['emulated', emulated]]) {
+      assert.match(text, /cargo package --no-verify --allow-dirty --locked --config "\$LIB_CORE_PATCH"/, name);
+      assert.match(text, /-\[0-9\]\*\.crate/, `${name}: one .crate file`);
+      assert.match(text, /cp -R vendor\/generated\/num-core/, name);
+      assert.match(text, /only for this test/, name);
+    }
+    assert.match(release, /LIB_CORE_PATCH: 'patch\.crates-io\.ricemath-core\.path="vendor\/generated\/num-core"'/);
+    assert.match(native, /--workspace --exclude "\$LIB_CRATE"/);
+    assert.match(native, /cygpath -u/);
+    assert.match(native, /cargo test --release --config/);
+    assert.match(musl, /--workspace --exclude "\$LIB_CRATE"/);
+    assert.match(musl, /\$\{CARGO_TARGET_DIR:-target\}\/package/);
+    assert.match(emulated, /cross test --release --target \$\{\{ matrix\.target \}\}/);
+    assert.match(emulated, /CROSS_CONFIG="\$GITHUB_WORKSPACE\/\.github\/cross\.toml"/);
+    const cross = readFileSync(join(here, '..', 'cross.toml'), 'utf8');
+    const targets = [...release.matchAll(/^ {10}- ([a-z0-9_]+-unknown-linux-gnu\w*)$/gm)].map((m) => m[1]);
+    assert.equal(targets.length, 5);
+    for (const target of targets) assert.ok(cross.includes(`[target.${target}]`), target);
+    for (const target of ['s390x-unknown-linux-gnu', 'powerpc64le-unknown-linux-gnu']) {
+      assert.match(cross, new RegExp(`\\[target\\.${target}\\]\\nrunner = "native"`));
+    }
+  });
   test('Given platform workflows, when checked, then templates and local replay are present', () => {
     const release = readFileSync(join(here, 'release-ci.yml'), 'utf8');
     for (const job of ['native', 'musl', 'emulated']) assert.ok(release.includes(`\n  ${job}:`));
