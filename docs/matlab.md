@@ -3033,7 +3033,321 @@ fprintf('%.12g\n', ricemath.special.hypot3(3.0, 4.0, 12.0));
 
 ### `logsumexp`
 
-MATLAB and Octave do not offer `logsumexp`, `logsumexp_weighted` and their `_f32` forms. The wrappers of this package take one value for each argument, and the C export takes a pointer and a length. Use `log(sum(exp(x - max(x)))) + max(x)` for a vector, or the C library directly.
+- **In plain words:** Gives ln(sum(exp(x))) for a vector, without overflow.
+
+- **Call:** `y = ricemath.special.logsumexp(x)`, or `[y, err] = ricemath.special.logsumexp(x)`.
+- **Inputs:** real numeric or logical arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` vector | none | The values. | Each value is a real number or inf. |
+
+- **Result:** `y`, a scalar of class `double` (class `single` if `x` is `single`). No unit.
+- **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+- **Example:**
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.logsumexp([0 0 0]));
+```
+```text
+1.09861228867
+```
+
+- **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
+
+### `logsumexp_weighted`
+
+- **In plain words:** Gives ln of the absolute value of sum(w .* exp(x)), and the sign of the sum, without overflow.
+
+- **Call:** `[y, sign] = ricemath.special.logsumexp_weighted(x, w)`, or `[y, sign, err] = ricemath.special.logsumexp_weighted(x, w)`.
+- **Inputs:** real numeric or logical arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` vector | none | The values. | Real numbers. |
+| `w` | `double` or `single` vector | none | The weights. | Same size as `x`. |
+
+- **Result:** `y`, a scalar, and `sign`, -1, 0 or 1. With three outputs, `err` is the third.
+- **Errors:** The sizes differ or an input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. With three outputs, `y` is empty and `err.status` holds the code.
+- **Example:**
+
+<!-- function example -->
+```matlab
+[y, sg] = ricemath.special.logsumexp_weighted([1 2], [1 -0.5]);
+fprintf('%.12g %d\n', y, sg);
+```
+```text
+-0.024040448764 -1
+```
+
+- **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
+
+### `bessel_j_fill`
+
+- **In plain words:** Gives the Bessel function J of the orders 0 to len - 1 for one argument `x`.
+
+- **Call:** `y = ricemath.special.bessel_j_fill(x, len)`, or `[y, err] = ricemath.special.bessel_j_fill(x, len)`.
+- **Inputs:** real numeric or logical arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` scalar | none | The argument. | A finite real number; see the C limits of the function. |
+| `len` | integer scalar | none | The number of orders. | 0 to 16777216. |
+
+- **Result:** `y`, a row vector of `len` values. `y(k)` is the value of order `k - 1`.
+- **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+- **Example:**
+
+<!-- function example -->
+```matlab
+y = ricemath.special.bessel_j_fill(2.5, 3);
+fprintf('%.12g\n', y(end));
+```
+```text
+0.44605905844
+```
+
+- **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
+
+### `bessel_y_fill`
+
+- **In plain words:** Gives the Bessel function Y of the orders 0 to len - 1 for one argument `x`.
+
+- **Call:** `y = ricemath.special.bessel_y_fill(x, len)`, or `[y, err] = ricemath.special.bessel_y_fill(x, len)`.
+- **Inputs:** real numeric or logical arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` scalar | none | The argument. | A finite real number; see the C limits of the function. |
+| `len` | integer scalar | none | The number of orders. | 0 to 16777216. |
+
+- **Result:** `y`, a row vector of `len` values. `y(k)` is the value of order `k - 1`.
+- **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+- **Example:**
+
+<!-- function example -->
+```matlab
+y = ricemath.special.bessel_y_fill(2.5, 3);
+fprintf('%.12g\n', y(end));
+```
+```text
+-0.381335849242
+```
+
+- **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
+
+### `bessel_i_fill`
+
+- **In plain words:** Gives the Bessel function I of the orders 0 to len - 1 for one argument `x`.
+
+- **Call:** `y = ricemath.special.bessel_i_fill(x, len)`, or `[y, err] = ricemath.special.bessel_i_fill(x, len)`.
+- **Inputs:** real numeric or logical arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` scalar | none | The argument. | A finite real number; see the C limits of the function. |
+| `len` | integer scalar | none | The number of orders. | 0 to 16777216. |
+
+- **Result:** `y`, a row vector of `len` values. `y(k)` is the value of order `k - 1`.
+- **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+- **Example:**
+
+<!-- function example -->
+```matlab
+y = ricemath.special.bessel_i_fill(2.5, 3);
+fprintf('%.12g\n', y(end));
+```
+```text
+1.27646614782
+```
+
+- **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
+
+### `bessel_ie_fill`
+
+- **In plain words:** Gives the Bessel function I scaled by exp(-abs(x)) of the orders 0 to len - 1 for one argument `x`.
+
+- **Call:** `y = ricemath.special.bessel_ie_fill(x, len)`, or `[y, err] = ricemath.special.bessel_ie_fill(x, len)`.
+- **Inputs:** real numeric or logical arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` scalar | none | The argument. | A finite real number; see the C limits of the function. |
+| `len` | integer scalar | none | The number of orders. | 0 to 16777216. |
+
+- **Result:** `y`, a row vector of `len` values. `y(k)` is the value of order `k - 1`.
+- **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+- **Example:**
+
+<!-- function example -->
+```matlab
+y = ricemath.special.bessel_ie_fill(2.5, 3);
+fprintf('%.12g\n', y(end));
+```
+```text
+0.104778721987
+```
+
+- **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
+
+### `bessel_k_fill`
+
+- **In plain words:** Gives the Bessel function K of the orders 0 to len - 1 for one argument `x`.
+
+- **Call:** `y = ricemath.special.bessel_k_fill(x, len)`, or `[y, err] = ricemath.special.bessel_k_fill(x, len)`.
+- **Inputs:** real numeric or logical arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` scalar | none | The argument. | A finite real number; see the C limits of the function. |
+| `len` | integer scalar | none | The number of orders. | 0 to 16777216. |
+
+- **Result:** `y`, a row vector of `len` values. `y(k)` is the value of order `k - 1`.
+- **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+- **Example:**
+
+<!-- function example -->
+```matlab
+y = ricemath.special.bessel_k_fill(2.5, 3);
+fprintf('%.12g\n', y(end));
+```
+```text
+0.121460206279
+```
+
+- **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
+
+### `bessel_ke_fill`
+
+- **In plain words:** Gives the Bessel function K scaled by exp(x) of the orders 0 to len - 1 for one argument `x`.
+
+- **Call:** `y = ricemath.special.bessel_ke_fill(x, len)`, or `[y, err] = ricemath.special.bessel_ke_fill(x, len)`.
+- **Inputs:** real numeric or logical arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` scalar | none | The argument. | A finite real number; see the C limits of the function. |
+| `len` | integer scalar | none | The number of orders. | 0 to 16777216. |
+
+- **Result:** `y`, a row vector of `len` values. `y(k)` is the value of order `k - 1`.
+- **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+- **Example:**
+
+<!-- function example -->
+```matlab
+y = ricemath.special.bessel_ke_fill(2.5, 3);
+fprintf('%.12g\n', y(end));
+```
+```text
+1.47968822945
+```
+
+- **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
+
+### `airy_ai_zeros`
+
+- **In plain words:** Gives the first `len` negative zeros of Ai, from the nearest to zero.
+
+- **Call:** `y = ricemath.special.airy_ai_zeros(len)`, or `[y, err] = ricemath.special.airy_ai_zeros(len)`.
+- **Inputs:** real numeric or logical arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `len` | integer scalar | none | The number of zeros. | 0 to 16777216. |
+
+- **Result:** `y`, a row vector of `len` values in falling order.
+- **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+- **Example:**
+
+<!-- function example -->
+```matlab
+y = ricemath.special.airy_ai_zeros(2);
+fprintf('%.12g\n', y(end));
+```
+```text
+-4.08794944413
+```
+
+- **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
+
+### `airy_aip_zeros`
+
+- **In plain words:** Gives the first `len` negative zeros of Ai', from the nearest to zero.
+
+- **Call:** `y = ricemath.special.airy_aip_zeros(len)`, or `[y, err] = ricemath.special.airy_aip_zeros(len)`.
+- **Inputs:** real numeric or logical arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `len` | integer scalar | none | The number of zeros. | 0 to 16777216. |
+
+- **Result:** `y`, a row vector of `len` values in falling order.
+- **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+- **Example:**
+
+<!-- function example -->
+```matlab
+y = ricemath.special.airy_aip_zeros(2);
+fprintf('%.12g\n', y(end));
+```
+```text
+-3.24819758218
+```
+
+- **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
+
+### `airy_bi_zeros`
+
+- **In plain words:** Gives the first `len` negative zeros of Bi, from the nearest to zero.
+
+- **Call:** `y = ricemath.special.airy_bi_zeros(len)`, or `[y, err] = ricemath.special.airy_bi_zeros(len)`.
+- **Inputs:** real numeric or logical arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `len` | integer scalar | none | The number of zeros. | 0 to 16777216. |
+
+- **Result:** `y`, a row vector of `len` values in falling order.
+- **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+- **Example:**
+
+<!-- function example -->
+```matlab
+y = ricemath.special.airy_bi_zeros(2);
+fprintf('%.12g\n', y(end));
+```
+```text
+-3.27109330284
+```
+
+- **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
+
+### `airy_bip_zeros`
+
+- **In plain words:** Gives the first `len` negative zeros of Bi', from the nearest to zero.
+
+- **Call:** `y = ricemath.special.airy_bip_zeros(len)`, or `[y, err] = ricemath.special.airy_bip_zeros(len)`.
+- **Inputs:** real numeric or logical arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `len` | integer scalar | none | The number of zeros. | 0 to 16777216. |
+
+- **Result:** `y`, a row vector of `len` values in falling order.
+- **Errors:** An input is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input`. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code.
+- **Example:**
+
+<!-- function example -->
+```matlab
+y = ricemath.special.airy_bip_zeros(2);
+fprintf('%.12g\n', y(end));
+```
+```text
+-4.07315508907
+```
+
+- **Method:** The same Rust core as every other language. The wrapper passes a vector and its length to the C export.
 
 ## Errors
 

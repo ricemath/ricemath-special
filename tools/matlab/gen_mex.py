@@ -456,7 +456,7 @@ def check(files: dict[Path, str]) -> int:
 def main(argv: list[str]) -> int:
     """Run the generator."""
     if argv == ["--list"]:
-        print("\n".join(f["name"] for f in parse_header()))
+        print("\n".join([f["name"] for f in parse_header()] + list(VECTOR)))
         return 0
     files = render()
     if argv == ["--check"]:
