@@ -1,6 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given the distribution reference file, replay each row with the tolerance of the row."""
-# ruff: noqa: S101, INP001
 
 from pathlib import Path
 
