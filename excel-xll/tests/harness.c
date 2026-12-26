@@ -456,6 +456,7 @@ static unsigned replay(HMODULE library, const char *path) {
 }
 #include "docs.inc" /* Included source: the fixed gate compiles only harness.c. */
 #include "uncertain.inc"
+#include "reference.inc"
 static void check_replay_format(void) {
     char valid[] = "R\tf64\terf\tformat\t-\t0\t-\t-\r\n";
     char extra[] = "R\tf64\terf\tformat\t-\t0\t-\t-\t\n";
@@ -506,6 +507,7 @@ int main(int argc, char **argv) {
     check_family_domain(library);
     failures += check_docs(library, "docs/excel-xll.md");
     failures += check_uncertain(library, "tests/data/uncertain_reference.tsv");
+    failures += check_reference(library);
     if (strcmp(argv[2], "--docs-only") != 0) { failures += replay(library, argv[2]); }
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
