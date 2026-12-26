@@ -1917,11 +1917,7 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 `double BesselJNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-<<<<<<< HEAD
-Gives the Bessel function of the first kind of real order, J_nu(x).
-=======
 Gives the Bessel function of real order nu. See the C function for the domain.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_j_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1929,11 +1925,7 @@ Calls the C function `rm_special_bessel_j_nu`. An input that the library cannot 
 
 `double BesselYNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-<<<<<<< HEAD
-Gives the Bessel function of the second kind of real order, Y_nu(x).
-=======
 Gives the Bessel function of real order nu. See the C function for the domain.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_y_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1941,11 +1933,7 @@ Calls the C function `rm_special_bessel_y_nu`. An input that the library cannot 
 
 `double BesselINu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-<<<<<<< HEAD
-Gives the modified Bessel function of the first kind of real order, I_nu(x).
-=======
 Gives the Bessel function of real order nu. See the C function for the domain.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_i_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1953,11 +1941,7 @@ Calls the C function `rm_special_bessel_i_nu`. An input that the library cannot 
 
 `double BesselKNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-<<<<<<< HEAD
-Gives the modified Bessel function of the second kind of real order, K_nu(x).
-=======
 Gives the Bessel function of real order nu. See the C function for the domain.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_k_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -1965,11 +1949,7 @@ Calls the C function `rm_special_bessel_k_nu`. An input that the library cannot 
 
 `double BesselINuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-<<<<<<< HEAD
-Gives the exponentially scaled modified Bessel function of the first kind of real order, exp(-|x|) I_nu(x).
-=======
 Gives the Bessel function of real order nu. See the C function for the domain.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_i_nu_scaled`. An input that the library cannot use throws `SpecialException`.
 
@@ -1977,11 +1957,7 @@ Calls the C function `rm_special_bessel_i_nu_scaled`. An input that the library 
 
 `double BesselKNuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-<<<<<<< HEAD
-Gives the exponentially scaled modified Bessel function of the second kind of real order, exp(x) K_nu(x).
-=======
 Gives the Bessel function of real order nu. See the C function for the domain.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_k_nu_scaled`. An input that the library cannot use throws `SpecialException`.
 
@@ -1989,11 +1965,7 @@ Calls the C function `rm_special_bessel_k_nu_scaled`. An input that the library 
 
 `(double, double) BesselJyNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-<<<<<<< HEAD
-Gives J_nu(x) and Y_nu(x) as a pair in one call. It returns a tuple of two values: (J_nu, Y_nu).
-=======
 Gives both functions of real order nu as a pair in one call. It returns a tuple of two values: (J_nu, Y_nu).
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_jy_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -2001,11 +1973,7 @@ Calls the C function `rm_special_bessel_jy_nu`. An input that the library cannot
 
 `(double, double) BesselIkNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
 
-<<<<<<< HEAD
-Gives I_nu(x) and K_nu(x) as a pair in one call. It returns a tuple of two values: (I_nu, K_nu).
-=======
 Gives both functions of real order nu as a pair in one call. It returns a tuple of two values: (I_nu, K_nu).
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_ik_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -2013,11 +1981,7 @@ Calls the C function `rm_special_bessel_ik_nu`. An input that the library cannot
 
 `double BesselJZero(uint n, uint k)` and `float BesselJZeroF32(uint n, uint k)`, which has the same inputs and a `float` result.
 
-<<<<<<< HEAD
-Gives the k-th positive zero of J_n, with n and k passed as a C# `uint`.
-=======
 Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_j_zero`. An input that the library cannot use throws `SpecialException`.
 
@@ -2025,11 +1989,7 @@ Calls the C function `rm_special_bessel_j_zero`. An input that the library canno
 
 `double BesselYZero(uint n, uint k)` and `float BesselYZeroF32(uint n, uint k)`, which has the same inputs and a `float` result.
 
-<<<<<<< HEAD
-Gives the k-th positive zero of Y_n, with n and k passed as a C# `uint`.
-=======
 Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_y_zero`. An input that the library cannot use throws `SpecialException`.
 
@@ -2037,11 +1997,7 @@ Calls the C function `rm_special_bessel_y_zero`. An input that the library canno
 
 `double BesselJPrimeZero(uint n, uint k)` and `float BesselJPrimeZeroF32(uint n, uint k)`, which has the same inputs and a `float` result.
 
-<<<<<<< HEAD
-Gives the k-th positive zero of J_n', with n and k passed as a C# `uint`.
-=======
 Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library cannot use throws `SpecialException`.
 
@@ -2049,15 +2005,9 @@ Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library
 
 `double BesselJZeros(uint n, double len)` and an overload with `float` arguments and a `float` result.
 
-<<<<<<< HEAD
-Fills `out` with the first positive zeros of J_n, with n passed as a C# `uint`, and returns `out`.
-
-Calls the C function `rm_special_bessel_j_zeros`. An input that the library cannot use throws `SpecialException`.
-=======
 Fills out with the first zeros of J_n, nearest to 0 first. The length of out is the count.
 
 Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 ### LogSumExp
 

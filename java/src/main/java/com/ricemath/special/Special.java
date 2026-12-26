@@ -4234,13 +4234,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_j_nu} in double precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4249,13 +4244,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_j_nu} in float precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4264,13 +4254,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_y_nu} in double precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4279,13 +4264,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_y_nu} in float precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4294,13 +4274,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_i_nu} in double precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4309,13 +4284,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_i_nu} in float precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4324,13 +4294,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_k_nu} in double precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4339,13 +4304,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_k_nu} in float precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4354,13 +4314,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_i_nu_scaled} in double precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4369,13 +4324,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_i_nu_scaled} in float precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4384,13 +4334,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_k_nu_scaled} in double precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4399,13 +4344,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_k_nu_scaled} in float precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4414,15 +4354,9 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_jy_nu} in double precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-     * @return a two-element array: (J_nu, Y_nu)
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return the pair of values in the order named by the C function
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static double[] besselJyNu(double nu, double x) {
@@ -4430,15 +4364,9 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_jy_nu} in float precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-     * @return a two-element array: (J_nu, Y_nu)
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return the pair of values in the order named by the C function
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static float[] besselJyNu(float nu, float x) {
@@ -4446,15 +4374,9 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_ik_nu} in double precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-     * @return a two-element array: (I_nu, K_nu)
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return the pair of values in the order named by the C function
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static double[] besselIkNu(double nu, double x) {
@@ -4462,15 +4384,9 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_ik_nu} in float precision.
-<<<<<<< HEAD
-     * @param nu real order, dimensionless
-     * @param x real argument, dimensionless
-     * @return a two-element array: (I_nu, K_nu)
-=======
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return the pair of values in the order named by the C function
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static float[] besselIkNu(float nu, float x) {
@@ -4478,15 +4394,9 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_j_zero} in double precision.
-<<<<<<< HEAD
-     * @param n non-negative order, passed as a Java long
-     * @param k 1-based zero index, passed as a Java long
-     * @return the k-th positive zero of J_n
-=======
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
      * @return the k-th positive zero
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static double besselJZero(long n, long k) {
@@ -4494,15 +4404,9 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_j_zero} in float precision.
-<<<<<<< HEAD
-     * @param n non-negative order, passed as a Java long
-     * @param k 1-based zero index, passed as a Java long
-     * @return the k-th positive zero of J_n
-=======
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
      * @return the k-th positive zero
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static float besselJZeroF32(long n, long k) {
@@ -4510,15 +4414,9 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_y_zero} in double precision.
-<<<<<<< HEAD
-     * @param n non-negative order, passed as a Java long
-     * @param k 1-based zero index, passed as a Java long
-     * @return the k-th positive zero of Y_n
-=======
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
      * @return the k-th positive zero
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static double besselYZero(long n, long k) {
@@ -4526,15 +4424,9 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_y_zero} in float precision.
-<<<<<<< HEAD
-     * @param n non-negative order, passed as a Java long
-     * @param k 1-based zero index, passed as a Java long
-     * @return the k-th positive zero of Y_n
-=======
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
      * @return the k-th positive zero
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static float besselYZeroF32(long n, long k) {
@@ -4542,15 +4434,9 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_j_prime_zero} in double precision.
-<<<<<<< HEAD
-     * @param n non-negative order, passed as a Java long
-     * @param k 1-based zero index, passed as a Java long
-     * @return the k-th positive zero of J_n'
-=======
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
      * @return the k-th positive zero
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static double besselJPrimeZero(long n, long k) {
@@ -4558,15 +4444,9 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_j_prime_zero} in float precision.
-<<<<<<< HEAD
-     * @param n non-negative order, passed as a Java long
-     * @param k 1-based zero index, passed as a Java long
-     * @return the k-th positive zero of J_n'
-=======
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
      * @return the k-th positive zero
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static float besselJPrimeZeroF32(long n, long k) {
@@ -4574,13 +4454,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_j_zeros} in double precision.
-<<<<<<< HEAD
-     * @param n non-negative order, passed as a Java long
-     * @param out array to fill with the first positive zeros of J_n; its length is the count
-=======
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param out array to fill with the zeros, nearest to 0 first; its length is the count
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4591,13 +4466,8 @@ public final class Special {
     }
 
     /** Calculate {@code bessel_j_zeros} in float precision.
-<<<<<<< HEAD
-     * @param n non-negative order, passed as a Java long
-     * @param out array to fill with the first positive zeros of J_n; its length is the count
-=======
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param out array to fill with the zeros, nearest to 0 first; its length is the count
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
      * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
@@ -4606,8 +4476,6 @@ public final class Special {
         System.arraycopy(zeros, 0, out, 0, out.length);
         return out;
     }
-<<<<<<< HEAD
-=======
 
     /** Calculate {@code zeta_complex} in double precision.
      * @param re finite real part of s
@@ -4809,5 +4677,4 @@ public final class Special {
     public static BulkResult callArray(String name, double[]... columns) {
         return Native.callBatch(name, columns);
     }
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 }
