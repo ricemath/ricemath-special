@@ -101,6 +101,16 @@ integer in [0, 4294967295]; the core further limits the orders to 1000 and 64,
 respectively. For `BINOMIAL_CDF`, `k` and `n` are whole numbers and `n >= 0`.
 Other binomial functions allow real `n` and `k` in the C API domain.
 
+The six Bessel functions of real order (`SPECIAL.BESSEL_J_NU`, `BESSEL_Y_NU`, `BESSEL_I_NU`,
+`BESSEL_K_NU`, `BESSEL_I_NU_SCALED`, `BESSEL_K_NU_SCALED`) take the order `nu` and `x`. Both are
+dimensionless. `nu` is at most 200 in size and `x` is from 0 to 100000. The three zero functions
+(`SPECIAL.BESSEL_J_ZERO`, `BESSEL_Y_ZERO`, `BESSEL_J_PRIME_ZERO`) take the whole order `n` (at most 100)
+and the index `k` (1 to 1000) and give the k-th positive zero. An input that the library refuses, or
+refuses as "not supported", gives `#NUM!`, never a NaN. The pair calls `bessel_jy_nu` and `bessel_ik_nu`
+and the fill call `bessel_j_zeros` return more than one value, so a single cell cannot hold their
+result; the single-value functions give the same numbers. The measured (`_U`) forms of these functions are not offered:
+the C library has no uncertain form for them.
+
 The C error-kind enum numbers are: 0 success, 1 invalid input, 2 no value,
 3 no convergence, 4 null pointer, 5 panic and 6 unknown error.
 The Excel error enum numbers used here are `xlerrValue = 15` and `xlerrNum = 36`.
