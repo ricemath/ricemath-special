@@ -1551,3 +1551,106 @@ note = "uncertainty or shortcut form: the plain function it names"
 kind = "same-as"
 of = "bose_einstein"
 note = "uncertainty or shortcut form: the plain function it names"
+
+["sin_integral"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#sin_integral"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["sin_integral_si"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#sin_integral_si"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["cos_integral"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#cos_integral"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["cos_integral_cin"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#cos_integral_cin"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["sinh_integral"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#sinh_integral"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["cosh_integral"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#cosh_integral"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["sin_cos_integral"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#sin_cos_integral"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["trig_integral_f"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#trig_integral_f"
+refs = [
+  { work = "dlmf", locator = "6.2.17-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["trig_integral_g"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#trig_integral_g"
+refs = [
+  { work = "dlmf", locator = "6.2.17-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["sin_integral_u"]
+kind = "same-as"
+of = "sin_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["sin_integral_propagate"]
+kind = "same-as"
+of = "sin_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["cos_integral_u"]
+kind = "same-as"
+of = "cos_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["cos_integral_propagate"]
+kind = "same-as"
+of = "cos_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["sinh_integral_u"]
+kind = "same-as"
+of = "sinh_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["sinh_integral_propagate"]
+kind = "same-as"
+of = "sinh_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["cosh_integral_u"]
+kind = "same-as"
+of = "cosh_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["cosh_integral_propagate"]
+kind = "same-as"
+of = "cosh_integral"
+note = "uncertainty or shortcut form: the plain function it names"
