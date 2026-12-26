@@ -26,25 +26,31 @@ assert.equal(m.f64.callArray('gamma', Float64Array.of(0)).status[0], 2);
 assert.equal(m.f64.callArray('gamma', Float64Array.of(NaN)).status[0], 1);
 
 // Given a column of 1000 rows, the bulk call crosses the boundary one time, not 1000 times.
-const calls = {};
-const counted = Object.fromEntries(Object.entries(m.exports).map(([name, f]) =>
-  [name, typeof f === 'function' ? (...a) => { calls[name] = (calls[name] ?? 0) + 1; return f(...a); } : f]));
-const wrapped = await load(bytes);
-Object.assign(wrapped.exports, {});
-const probe = { ...m.exports };
+// Count every call of an export: load() reads the exports of the instance, so wrap them there.
+const crossings = {};
+const instantiate = WebAssembly.instantiate;
+WebAssembly.instantiate = async (...a) => {
+  const r = await instantiate(...a);
+  const instance = r.instance ?? r;
+  const wrapped = {};
+  for (const [name, f] of Object.entries(instance.exports)) {
+    wrapped[name] = typeof f === 'function'
+      ? (...args) => { crossings[name] = (crossings[name] ?? 0) + 1; return f(...args); } : f;
+  }
+  const fake = { exports: wrapped };
+  return r.instance ? { module: r.module, instance: fake } : fake;
+};
+const counted = await load(bytes);
+WebAssembly.instantiate = instantiate;
+const names = counted.functionNames.length; // setup calls are not counted below
+for (const k of Object.keys(crossings)) delete crossings[k];
 const column = Float64Array.from({ length: 1000 }, (_, i) => i * 0.01 - 2);
-const real = m.exports.rm_special_wasm_call_bulk;
-let crossings = 0;
-// Count by replacing the export on the shared instance object that load() returned.
-m.exports.rm_special_wasm_call_bulk = (...a) => { crossings++; return real(...a); };
-const plainReal = m.exports.rm_special_wasm_call;
-let plainCrossings = 0;
-m.exports.rm_special_wasm_call = (...a) => { plainCrossings++; return plainReal(...a); };
-const big = m.f64.callArray('erf', column);
+const big = counted.f64.callArray('erf', column);
 assert.equal(big.value.length, 1000);
-assert.equal(crossings, 1);
-assert.equal(plainCrossings, 0);
-void counted; void probe;
+assert.ok(names > 0);
+assert.equal(crossings.rm_special_wasm_call_bulk, 1);
+assert.equal(crossings.rm_special_wasm_call, undefined);
+assert.equal(crossings.rm_special_wasm_args, 1);
 
 // A mistake in the call itself throws.
 assert.throws(() => m.f64.callArray('no_such_function', x), /unknown function name/);
