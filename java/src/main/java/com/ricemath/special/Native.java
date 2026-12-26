@@ -179,16 +179,22 @@ final class Native {
         }
     }
 
-    // Calls a C function with two result pointers: (x, out_a, out_b, detail). Returns double[2] or float[2].
-    static Object pair(String name, boolean single, Number x) {
+    // Calls a C function with two result pointers: (inputs, out_a, out_b, detail). Returns double[2] or float[2].
+    static Object pair(String name, boolean single, Number... inputs) {
         ValueLayout value = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;
-        MethodHandle function = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT,
-                value, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+        MemoryLayout[] layouts = new MemoryLayout[inputs.length + 3];
+        Arrays.fill(layouts, ValueLayout.ADDRESS);
+        for (int i = 0; i < inputs.length; i++) layouts[i] = value;
+        MethodHandle function = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment first = arena.allocate(value);
             MemorySegment second = arena.allocate(value);
             MemorySegment detail = arena.allocate(208, 8);
-            int code = (int) invoke(function, x, first, second, detail);
+            Object[] arguments = Arrays.copyOf(inputs, inputs.length + 3, Object[].class);
+            arguments[inputs.length] = first;
+            arguments[inputs.length + 1] = second;
+            arguments[inputs.length + 2] = detail;
+            int code = (int) invoke(function, arguments);
             if (code != 0) throw SpecialException.read(detail);
             if (single) return new float[] {first.get(ValueLayout.JAVA_FLOAT, 0), second.get(ValueLayout.JAVA_FLOAT, 0)};
             return new double[] {first.get(ValueLayout.JAVA_DOUBLE, 0), second.get(ValueLayout.JAVA_DOUBLE, 0)};

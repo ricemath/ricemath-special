@@ -3898,4 +3898,248 @@ public final class Special {
     public static float[] logsumexpWeighted(float[] x, float[] w) {
         return (float[]) Native.stable("rm_special_logsumexp_weighted_f32", true, x, w);
     }
+
+    /** Calculate {@code bessel_j_nu} in double precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselJNu(double nu, double x) {
+        return Native.call("rm_special_bessel_j_nu", false, nu, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_j_nu} in float precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselJNu(float nu, float x) {
+        return Native.call("rm_special_bessel_j_nu_f32", true, nu, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_y_nu} in double precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselYNu(double nu, double x) {
+        return Native.call("rm_special_bessel_y_nu", false, nu, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_y_nu} in float precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselYNu(float nu, float x) {
+        return Native.call("rm_special_bessel_y_nu_f32", true, nu, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_i_nu} in double precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselINu(double nu, double x) {
+        return Native.call("rm_special_bessel_i_nu", false, nu, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_i_nu} in float precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselINu(float nu, float x) {
+        return Native.call("rm_special_bessel_i_nu_f32", true, nu, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_k_nu} in double precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselKNu(double nu, double x) {
+        return Native.call("rm_special_bessel_k_nu", false, nu, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_k_nu} in float precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselKNu(float nu, float x) {
+        return Native.call("rm_special_bessel_k_nu_f32", true, nu, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_i_nu_scaled} in double precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselINuScaled(double nu, double x) {
+        return Native.call("rm_special_bessel_i_nu_scaled", false, nu, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_i_nu_scaled} in float precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselINuScaled(float nu, float x) {
+        return Native.call("rm_special_bessel_i_nu_scaled_f32", true, nu, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_k_nu_scaled} in double precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselKNuScaled(double nu, double x) {
+        return Native.call("rm_special_bessel_k_nu_scaled", false, nu, x).doubleValue();
+    }
+
+    /** Calculate {@code bessel_k_nu_scaled} in float precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return function value
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselKNuScaled(float nu, float x) {
+        return Native.call("rm_special_bessel_k_nu_scaled_f32", true, nu, x).floatValue();
+    }
+
+    /** Calculate {@code bessel_jy_nu} in double precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return the pair of values in the order named by the C function
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] besselJyNu(double nu, double x) {
+        return (double[]) Native.pair("rm_special_bessel_jy_nu", false, nu, x);
+    }
+
+    /** Calculate {@code bessel_jy_nu} in float precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return the pair of values in the order named by the C function
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] besselJyNu(float nu, float x) {
+        return (float[]) Native.pair("rm_special_bessel_jy_nu_f32", true, nu, x);
+    }
+
+    /** Calculate {@code bessel_ik_nu} in double precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return the pair of values in the order named by the C function
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] besselIkNu(double nu, double x) {
+        return (double[]) Native.pair("rm_special_bessel_ik_nu", false, nu, x);
+    }
+
+    /** Calculate {@code bessel_ik_nu} in float precision.
+     * @param nu order, a finite real number
+     * @param x finite argument; see the user page for its domain
+     * @return the pair of values in the order named by the C function
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] besselIkNu(float nu, float x) {
+        return (float[]) Native.pair("rm_special_bessel_ik_nu_f32", true, nu, x);
+    }
+
+    /** Calculate {@code bessel_j_zero} in double precision.
+     * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
+     * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
+     * @return the k-th positive zero
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselJZero(long n, long k) {
+        return Native.call("rm_special_bessel_j_zero", false, Native.unsigned(n), Native.unsigned(k)).doubleValue();
+    }
+
+    /** Calculate {@code bessel_j_zero} in float precision.
+     * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
+     * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
+     * @return the k-th positive zero
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselJZero(long n, long k) {
+        return Native.call("rm_special_bessel_j_zero_f32", true, Native.unsigned(n), Native.unsigned(k)).floatValue();
+    }
+
+    /** Calculate {@code bessel_y_zero} in double precision.
+     * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
+     * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
+     * @return the k-th positive zero
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselYZero(long n, long k) {
+        return Native.call("rm_special_bessel_y_zero", false, Native.unsigned(n), Native.unsigned(k)).doubleValue();
+    }
+
+    /** Calculate {@code bessel_y_zero} in float precision.
+     * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
+     * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
+     * @return the k-th positive zero
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselYZero(long n, long k) {
+        return Native.call("rm_special_bessel_y_zero_f32", true, Native.unsigned(n), Native.unsigned(k)).floatValue();
+    }
+
+    /** Calculate {@code bessel_j_prime_zero} in double precision.
+     * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
+     * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
+     * @return the k-th positive zero
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double besselJPrimeZero(long n, long k) {
+        return Native.call("rm_special_bessel_j_prime_zero", false, Native.unsigned(n), Native.unsigned(k)).doubleValue();
+    }
+
+    /** Calculate {@code bessel_j_prime_zero} in float precision.
+     * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
+     * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
+     * @return the k-th positive zero
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float besselJPrimeZero(long n, long k) {
+        return Native.call("rm_special_bessel_j_prime_zero_f32", true, Native.unsigned(n), Native.unsigned(k)).floatValue();
+    }
+
+    /** Calculate {@code bessel_j_zeros} in double precision.
+     * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static double[] besselJZeros(long n, double[] out) {
+        double[] zeros = (double[]) Native.buffer("rm_special_bessel_j_zeros", false, true, out.length, Native.unsigned(n));
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
+    }
+
+    /** Calculate {@code bessel_j_zeros} in float precision.
+     * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
+     * @param out array to fill with the zeros, nearest to 0 first; its length is the count
+     * @return the array that was passed
+     * @throws SpecialException if the C library rejects an input or cannot return a value
+     */
+    public static float[] besselJZeros(long n, float[] out) {
+        float[] zeros = (float[]) Native.buffer("rm_special_bessel_j_zeros_f32", true, true, out.length, Native.unsigned(n));
+        System.arraycopy(zeros, 0, out, 0, out.length);
+        return out;
+    }
 }
