@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the reference files of tests/data for the Bessel functions of real order and the zeros."""
 
@@ -12,6 +11,8 @@ _DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
 _MIN_VALUES = 800
 _MIN_ZEROS = 3000
 _MIN_JY = 450
+_WHOLE = 1e-12
+_TINY = 1e-15
 _MIN_REFUSED = 100
 _ULP = 4.0 * 2.220446049250313e-16
 _SCALAR = ("bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu")
@@ -24,13 +25,11 @@ def _require(ok: object, message: object = "") -> None:
 
 def _rows(path: str) -> list[list[str]]:
     text = (_DATA / path).read_text(encoding="utf-8").splitlines()
-    return [
-        line.split("\t") for line in text if line and not line.startswith(("#", "function\t"))
-    ]
+    return [line.split("\t") for line in text if line and not line.startswith(("#", "function\t"))]
 
 
 def _bound(nu: float, x: float) -> float:
-    if abs(nu - round(nu)) < 1e-12:  # noqa: PLR2004
+    if abs(nu - round(nu)) < _WHOLE:
         return 1e-14
     if abs(nu) >= 1.0 and 0.5 * abs(nu) <= x <= 2.0 * abs(nu):
         return 1e-13
@@ -38,7 +37,7 @@ def _bound(nu: float, x: float) -> float:
 
 
 def _near(got: float, want: float, bound: float) -> bool:
-    return abs(got - want) <= bound * abs(want) or abs(got - want) <= 1e-15  # noqa: PLR2004
+    return abs(got - want) <= bound * abs(want) or abs(got - want) <= _TINY
 
 
 def test_when_ik_rows_replay_then_each_value_matches() -> None:
@@ -99,8 +98,14 @@ def test_when_zero_rows_replay_then_each_zero_is_within_four_ulp() -> None:
 
 def test_when_f32_is_called_then_it_agrees_with_f64() -> None:
     """Test when f32 is called then it agrees with f64 to single precision."""
-    _require(math.isclose(special.bessel_j_nu_f32(0.5, 2.0), special.bessel_j_nu(0.5, 2.0), rel_tol=1e-5))
-    _require(math.isclose(special.bessel_j_zero_f32(0, 1), special.bessel_j_zero(0, 1), rel_tol=1e-6))
+    _require(
+        math.isclose(
+            special.bessel_j_nu_f32(0.5, 2.0), special.bessel_j_nu(0.5, 2.0), rel_tol=1e-5
+        ),
+    )
+    _require(
+        math.isclose(special.bessel_j_zero_f32(0, 1), special.bessel_j_zero(0, 1), rel_tol=1e-6),
+    )
 
 
 def test_when_input_is_invalid_then_the_usual_error_is_raised() -> None:

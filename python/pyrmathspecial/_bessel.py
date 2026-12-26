@@ -19,9 +19,7 @@ SCALAR = (
 PAIRS = ("bessel_jy_nu", "bessel_ik_nu")
 ZEROS = ("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero")
 FILL = "bessel_j_zeros"
-NAMES = tuple(
-    name + suffix for name in (*SCALAR, *PAIRS, *ZEROS, FILL) for suffix in ("", "_f32")
-)
+NAMES = tuple(name + suffix for name in (*SCALAR, *PAIRS, *ZEROS, FILL) for suffix in ("", "_f32"))
 
 
 def _declare() -> None:
@@ -120,4 +118,4 @@ for _suffix in ("", "_f32"):
 for _name in NAMES:
     _function = globals()[_name]
     _function.__name__ = _function.__qualname__ = _name
-    _function.__doc__ = f"Call the Rust function `{_name[:-4] if _name.endswith('_f32') else _name}` in {'f32' if _name.endswith('_f32') else 'f64'}."
+    _function.__doc__ = f"Call the Rust function `{_name.removesuffix('_f32')}` in {'f32' if _name.endswith('_f32') else 'f64'}."
