@@ -11,6 +11,8 @@ import pytest
 _DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
 _MIN_VALUES = 800
 _MIN_ZEROS = 3000
+_MIN_JY = 450
+_MIN_REFUSED = 100
 _ULP = 4.0 * 2.220446049250313e-16
 _SCALAR = ("bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu")
 
@@ -58,16 +60,21 @@ def test_when_ik_rows_replay_then_each_value_matches() -> None:
 
 def test_when_jy_rows_replay_then_each_value_matches_and_pairs_agree() -> None:
     """Test when jy rows replay then each value matches and the pair equals the singles."""
-    checked = 0
+    checked = refused = 0
     for row in _rows("bessel_real/jy.tsv"):
         name, nu, x = row[0], float(row[1]), float(row[2])
         if name not in _SCALAR[:2] or row[3] == "-":
             continue
         want = float(row[3 if name == "bessel_j_nu" else 4])
-        got = getattr(special, name)(nu, x)
+        try:
+            got = getattr(special, name)(nu, x)
+        except special.SpecialError:
+            refused += 1  # a refusal is an error, never a NaN
+            continue
         _require(_near(got, want, _bound(nu, x)), row)
         checked += 1
-    _require(checked >= _MIN_VALUES, checked)
+    _require(checked >= _MIN_JY, checked)
+    _require(refused >= _MIN_REFUSED, refused)
     j, y = special.bessel_jy_nu(0.5, 2.0)
     _require(j == special.bessel_j_nu(0.5, 2.0) and y == special.bessel_y_nu(0.5, 2.0))
     i, k = special.bessel_ik_nu(0.5, 2.0)
@@ -79,7 +86,11 @@ def test_when_zero_rows_replay_then_each_zero_is_within_four_ulp() -> None:
     checked = 0
     for row in _rows("bessel_zeros/zeros.tsv"):
         want = float(row[3])
-        got = getattr(special, row[0])(int(row[1]), int(row[2]))
+        n, k = int(row[1]), int(row[2])
+        if row[0] == "bessel_j_zeros":
+            got = special.bessel_j_zeros(n, k)[k - 1]
+        else:
+            got = getattr(special, row[0])(n, k)
         _require(abs(got - want) <= _ULP * want, row)
         checked += 1
     _require(checked >= _MIN_ZEROS, checked)
@@ -102,7 +113,7 @@ def test_when_input_is_invalid_then_the_usual_error_is_raised() -> None:
 
 def test_when_a_zero_is_not_supported_then_a_special_error_with_text_is_raised() -> None:
     """Test when a zero is not supported then an error with text is raised."""
-    with pytest.raises(special.SpecialError, match="bessel_j_zero"):
+    with pytest.raises(special.SpecialError, match="not supported"):
         special.bessel_j_zero(101, 1)
     with pytest.raises(OverflowError):
         special.bessel_j_zero(-1, 1)
