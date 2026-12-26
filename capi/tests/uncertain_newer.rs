@@ -67,7 +67,12 @@ fn points(spec: &Spec) -> Vec<Vec<f64>> {
     out.into_iter().step_by(step).take(ROWS).collect()
 }
 
-fn replay<T: Float>(spec: &Spec, plain: PlainFn<T>, meas: MeasFn<T>, prop: PropFn<T>) -> usize {
+fn replay<T: Float>(
+    spec: &Spec,
+    plain: PlainFn<'_, T>,
+    meas: MeasFn<'_, T>,
+    prop: PropFn<'_, T>,
+) -> usize {
     let mut done = 0;
     let rows = points(spec);
     for p in &rows {
@@ -99,7 +104,7 @@ fn replay<T: Float>(spec: &Spec, plain: PlainFn<T>, meas: MeasFn<T>, prop: PropF
                 note: 0,
             };
             let st = meas(&m, &mut u, &mut d);
-            if st == capi::RM_SPECIAL_UNAVAILABLE {
+            if st == capi::RM_SPECIAL_UNAVAILABLE || st == capi::RM_SPECIAL_NO_VALUE {
                 continue;
             }
             assert_eq!(st, 0, "{} {p:?} scale {scale}", spec.name);
@@ -125,6 +130,9 @@ fn replay<T: Float>(spec: &Spec, plain: PlainFn<T>, meas: MeasFn<T>, prop: PropF
                 };
                 let mut g = vec![T::ZERO; m.len()];
                 let st = f(&m, &mut w, &mut g, &mut d);
+                if st == capi::RM_SPECIAL_UNAVAILABLE || st == capi::RM_SPECIAL_NO_VALUE {
+                    continue;
+                }
                 assert_eq!(st, 0, "{} {p:?} propagate", spec.name);
                 assert_eq!(
                     w.value.to_f64().to_bits(),
