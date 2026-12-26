@@ -10,8 +10,6 @@ package body Ricemath_Special.Distributions
   with SPARK_Mode => Off
 is
 
-   use type Real;
-
    package G is new Ricemath_Special.Gamma (Real);
    package Ig is new Ricemath_Special.Incomplete_Gamma (G);
    package Gi is new Ricemath_Special.Gamma_Inv (Real);
@@ -28,9 +26,6 @@ is
    is (R.Fail (Invalid_Input_Error (Name, Reason)));
 
    function Conv (Item : G.R.Result) return R.Result
-   is (if Item.Ok then R.Success (Item.Value) else R.Fail (Item.Failure));
-
-   function Conv (Item : Gi.R.Result) return R.Result
    is (if Item.Ok then R.Success (Item.Value) else R.Fail (Item.Failure));
 
    function Positive (Name : String; V : Real) return R.Result
@@ -53,6 +48,9 @@ is
        then Bad (Name,
                  "must be finite and inside the domain of the function")
        else R.Success (0.0));
+
+   function Scaled (Item : Gi.R.Result; By : Real) return R.Result;
+   --  The value times by, or the error; No_Value when not finite.
 
    function Scaled (Item : Gi.R.Result; By : Real) return R.Result is
    begin
@@ -118,6 +116,9 @@ is
       end if;
       return Scaled (Gi.Gamma_Q_Inv (K / 2.0, Q), 2.0);
    end Chi_Square_Quantile_Upper;
+
+   function Gamma_Args (Shape, Scale : Real) return R.Result;
+   --  Invalid_Input "shape", then "scale".
 
    function Gamma_Args (Shape, Scale : Real) return R.Result is
       C1 : constant R.Result := Positive ("shape", Shape);
@@ -265,6 +266,9 @@ is
       return Student_T_Ppf ((1.0 + Confidence) / 2.0, Df);
    end Student_T_Two_Sided_Quantile;
 
+   function F_From_Y (Y, Yc, D1, D2 : Real) return R.Result;
+   --  d2 y / (d1 yc), or No_Value on overflow.
+
    function F_From_Y (Y, Yc, D1, D2 : Real) return R.Result is
       V : constant Real := D2 * Y / (D1 * Yc);
    begin
@@ -274,6 +278,9 @@ is
       return R.Fail
         (No_Value_Error ("the result is not a finite value of the type"));
    end F_From_Y;
+
+   function F_Checks (Name : String; P, D1, D2 : Real) return R.Result;
+   --  Invalid_Input "d1", "d2", then the probability.
 
    function F_Checks (Name : String; P, D1, D2 : Real) return R.Result is
       C1 : constant R.Result := Positive ("d1", D1);
