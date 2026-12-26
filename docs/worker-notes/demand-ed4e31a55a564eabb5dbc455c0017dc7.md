@@ -4,3 +4,4 @@
 - 06:10 read polylog tanh_sinh/while loops and bessel hankel_sums; running tests/large_arguments.rs to time it
 - 06:10 large_arguments.rs passes on HEAD (prior interim fixes already in src/bessel.rs, src/polylog.rs, CHANGELOG). Running bessel/polylog focused tests next.
 - 06:11 added polylog fermi_dirac doc note; ran focused tests (all pass). Next: commit, final message.
+- 06:11 committing; rustfmt diffs are pre-existing import order only (base same). Final message next.
