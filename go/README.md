@@ -92,7 +92,7 @@ A bad row has NaN and its code in the status (0 value, 1 invalid input, 2 no val
 column of length 1 is used for every row. A mistake in the call itself (unknown name, wrong column count,
 columns of other lengths) gives an error that wraps `special.ErrBulkCall`. This module has 41 of the 47
 functions of the table; the six real-order Bessel functions are not in it. The package `specialcgo` has the
-same call and makes one C call for the whole column. See [bulk data](../docs/guide/bulk-data.md).
+same call and makes one C call for the whole column. See [bulk data](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/bulk-data.md).
 
 ```go
 value, status, err := special.CallArray("gamma_p", []float64{2.5}, []float64{0.5, 1, 2, 4})
