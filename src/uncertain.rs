@@ -14,7 +14,7 @@ use crate::float::Float;
 // The measured-value types are shared by the ricemath libraries: they come from `ricemath-core`
 // (alias `num_core`) and are exported again at the same public paths as before.
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// The error of an uncertain call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
