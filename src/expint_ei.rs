@@ -267,6 +267,12 @@ fn through<T: Float>(x: T, f: fn(f64) -> Result<f64, Error>) -> Result<T, Error>
 ///
 /// - [`expint_ei`], the exponential integral.
 /// - [`crate::incomplete_gamma::expint_e1`], `E1`.
+///
+/// # References
+///
+/// Method: `docs/methods/expint_ei.md#expint_ein`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.3 to 6.2.8; read through another work; role: formula)
 pub fn expint_ein<T: Float>(x: T) -> Result<T, Error> {
     through(x, ein_f64)
 }
@@ -295,6 +301,12 @@ pub fn expint_ein<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`expint_ei_scaled`], `e^-x Ei(x)` without overflow.
 /// - [`log_integral`], `li(x) = Ei(ln x)`.
+///
+/// # References
+///
+/// Method: `docs/methods/expint_ei.md#expint_ei`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.3 to 6.2.8; read through another work; role: formula)
 pub fn expint_ei<T: Float>(x: T) -> Result<T, Error> {
     through(x, ei_f64)
 }
@@ -321,6 +333,12 @@ pub fn expint_ei<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`expint_ei`], the unscaled function.
+///
+/// # References
+///
+/// Method: `docs/methods/expint_ei.md#expint_ei_scaled`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.3 to 6.2.8; read through another work; role: formula)
 pub fn expint_ei_scaled<T: Float>(x: T) -> Result<T, Error> {
     through(x, ei_scaled_f64)
 }
@@ -349,6 +367,12 @@ pub fn expint_ei_scaled<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`log_integral_offset`], `li(x) - li(2)`.
 /// - [`expint_ei`], `Ei`.
+///
+/// # References
+///
+/// Method: `docs/methods/expint_ei.md#log_integral`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.3 to 6.2.8; read through another work; role: formula)
 pub fn log_integral<T: Float>(x: T) -> Result<T, Error> {
     through(x, li_f64)
 }
@@ -375,6 +399,12 @@ pub fn log_integral<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`log_integral`], `li(x)`.
+///
+/// # References
+///
+/// Method: `docs/methods/expint_ei.md#log_integral_offset`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.3 to 6.2.8; read through another work; role: formula)
 pub fn log_integral_offset<T: Float>(x: T) -> Result<T, Error> {
     through(x, li_offset_f64)
 }
@@ -449,6 +479,10 @@ const LI_OFFSET_RULE: NRule<1> = NRule {
 ///
 /// - [`expint_ein`], the plain call.
 /// - [`expint_ein_propagate`], arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`expint_ein`]; method: `docs/methods/expint_ei.md#expint_ein`.
 pub fn expint_ein_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([x], |v| expint_ein(v[0]), &EIN_RULE)
 }
@@ -474,6 +508,10 @@ pub fn expint_ein_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainE
 /// # See also
 ///
 /// - [`expint_ein_u`], the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`expint_ein`]; method: `docs/methods/expint_ei.md#expint_ein`.
 pub fn expint_ein_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -505,6 +543,10 @@ pub fn expint_ein_propagate<T: Float>(
 ///
 /// - [`expint_ei`], the plain call.
 /// - [`expint_ei_propagate`], arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`expint_ei`]; method: `docs/methods/expint_ei.md#expint_ei`.
 pub fn expint_ei_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([x], |v| expint_ei(v[0]), &EI_RULE)
 }
@@ -530,6 +572,10 @@ pub fn expint_ei_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 /// # See also
 ///
 /// - [`expint_ei_u`], the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`expint_ei`]; method: `docs/methods/expint_ei.md#expint_ei`.
 pub fn expint_ei_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -561,6 +607,10 @@ pub fn expint_ei_propagate<T: Float>(
 ///
 /// - [`expint_ei_scaled`], the plain call.
 /// - [`expint_ei_scaled_propagate`], arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`expint_ei_scaled`]; method: `docs/methods/expint_ei.md#expint_ei_scaled`.
 pub fn expint_ei_scaled_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([x], |v| expint_ei_scaled(v[0]), &SCALED_RULE)
 }
@@ -586,6 +636,10 @@ pub fn expint_ei_scaled_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, Unce
 /// # See also
 ///
 /// - [`expint_ei_scaled_u`], the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`expint_ei_scaled`]; method: `docs/methods/expint_ei.md#expint_ei_scaled`.
 pub fn expint_ei_scaled_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -623,6 +677,10 @@ pub fn expint_ei_scaled_propagate<T: Float>(
 ///
 /// - [`log_integral`], the plain call.
 /// - [`log_integral_propagate`], arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`log_integral`]; method: `docs/methods/expint_ei.md#log_integral`.
 pub fn log_integral_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([x], |v| log_integral(v[0]), &LI_RULE)
 }
@@ -648,6 +706,10 @@ pub fn log_integral_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, Uncertai
 /// # See also
 ///
 /// - [`log_integral_u`], the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`log_integral`]; method: `docs/methods/expint_ei.md#log_integral`.
 pub fn log_integral_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -685,6 +747,10 @@ pub fn log_integral_propagate<T: Float>(
 ///
 /// - [`log_integral_offset`], the plain call.
 /// - [`log_integral_offset_propagate`], arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`log_integral_offset`]; method: `docs/methods/expint_ei.md#log_integral_offset`.
 pub fn log_integral_offset_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([x], |v| log_integral_offset(v[0]), &LI_OFFSET_RULE)
 }
@@ -710,6 +776,10 @@ pub fn log_integral_offset_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, U
 /// # See also
 ///
 /// - [`log_integral_offset_u`], the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`log_integral_offset`]; method: `docs/methods/expint_ei.md#log_integral_offset`.
 pub fn log_integral_offset_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],

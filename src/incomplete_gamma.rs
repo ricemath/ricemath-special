@@ -113,6 +113,15 @@ fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`expint_e1`] is the order-one case.
+///
+/// # References
+///
+/// Method: `docs/methods/incomplete_gamma.md#expint_en`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
     if n > 1000 {
         return Err(Error::InvalidInput {
@@ -170,9 +179,12 @@ pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/expint.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/incomplete_gamma.md#expint_e1`. Sources (a locator is written only if it was read):
 ///
-/// - Definition, series, continued fraction and recurrence; scipy.special (BSD-3-Clause) reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn expint_e1<T: Float>(x: T) -> Result<T, Error> {
@@ -298,11 +310,13 @@ pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/incomplete_gamma.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/incomplete_gamma.md#gamma_p`. Sources (a locator is written only if it was read):
 ///
-/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
-/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
-/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
@@ -356,11 +370,13 @@ pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/incomplete_gamma.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/incomplete_gamma.md#gamma_q`. Sources (a locator is written only if it was read):
 ///
-/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
-/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
-/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma_q<T: Float>(a: T, x: T) -> Result<T, Error> {
@@ -428,6 +444,10 @@ const E1_RULE: NRule<1> = NRule {
 ///
 /// - [`expint_en`]: the plain call.
 /// - [`expint_en_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`expint_en`]; method: `docs/methods/incomplete_gamma.md#expint_en`.
 pub fn expint_en_u<T: Float>(n: u32, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u(
         [Measured::exact(T::from_f64(f64::from(n))), x],
@@ -457,6 +477,10 @@ pub fn expint_en_u<T: Float>(n: u32, x: Measured<T>) -> Result<Uncertain<T>, Unc
 /// # See also
 ///
 /// - [`expint_en_u`]: the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`expint_en`]; method: `docs/methods/incomplete_gamma.md#expint_en`.
 pub fn expint_en_propagate<T: Float>(
     n: u32,
     value: [T; 1],
@@ -514,6 +538,10 @@ pub fn expint_en_propagate<T: Float>(
 ///
 /// - [`expint_e1`]: the plain call.
 /// - [`expint_e1_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`expint_e1`]; method: `docs/methods/incomplete_gamma.md#expint_e1`.
 pub fn expint_e1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([x], |v| expint_e1(v[0]), &E1_RULE)
 }
@@ -540,6 +568,10 @@ pub fn expint_e1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 /// # See also
 ///
 /// - [`expint_e1_u`]: the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`expint_e1`]; method: `docs/methods/incomplete_gamma.md#expint_e1`.
 pub fn expint_e1_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -696,6 +728,10 @@ const GAMMA_Q_RULE: NRule<2> = NRule {
 ///
 /// - [`gamma_p`]: the plain call.
 /// - [`gamma_p_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`gamma_p`]; method: `docs/methods/incomplete_gamma.md#gamma_p`.
 pub fn gamma_p_u<T: Float>(a: Measured<T>, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([a, x], |v| gamma_p(v[0], v[1]), &GAMMA_P_RULE)
 }
@@ -724,6 +760,10 @@ pub fn gamma_p_u<T: Float>(a: Measured<T>, x: Measured<T>) -> Result<Uncertain<T
 /// # See also
 ///
 /// - [`gamma_p_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`gamma_p`]; method: `docs/methods/incomplete_gamma.md#gamma_p`.
 pub fn gamma_p_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -766,6 +806,10 @@ pub fn gamma_p_propagate<T: Float>(
 ///
 /// - [`gamma_q`]: the plain call.
 /// - [`gamma_q_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`gamma_q`]; method: `docs/methods/incomplete_gamma.md#gamma_q`.
 pub fn gamma_q_u<T: Float>(a: Measured<T>, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([a, x], |v| gamma_q(v[0], v[1]), &GAMMA_Q_RULE)
 }
@@ -794,6 +838,10 @@ pub fn gamma_q_u<T: Float>(a: Measured<T>, x: Measured<T>) -> Result<Uncertain<T
 /// # See also
 ///
 /// - [`gamma_q_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`gamma_q`]; method: `docs/methods/incomplete_gamma.md#gamma_q`.
 pub fn gamma_q_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],

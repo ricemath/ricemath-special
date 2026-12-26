@@ -311,6 +311,14 @@ fn x_of(p: f64, near: f64) -> f64 {
 /// - [`lambert_w0_prime`]: the derivative.
 /// - [`lambert_w0_branch`]: the argument as the distance from `-1/e`.
 /// - [`lambert_wm1`]: branch -1.
+///
+/// # References
+///
+/// Method: `docs/methods/lambert_w.md#lambert_w0`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn lambert_w0<T: Float>(x: T) -> Result<T, Error> {
     let (x, p) = check_x0(x)?;
     finish(sol0(x, p).w)
@@ -341,6 +349,14 @@ pub fn lambert_w0<T: Float>(x: T) -> Result<T, Error> {
 /// - [`lambert_wm1_prime`]: the derivative.
 /// - [`lambert_wm1_branch`]: the argument as the distance from `-1/e`.
 /// - [`lambert_w0`]: branch 0.
+///
+/// # References
+///
+/// Method: `docs/methods/lambert_w.md#lambert_wm1`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn lambert_wm1<T: Float>(x: T) -> Result<T, Error> {
     let (x, p) = check_xm1(x)?;
     finish(solm1(x, p).w)
@@ -369,6 +385,14 @@ pub fn lambert_wm1<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`lambert_w0`]: the argument `x`.
 /// - [`lambert_w0_prime_branch`]: the derivative.
+///
+/// # References
+///
+/// Method: `docs/methods/lambert_w.md#lambert_w0_branch`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn lambert_w0_branch<T: Float>(p: T) -> Result<T, Error> {
     let p = check_p(p, true)?;
     finish(sol0(x_of(p, NEAR_W0), p).w)
@@ -397,6 +421,14 @@ pub fn lambert_w0_branch<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// - [`lambert_wm1`]: the argument `x`.
 /// - [`lambert_wm1_prime_branch`]: the derivative.
+///
+/// # References
+///
+/// Method: `docs/methods/lambert_w.md#lambert_wm1_branch`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn lambert_wm1_branch<T: Float>(p: T) -> Result<T, Error> {
     let p = check_p(p, false)?;
     let x = x_of(p, NEAR_WM1);
@@ -428,6 +460,14 @@ pub fn lambert_wm1_branch<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// - [`lambert_w0`]: the function.
 /// - [`lambert_w0_prime_branch`]: the argument as the distance from `-1/e`.
+///
+/// # References
+///
+/// Method: `docs/methods/lambert_w.md#lambert_w0_prime`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn lambert_w0_prime<T: Float>(x: T) -> Result<T, Error> {
     let (x, p) = check_x0(x)?;
     finish(slope(&sol0(x, p), x).ok_or(NO_SLOPE)?)
@@ -456,6 +496,14 @@ pub fn lambert_w0_prime<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`lambert_wm1`]: the function.
 /// - [`lambert_wm1_prime_branch`]: the argument as the distance from `-1/e`.
+///
+/// # References
+///
+/// Method: `docs/methods/lambert_w.md#lambert_wm1_prime`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn lambert_wm1_prime<T: Float>(x: T) -> Result<T, Error> {
     let (x, p) = check_xm1(x)?;
     finish(slope(&solm1(x, p), x).ok_or(NO_SLOPE)?)
@@ -483,6 +531,14 @@ pub fn lambert_wm1_prime<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`lambert_w0_prime`]: the argument `x`.
 /// - [`lambert_w0_branch`]: the function.
+///
+/// # References
+///
+/// Method: `docs/methods/lambert_w.md#lambert_w0_prime_branch`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn lambert_w0_prime_branch<T: Float>(p: T) -> Result<T, Error> {
     let p = check_p(p, true)?;
     let x = x_of(p, NEAR_W0);
@@ -512,6 +568,14 @@ pub fn lambert_w0_prime_branch<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// - [`lambert_wm1_prime`]: the argument `x`.
 /// - [`lambert_wm1_branch`]: the function.
+///
+/// # References
+///
+/// Method: `docs/methods/lambert_w.md#lambert_wm1_prime_branch`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn lambert_wm1_prime_branch<T: Float>(p: T) -> Result<T, Error> {
     let p = check_p(p, false)?;
     let x = x_of(p, NEAR_WM1);
@@ -544,6 +608,14 @@ pub fn lambert_wm1_prime_branch<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// - [`wright_omega_prime`]: the derivative.
 /// - [`lambert_w0`]: `omega(ln x) = W0(x)`.
+///
+/// # References
+///
+/// Method: `docs/methods/lambert_w.md#wright_omega`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn wright_omega<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     finish(omega64(x.to_f64()))
@@ -569,6 +641,14 @@ pub fn wright_omega<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`wright_omega`]: the function.
+///
+/// # References
+///
+/// Method: `docs/methods/lambert_w.md#wright_omega_prime`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text.
 pub fn wright_omega_prime<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let w = omega64(x.to_f64());
@@ -620,6 +700,10 @@ const OMEGA_RULE: Rule = Rule {
 /// # See also
 ///
 /// - [`lambert_w0`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`lambert_w0`]; method: `docs/methods/lambert_w.md#lambert_w0`.
 pub fn lambert_w0_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, lambert_w0::<T>, &W0_RULE)
 }
@@ -648,6 +732,10 @@ pub fn lambert_w0_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainE
 /// # See also
 ///
 /// - [`lambert_wm1`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`lambert_wm1`]; method: `docs/methods/lambert_w.md#lambert_wm1`.
 pub fn lambert_wm1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, lambert_wm1::<T>, &WM1_RULE)
 }
@@ -675,6 +763,10 @@ pub fn lambert_wm1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, Uncertain
 /// # See also
 ///
 /// - [`wright_omega`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`wright_omega`]; method: `docs/methods/lambert_w.md#wright_omega`.
 pub fn wright_omega_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, wright_omega::<T>, &OMEGA_RULE)
 }

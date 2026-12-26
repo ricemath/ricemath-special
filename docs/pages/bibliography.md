@@ -7,10 +7,47 @@ Each work, the functions that use it and its read state.
 Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables. Kind: book. Checked: no.
 
 - `beta`: not read, locator missing
+- `beta_inc`: not read, locator missing
+- `beta_inc_c`: not read, locator missing
 - `beta_inc_inv`: not read, locator missing
+- `binomial`: not read, locator missing
+- `binomial_cdf`: not read, locator missing
+- `dawson`: not read, locator missing
+- `digamma`: not read, locator missing
+- `dilog`: not read, locator missing
+- `dirichlet_eta`: not read, locator missing
 - `erf`: not read, locator missing
+- `erf_inv`: not read, locator missing
 - `erfc`: not read, locator missing
+- `erfc_inv`: not read, locator missing
+- `erfcx`: not read, locator missing
+- `erfi`: not read, locator missing
+- `f_cdf`: not read, locator missing
+- `f_sf`: not read, locator missing
+- `gamma`: not read, locator missing
+- `gamma_p`: not read, locator missing
+- `gamma_p_inv`: not read, locator missing
+- `gamma_q`: not read, locator missing
+- `gamma_q_inv`: not read, locator missing
+- `gamma_ratio`: not read, locator missing
+- `gamma_sign`: not read, locator missing
+- `hurwitz_zeta`: not read, locator missing
 - `ln_beta`: not read, locator missing
+- `ln_binomial`: not read, locator missing
+- `ln_erfc`: not read, locator missing
+- `ln_gamma`: not read, locator missing
+- `ln_normal_cdf`: not read, locator missing
+- `ln_normal_quantile`: not read, locator missing
+- `ln_pochhammer`: not read, locator missing
+- `normal_cdf`: not read, locator missing
+- `normal_quantile`: not read, locator missing
+- `normal_quantile_upper`: not read, locator missing
+- `pochhammer`: not read, locator missing
+- `polygamma`: not read, locator missing
+- `student_t_cdf`: not read, locator missing
+- `trigamma`: not read, locator missing
+- `zeta`: not read, locator missing
+- `zetac`: not read, locator missing
 
 ## dlmf
 
@@ -25,10 +62,65 @@ NIST (2026), NIST Digital Library of Mathematical Functions. Kind: web. Checked:
 - `bessel_k_nu_scaled`: read through another work, locator 10.25.2, 10.27.2, 10.27.3
 - `bessel_y_nu`: read through another work, locator 10.2.2, 10.2.3
 - `beta`: not read, locator missing
+- `beta_inc`: not read, locator missing
+- `beta_inc_c`: not read, locator missing
 - `beta_inc_inv`: not read, locator missing
+- `binomial`: not read, locator missing
+- `binomial_cdf`: not read, locator missing
+- `dawson`: not read, locator missing
+- `digamma`: not read, locator missing
+- `dilog`: not read, locator missing
+- `dirichlet_eta`: not read, locator missing
 - `erf`: not read, locator missing
+- `erf_inv`: not read, locator missing
 - `erfc`: not read, locator missing
+- `erfc_inv`: not read, locator missing
+- `erfcx`: not read, locator missing
+- `erfi`: not read, locator missing
+- `expint_ei`: read through another work, locator 6.2.3 to 6.2.8
+- `expint_ei_scaled`: read through another work, locator 6.2.3 to 6.2.8
+- `expint_ein`: read through another work, locator 6.2.3 to 6.2.8
+- `f_cdf`: not read, locator missing
+- `f_sf`: not read, locator missing
+- `fresnel`: read through another work, locator 7.2.7-7.2.11
+- `fresnel_c`: read through another work, locator 7.2.7-7.2.11
+- `fresnel_f`: read through another work, locator 7.2.7-7.2.11
+- `fresnel_g`: read through another work, locator 7.2.7-7.2.11
+- `fresnel_s`: read through another work, locator 7.2.7-7.2.11
+- `gamma`: not read, locator missing
+- `gamma_p`: not read, locator missing
+- `gamma_p_inv`: not read, locator missing
+- `gamma_q`: not read, locator missing
+- `gamma_q_inv`: not read, locator missing
+- `gamma_ratio`: not read, locator missing
+- `gamma_sign`: not read, locator missing
+- `hurwitz_zeta`: not read, locator missing
+- `hyp1f1`: read through another work, locator 13.2.2, 13.2.39
+- `hyp1f1_regularized`: read through another work, locator 13.2.2, 13.2.39
+- `hyp2f1`: read through another work, locator 15.2.1, 15.2.2
+- `hyp2f1`: not read, locator missing
+- `hyp2f1_regularized`: read through another work, locator 15.2.1, 15.2.2
+- `hyp2f1_regularized`: not read, locator missing
+- `hyperu`: read through another work, locator 13.2.6, 13.2.7, 13.2.40, 13.2.42
 - `ln_beta`: not read, locator missing
+- `ln_binomial`: not read, locator missing
+- `ln_erfc`: not read, locator missing
+- `ln_gamma`: not read, locator missing
+- `ln_hyp1f1`: read through another work, locator 13.2.2, 13.2.39
+- `ln_normal_cdf`: not read, locator missing
+- `ln_normal_quantile`: not read, locator missing
+- `ln_pochhammer`: not read, locator missing
+- `log_integral`: read through another work, locator 6.2.3 to 6.2.8
+- `log_integral_offset`: read through another work, locator 6.2.3 to 6.2.8
+- `normal_cdf`: not read, locator missing
+- `normal_quantile`: not read, locator missing
+- `normal_quantile_upper`: not read, locator missing
+- `pochhammer`: not read, locator missing
+- `polygamma`: not read, locator missing
+- `student_t_cdf`: not read, locator missing
+- `trigamma`: not read, locator missing
+- `zeta`: not read, locator missing
+- `zetac`: not read, locator missing
 
 ## handbooks-unnamed
 
@@ -72,18 +164,107 @@ no author named (0), Handbooks of special functions, no title named in the spec 
 - `bessel_y1`: not read, locator missing
 - `bessel_y_fill`: not read, locator missing
 - `bessel_yn`: not read, locator missing
+- `erf_complex`: not read, locator missing
+- `erfc_complex`: not read, locator missing
+- `erfi_complex`: not read, locator missing
+- `expint_e1`: not read, locator missing
+- `expint_en`: not read, locator missing
+- `faddeeva_w`: not read, locator missing
+- `lambert_w0`: not read, locator missing
+- `lambert_w0_branch`: not read, locator missing
+- `lambert_w0_prime`: not read, locator missing
+- `lambert_w0_prime_branch`: not read, locator missing
+- `lambert_wm1`: not read, locator missing
+- `lambert_wm1_branch`: not read, locator missing
+- `lambert_wm1_prime`: not read, locator missing
+- `lambert_wm1_prime_branch`: not read, locator missing
 - `spherical_bessel_j`: not read, locator missing
 - `spherical_bessel_y`: not read, locator missing
+- `voigt_profile`: not read, locator missing
+- `voigt_profile_dgamma`: not read, locator missing
+- `voigt_profile_dsigma`: not read, locator missing
+- `voigt_profile_dx`: not read, locator missing
+- `wright_omega`: not read, locator missing
+- `wright_omega_prime`: not read, locator missing
 
 ## scipy-special
 
 SciPy developers (2025), SciPy special functions 1.16.3 (reference values only; its code was not read or ported). Kind: code. Checked: no.
 
 - `beta`: not read, locator missing
+- `beta_inc`: not read, locator missing
+- `beta_inc_c`: not read, locator missing
 - `beta_inc_inv`: not read, locator missing
+- `binomial`: not read, locator missing
+- `binomial_cdf`: not read, locator missing
+- `dawson`: not read, locator missing
+- `digamma`: not read, locator missing
+- `dilog`: not read, locator missing
+- `dirichlet_eta`: not read, locator missing
 - `erf`: not read, locator missing
+- `erf_inv`: not read, locator missing
 - `erfc`: not read, locator missing
+- `erfc_inv`: not read, locator missing
+- `erfcx`: not read, locator missing
+- `erfi`: not read, locator missing
+- `expint_e1`: not read, locator missing
+- `expint_en`: not read, locator missing
+- `f_cdf`: not read, locator missing
+- `f_sf`: not read, locator missing
+- `gamma`: not read, locator missing
+- `gamma_p`: not read, locator missing
+- `gamma_p_inv`: not read, locator missing
+- `gamma_q`: not read, locator missing
+- `gamma_q_inv`: not read, locator missing
+- `gamma_ratio`: not read, locator missing
+- `gamma_sign`: not read, locator missing
+- `hurwitz_zeta`: not read, locator missing
 - `ln_beta`: not read, locator missing
+- `ln_binomial`: not read, locator missing
+- `ln_erfc`: not read, locator missing
+- `ln_gamma`: not read, locator missing
+- `ln_normal_cdf`: not read, locator missing
+- `ln_normal_quantile`: not read, locator missing
+- `ln_pochhammer`: not read, locator missing
+- `normal_cdf`: not read, locator missing
+- `normal_quantile`: not read, locator missing
+- `normal_quantile_upper`: not read, locator missing
+- `pochhammer`: not read, locator missing
+- `polygamma`: not read, locator missing
+- `student_t_cdf`: not read, locator missing
+- `trigamma`: not read, locator missing
+- `zeta`: not read, locator missing
+- `zetac`: not read, locator missing
+
+## task-text-expint-ei
+
+Project owner (2026), Task text that asked for the exponential integral Ei, Ein and li; it quotes the definitions DLMF 6.2.3 to 6.2.8 (the DLMF page was not opened). Kind: report. Checked: no.
+
+- no function uses this work
+
+## task-text-fresnel
+
+Project owner (2026), Task text that asked for the Fresnel integrals; it quotes DLMF equations 7.2.7 to 7.2.11 (the series are derived, not read). Kind: report. Checked: no.
+
+- no function uses this work
+
+## task-text-hyp1f1
+
+Project owner (2026), Task text that asked for Kummer's function M(a, b, x); it quotes DLMF 13.2.2 and 13.2.39 (the DLMF page was not opened in the row). Kind: report. Checked: no.
+
+- no function uses this work
+
+## task-text-hyp2f1
+
+Project owner (2026), Task text that asked for the Gauss hypergeometric function; it quotes the definitions DLMF 15.2.1 and 15.2.2 (the DLMF page was not opened). Kind: report. Checked: no.
+
+- no function uses this work
+
+## task-text-hyperu
+
+Project owner (2026), Task text that asked for Tricomi's function U(a, b, x); it quotes DLMF 13.2.6, 13.2.7, 13.2.40 and 13.2.42 (confirmed on 2960 generator points; page not read). Kind: report. Checked: no.
+
+- no function uses this work
 
 ## task-text-real-order
 
@@ -139,24 +320,24 @@ Project owner (2026), Task text that asked for the real-order Bessel functions a
 - `bessel_y_zero`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `bessel_yn`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `beta`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `beta_inc`: next part
-- `beta_inc_c`: next part
-- `beta_inc_c_propagate`: next part
-- `beta_inc_c_u`: next part
+- `beta_inc`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `beta_inc_c`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `beta_inc_c_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `beta_inc_c_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `beta_inc_inv`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `beta_inc_inv_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `beta_inc_inv_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `beta_inc_propagate`: next part
-- `beta_inc_u`: next part
+- `beta_inc_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `beta_inc_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `beta_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `beta_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `binomial`: next part
-- `binomial_cdf`: next part
-- `binomial_cdf_propagate`: next part
-- `binomial_cdf_u`: next part
-- `binomial_propagate`: next part
+- `binomial`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `binomial_cdf`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `binomial_cdf_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `binomial_cdf_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `binomial_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `binomial_sf`: next part
-- `binomial_u`: next part
+- `binomial_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `bose_einstein`: next part
 - `bose_einstein_propagate`: next part
 - `bose_einstein_u`: next part
@@ -174,173 +355,137 @@ Project owner (2026), Task text that asked for the real-order Bessel functions a
 - `cosh_integral_propagate`: next part
 - `cosh_integral_u`: next part
 - `cosm1`: next part
-- `dawson`: next part
-- `dawson_propagate`: next part
-- `dawson_u`: next part
-- `digamma`: next part
-- `digamma_propagate`: next part
-- `digamma_u`: next part
-- `dilog`: next part
-- `dilog_propagate`: next part
-- `dilog_u`: next part
-- `dirichlet_eta`: next part
-- `dirichlet_eta_propagate`: next part
-- `dirichlet_eta_u`: next part
+- `dawson`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `dawson_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `dawson_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `digamma`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `digamma_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `digamma_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `dilog`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `dilog_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `dilog_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `dirichlet_eta`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `dirichlet_eta_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `dirichlet_eta_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `dirichlet_l`: next part
 - `entr`: next part
 - `erf`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erf_complex`: next part
-- `erf_inv`: next part
-- `erf_inv_propagate`: next part
-- `erf_inv_u`: next part
+- `erf_complex`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `erf_inv`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `erf_inv_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `erf_inv_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `erf_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `erf_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `erfc`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erfc_complex`: next part
-- `erfc_inv`: next part
-- `erfc_inv_propagate`: next part
-- `erfc_inv_u`: next part
+- `erfc_complex`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `erfc_inv`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `erfc_inv_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `erfc_inv_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `erfc_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `erfc_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erfcx`: next part
-- `erfcx_propagate`: next part
-- `erfcx_u`: next part
-- `erfi`: next part
-- `erfi_complex`: next part
-- `erfi_propagate`: next part
-- `erfi_u`: next part
-- `expint_e1`: next part
-- `expint_e1_propagate`: next part
-- `expint_e1_u`: next part
-- `expint_ei`: next part
-- `expint_ei_propagate`: next part
-- `expint_ei_scaled`: next part
-- `expint_ei_scaled_propagate`: next part
-- `expint_ei_scaled_u`: next part
-- `expint_ei_u`: next part
-- `expint_ein`: next part
-- `expint_ein_propagate`: next part
-- `expint_ein_u`: next part
-- `expint_en`: next part
-- `expint_en_propagate`: next part
-- `expint_en_u`: next part
+- `erfcx`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `erfcx_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `erfcx_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `erfi`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `erfi_complex`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `erfi_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `erfi_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `expint_e1`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `expint_e1_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `expint_e1_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `expint_en`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `expint_en_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `expint_en_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `expit`: next part
 - `expit_propagate`: next part
 - `expit_u`: next part
 - `exprel`: next part
 - `exprel_propagate`: next part
 - `exprel_u`: next part
-- `f_cdf`: next part
-- `f_cdf_propagate`: next part
-- `f_cdf_u`: next part
+- `f_cdf`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `f_cdf_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `f_cdf_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `f_quantile`: next part
 - `f_quantile_upper`: next part
-- `f_sf`: next part
-- `f_sf_propagate`: next part
-- `f_sf_u`: next part
-- `faddeeva_w`: next part
+- `f_sf`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `f_sf_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `f_sf_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `faddeeva_w`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
 - `fermi_dirac`: next part
 - `fermi_dirac_half`: next part
 - `fermi_dirac_minus_half`: next part
 - `fermi_dirac_propagate`: next part
 - `fermi_dirac_three_halves`: next part
 - `fermi_dirac_u`: next part
-- `fresnel`: next part
-- `fresnel_c`: next part
-- `fresnel_c_propagate`: next part
-- `fresnel_c_u`: next part
-- `fresnel_f`: next part
-- `fresnel_g`: next part
-- `fresnel_s`: next part
-- `fresnel_s_propagate`: next part
-- `fresnel_s_u`: next part
 - `function_id`: next part
 - `function_info`: next part
-- `gamma`: next part
+- `gamma`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gamma_dist_cdf`: next part
 - `gamma_dist_quantile`: next part
 - `gamma_dist_sf`: next part
-- `gamma_p`: next part
-- `gamma_p_inv`: next part
-- `gamma_p_inv_propagate`: next part
-- `gamma_p_inv_u`: next part
-- `gamma_p_propagate`: next part
-- `gamma_p_u`: next part
-- `gamma_propagate`: next part
-- `gamma_q`: next part
-- `gamma_q_inv`: next part
-- `gamma_q_inv_propagate`: next part
-- `gamma_q_inv_u`: next part
-- `gamma_q_propagate`: next part
-- `gamma_q_u`: next part
-- `gamma_ratio`: next part
-- `gamma_ratio_propagate`: next part
-- `gamma_ratio_u`: next part
-- `gamma_sign`: next part
-- `gamma_u`: next part
+- `gamma_p`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_p_inv`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_p_inv_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_p_inv_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_p_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_p_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_q`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_q_inv`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_q_inv_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_q_inv_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_q_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_q_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_ratio`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_ratio_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_ratio_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_sign`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `gamma_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gram_point`: next part
 - `hardy_z`: next part
 - `hardy_z_u`: next part
-- `hurwitz_zeta`: next part
+- `hurwitz_zeta`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `hurwitz_zeta_complex`: next part
-- `hurwitz_zeta_propagate`: next part
-- `hurwitz_zeta_u`: next part
-- `hyp1f1`: next part
-- `hyp1f1_f32`: next part
-- `hyp1f1_regularized`: next part
-- `hyp1f1_regularized_f32`: next part
-- `hyp1f1_u`: next part
-- `hyp2f1`: next part
-- `hyp2f1_regularized`: next part
-- `hyperu`: next part
-- `hyperu_f32`: next part
-- `hyperu_u`: next part
+- `hurwitz_zeta_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `hurwitz_zeta_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `hypot3`: next part
-- `lambert_w0`: next part
-- `lambert_w0_branch`: next part
-- `lambert_w0_prime`: next part
-- `lambert_w0_prime_branch`: next part
-- `lambert_w0_u`: next part
-- `lambert_wm1`: next part
-- `lambert_wm1_branch`: next part
-- `lambert_wm1_prime`: next part
-- `lambert_wm1_prime_branch`: next part
-- `lambert_wm1_u`: next part
+- `lambert_w0`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `lambert_w0_branch`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `lambert_w0_prime`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `lambert_w0_prime_branch`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `lambert_w0_u`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `lambert_wm1`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `lambert_wm1_branch`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `lambert_wm1_prime`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `lambert_wm1_prime_branch`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `lambert_wm1_u`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
 - `ln_beta`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `ln_beta_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `ln_beta_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `ln_binomial`: next part
-- `ln_binomial_propagate`: next part
-- `ln_binomial_u`: next part
-- `ln_erfc`: next part
-- `ln_erfc_propagate`: next part
-- `ln_erfc_u`: next part
-- `ln_gamma`: next part
-- `ln_gamma_propagate`: next part
-- `ln_gamma_u`: next part
-- `ln_hyp1f1`: next part
-- `ln_hyp1f1_f32`: next part
-- `ln_normal_cdf`: next part
-- `ln_normal_cdf_propagate`: next part
-- `ln_normal_cdf_u`: next part
-- `ln_normal_quantile`: next part
-- `ln_normal_quantile_propagate`: next part
-- `ln_normal_quantile_u`: next part
-- `ln_pochhammer`: next part
-- `ln_pochhammer_propagate`: next part
-- `ln_pochhammer_u`: next part
+- `ln_binomial`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_binomial_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_binomial_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_erfc`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_erfc_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_erfc_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_gamma`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_gamma_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_gamma_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_normal_cdf`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_normal_cdf_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_normal_cdf_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_normal_quantile`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_normal_quantile_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_normal_quantile_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_pochhammer`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_pochhammer_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_pochhammer_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `log1mexp`: next part
 - `log1pexp`: next part
 - `log1pexp_propagate`: next part
 - `log1pexp_u`: next part
 - `log1pmx`: next part
 - `log_expit`: next part
-- `log_integral`: next part
-- `log_integral_offset`: next part
-- `log_integral_offset_propagate`: next part
-- `log_integral_offset_u`: next part
-- `log_integral_propagate`: next part
-- `log_integral_u`: next part
 - `logaddexp`: next part
 - `logit`: next part
 - `logit_propagate`: next part
@@ -349,23 +494,23 @@ Project owner (2026), Task text that asked for the real-order Bessel functions a
 - `logsumexp`: next part
 - `logsumexp_weighted`: next part
 - `neg_binomial_cdf`: next part
-- `normal_cdf`: next part
-- `normal_cdf_propagate`: next part
-- `normal_cdf_u`: next part
-- `normal_quantile`: next part
-- `normal_quantile_propagate`: next part
-- `normal_quantile_u`: next part
-- `normal_quantile_upper`: next part
-- `normal_quantile_upper_propagate`: next part
-- `normal_quantile_upper_u`: next part
-- `pochhammer`: next part
-- `pochhammer_propagate`: next part
-- `pochhammer_u`: next part
+- `normal_cdf`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `normal_cdf_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `normal_cdf_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `normal_quantile`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `normal_quantile_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `normal_quantile_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `normal_quantile_upper`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `normal_quantile_upper_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `normal_quantile_upper_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `pochhammer`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `pochhammer_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `pochhammer_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `poisson_cdf`: next part
 - `poisson_sf`: next part
-- `polygamma`: next part
-- `polygamma_propagate`: next part
-- `polygamma_u`: next part
+- `polygamma`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `polygamma_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `polygamma_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `polylog`: next part
 - `polylog_propagate`: next part
 - `polylog_u`: next part
@@ -402,34 +547,34 @@ Project owner (2026), Task text that asked for the real-order Bessel functions a
 - `struve_l1`: next part
 - `struve_l1_propagate`: next part
 - `struve_l1_u`: next part
-- `student_t_cdf`: next part
-- `student_t_cdf_propagate`: next part
-- `student_t_cdf_u`: next part
+- `student_t_cdf`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `student_t_cdf_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `student_t_cdf_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `student_t_ppf`: next part
 - `student_t_sf`: next part
 - `student_t_two_sided_quantile`: next part
 - `trig_integral_f`: next part
 - `trig_integral_g`: next part
-- `trigamma`: next part
-- `trigamma_propagate`: next part
-- `trigamma_u`: next part
-- `voigt_profile`: next part
-- `voigt_profile_dgamma`: next part
-- `voigt_profile_dsigma`: next part
-- `voigt_profile_dx`: next part
-- `voigt_profile_u`: next part
-- `wright_omega`: next part
-- `wright_omega_prime`: next part
-- `wright_omega_u`: next part
+- `trigamma`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `trigamma_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `trigamma_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `voigt_profile`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `voigt_profile_dgamma`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `voigt_profile_dsigma`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `voigt_profile_dx`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `voigt_profile_u`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `wright_omega`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `wright_omega_prime`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
+- `wright_omega_u`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
 - `xlog1py`: next part
 - `xlogy`: next part
 - `xlogy_propagate`: next part
 - `xlogy_u`: next part
-- `zeta`: next part
+- `zeta`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `zeta_complex`: next part
-- `zeta_propagate`: next part
-- `zeta_u`: next part
+- `zeta_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `zeta_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `zeta_zero`: next part
-- `zetac`: next part
-- `zetac_propagate`: next part
-- `zetac_u`: next part
+- `zetac`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `zetac_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `zetac_u`: no source was read for this method (read: none or no locator); only the handbook family is named

@@ -231,11 +231,13 @@ fn inverse<T: Float>(a: T, probability: T, lower: bool) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/gamma_inv.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/gamma_inv.md#gamma_p_inv`. Sources (a locator is written only if it was read):
 ///
-/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
-/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
-/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
@@ -281,11 +283,13 @@ pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/gamma_inv.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/gamma_inv.md#gamma_q_inv`. Sources (a locator is written only if it was read):
 ///
-/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
-/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
-/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error> {
@@ -353,6 +357,10 @@ const GAMMA_Q_INV_RULE: NRule<2> = NRule {
 ///
 /// - [`gamma_p_inv`]: the plain call.
 /// - [`gamma_p_inv_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`gamma_p_inv`]; method: `docs/methods/gamma_inv.md#gamma_p_inv`.
 pub fn gamma_p_inv_u<T: Float>(
     a: Measured<T>,
     p: Measured<T>,
@@ -384,6 +392,10 @@ pub fn gamma_p_inv_u<T: Float>(
 /// # See also
 ///
 /// - [`gamma_p_inv_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`gamma_p_inv`]; method: `docs/methods/gamma_inv.md#gamma_p_inv`.
 pub fn gamma_p_inv_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -428,6 +440,10 @@ pub fn gamma_p_inv_propagate<T: Float>(
 ///
 /// - [`gamma_q_inv`]: the plain call.
 /// - [`gamma_q_inv_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`gamma_q_inv`]; method: `docs/methods/gamma_inv.md#gamma_q_inv`.
 pub fn gamma_q_inv_u<T: Float>(
     a: Measured<T>,
     q: Measured<T>,
@@ -459,6 +475,10 @@ pub fn gamma_q_inv_u<T: Float>(
 /// # See also
 ///
 /// - [`gamma_q_inv_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`gamma_q_inv`]; method: `docs/methods/gamma_inv.md#gamma_q_inv`.
 pub fn gamma_q_inv_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
