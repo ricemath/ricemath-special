@@ -256,22 +256,25 @@ static void check_list_bad(HMODULE library, unsigned index, unsigned kind) {
     const XLOPER12 *edge_result = invoke_list(library, index, edge);
     check(edge_result != NULL && (edge_result->xltype == xltypeMulti || edge_result->xltype == xltypeErr));
 }
-/* Given a list function, the cells equal the C call and a bad length gives #NUM!. */
-static void exercise_list(HMODULE library, unsigned index) {
-    const unsigned kind = lentries[index].kind;
+static void check_list_nan(HMODULE library, unsigned index) {
+    const double nan_args[2] = {NAN, 0.0};
+    double ignored[4] = {0};
+    const int32_t code = lentries[index].core(nan_args, ignored, 4);
+    const XLOPER12 *actual = invoke_list(library, index, nan_args);
+    check(actual != NULL && (code != 0 ? actual->xltype == xltypeErr : actual->xltype == xltypeMulti));
+}
+static void check_list_good_set(HMODULE library, unsigned index, unsigned kind) {
     const double x_values[] = {0.5, -1.5, 7.0};
     for (unsigned i = 0; i < 3; ++i) {
         const double args[2] = {kind == 1 ? 5.0 : x_values[i], 5.0};
         check_list_good(library, index, args, kind);
     }
-    if (kind == 0) {
-        const double nan_args[2] = {NAN, 0.0};
-        double ignored[4] = {0};
-        const int32_t code = lentries[index].core(nan_args, ignored, 4);
-        const XLOPER12 *actual = invoke_list(library, index, nan_args);
-        check(actual != NULL && (code != 0 ? actual->xltype == xltypeErr : actual->xltype == xltypeMulti));
-        return;
-    }
+}
+/* Given a list function, the cells equal the C call and a bad length gives #NUM!. */
+static void exercise_list(HMODULE library, unsigned index) {
+    const unsigned kind = lentries[index].kind;
+    check_list_good_set(library, index, kind);
+    if (kind == 0) { check_list_nan(library, index); return; }
     check_list_bad(library, index, kind);
 }
 static void exercise(HMODULE library, unsigned index) {

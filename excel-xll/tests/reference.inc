@@ -65,6 +65,11 @@ static unsigned reference_line(HMODULE library, char *line, int has_order, doubl
     (void)printf("XLL reference difference: %s %s %s\n", fields[0], fields[1], fields[2]);
     return 1;
 }
+static int reference_header(unsigned *header) {
+    if (*header != 0) { return 0; }
+    *header = 1;
+    return 1;
+}
 static unsigned reference_file(HMODULE library, const char *path, int has_order, double tolerance) {
     FILE *input = fopen(path, "r");
     if (input == NULL) { (void)printf("XLL reference: missing file %s\n", path); return 1; }
@@ -74,16 +79,13 @@ static unsigned reference_file(HMODULE library, const char *path, int has_order,
     unsigned differences = 0;
     unsigned header = 0;
     while (fgets(line, sizeof(line), input) != NULL) {
-        if (line[0] == '#') { continue; }
-        if (header == 0) { header = 1; continue; }
-        const size_t length = strcspn(line, "\r\n");
-        if (length >= sizeof(line)) { ++differences; continue; }
-        line[length] = '\0';
+        if (line[0] == '#' || reference_header(&header) != 0) { continue; }
+        char *end = strpbrk(line, "\r\n");
+        if (end != NULL) { *end = '\0'; }
         ++rows;
         differences += reference_line(library, line, has_order, tolerance, &skipped);
     }
-    if (ferror(input) != 0) { ++differences; }
-    if (fclose(input) != 0) { ++differences; }
+    differences += (ferror(input) != 0) + (fclose(input) != 0);
     (void)printf("XLL reference %s: %u rows, %u skipped, %u differences\n", path, rows, skipped, differences);
     return rows > 150 ? differences : differences + 1;
 }
