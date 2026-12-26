@@ -57,10 +57,69 @@ fn c99_measured_program_passes() -> TestResult {
     Ok(())
 }
 
+const LATER: &[&str] = &[
+    "bessel_",
+    "spherical_bessel_",
+    "airy",
+    "lambert_",
+    "wright_omega",
+    "faddeeva_w",
+    "erf_complex",
+    "erfc_complex",
+    "erfi_complex",
+    "voigt_profile",
+    "fresnel",
+    "sin_integral",
+    "cos_integral",
+    "sinh_integral",
+    "cosh_integral",
+    "trig_integral_",
+    "sin_cos_integral",
+    "expint_ein",
+    "expint_ei",
+    "log_integral",
+];
+
+const STABLE: &[&str] = &[
+    "log1pexp",
+    "log1mexp",
+    "logaddexp",
+    "logsubexp",
+    "logit",
+    "expit",
+    "log_expit",
+    "xlogy",
+    "xlog1py",
+    "entr",
+    "rel_entr",
+    "sinc",
+    "sinc_pi",
+    "cosm1",
+    "exprel",
+    "powm1",
+    "sqrt1pm1",
+    "log1pmx",
+    "hypot3",
+    "logsumexp",
+    "logsumexp_weighted",
+];
+
+const DISTRIBUTIONS: &[&str] = &[
+    "chi2_",
+    "chi_square_",
+    "gamma_dist_",
+    "poisson_",
+    "student_t_sf",
+    "student_t_ppf",
+    "student_t_two_sided_quantile",
+    "f_quantile",
+    "binomial_sf",
+    "neg_binomial_cdf",
+];
+
 // Given the header, when every scoped plain function is looked up, then both measured forms exist
 // with the plain parameter order and the error detail last.
 #[test]
-#[expect(clippy::too_many_lines, reason = "one table-driven test")]
 fn every_scoped_function_has_both_measured_forms() -> TestResult {
     let root = root();
     let plain = fs::read_to_string(root.join("capi/include/ricemath_special.h"))?;
@@ -77,70 +136,13 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
         // Bessel and Airy have no uncertainty forms yet (docs/expansion/bessel-functions-rs.md).
         // Lambert W, Wright omega, Faddeeva and Voigt: the C measured forms are a later task.
         // The Fresnel, trig integral and Ei functions have plain C forms only for now.
-        let later = [
-            "bessel_",
-            "spherical_bessel_",
-            "airy",
-            "lambert_",
-            "wright_omega",
-            "faddeeva_w",
-            "erf_complex",
-            "erfc_complex",
-            "erfi_complex",
-            "voigt_profile",
-            "fresnel",
-            "sin_integral",
-            "cos_integral",
-            "sinh_integral",
-            "cosh_integral",
-            "trig_integral_",
-            "sin_cos_integral",
-            "expint_ein",
-            "expint_ei",
-            "log_integral",
-        ];
         // The stable helpers (docs/expansion/stable-elementary-helpers-rs.md) have no uncertainty forms.
-        let stable = [
-            "log1pexp",
-            "log1mexp",
-            "logaddexp",
-            "logsubexp",
-            "logit",
-            "expit",
-            "log_expit",
-            "xlogy",
-            "xlog1py",
-            "entr",
-            "rel_entr",
-            "sinc",
-            "sinc_pi",
-            "cosm1",
-            "exprel",
-            "powm1",
-            "sqrt1pm1",
-            "log1pmx",
-            "hypot3",
-            "logsumexp",
-            "logsumexp_weighted",
-        ];
         // The distribution functions (docs/expansion/distribution-functions-rs.md) have no uncertainty forms yet.
-        let distributions = [
-            "chi2_",
-            "chi_square_",
-            "gamma_dist_",
-            "poisson_",
-            "student_t_sf",
-            "student_t_ppf",
-            "student_t_two_sided_quantile",
-            "f_quantile",
-            "binomial_sf",
-            "neg_binomial_cdf",
-        ];
         if name.ends_with("_f32")
-            || stable.contains(&name)
-            || distributions.iter().any(|p| name.starts_with(p))
+            || STABLE.contains(&name)
+            || DISTRIBUTIONS.iter().any(|p| name.starts_with(p))
             || name == "gamma_sign"
-            || later.iter().any(|p| name.starts_with(p))
+            || LATER.iter().any(|p| name.starts_with(p))
         {
             continue;
         }
