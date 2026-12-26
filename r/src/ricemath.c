@@ -578,6 +578,66 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
     return result;
 }
 
+/* One C call for a whole column: name, a list of numeric columns. A column of length 1 is used for
+   every row. A bad row gives NA in the value and its code in the status. */
+static SEXP rmr_batch(SEXP name, SEXP columns)
+{
+    int32_t id = 0;
+    if (rm_special_function_id(CHAR(STRING_ELT(name, 0)), &id) != 0) {
+        Rf_error("no bulk function with this name");
+    }
+    int32_t arity = rm_special_function_arity(id);
+    if (arity < 1 || TYPEOF(columns) != VECSXP || Rf_length(columns) != arity) {
+        Rf_error("wrong number of columns");
+    }
+    size_t rows = 1;
+    for (int k = 0; k < arity; k++) {
+        SEXP col = VECTOR_ELT(columns, k);
+        if (TYPEOF(col) != REALSXP) {
+            Rf_error("columns must be numeric");
+        }
+        size_t len = (size_t)Rf_xlength(col);
+        if (len != 1 && rows != 1 && len != rows) {
+            Rf_error("columns have different lengths");
+        }
+        if (len != 1) {
+            rows = len;
+        }
+    }
+    const double *inputs[2] = { NULL, NULL };
+    for (int k = 0; k < arity; k++) {
+        SEXP col = VECTOR_ELT(columns, k);
+        if ((size_t)Rf_xlength(col) == rows) {
+            inputs[k] = REAL(col);
+        } else {
+            double *wide = (double *)R_alloc(rows ? rows : 1, sizeof(double));
+            for (size_t i = 0; i < rows; i++) {
+                wide[i] = REAL(col)[0];
+            }
+            inputs[k] = wide;
+        }
+    }
+    SEXP value = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)rows));
+    SEXP status = PROTECT(Rf_allocVector(INTSXP, (R_xlen_t)rows));
+    double *out = REAL(value);
+    double *const outputs[1] = { out };
+    int32_t code = rm_special_call_batch(id, rows, (size_t)arity, inputs, 1, outputs, INTEGER(status));
+    if (code != 0) {
+        Rf_error("bulk call failed with code %d", (int)code);
+    }
+    for (size_t i = 0; i < rows; i++) {
+        if (INTEGER(status)[i] != 0) {
+            out[i] = NA_REAL;
+        }
+    }
+    const char *names[] = { "value", "status", "" };
+    SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+    SET_VECTOR_ELT(result, 0, value);
+    SET_VECTOR_ELT(result, 1, status);
+    UNPROTECT(3);
+    return result;
+}
+
 static SEXP rmr_version(void)
 {
     return Rf_mkString(rm_special_version());
@@ -586,6 +646,7 @@ static SEXP rmr_version(void)
 static const R_CallMethodDef CALLS[] = {
     { "rmr_call", (DL_FUNC)&rmr_call, 3 },
     { "rmr_propagate", (DL_FUNC)&rmr_propagate, 5 },
+    { "rmr_batch", (DL_FUNC)&rmr_batch, 2 },
     { "rmr_version", (DL_FUNC)&rmr_version, 0 },
     { NULL, NULL, 0 }
 };
