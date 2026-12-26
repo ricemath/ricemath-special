@@ -112,11 +112,13 @@ fn ln_beta_core<T: Float>(a: T, b: T) -> T {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/beta.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/beta.md#beta`. Sources (a locator is written only if it was read):
 ///
-/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
-/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
-/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - SciPy developers (2025), scipy.special 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
@@ -170,11 +172,13 @@ pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/beta.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/beta.md#ln_beta`. Sources (a locator is written only if it was read):
 ///
-/// - The definitions, series, continued fractions, recurrences and reflection formulas of the gamma, beta, error and incomplete gamma and beta functions, as the handbooks give them; no source text was read in the seed session (locator: missing; read: none).
-/// - Abramowitz, M. and Stegun, I. A. (1964), Handbook of Mathematical Functions (public domain), and the NIST Digital Library of Mathematical Functions (locator: missing; read: none).
-/// - scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported (locator: route X values only; source not read; read: none).
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - SciPy developers (2025), scipy.special 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_beta<T: Float>(a: T, b: T) -> Result<T, Error> {
@@ -244,6 +248,10 @@ const LN_BETA_RULE: NRule<2> = NRule {
 ///
 /// - [`beta`]: the plain call.
 /// - [`beta_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`beta`]; method: `docs/methods/beta.md#beta`.
 pub fn beta_u<T: Float>(a: Measured<T>, b: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([a, b], |v| beta(v[0], v[1]), &BETA_RULE)
 }
@@ -272,6 +280,10 @@ pub fn beta_u<T: Float>(a: Measured<T>, b: Measured<T>) -> Result<Uncertain<T>, 
 /// # See also
 ///
 /// - [`beta_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`beta`]; method: `docs/methods/beta.md#beta`.
 pub fn beta_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -311,6 +323,10 @@ pub fn beta_propagate<T: Float>(
 ///
 /// - [`ln_beta`]: the plain call.
 /// - [`ln_beta_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`ln_beta`]; method: `docs/methods/beta.md#ln_beta`.
 pub fn ln_beta_u<T: Float>(a: Measured<T>, b: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([a, b], |v| ln_beta(v[0], v[1]), &LN_BETA_RULE)
 }
@@ -337,6 +353,10 @@ pub fn ln_beta_u<T: Float>(a: Measured<T>, b: Measured<T>) -> Result<Uncertain<T
 /// # See also
 ///
 /// - [`ln_beta_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`ln_beta`]; method: `docs/methods/beta.md#ln_beta`.
 pub fn ln_beta_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],

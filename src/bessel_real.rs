@@ -259,9 +259,9 @@ fn i_at_zero(nu: f64) -> Result<f64, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel_real.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel_real.md#bessel_i_nu`. Sources (a locator is written only if it was read):
 ///
-/// - NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by `tools/oracle/gen_bessel_real.py --check` (locator: 10.25.2, 10.27.2, 10.27.3 (via the task); read: via).
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 10.25.2, 10.27.2, 10.27.3; read through another work; role: formula)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_i_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
@@ -297,9 +297,9 @@ pub fn bessel_i_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel_real.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel_real.md#bessel_i_nu_scaled`. Sources (a locator is written only if it was read):
 ///
-/// - NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by `tools/oracle/gen_bessel_real.py --check` (locator: 10.25.2, 10.27.2, 10.27.3 (via the task); read: via).
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 10.25.2, 10.27.2, 10.27.3; read through another work; role: formula)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_i_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error> {
@@ -339,9 +339,9 @@ pub fn bessel_i_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel_real.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel_real.md#bessel_k_nu`. Sources (a locator is written only if it was read):
 ///
-/// - NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by `tools/oracle/gen_bessel_real.py --check` (locator: 10.25.2, 10.27.2, 10.27.3 (via the task); read: via).
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 10.25.2, 10.27.2, 10.27.3; read through another work; role: formula)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_k_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
@@ -377,9 +377,9 @@ pub fn bessel_k_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel_real.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel_real.md#bessel_k_nu_scaled`. Sources (a locator is written only if it was read):
 ///
-/// - NIST DLMF 10.25.2, 10.25.3, 10.27.2, 10.27.3, 10.27.4 as quoted in the task text (read: via the task text); the K integral, the ratio recurrence and the Wronskian are derived, not read, and confirmed by `tools/oracle/gen_bessel_real.py --check` (locator: 10.25.2, 10.27.2, 10.27.3 (via the task); read: via).
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 10.25.2, 10.27.2, 10.27.3; read through another work; role: formula)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_k_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error> {
@@ -415,6 +415,12 @@ pub fn bessel_k_nu_scaled<T: Float>(nu: T, x: T) -> Result<T, Error> {
 ///
 /// - [`bessel_i_nu`]: `I` alone.
 /// - [`bessel_k_nu`]: `K` alone.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel_real.md#bessel_ik_nu`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 10.25.2, 10.27.2, 10.27.3; read through another work; role: formula)
 pub fn bessel_ik_nu<T: Float>(nu: T, x: T) -> Result<(T, T), Error> {
     let (n, xf) = (nu.to_f64(), x.to_f64());
     check(n, xf)?;
@@ -638,9 +644,9 @@ fn j_at_zero(nu: f64) -> Result<f64, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel_real_jy.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel_real.md#bessel_j_nu`. Sources (a locator is written only if it was read):
 ///
-/// - NIST DLMF 10.2.2 and 10.2.3 as quoted in the task text (read: via the task text); the reflection of Gamma and the Gamma(20 + a) product are derived, not read (locator: 10.2.2, 10.2.3 (via the task); read: via).
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 10.2.2, 10.2.3; read through another work; role: formula)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_j_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
@@ -679,9 +685,9 @@ pub fn bessel_j_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel_real_jy.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel_real.md#bessel_y_nu`. Sources (a locator is written only if it was read):
 ///
-/// - NIST DLMF 10.2.2 and 10.2.3 as quoted in the task text (read: via the task text); the reflection of Gamma and the Gamma(20 + a) product are derived, not read (locator: 10.2.2, 10.2.3 (via the task); read: via).
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 10.2.2, 10.2.3; read through another work; role: formula)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_y_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
@@ -715,6 +721,12 @@ pub fn bessel_y_nu<T: Float>(nu: T, x: T) -> Result<T, Error> {
 ///
 /// - [`bessel_j_nu`]: `J` alone.
 /// - [`bessel_y_nu`]: `Y` alone.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel_real.md#bessel_jy_nu`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 10.2.2, 10.2.3; read through another work; role: formula)
 pub fn bessel_jy_nu<T: Float>(nu: T, x: T) -> Result<(T, T), Error> {
     let (n, xf) = (nu.to_f64(), x.to_f64());
     check(n, xf)?;
@@ -808,6 +820,10 @@ fn run_u<T: Float>(
 /// # See also
 ///
 /// - [`bessel_j_nu`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`bessel_j_nu`]; method: `docs/methods/bessel_real.md#bessel_j_nu`.
 pub fn bessel_j_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     run_u(0, bessel_j_nu::<T>, nu, x)
 }
@@ -843,6 +859,10 @@ pub fn bessel_j_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, Un
 /// # See also
 ///
 /// - [`bessel_y_nu`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`bessel_y_nu`]; method: `docs/methods/bessel_real.md#bessel_y_nu`.
 pub fn bessel_y_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     run_u(0, bessel_y_nu::<T>, nu, x)
 }
@@ -878,6 +898,10 @@ pub fn bessel_y_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, Un
 /// # See also
 ///
 /// - [`bessel_i_nu`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`bessel_i_nu`]; method: `docs/methods/bessel_real.md#bessel_i_nu`.
 pub fn bessel_i_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     run_u(0, bessel_i_nu::<T>, nu, x)
 }
@@ -913,6 +937,10 @@ pub fn bessel_i_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, Un
 /// # See also
 ///
 /// - [`bessel_k_nu`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`bessel_k_nu`]; method: `docs/methods/bessel_real.md#bessel_k_nu`.
 pub fn bessel_k_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     run_u(1, bessel_k_nu::<T>, nu, x)
 }
@@ -948,6 +976,10 @@ pub fn bessel_k_nu_u<T: Float>(nu: T, x: Measured<T>) -> Result<Uncertain<T>, Un
 /// # See also
 ///
 /// - [`bessel_i_nu_scaled`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`bessel_i_nu_scaled`]; method: `docs/methods/bessel_real.md#bessel_i_nu_scaled`.
 pub fn bessel_i_nu_scaled_u<T: Float>(
     nu: T,
     x: Measured<T>,
@@ -986,6 +1018,10 @@ pub fn bessel_i_nu_scaled_u<T: Float>(
 /// # See also
 ///
 /// - [`bessel_k_nu_scaled`]: the plain call.
+///
+/// # References
+///
+/// Same method and sources as [`bessel_k_nu_scaled`]; method: `docs/methods/bessel_real.md#bessel_k_nu_scaled`.
 pub fn bessel_k_nu_scaled_u<T: Float>(
     nu: T,
     x: Measured<T>,

@@ -80,6 +80,16 @@ use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, n
 ///
 /// - [`beta_inc`]: forward cumulative probability.
 /// - [`beta`](crate::beta()): complete beta normalization.
+///
+/// # References
+///
+/// Method: `docs/methods/beta_inc_inv.md#beta_inc_inv`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - SciPy developers (2025), scipy.special 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn beta_inc_inv<T: Float>(a: T, b: T, p: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -206,6 +216,10 @@ const INV_RULE: NRule<3> = NRule {
 ///
 /// - [`beta_inc_inv`]: the plain call.
 /// - [`beta_inc_inv_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`beta_inc_inv`]; method: `docs/methods/beta_inc_inv.md#beta_inc_inv`.
 pub fn beta_inc_inv_u<T: Float>(
     a: Measured<T>,
     b: Measured<T>,
@@ -237,6 +251,10 @@ pub fn beta_inc_inv_u<T: Float>(
 /// # See also
 ///
 /// - [`beta_inc_inv_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`beta_inc_inv`]; method: `docs/methods/beta_inc_inv.md#beta_inc_inv`.
 pub fn beta_inc_inv_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],

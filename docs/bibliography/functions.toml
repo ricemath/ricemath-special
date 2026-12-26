@@ -367,29 +367,33 @@ note = "uncertainty form: the plain function with a propagated standard deviatio
 ["bessel_j_zero"]
 kind = "algorithm"
 method = "docs/methods/bessel_zeros.md#bessel_j_zero"
+note = "spec/bessel_zeros.yaml says read: via with locator missing; a via ref needs a locator, so the register says read: none until a locator is read"
 refs = [
-  { work = "task-text-real-order", locator = "missing", read = "via", via = "task-text-real-order", role = "algorithm" },
+  { work = "task-text-real-order", locator = "missing", read = "none", role = "algorithm" },
 ]
 
 ["bessel_y_zero"]
 kind = "algorithm"
 method = "docs/methods/bessel_zeros.md#bessel_y_zero"
+note = "spec/bessel_zeros.yaml says read: via with locator missing; a via ref needs a locator, so the register says read: none until a locator is read"
 refs = [
-  { work = "task-text-real-order", locator = "missing", read = "via", via = "task-text-real-order", role = "algorithm" },
+  { work = "task-text-real-order", locator = "missing", read = "none", role = "algorithm" },
 ]
 
 ["bessel_j_prime_zero"]
 kind = "algorithm"
 method = "docs/methods/bessel_zeros.md#bessel_j_prime_zero"
+note = "spec/bessel_zeros.yaml says read: via with locator missing; a via ref needs a locator, so the register says read: none until a locator is read"
 refs = [
-  { work = "task-text-real-order", locator = "missing", read = "via", via = "task-text-real-order", role = "algorithm" },
+  { work = "task-text-real-order", locator = "missing", read = "none", role = "algorithm" },
 ]
 
 ["bessel_j_zeros"]
 kind = "algorithm"
 method = "docs/methods/bessel_zeros.md#bessel_j_zeros"
+note = "spec/bessel_zeros.yaml says read: via with locator missing; a via ref needs a locator, so the register says read: none until a locator is read"
 refs = [
-  { work = "task-text-real-order", locator = "missing", read = "via", via = "task-text-real-order", role = "algorithm" },
+  { work = "task-text-real-order", locator = "missing", read = "none", role = "algorithm" },
 ]
 
 ["beta"]

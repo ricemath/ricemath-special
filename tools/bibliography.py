@@ -335,6 +335,10 @@ def rewrite_rustdoc(d, text, names):
         block = range(start, idx)
         ref = next((i for i in block if lines[i].strip() == "/// # References"), None)
         if ref is None:
+            last = max((i for i in block if lines[i].startswith("///")), default=None)
+            if last is None:
+                continue
+            lines[last + 1:last + 1] = ["///", "/// # References", "///"] + references_lines(d, name)
             continue
         end = ref
         while end + 1 < idx and lines[end + 1].startswith("///"):
