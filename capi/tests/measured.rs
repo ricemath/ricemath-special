@@ -115,6 +115,19 @@ fn c99_measured_program_passes() -> TestResult {
     Ok(())
 }
 
+const DISTRIBUTIONS: &[&str] = &[
+    "chi2_",
+    "chi_square_",
+    "gamma_dist_",
+    "poisson_",
+    "student_t_sf",
+    "student_t_ppf",
+    "student_t_two_sided_quantile",
+    "f_quantile",
+    "binomial_sf",
+    "neg_binomial_cdf",
+];
+
 // Complex zeta family: the C measured forms of theta and Hardy Z are a later task.
 const ZETA_LATER: [&str; 9] = [
     "zeta_complex",
@@ -144,8 +157,10 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             .split('(')
             .next()
             .unwrap_or("");
+        // The distribution functions (docs/expansion/distribution-functions-rs.md) have no uncertainty forms yet.
         if name.ends_with("_f32")
             || STABLE.contains(&name)
+            || DISTRIBUTIONS.iter().any(|p| name.starts_with(p))
             || name == "gamma_sign"
             || LATER.iter().chain(&ZETA_LATER).any(|p| name.starts_with(p))
         {

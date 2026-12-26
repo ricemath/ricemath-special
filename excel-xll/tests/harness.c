@@ -133,6 +133,8 @@ static void exercise(HMODULE library, unsigned index) {
     double args[] = {0.5, 0.5, 0.5};
     const char *name = entries[index].procedure + 4;
     if (strcmp(name, "binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
+    if (strcmp(name, "binomial_sf") == 0 || strcmp(name, "neg_binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
+    if (strcmp(name, "poisson_cdf") == 0 || strcmp(name, "poisson_sf") == 0) { args[0] = 1.0; args[1] = 2.0; }
     if (strcmp(name, "ln_normal_quantile") == 0) { args[0] = -1.0; }
     if (strcmp(name, "hurwitz_zeta") == 0) { args[0] = 2.0; }
     if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0) { args[0] = 1.0; }
@@ -207,6 +209,9 @@ static void coverage(void) {
         "f_cdf", "f_sf", "binomial_cdf", "beta_inc_inv", "expint_en", "expint_e1", "gamma_p",
         "gamma_q", "gamma_p_inv", "gamma_q_inv", "digamma", "trigamma", "polygamma",
         "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta",
+        "chi2_cdf", "chi2_sf", "chi_square_quantile", "chi_square_quantile_upper", "poisson_cdf", "poisson_sf",
+        "student_t_sf", "student_t_ppf", "student_t_two_sided_quantile", "gamma_dist_cdf", "gamma_dist_sf",
+        "gamma_dist_quantile", "f_quantile", "f_quantile_upper", "binomial_sf", "neg_binomial_cdf",
         "struve_h0", "struve_h1", "struve_l0", "struve_l1"
     };
     for (unsigned i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
