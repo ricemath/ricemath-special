@@ -591,22 +591,9 @@ rm_version <- function() .Call(rmr_version)
 """
 
 
-<<<<<<< HEAD
-# Real-order Bessel functions and Bessel zeros: not bound in this language yet (pair results and
-# two-integer calls need their own wrapper). The page of the language names them.
-NOT_BOUND = ("bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu", "bessel_i_nu_scaled",
-             "bessel_k_nu_scaled", "bessel_jy_nu", "bessel_ik_nu", "bessel_j_zero",
-             "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros")
-
-
-def not_bound(name: str) -> bool:
-    """Tell whether a C name, with or without _f32, is one of the functions not bound here."""
-    return name.removesuffix("_f32") in NOT_BOUND
-=======
 # Functions with two whole-number arguments or a whole-number order and a buffer: the shapes below
 # do not cover them, so R does not offer them (docs/pages/functions.md names them).
 NOT_OFFERED = ("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros")
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 
 def read_functions() -> list[tuple[str, list[str], list[str]]]:
@@ -614,9 +601,6 @@ def read_functions() -> list[tuple[str, list[str], list[str]]]:
     pattern = r"^int32_t rm_special_(\w+)\(([^)]*)\*out, (?:\w+ \*sign, )?(uint64_t len, )?rm_special_error_detail"
     found = []
     for match in re.finditer(pattern, HEADER.read_text(encoding="utf-8"), re.MULTILINE):
-<<<<<<< HEAD
-        if match.group(1).endswith("_f32") or not_bound(match.group(1)):
-=======
         if match.group(1).endswith("_f32") or match.group(1) in NOT_OFFERED:
             continue
         if match.group(1) in R_NOT_OFFERED:
@@ -624,7 +608,6 @@ def read_functions() -> list[tuple[str, list[str], list[str]]]:
         if match.group(2).count("const ") == 2:
             # Two pointers and a length: the R function takes two numeric vectors of one length.
             found.append((match.group(1), ["const*", "const*"], ["x", "w"]))
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
             continue
         if match.group(2).startswith("const "):
             # A pointer and a length: the R function takes one numeric vector.

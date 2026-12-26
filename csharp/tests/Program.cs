@@ -32,11 +32,7 @@ internal static class Program
             Distributions();
             ZetaComplexData();
             Errors();
-<<<<<<< HEAD
-            RealOrderAndZeros();
-=======
             Hypergeometric();
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
             UncertainTests.Run();
             BulkTests.Run();
             StableData(false);
@@ -244,21 +240,7 @@ internal static class Program
                 }
             }
 
-<<<<<<< HEAD
-            if (baseName is "bessel_jy_nu" or "bessel_ik_nu" or "bessel_j_zeros")
-            {
-                // Written by hand: a pair or a buffer result. Only the name and the page are checked here.
-                Require(typeof(SpecialFunctions).GetMethod(Pascal(baseName)) is not null, "no method for " + name);
-                Require(page.Contains("### " + Pascal(baseName), StringComparison.Ordinal), "README lacks " + baseName);
-                count++;
-                continue;
-            }
-
-            // Two uint inputs cannot tell the float form from the double form, so the float form ends in F32.
-            string callName = single && types.All(t => t == typeof(uint)) ? baseName + "_f32" : baseName;
-=======
             string callName = single && (baseName.StartsWith("bessel_", StringComparison.Ordinal) && baseName.EndsWith("_zero", StringComparison.Ordinal) || baseName is "gram_point" or "zeta_zero" or "stieltjes_gamma" or "dirichlet_character_value") ? baseName + "_f32" : baseName;
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
             MethodInfo method = Method(callName, types.ToArray());
             bool pair = match.Groups[2].Value.Contains("out_a", StringComparison.Ordinal);
             Type expected = pair ? (single ? typeof((float, float)) : typeof((double, double)))
@@ -364,16 +346,6 @@ internal static class Program
         Console.WriteLine($"replay {(single ? "float" : "double")}: {count} rows");
     }
 
-<<<<<<< HEAD
-    private static void RealOrderAndZeros()
-    {
-        // One-line reason: replays the common reference files of tests/data with the tolerance of the Rust test.
-        int checkedRows = 0;
-        foreach (string line in File.ReadLines("tests/data/bessel_real/jy.tsv"))
-        {
-            string[] f = line.Split('\t');
-            if (line.StartsWith('#') || f[0] == "function" || f.Length < 5 || f[3] == "-" || f[4] == "-")
-=======
     // Replays the Lambert W and Faddeeva/Voigt tables of tests/data with the bound of the Rust tests.
     private static void DataTable(string path, bool lambert, bool single)
     {
@@ -382,51 +354,10 @@ internal static class Program
         foreach (string line in File.ReadLines(path))
         {
             if (line.StartsWith('#') || line.StartsWith("function", StringComparison.Ordinal) || line.Length == 0)
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
             {
                 continue;
             }
 
-<<<<<<< HEAD
-            double nu = Number(f[1]);
-            double x = Number(f[2]);
-            try
-            {
-                (double j, double y) = SpecialFunctions.BesselJyNu(nu, x);
-                Require(Math.Abs(j - Number(f[3])) <= 1e-13 * Math.Abs(Number(f[3])) + 1e-14, "J " + line);
-                Require(Math.Abs(y - Number(f[4])) <= 1e-13 * Math.Abs(Number(f[4])) + 1e-14, "Y " + line);
-                Require(SpecialFunctions.BesselJNu(nu, x) == j, "single J equals pair " + line);
-                checkedRows++;
-            }
-            catch (SpecialException error)
-            {
-                Require(error.Kind == SpecialErrorKind.NoValue, "only not supported may refuse: " + line);
-            }
-        }
-
-        Require(checkedRows > 100, "too few real-order rows");
-        int zeroRows = 0;
-        foreach (string line in File.ReadLines("tests/data/bessel_zeros/zeros.tsv"))
-        {
-            string[] f = line.Split('\t');
-            if (line.StartsWith('#') || f[0] != "bessel_j_zero")
-            {
-                continue;
-            }
-
-            double want = Number(f[3]);
-            double got = SpecialFunctions.BesselJZero(uint.Parse(f[1], CultureInfo.InvariantCulture), uint.Parse(f[2], CultureInfo.InvariantCulture));
-            Require(Math.Abs(got - want) <= 8.9e-16 * want, "zero " + line);
-            zeroRows++;
-        }
-
-        Require(zeroRows > 50, "too few zero rows");
-        Require(Math.Abs(SpecialFunctions.BesselJZeros(0, 3)[0] - 2.404825557695773) < 1e-14, "zeros buffer");
-        Require(Math.Abs(SpecialFunctions.BesselIkNu(0.5, 1.0).K - 0.4610685044478946) < 1e-13, "ik pair");
-        try
-        {
-            SpecialFunctions.BesselJZero(101, 1);
-=======
             string[] row = line.Split('\t');
             if (row[0].EndsWith("_u", StringComparison.Ordinal))
             {
@@ -476,15 +407,10 @@ internal static class Program
         try
         {
             SpecialFunctions.LambertW0(-1.0);
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
             throw new InvalidOperationException("no exception");
         }
         catch (SpecialException error)
         {
-<<<<<<< HEAD
-            Require(error.Kind == SpecialErrorKind.InvalidInput, "invalid zero order");
-        }
-=======
             Require(error.Kind == SpecialErrorKind.InvalidInput && error.Field == "x", "W0 below -1/e");
         }
 
@@ -547,7 +473,6 @@ internal static class Program
 
         Require(count >= 1000 && errors >= 1, "incomplete distributions replay");
         Console.WriteLine($"distributions: {count} rows, {errors} errors");
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
     }
 
     private static void TrigEi()

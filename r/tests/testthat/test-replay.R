@@ -423,20 +423,10 @@ test_that("Given the header, when the package is loaded, then each function is c
   header <- readLines(need("RICEMATH_SPECIAL_HEADER"))
   pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, (\\w+ \\*sign, )?(uint64_t len, )?rm_special_error_detail.*"
   declared <- sub(pattern, "\\1", grep(pattern, header, value = TRUE))
-<<<<<<< HEAD
-  exported <- setdiff(getNamespaceExports("ricemathspecial"), "rm_version")
-  # Real-order Bessel functions and Bessel zeros are not bound in R; r/README.md names them.
-  not_bound <- c("bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu", "bessel_i_nu_scaled",
-                 "bessel_k_nu_scaled", "bessel_jy_nu", "bessel_ik_nu", "bessel_j_zero",
-                 "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros")
-  declared <- declared[!(sub("_f32$", "", declared) %in% not_bound)]
-  expect_setequal(exported, paste0("rm_", declared))
-=======
   exported <- setdiff(getNamespaceExports("ricemathspecial"), c("rm_version", "rm_call_array"))
   # R has no call with four inputs or with two results: the README names these functions.
   not_offered <- c("ln_hyp1f1", "ln_hyp1f1_f32", "hyp2f1", "hyp2f1_f32", "hyp2f1_regularized", "hyp2f1_regularized_f32")
   expect_setequal(exported, paste0("rm_", setdiff(declared, not_offered)))
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
   seen <- c(
     vapply(replayed, function(row) paste0("rm_", row[[3]], if (row[[2]] == "f32") "_f32" else ""), ""),
     paste0("rm_", struve$function., ifelse(struve$single, "_f32", "")),

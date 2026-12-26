@@ -1293,79 +1293,6 @@ Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds 
 
 Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
-<<<<<<< HEAD
-### BesselJNu
-
-**In plain words:** Gives the Bessel function J of real order `nu`.
-
-`double BesselJNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
-
-Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
-
-### BesselYNu
-
-**In plain words:** Gives the Bessel function Y of real order `nu`.
-
-`double BesselYNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
-
-Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
-
-### BesselINu
-
-**In plain words:** Gives the modified Bessel function I of real order `nu`.
-
-`double BesselINu(double nu, double x)` and an overload with `float` arguments and a `float` result.
-
-Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
-
-### BesselKNu
-
-**In plain words:** Gives the modified Bessel function K of real order `nu`.
-
-`double BesselKNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
-
-Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
-
-### BesselINuScaled
-
-**In plain words:** Gives `exp(-x)` times the modified Bessel function I of real order `nu`.
-
-`double BesselINuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
-
-Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
-
-### BesselKNuScaled
-
-**In plain words:** Gives `exp(x)` times the modified Bessel function K of real order `nu`.
-
-`double BesselKNuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
-
-Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
-
-### BesselJZero
-
-**In plain words:** Gives the k-th positive zero of J of whole order `n`.
-
-`double BesselJZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
-
-Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
-
-### BesselYZero
-
-**In plain words:** Gives the k-th positive zero of Y of whole order `n`.
-
-`double BesselYZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
-
-Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
-
-### BesselJPrimeZero
-
-**In plain words:** Gives the k-th positive zero of the derivative of J of whole order `n`.
-
-`double BesselJPrimeZero(uint n, uint k)` and an overload with `float` arguments and a `float` result.
-
-Calls the C library. An input that the library cannot use, including a case that is not supported, throws `SpecialException`.
-=======
 ### Hyp1f1
 
 `double Hyp1f1(double a, double b, double x)` and an overload with `float` arguments and a `float` result.
@@ -1725,7 +1652,6 @@ Calls the C library. An input that the library cannot use, including a case that
 **Result:** dV/dgamma.
 
 **It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 ### FresnelC
 
@@ -2095,25 +2021,6 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 
 **In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.
 
-<<<<<<< HEAD
-### BesselJyNu
-
-**In plain words:** Gives J and Y of real order `nu` together.
-
-`(double J, double Y) BesselJyNu(double nu, double x)`. `|nu|` is at most 200 and `x` is from 0 to 100000. A case that is not supported throws `SpecialException`.
-
-### BesselIkNu
-
-**In plain words:** Gives I and K of real order `nu` together.
-
-`(double I, double K) BesselIkNu(double nu, double x)`. `|nu|` is at most 200 and `x` is from 0 to 100000. A case that is not supported throws `SpecialException`.
-
-### BesselJZeros
-
-**In plain words:** Gives the first zeros of J of whole order `n`.
-
-`double[] BesselJZeros(uint n, int count)` returns `count` zeros (at most 1000) for `n` up to 100. A case that is not supported throws `SpecialException`.
-=======
 ### DirichletCharacterInfo
 
 `(bool IsPrincipal, bool IsEven, uint Order, uint Conductor) DirichletCharacterInfo(uint q, uint n)`.
@@ -2121,7 +2028,6 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 **In plain words:** Gives whether the character with the Conrey label q, n is principal and even, its order and its conductor.
 
 **It fails when:** the label is not valid.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 ### Version
 

@@ -101,9 +101,6 @@ After each `-U` call, `RM-U-NOTE-KIND` and `RM-U-NOTE-TEXT` hold the note. `RM-N
 
 Plain calls do not change: their names, arguments, errors and results are the same as before.
 
-<<<<<<< HEAD
-Not in this language yet: the Bessel functions of real order (`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu`, `bessel_ik_nu`) and the Bessel zeros (`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`). The C library, C# and Java have them. This language has no wrapper for them yet, because the pair results and the two-integer calls need their own code and tests here. See docs/pages/functions.md.
-=======
 ## Not in this language
 
 Not in this language: call_array
@@ -134,4 +131,3 @@ These calls take the order and the argument by value and give the result and the
 ```
 
 A value outside the limits gives the kind `RM-INVALID-INPUT`; a point that the library does not answer ("not supported") gives `RM-NO-VALUE` and the text in `RM-DETAIL`. The `_f32` forms are called through the shim made by `cobol/tools/gen_dispatch.py`. The test `cobol/tests/bessel_real.cob` replays the reference files of `tests/data/bessel_real` and `tests/data/bessel_zeros`.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563

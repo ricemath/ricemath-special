@@ -122,9 +122,6 @@ Functions with a measured call: `rm_gamma`, `rm_ln_gamma`, `rm_digamma`, `rm_tri
 
 The module also reaches the C functions with the ending `_propagate` through these calls.
 
-<<<<<<< HEAD
-Not in this language yet: the Bessel functions of real order (`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu`, `bessel_ik_nu`) and the Bessel zeros (`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`). The C library, C# and Java have them. This language has no wrapper for them yet, because the pair results and the two-integer calls need their own code and tests here. See docs/pages/functions.md.
-=======
 <!-- bessel functions of real order and zeros -->
 
 ## Bessel functions of real order and Bessel zeros
@@ -153,4 +150,3 @@ call rm_bessel_j_nu(-0.5_c_double, 0.0_c_double, r, status, detail)
 ```
 
 An order or index outside the limits gives `rm_invalid_input`. A point that the library does not answer, for example J at `x = 0` with a negative order that is not whole, gives `rm_no_value` with the text "not supported". `bessel_j_zeros` is the only fill call; an array longer than 1000 gives a status. The test `fortran/test/bessel_real.f90` replays the reference files of `tests/data/bessel_real` and `tests/data/bessel_zeros`.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563

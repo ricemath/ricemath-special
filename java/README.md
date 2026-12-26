@@ -1706,79 +1706,6 @@ A point where the C function gives an error throws `SpecialException` that names
 `Special.erfPropagate(values, stdDevs, correlation)` takes arrays and an optional correlation matrix.
 Plain calls do not change: a call with `double` or `float` arguments compiles without a cast and gives the same bits as before.
 
-<<<<<<< HEAD
-### besselJNu
-
-**In plain words:** Gives the Bessel function J of real order `nu`.
-
-`double besselJNu(double nu, double x)` and a `float` overload. `nu` is a real order with `|nu|` at most 200 and `x` is from 0 to 100000, both without a unit. The result has no unit. An input that is out of range or a case that is not supported throws `SpecialException`.
-
-### besselYNu
-
-**In plain words:** Gives the Bessel function Y of real order `nu`.
-
-`double besselYNu(double nu, double x)` and a `float` overload. `nu` is a real order with `|nu|` at most 200 and `x` is from 0 to 100000, both without a unit. The result has no unit. An input that is out of range or a case that is not supported throws `SpecialException`.
-
-### besselINu
-
-**In plain words:** Gives the modified Bessel function I of real order `nu`.
-
-`double besselINu(double nu, double x)` and a `float` overload. `nu` is a real order with `|nu|` at most 200 and `x` is from 0 to 100000, both without a unit. The result has no unit. An input that is out of range or a case that is not supported throws `SpecialException`.
-
-### besselKNu
-
-**In plain words:** Gives the modified Bessel function K of real order `nu`.
-
-`double besselKNu(double nu, double x)` and a `float` overload. `nu` is a real order with `|nu|` at most 200 and `x` is from 0 to 100000, both without a unit. The result has no unit. An input that is out of range or a case that is not supported throws `SpecialException`.
-
-### besselINuScaled
-
-**In plain words:** Gives `exp(-x)` times the modified Bessel function I of real order `nu`.
-
-`double besselINuScaled(double nu, double x)` and a `float` overload. `nu` is a real order with `|nu|` at most 200 and `x` is from 0 to 100000, both without a unit. The result has no unit. An input that is out of range or a case that is not supported throws `SpecialException`.
-
-### besselKNuScaled
-
-**In plain words:** Gives `exp(x)` times the modified Bessel function K of real order `nu`.
-
-`double besselKNuScaled(double nu, double x)` and a `float` overload. `nu` is a real order with `|nu|` at most 200 and `x` is from 0 to 100000, both without a unit. The result has no unit. An input that is out of range or a case that is not supported throws `SpecialException`.
-
-### besselJZero
-
-**In plain words:** Gives the k-th positive zero of J of whole order `n`.
-
-`double besselJZero(long n, long k)` and a `float` overload. `n` is from 0 to 100 and `k` is from 1 to 1000. The result has no unit. An input that is out of range or a case that is not supported throws `SpecialException`.
-
-### besselYZero
-
-**In plain words:** Gives the k-th positive zero of Y of whole order `n`.
-
-`double besselYZero(long n, long k)` and a `float` overload. `n` is from 0 to 100 and `k` is from 1 to 1000. The result has no unit. An input that is out of range or a case that is not supported throws `SpecialException`.
-
-### besselJPrimeZero
-
-**In plain words:** Gives the k-th positive zero of the derivative of J of whole order `n`.
-
-`double besselJPrimeZero(long n, long k)` and a `float` overload. `n` is from 0 to 100 and `k` is from 1 to 1000. The result has no unit. An input that is out of range or a case that is not supported throws `SpecialException`.
-
-### besselJyNu
-
-**In plain words:** Gives J and Y of real order `nu` together.
-
-`double[] besselJyNu(double nu, double x)` and a `float` overload. The array has two values. A case that is not supported throws `SpecialException`.
-
-### besselIkNu
-
-**In plain words:** Gives I and K of real order `nu` together.
-
-`double[] besselIkNu(double nu, double x)` and a `float` overload. The array has two values. A case that is not supported throws `SpecialException`.
-
-### besselJZeros
-
-**In plain words:** Gives the first zeros of J of whole order `n`.
-
-`double[] besselJZeros(long n, double[] out)` and a `float` overload. The length of `out` is the number of zeros, at most 1000. A case that is not supported throws `SpecialException`.
-=======
 ### lambertW0
 
 `double lambertW0(double x)` and a `float` overload with float arguments.
@@ -1994,7 +1921,6 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 **Result:** dV/dgamma.
 
 **It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 ### fresnelC
 
 `double fresnelC(double x)` and a `float` overload with float arguments.

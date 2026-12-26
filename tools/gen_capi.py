@@ -130,14 +130,6 @@ EXTRA_MODULES = (
     )
     | dict.fromkeys(["expint_en", "expint_e1"], "incomplete_gamma")
     | dict.fromkeys(
-<<<<<<< HEAD
-        ["polygamma", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"], "polygamma")
-    | dict.fromkeys(
-        ["bessel_" + n for n in ("j_nu", "y_nu", "i_nu", "k_nu", "i_nu_scaled", "k_nu_scaled",
-                                 "jy_nu", "ik_nu")], "bessel_real")
-    | dict.fromkeys(
-        ["bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros"], "bessel_zeros")
-=======
         ["polygamma", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"], "polygamma"
     )
     | dict.fromkeys(["hyp1f1", "hyp1f1_regularized", "hyperu", "ln_hyp1f1"], "hyp1f1")
@@ -146,7 +138,6 @@ EXTRA_MODULES = (
         ["polylog", "fermi_dirac", "fermi_dirac_minus_half", "fermi_dirac_half",
          "fermi_dirac_three_halves", "bose_einstein"], "polylog"
     )
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
     | dict.fromkeys(["fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "fresnel"], "fresnel")
     | dict.fromkeys(
         [
@@ -318,56 +309,12 @@ def export(line: str, number: int) -> str:
         "$name(re: $ty, im: $ty, a: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name($arg: $argty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
     )
-<<<<<<< HEAD
-    if signature in extra:
-        return ""
-    more = (
-        "$name(nu: $ty, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
-        "$name(n: u32, k: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
-        "$name(n: u32, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
-    )
-    pair = ("$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
-            "detail: *mut RmSpecialErrorDetail) -> i32")
-    if signature in more or signature == pair:
-        return ""
-    ordered = "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
-    if signature == ordered:
-=======
     if signature in (*extra, *MORE_SIGNATURES):
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
         return ""
     fail(number, line + " (expected final argument detail)")
     return ""
 
 
-<<<<<<< HEAD
-def declaration(form: str, short: str, symbol: str, kind: str, args: list[str]) -> list[str]:
-    """Return the C lines for one symbol of one invocation form."""
-    detail = ", rm_special_error_detail *detail);"
-    if form in ("_fill", "_zeros"):
-        lead = kind + " x, " if form == "_fill" else ""
-        return ["int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len" + detail]
-    head = "int32_t " + symbol + "("
-    special = {
-        "_pair": (
-            "/* out_a and out_b receive the pair (" + PAIRS.get(short, "") + ") */",
-            kind + " x, " + kind + " *out_a, " + kind + " *out_b"),
-        "_nupair": (
-            "/* out points to two values: J and Y, or I and K */",
-            kind + " nu, " + kind + " x, " + kind + " *out"),
-        "_nk": (None, "uint32_t n, uint32_t k, " + kind + " *out"),
-        "_nzeros": (None, "uint32_t n, " + kind + " *out, uint64_t len"),
-        "_quad": (
-            "/* out points to four values: Ai, Ai', Bi, Bi' */",
-            kind + " x, " + kind + " *out"),
-    }
-    if form in special:
-        comment, params = special[form]
-        return ([comment] if comment else []) + [head + params + detail]
-    inputs = ", ".join(
-        (ORDER_TYPES.get(form, kind) if arg == "n" else kind) + " " + arg for arg in args)
-    return [f"int32_t {symbol}({inputs}, {kind} *out{detail}"]
-=======
 def bessel_decl(form: str, symbol: str, kind: str, short: str) -> list[str]:
     """Return the declaration of a real-order pair, a zero or a zeros fill, or an empty list."""
     tail = "rm_special_error_detail *detail);"
@@ -415,7 +362,6 @@ def group_comment(short: str) -> list[str]:
     if short == "log1pexp":
         return ["/* stable helpers */"]
     return [f"/* {GROUPS[short]} */"] if short in GROUPS else []
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
 
 
 def functions(line: str, number: int) -> list[str]:
@@ -424,14 +370,8 @@ def functions(line: str, number: int) -> list[str]:
     if split is not None:
         return split
     pattern = (
-<<<<<<< HEAD
-        r'f([123]|_order|_int|_fill|_zeros|_quad|_pair|_nupair|_nk|_nzeros|_ok[123])'
-        r'!\("(?:[^"\\]|\\.)*", '
-        r"(\w+, \w+, [\w:]+, \w+(?:, \w+)*)\);"
-=======
         r"f([1234]|" + KINDS + r'|_ok[123])!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
     )
     match = re.fullmatch(pattern, line)
     if not match:
@@ -459,16 +399,10 @@ def functions(line: str, number: int) -> list[str]:
         "_fill": 1,
         "_zeros": 1,
         "_quad": 1,
-<<<<<<< HEAD
-        "_nupair": 2,
-        "_nk": 2,
-        "_nzeros": 1,
-=======
         "_pair": 1,
         "_pair_nu": 2,
         "_zero_nk": 2,
         "_zeros_n": 1,
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
     }
     wanted = counts[match[1]] if match[1] in counts else int(match[1])
     if (
@@ -481,15 +415,11 @@ def functions(line: str, number: int) -> list[str]:
         fail(number, line)
     result = group_comment(short)
     for symbol, kind in ((name, "double"), (single, "float")):
-<<<<<<< HEAD
-        result.extend(declaration(match[1], short, symbol, kind, args))
-=======
         bessel = bessel_decl(match[1], symbol, kind, short)
         if bessel:
             result.extend(bessel)
             continue
         result.extend(declare(match[1], symbol, kind, args, (index_type, short)))
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
     return result
 
 
@@ -569,11 +499,7 @@ def generate(source: str) -> str:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
         elif re.match(
-<<<<<<< HEAD
-            r"f(?:\d+|_order|_int|_fill|_zeros|_quad|_pair|_nupair|_nk|_nzeros|_ok\d)!\((?!@)", line
-=======
             r"fs?(?:\d+(?:_pair)?|" + KINDS + r"|_ok\d)!\((?!@)", line
->>>>>>> e4e4222e2a760aca781ea189730469fc39e5d563
         ):
             output.extend(functions(line, number))
     return "\n".join([*output, BULK, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
