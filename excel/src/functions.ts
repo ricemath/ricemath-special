@@ -869,3 +869,170 @@ export function log1pmx(x: number): number {
 export function hypot3(x: number, y: number, z: number): number {
   return call((): number => engine().f64.hypot3(x, y, z));
 }
+/**
+ * Computes the chi-square probability P(X <= x).
+ * @customfunction CHI2_CDF
+ * @param x Dimensionless chi-square value, at least 0.
+ * @param k Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function chi2_cdf(x: number, k: number): number {
+  return call((): number => engine().f64.chi2Cdf(x, k));
+}
+/**
+ * Computes the chi-square upper-tail probability P(X > x); a tiny tail keeps its digits.
+ * @customfunction CHI2_SF
+ * @param x Dimensionless chi-square value, at least 0.
+ * @param k Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function chi2_sf(x: number, k: number): number {
+  return call((): number => engine().f64.chi2Sf(x, k));
+}
+/**
+ * Computes the chi-square value x with P(X <= x) = p.
+ * @customfunction CHI_SQUARE_QUANTILE
+ * @param p Dimensionless probability in [0, 1].
+ * @param k Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function chi_square_quantile(p: number, k: number): number {
+  return call((): number => engine().f64.chiSquareQuantile(p, k));
+}
+/**
+ * Computes the chi-square value x with P(X > x) = q.
+ * @customfunction CHI_SQUARE_QUANTILE_UPPER
+ * @param q Dimensionless upper-tail probability in [0, 1].
+ * @param k Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function chi_square_quantile_upper(q: number, k: number): number {
+  return call((): number => engine().f64.chiSquareQuantileUpper(q, k));
+}
+/**
+ * Computes the gamma distribution probability P(X <= x).
+ * @customfunction GAMMA_DIST_CDF
+ * @param x Value of the gamma variable, in the unit of scale.
+ * @param shape Dimensionless shape above 0.
+ * @param scale Scale above 0, in the unit of x.
+ * @returns Dimensionless value.
+ */
+export function gamma_dist_cdf(x: number, shape: number, scale: number): number {
+  return call((): number => engine().f64.gammaDistCdf(x, shape, scale));
+}
+/**
+ * Computes the gamma distribution upper-tail probability P(X > x).
+ * @customfunction GAMMA_DIST_SF
+ * @param x Value of the gamma variable, in the unit of scale.
+ * @param shape Dimensionless shape above 0.
+ * @param scale Scale above 0, in the unit of x.
+ * @returns Dimensionless value.
+ */
+export function gamma_dist_sf(x: number, shape: number, scale: number): number {
+  return call((): number => engine().f64.gammaDistSf(x, shape, scale));
+}
+/**
+ * Computes the gamma distribution value x with P(X <= x) = p, in the unit of scale.
+ * @customfunction GAMMA_DIST_QUANTILE
+ * @param p Dimensionless probability in [0, 1].
+ * @param shape Dimensionless shape above 0.
+ * @param scale Scale above 0, in the unit of x.
+ * @returns Dimensionless value.
+ */
+export function gamma_dist_quantile(p: number, shape: number, scale: number): number {
+  return call((): number => engine().f64.gammaDistQuantile(p, shape, scale));
+}
+/**
+ * Computes the Poisson probability P(X <= k).
+ * @customfunction POISSON_CDF
+ * @param k Dimensionless count, a whole number at least 0.
+ * @param mean Dimensionless mean count at least 0.
+ * @returns Dimensionless value.
+ */
+export function poisson_cdf(k: number, mean: number): number {
+  return call((): number => engine().f64.poissonCdf(k, mean));
+}
+/**
+ * Computes the Poisson upper-tail probability P(X > k).
+ * @customfunction POISSON_SF
+ * @param k Dimensionless count, a whole number at least 0.
+ * @param mean Dimensionless mean count at least 0.
+ * @returns Dimensionless value.
+ */
+export function poisson_sf(k: number, mean: number): number {
+  return call((): number => engine().f64.poissonSf(k, mean));
+}
+/**
+ * Computes the Student t upper-tail probability P(T > t).
+ * @customfunction STUDENT_T_SF
+ * @param t Dimensionless Student t value.
+ * @param df Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function student_t_sf(t: number, df: number): number {
+  return call((): number => engine().f64.studentTSf(t, df));
+}
+/**
+ * Computes the Student t value t with P(T <= t) = p; p = 0 or 1 gives no value.
+ * @customfunction STUDENT_T_PPF
+ * @param p Dimensionless probability in [0, 1].
+ * @param df Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function student_t_ppf(p: number, df: number): number {
+  return call((): number => engine().f64.studentTPpf(p, df));
+}
+/**
+ * Computes the two-sided Student t critical value for a confidence level.
+ * @customfunction STUDENT_T_TWO_SIDED_QUANTILE
+ * @param confidence Dimensionless confidence level in [0, 1].
+ * @param df Dimensionless degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function student_t_two_sided_quantile(confidence: number, df: number): number {
+  return call((): number => engine().f64.studentTTwoSidedQuantile(confidence, df));
+}
+/**
+ * Computes the F value x with P(F <= x) = p.
+ * @customfunction F_QUANTILE
+ * @param p Dimensionless probability in [0, 1].
+ * @param d1 Dimensionless numerator degrees of freedom above 0.
+ * @param d2 Dimensionless denominator degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function f_quantile(p: number, d1: number, d2: number): number {
+  return call((): number => engine().f64.fQuantile(p, d1, d2));
+}
+/**
+ * Computes the F value x with P(F > x) = q.
+ * @customfunction F_QUANTILE_UPPER
+ * @param q Dimensionless upper-tail probability in [0, 1].
+ * @param d1 Dimensionless numerator degrees of freedom above 0.
+ * @param d2 Dimensionless denominator degrees of freedom above 0.
+ * @returns Dimensionless value.
+ */
+export function f_quantile_upper(q: number, d1: number, d2: number): number {
+  return call((): number => engine().f64.fQuantileUpper(q, d1, d2));
+}
+/**
+ * Computes the binomial upper-tail probability P(X > k) for n trials.
+ * @customfunction BINOMIAL_SF
+ * @param k Dimensionless count, a whole number at least 0.
+ * @param n Dimensionless number of trials, a whole number at least 0.
+ * @param p Dimensionless success probability in [0, 1].
+ * @returns Dimensionless value.
+ */
+export function binomial_sf(k: number, n: number, p: number): number {
+  return call((): number => engine().f64.binomialSf(k, n, p));
+}
+/**
+ * Computes the negative binomial probability P(X <= k): k failures before the r-th success.
+ * @customfunction NEG_BINOMIAL_CDF
+ * @param k Dimensionless count, a whole number at least 0.
+ * @param r Dimensionless number of successes above 0.
+ * @param p Dimensionless success probability in [0, 1].
+ * @returns Dimensionless value.
+ */
+export function neg_binomial_cdf(k: number, r: number, p: number): number {
+  return call((): number => engine().f64.negBinomialCdf(k, r, p));
+}
