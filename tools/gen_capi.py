@@ -10,7 +10,9 @@ HEADER = Path("capi/include/ricemath_special.h")
 TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double"}
 FIXED = {
     "rm_special_error_kind(code: i32) -> i32": "int32_t rm_special_error_kind(int32_t code);",
-    "rm_special_error_kind_name(code: i32) -> *const c_char": "const char *rm_special_error_kind_name(int32_t code);",
+    "rm_special_error_kind_name(code: i32) -> *const c_char": (
+        "const char *rm_special_error_kind_name(int32_t code);"
+    ),
     "rm_special_version() -> *const c_char": "const char *rm_special_version(void);",
     "$lse(x: *const $t, len: u64, out: *mut $t, detail: *mut RmSpecialErrorDetail) -> i32": (
         "/* stable helpers: x points to len values; a null x needs len 0 */\n"
