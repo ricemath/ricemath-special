@@ -5,6 +5,8 @@
 use core::ffi::c_char;
 use ricemath_special::Error;
 
+mod bulk;
+pub use bulk::*;
 mod uncertain;
 pub use uncertain::exports::*;
 mod measured;
@@ -379,6 +381,39 @@ f2!("The inverse in `x` of `Q(a, x)`: `Q(a, gamma_q_inv(a, q)) = q`.", rm_specia
 f3!("The regularized incomplete beta function `I_x(a, b) = integral_0^x t^(a-1) (1-t)^(b-1) dt / B(a, b)`.", rm_special_beta_inc, rm_special_beta_inc_f32, ricemath_special::beta_inc, a, b, x);
 #[rustfmt::skip]
 f3!("The quantile `x` in `[0, 1]` satisfying `I_x(a, b) = p`.", rm_special_beta_inc_inv, rm_special_beta_inc_inv_f32, ricemath_special::beta_inc_inv, a, b, p);
+
+#[rustfmt::skip]
+f2!("The chi-square cumulative distribution `P(k/2, x/2)` at `x` with `k` degrees of freedom.", rm_special_chi2_cdf, rm_special_chi2_cdf_f32, ricemath_special::distributions::chi2_cdf, x, k);
+#[rustfmt::skip]
+f2!("The chi-square survival function `Q(k/2, x/2)`.", rm_special_chi2_sf, rm_special_chi2_sf_f32, ricemath_special::distributions::chi2_sf, x, k);
+#[rustfmt::skip]
+f2!("The chi-square quantile: the `x` with `chi2_cdf(x, k) = p`.", rm_special_chi_square_quantile, rm_special_chi_square_quantile_f32, ricemath_special::distributions::chi_square_quantile, p, k);
+#[rustfmt::skip]
+f2!("The upper-tail chi-square quantile: the `x` with `chi2_sf(x, k) = q`.", rm_special_chi_square_quantile_upper, rm_special_chi_square_quantile_upper_f32, ricemath_special::distributions::chi_square_quantile_upper, q, k);
+#[rustfmt::skip]
+f2!("The Poisson cumulative probability `P(N <= k)` for the given `mean`.", rm_special_poisson_cdf, rm_special_poisson_cdf_f32, ricemath_special::distributions::poisson_cdf, k, mean);
+#[rustfmt::skip]
+f2!("The Poisson survival probability `P(N > k)` for the given `mean`.", rm_special_poisson_sf, rm_special_poisson_sf_f32, ricemath_special::distributions::poisson_sf, k, mean);
+#[rustfmt::skip]
+f2!("The Student t upper-tail probability `P(T > t)` with `df` degrees of freedom.", rm_special_student_t_sf, rm_special_student_t_sf_f32, ricemath_special::distributions::student_t_sf, t, df);
+#[rustfmt::skip]
+f2!("The Student t quantile: the `t` with `P(T <= t) = p`.", rm_special_student_t_ppf, rm_special_student_t_ppf_f32, ricemath_special::distributions::student_t_ppf, p, df);
+#[rustfmt::skip]
+f2!("The two-sided Student t quantile: the `t >= 0` with `P(-t <= T <= t) = confidence`.", rm_special_student_t_two_sided_quantile, rm_special_student_t_two_sided_quantile_f32, ricemath_special::distributions::student_t_two_sided_quantile, confidence, df);
+#[rustfmt::skip]
+f3!("The gamma distribution cumulative probability at `x` for `shape` and `scale`.", rm_special_gamma_dist_cdf, rm_special_gamma_dist_cdf_f32, ricemath_special::distributions::gamma_dist_cdf, x, shape, scale);
+#[rustfmt::skip]
+f3!("The gamma distribution survival function at `x` for `shape` and `scale`.", rm_special_gamma_dist_sf, rm_special_gamma_dist_sf_f32, ricemath_special::distributions::gamma_dist_sf, x, shape, scale);
+#[rustfmt::skip]
+f3!("The gamma distribution quantile: the `x` with cdf `p`.", rm_special_gamma_dist_quantile, rm_special_gamma_dist_quantile_f32, ricemath_special::distributions::gamma_dist_quantile, p, shape, scale);
+#[rustfmt::skip]
+f3!("The F distribution quantile: the `x` with `f_cdf(x, d1, d2) = p`.", rm_special_f_quantile, rm_special_f_quantile_f32, ricemath_special::distributions::f_quantile, p, d1, d2);
+#[rustfmt::skip]
+f3!("The upper-tail F distribution quantile: the `x` with `f_sf(x, d1, d2) = q`.", rm_special_f_quantile_upper, rm_special_f_quantile_upper_f32, ricemath_special::distributions::f_quantile_upper, q, d1, d2);
+#[rustfmt::skip]
+f3!("The binomial survival probability `P(X > k)` for `n` trials and success probability `p`.", rm_special_binomial_sf, rm_special_binomial_sf_f32, ricemath_special::distributions::binomial_sf, k, n, p);
+#[rustfmt::skip]
+f3!("The negative binomial cumulative probability `P(X <= k)`: failures before `r` successes, success probability `p`.", rm_special_neg_binomial_cdf, rm_special_neg_binomial_cdf_f32, ricemath_special::distributions::neg_binomial_cdf, k, r, p);
 
 f_ok1!(
     "The softplus `ln(1 + e^x)` without overflow.",
@@ -1749,3 +1784,161 @@ f_pair!("The pair `(S, C)` of the Fresnel integrals written to `out_a` and `out_
 
 #[rustfmt::skip]
 f_pair!("The pair `(Si, Ci)` written to `out_a` and `out_b`; see the core module.", rm_special_sin_cos_integral, rm_special_sin_cos_integral_f32, ricemath_special::trig_integrals::sin_cos_integral, x);
+
+#[rustfmt::skip]
+f_cpair!("The complex `zeta` function of `re + i im`; the output holds the real and the imaginary part.", rm_special_zeta_complex, rm_special_zeta_complex_f32, ricemath_special::zeta_complex::zeta_complex);
+
+macro_rules! f_cpair_a {
+    ($doc:literal, $name:ident, $f32:ident, $core:path) => {
+        f_cpair_a!(@emit $doc, $name, $core, f64);
+        f_cpair_a!(@emit $doc, $f32, $core, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for two values (real part, imaginary part).
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(re: $ty, im: $ty, a: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe {
+                call_buffer(out, 2, &["re", "im", "a", "out"], 3, |slice| {
+                    $core(re, im, a).map(|(x, y)| slice.copy_from_slice(&[x, y]))
+                })
+            };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+#[rustfmt::skip]
+f_cpair_a!("The complex Hurwitz `zeta` function of `re + i im` with shift `a`; the output holds the real and the imaginary part.", rm_special_hurwitz_zeta_complex, rm_special_hurwitz_zeta_complex_f32, ricemath_special::zeta_complex::hurwitz_zeta_complex);
+
+#[rustfmt::skip]
+f1!("The Riemann-Siegel theta function; see the core module for its domain.", rm_special_riemann_siegel_theta, rm_special_riemann_siegel_theta_f32, ricemath_special::zeta_complex::riemann_siegel_theta, t);
+
+#[rustfmt::skip]
+f1!("The Hardy Z function; see the core module for its domain.", rm_special_hardy_z, rm_special_hardy_z_f32, ricemath_special::zeta_complex::hardy_z, t);
+
+macro_rules! f_idx {
+    ($doc:literal, $name:ident, $f32:ident, $core:path, $argty:ty, $arg:ident) => {
+        f_idx!(@emit $doc, $name, $core, $argty, $arg, f64);
+        f_idx!(@emit $doc, $f32, $core, $argty, $arg, f32);
+    };
+    (@emit $doc:literal, $name:ident, $core:path, $argty:ty, $arg:ident, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for one value.
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($arg: $argty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe { call(out, &[stringify!($arg)], || { let r: Result<$ty, Error> = $core($arg); r }) };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+#[rustfmt::skip]
+f_idx!("The Gram point of index `n` (the index may be negative).", rm_special_gram_point, rm_special_gram_point_f32, ricemath_special::zeta_complex::gram_point, i32, n);
+
+#[rustfmt::skip]
+f_idx!("The imaginary part of the zero number `n` (one-based) of the Riemann zeta function.", rm_special_zeta_zero, rm_special_zeta_zero_f32, ricemath_special::zeta_complex::zeta_zero, u32, n);
+
+#[rustfmt::skip]
+f_idx!("The Stieltjes constant of index `k`.", rm_special_stieltjes_gamma, rm_special_stieltjes_gamma_f32, ricemath_special::zeta_complex::stieltjes_gamma, u32, k);
+
+macro_rules! f_dirichlet {
+    ($doc:literal, $name:ident, $f32:ident) => {
+        f_dirichlet!(@emit $doc, $name, f64);
+        f_dirichlet!(@emit $doc, $f32, f32);
+    };
+    (@emit $doc:literal, $name:ident, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for two values (real part, imaginary part).
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(re: $ty, im: $ty, q: u32, n: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe {
+                call_buffer(out, 2, &["re", "im", "q", "n", "out"], 4, |slice| {
+                    ricemath_special::zeta_complex::DirichletCharacter::new(q, n)
+                        .and_then(|chi| ricemath_special::zeta_complex::dirichlet_l(re, im, &chi))
+                        .map(|(x, y)| slice.copy_from_slice(&[x, y]))
+                })
+            };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+#[rustfmt::skip]
+f_dirichlet!("The Dirichlet L-function of `re + i im` for the character with Conrey label `q`, `n`.", rm_special_dirichlet_l, rm_special_dirichlet_l_f32);
+
+macro_rules! f_dchar {
+    ($doc:literal, $name:ident, $f32:ident) => {
+        f_dchar!(@emit $doc, $name, f64);
+        f_dchar!(@emit $doc, $f32, f32);
+    };
+    (@emit $doc:literal, $name:ident, $ty:ty) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` is null or aligned and writable for two values (real part, imaginary part).
+        /// `detail` is null or aligned and writable for one struct, disjoint from `out`.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(q: u32, n: u32, m: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees the output pointer contract.
+            let result = unsafe {
+                call_buffer(out, 2, &["q", "n", "m", "out"], 3, |slice| {
+                    ricemath_special::zeta_complex::DirichletCharacter::new(q, n).map(|chi| {
+                        let (x, y) = chi.value::<$ty>(m);
+                        slice.copy_from_slice(&[x, y]);
+                    })
+                })
+            };
+            // SAFETY: the caller guarantees the detail pointer contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+#[rustfmt::skip]
+f_dchar!("The value `chi(m)` of the Dirichlet character with Conrey label `q`, `n`.", rm_special_dirichlet_character_value, rm_special_dirichlet_character_value_f32);
+
+/// The properties of the Dirichlet character with Conrey label `q`, `n`: `props[0]` is 1 for a
+/// principal character, `props[1]` is 1 for an even one, `props[2]` is the order, `props[3]` the conductor.
+///
+/// # Safety
+/// `props` is null or aligned and writable for four `u32` values.
+/// `detail` is null or aligned and writable for one struct, disjoint from `props`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_special_dirichlet_character_info(
+    q: u32,
+    n: u32,
+    props: *mut u32,
+    detail: *mut RmSpecialErrorDetail,
+) -> i32 {
+    // SAFETY: the caller guarantees the output pointer contract.
+    let result = unsafe {
+        call_buffer(props, 4, &["q", "n", "props"], 2, |slice| {
+            ricemath_special::zeta_complex::DirichletCharacter::new(q, n).map(|chi| {
+                slice.copy_from_slice(&[
+                    u32::from(chi.is_principal()),
+                    u32::from(chi.is_even()),
+                    chi.order(),
+                    chi.conductor(),
+                ]);
+            })
+        })
+    };
+    // SAFETY: the caller guarantees the detail pointer contract.
+    unsafe { finish(result, detail) }
+}

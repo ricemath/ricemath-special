@@ -1,0 +1,38 @@
+# Milestone SPECIAL-MS-RELEASE-07e16363: Release: the next version
+
+- SPECIAL-CSHARP-1-BINDING-TESTS-AND-PAGE | special: C# binding in csharp/ over the C library, with replay tests and the user page | be166df97ac309e667abed19cf8a1c4ca0a7b289
+  - SPECIAL-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | special: Java jar with the C library for each platform, and the Maven Central workflow | 78da35de77491475a2d34db56d06e90a420d9d40
+    - SPECIAL-JAVA-1-BINDING-TESTS-AND-PAGE | special: Java binding in java/ over the C library, with replay tests and the user page | a992594685f1008f5caab51795de9945615ec61c
+    - SPECIAL-PLATFORM-TEMPLATE | ricemath-special: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | 7195575ec2d4fc4cca0db1cca1a5be7411d1215f
+- SPECIAL-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | special: NuGet package with the C library for each platform, and its publish workflow | a0515b036161994e643bcd99c1c33bd0525908e1
+- SPECIAL-UNCERTAIN-03-C-ABI | special: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+  - SPECIAL-UNCERTAIN-02-PART-3-RUST-U-FUNCTIONS | special: Rust functions with _u take and return numbers with an uncertainty (part 3 of 3) | 82d32a90964d3405e2fbef611f1e178b260f744a
+    - SPECIAL-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | special: Rust functions with _u take and return numbers with an uncertainty (part 2 of 3) | 42b71e06ac74b35be6038e4a862aca1043292442
+      - SPECIAL-UNCERTAIN-02-RUST-U-FUNCTIONS | special: Rust functions with _u take and return numbers with an uncertainty (part 1 of 3) | 1157e9f24cc6ee7bb708ba1556806137adfb3e81
+        - SPECIAL-UNCERTAIN-01-PLAIN-CALLS-PINNED | special: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 30811c6827823cbdc3d96207ad59f4b4d9d0aa8c
+  - SPECIAL-UNCERTAIN-03-C-ABI-1 | special: Add the optional C uncertainty header and propagation functions | 3a9c4f9d0974de75e565a7a628f8b85e8ad3d875
+  - SPECIAL-UNCERTAIN-03-C-ABI-2 | special: Add measured C calls in both precisions for every scoped function | d677f0cfb27e0b4ea91797fbcb587e0c050dc2e5
+  - SPECIAL-UNCERTAIN-03-C-ABI-3 | special: Package and document the optional C uncertainty API and verify the release | 93a0625765c65ebd7ca95d882a061f3a29f09cfc
+- SPECIAL-UNCERTAIN-04-PYTHON-AND-R | special: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - SPECIAL-UNCERTAIN-04-PYTHON-AND-R-1 | special: Verify and complete C uncertainty propagation for the bindings | 6cc1b342840e67ee261f3ca6d326517a3967dfc3
+  - SPECIAL-UNCERTAIN-04-PYTHON-AND-R-2 | special: Accept uncertain scalar inputs through existing Python functions | 0ab7a8f888edce35f415c2ccc390bee86aa70241
+  - SPECIAL-UNCERTAIN-04-PYTHON-AND-R-3 | special: Accept uncertain scalar inputs through existing R functions and verify the complete change | a2c70b0e1db07423b851f1cbe933513cf54434a2
+- SPECIAL-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | special: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - SPECIAL-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | special: Accept measured inputs through existing JavaScript functions | 6b67d8a173c69d0910dcc89a9f6f4f4004d5fad6
+  - SPECIAL-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | special: Accept measured inputs through existing Perl functions | 623f881b6d4fc3dfad0a98c44a3a1e017aea7f17
+  - SPECIAL-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | special: Accept measured MATLAB scalars and verify all applicable language bindings | 10f57b9a1737bc9b11d1f7aaf99ac9e737ab6366
+- SPECIAL-UNCERTAIN-06-ADA-FORTRAN-COBOL | special: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - SPECIAL-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | Ada: Measured type, uncertain overloads, note and _propagate calls, user page section | 0ccedd5c265fdbec29e08fcec4dc678c62fdcb38
+  - SPECIAL-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | Fortran: measured type, generic interfaces with the same names, note text function, _propagate calls, user page section | 2aa02dabaf3ce9b5b1265827aa29206cc4ee3e96
+  - SPECIAL-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | COBOL: -U copybook entries calling _propagate, note field and text call, example program, user page, gate green | 1ce1e18ec0f680ebd26f4f9510117501494dfbfb
+- SPECIAL-UNCERTAIN-07-GO | special: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+  - SPECIAL-UNCERTAIN-07-GO-1 | special: Add native Go measured values and uncertainty propagation | ecaa60242cad86c36b911c7c200c04fb017e1bc4
+  - SPECIAL-UNCERTAIN-07-GO-2 | special: Port smooth Go functions and replay uncertainty reference cases | 2c7a3724fd8bcaaba6ac43814d369cf2374e3376
+  - SPECIAL-UNCERTAIN-07-GO-3 | special: Complete Go seam handling, reference coverage and usage documentation | 0e0116e18a9f6e4889141c4dc41948b11c8141ca
+- SPECIAL-UNCERTAIN-08-EXCEL | special: Excel functions with _U take values and standard deviations from cells | a4a4b9d8ef4e138a9f3ea73e69cde3245fe87135
+- SPECIAL-UNCERTAIN-09-JAVA | special: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - SPECIAL-UNCERTAIN-09-JAVA-1 | Java uncertainty core: Measured, result record, exceptions and Propagate binding | 7e755bf2b42bbfee0066e99096ba13271ced75b1
+  - SPECIAL-UNCERTAIN-09-JAVA-2 | Java uncertainty overloads for every in-scope method, with near_limit, corner and jump rules | a331c04f71acd4531156f95d5d90eab2161f72db
+  - SPECIAL-UNCERTAIN-09-JAVA-3 | Java reference replay, ambiguity test, README, CHANGELOG, pages and gate | 3684bcc6840f85479513d42578dd0fc791a2955b
+- SPECIAL-UNCERTAIN-10-USER-DOCUMENTATION | special: user pages explain numbers with an uncertainty and that plain calls do not change | 71c71e6a80454578317307ffbb4bcf3ba4f6d44b
+- SPECIAL-UNCERTAIN-11-CSHARP | special: C# methods accept uncertain numbers under the same name | b005a158e2483adbf3d21f6e5d3c53e35b5d8aa9

@@ -1,5 +1,6 @@
 //! Numbered C ABI calls for all special functions, with no host callbacks.
 //! One instance is for one thread; a Rust panic is a trap. The module allocates its lists.
+mod distributions;
 mod stable;
 mod zeta;
 use core::cell::RefCell;
@@ -31,6 +32,9 @@ macro_rules! functions {
         /// # Errors
         /// Returns `BadCall` for an invalid number or count, or `Core` for a core error.
         pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), CallError> {
+            if function >= distributions::DIST_BASE {
+                return distributions::call::<T>(function, args, out);
+            }
             if function >= zeta::ZETA_BASE {
                 return zeta::call::<T>(function, args, out);
             }
@@ -519,6 +523,61 @@ fn args_ptr(count: u32) -> *mut f64 {
         s.args.as_mut_ptr()
     })
 }
+/// One bulk call for a whole column: the loop is inside the module.
+/// The argument list holds the first column (`len_a` values), then the second (`len_b` values, none for
+/// one input). A column of length 1 is used for every row. The result list holds `rows` values, then
+/// `rows` status codes (as f64). Returns 0, or `RM_SPECIAL_WASM_BAD_CALL` for a mistake in the call.
+fn run_bulk(function: u32, rows: u32, len_a: u32, len_b: u32) -> i32 {
+    use ricemath_special::bulk;
+    let Some(id) = FUNCTION_NAMES
+        .get(function as usize)
+        .and_then(|n| n.to_str().ok())
+        .and_then(bulk::function_id)
+    else {
+        return STATE.with(|s| bad_detail(&mut s.borrow_mut().detail, "function has no bulk call"));
+    };
+    let arity = bulk::function_info(id).map_or(0, |i| i.inputs.len());
+    let (la, lb) = (len_a as usize, len_b as usize);
+    let n = rows as usize;
+    STATE.with(|s| {
+        let State {
+            args,
+            results,
+            detail,
+        } = &mut *s.borrow_mut();
+        let (a, rest) = args.split_at(la.min(args.len()));
+        let b = rest.get(..lb).unwrap_or(&[]);
+        if a.len() != la || (arity == 2 && b.len() != lb) {
+            return bad_detail(detail, "argument list is too short");
+        }
+        let columns = [a, b];
+        let Some(inputs) = columns.get(..arity) else {
+            return bad_detail(detail, "wrong argument count");
+        };
+        results.clear();
+        results.resize(2 * n, 0.0);
+        let mut status = vec![0_i32; n];
+        let (out, codes) = results.split_at_mut(n);
+        if bulk::call_batch(id, inputs, &mut [out], &mut status).is_err() {
+            results.clear();
+            return bad_detail(detail, "column lengths differ");
+        }
+        for (slot, code) in codes.iter_mut().zip(&status) {
+            *slot = f64::from(*code);
+        }
+        *detail = empty_detail();
+        0
+    })
+}
+fn bad_detail(detail: &mut RmSpecialErrorDetail, reason: &str) -> i32 {
+    let mut d = empty_detail();
+    d.code = RM_SPECIAL_WASM_BAD_CALL;
+    for (out, b) in d.reason.iter_mut().take(127).zip(reason.bytes()) {
+        *out = c_char::from_ne_bytes([b]);
+    }
+    *detail = d;
+    RM_SPECIAL_WASM_BAD_CALL
+}
 fn run_u<T: Float>(function: u32) -> i32 {
     STATE.with(|s| {
         let State {
@@ -548,7 +607,9 @@ fn run<T: Float>(function: u32) -> i32 {
         *detail = match call::<T>(function, args, results) {
             Ok(()) => empty_detail(),
             Err(CallError::Core(e)) => {
-                let names = if function >= zeta::ZETA_BASE {
+                let names = if function >= distributions::DIST_BASE {
+                    distributions::argument_names(function)
+                } else if function >= zeta::ZETA_BASE {
                     zeta::argument_names(function)
                 } else if function >= stable::STABLE_BASE {
                     stable::argument_names(function)
@@ -590,6 +651,8 @@ exports! {
     rm_special_wasm_args(count: u32) -> u32, wasm_address(args_ptr(count));
     "Runs a numbered function in f64 precision.",
     rm_special_wasm_call(function: u32) -> i32, run::<f64>(function);
+    "Runs one bulk call for a whole column; results are the values, then the status codes.",
+    rm_special_wasm_call_bulk(function: u32, rows: u32, len_a: u32, len_b: u32) -> i32, run_bulk(function, rows, len_a, len_b);
     "Runs in f32 precision, widening the result to f64.",
     rm_special_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
     "Runs a measured call: values then deviations as arguments; results are `value`, `std_dev`, gradient, note.",

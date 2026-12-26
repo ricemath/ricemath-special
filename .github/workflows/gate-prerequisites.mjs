@@ -252,7 +252,7 @@ with patch('urllib.request.urlopen', respond):
   });
   test('push and pull request CI runs the configured gate', () => {
     const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
-    assert.match(workflow, /^name: gate\non: \[push, pull_request\]\n/);
+    assert.match(workflow, /^name: gate\non:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n/);
     assert.match(workflow, /permissions:\n  contents: read\n/);
     assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04\n/);
     assert.match(workflow, /toolchain: 1\.100\.1\n          components: clippy, rustfmt/);

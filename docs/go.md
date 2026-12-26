@@ -189,6 +189,20 @@ go test -race -run 'Example|Docs' -v ./...
 numbers for output differences. `TestDocsGoNamesEveryFunction` checks all 44 Rust-to-Go names
 against the map in `TestEveryRustFunctionHasAGoFunction`.
 
+## Bulk call
+
+`special.CallArray(name, columns ...[]float64)` calls one function of the bulk table for every row of the
+input columns. The loop is inside the library. It gives `value []float64`, `status []int32` and an error.
+A bad row has NaN and its code in the status (0 value, 1 invalid input, 2 no value, 3 no convergence). A
+column of length 1 is used for every row. A mistake in the call itself (unknown name, wrong column count,
+columns of other lengths) gives an error that wraps `special.ErrBulkCall`. This module has 41 of the 47
+functions of the table; the six real-order Bessel functions are not in it. The package `specialcgo` has the
+same call and makes one C call for the whole column. See [bulk data](guide/bulk-data.md).
+
+```go
+value, status, err := special.CallArray("gamma_p", []float64{2.5}, []float64{0.5, 1, 2, 4})
+```
+
 ## Example
 
 These snippets are the marked bodies in `go/example_test.go` (package `special_test`).
@@ -252,6 +266,30 @@ fmt.Printf("Ai(0) = %.10g, Bi(0) = %.10g\n", v.Ai, v.Bi) // Ai(0) = 0.3550280539
 ```
 
 Both examples are run by `go test` (`ExampleBesselJN`, `ExampleAiry`).
+
+## Distribution functions
+
+Tail and quantile functions of named distributions. Each takes plain numbers (no unit; `x`, `scale` and the
+gamma quantile share one unit) and returns `(value, error)`. A bad argument gives `ErrInvalidInput` naming
+it (shape arguments are checked first); an infinite quantile or an overflow gives `ErrNoValue`.
+
+| Go name | Result |
+| --- | --- |
+| `Chi2Cdf(x, k)`, `Chi2Sf(x, k)` | chi-square `P(X <= x)` and `P(X > x)` |
+| `ChiSquareQuantile(p, k)`, `ChiSquareQuantileUpper(q, k)` | `x` for a lower or upper tail probability |
+| `GammaDistCdf(x, shape, scale)`, `GammaDistSf(...)`, `GammaDistQuantile(p, shape, scale)` | gamma distribution |
+| `PoissonCdf(k, mean)`, `PoissonSf(k, mean)` | Poisson `P(X <= k)` and `P(X > k)`, whole `k` |
+| `StudentTSf(t, df)`, `StudentTPpf(p, df)`, `StudentTTwoSidedQuantile(confidence, df)` | Student t |
+| `FQuantile(p, d1, d2)`, `FQuantileUpper(q, d1, d2)` | F distribution |
+| `BinomialSf(k, n, p)`, `NegBinomialCdf(k, r, p)` | binomial `P(X > k)`, negative binomial `P(X <= k)` |
+
+The tests replay `tests/data/distributions/distributions.tsv` at the tolerance of the Rust test. All 16 functions
+exist in Go; none is left out. `ExampleChi2Cdf` is run by `go test`:
+
+```go
+p, _ := special.Chi2Cdf(2.0, 2.0)  // 0.6321205588
+t, _ := special.StudentTPpf(0.975, 326.0) // 1.967267522
+```
 
 ## Lambert W and Faddeeva functions
 
@@ -325,6 +363,31 @@ S(2.5) = 0.619182, C(2.5) = 0.457413
 Si(1) = 0.946083
 Ci(0): invalid input x: must be finite and greater than 0
 ```
+
+## Hypergeometric functions, polylogarithm and Fermi-Dirac integrals
+
+The package has these functions of the Rust modules `hyp1f1`, `hyp2f1` and `polylog`, as a native port. Each takes
+plain real numbers with no unit and returns `(value, error)`. The plain call comes first: `special.Hyp1F1(1.0, 2.0, 1.0)`
+gives 1.718282. The work is done in `float64`; the `float32` form rounds the result.
+
+| Function | Gives | Inputs |
+|---|---|---|
+| `Hyp1F1`, `Hyp1F1Regularized` | M(a, b, x) and M(a, b, x) / Gamma(b) | `\|a\| <= 50`, `\|b\| <= 100`, `\|x\| <= 700` |
+| `LnHyp1F1` | ln\|M\| and the sign of M (two values) | as `Hyp1F1` |
+| `HyperU` | U(a, b, x) | `0 < x <= 700`, `\|a\| <= 30`, `\|b\| <= 30` |
+| `Hyp2F1`, `Hyp2F1Regularized` | F(a, b; c; x) and F / Gamma(c) | `-1 <= x <= 0.9`, `\|a\|, \|b\| <= 30`, `1e-3 <= \|c\| <= 60` |
+| `Polylog` | Li_s(x) | `x <= 1` |
+| `FermiDirac`, `FermiDiracMinusHalf`, `FermiDiracHalf`, `FermiDiracThreeHalves` | F_s(x), with the factor 1/Gamma(s+1) | `s > -1` |
+| `BoseEinstein` | G_s(x) | `s > -1`, `x < 0` (`x = 0` needs `s > 0`) |
+
+An input that is not finite or is outside its range gives `InvalidInputError` that names `a`, `b`, `c`, `s` or `x`.
+A value that the method cannot give within 1e-13 gives `NoValueError` with the reason "not supported". An overflow
+gives `NoValueError`. `Polylog`, `FermiDirac` and `BoseEinstein` can also give `NoConvergenceError`.
+The tests `go/hyp1f1_test.go`, `go/hyp2f1_test.go` and `go/polylog_test.go` replay the reference files of `tests/data/`
+in place with the tolerance of the Rust tests and test invalid input. The `_u`, `_propagate` and `_f32` forms of the
+Rust modules are not in Go yet (a later row). The examples `ExampleHyp1F1`, `ExampleHyp2F1` and `ExamplePolylog` in
+`go/hypergeometric_example_test.go` are run by `go test`; for instance `special.Polylog(3.0, 0.5)` prints 0.537213 and
+`special.Polylog(2.5, 1.01)` gives the error "invalid input x: must be at most 1 (the value is complex above 1)".
 
 ## Complex zeta, Hardy Z, zeta zeros and Dirichlet L-functions
 

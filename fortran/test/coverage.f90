@@ -6,7 +6,7 @@
 ! memory and expects the check to name it.
 program coverage
   implicit none
-  integer, parameter :: nexc = 43
+  integer, parameter :: nexc = 70
   ! Exceptions, with the reason of each group. A group is not written yet only when a later
   ! task row owns it; the reason names that family:
   ! - Bessel of integer order (bessel_in .. bessel_yn): the C functions take an integer order
@@ -15,9 +15,14 @@ program coverage
   !   functions, Faddeeva, Voigt, exponential integrals Ei, Fresnel, Lambert W and Wright omega:
   !   these families return complex values, pairs or branch choices that the one-value module
   !   interface does not carry yet; each family has its own row.
+  ! - Hypergeometric, polylogarithm, Fermi-Dirac and Bose-Einstein, complex zeta, Riemann-Siegel,
+  !   Hardy Z, Gram points, zeta zeros, Stieltjes constants and Dirichlet functions: these families
+  !   are not in the module yet.
+  ! - function_id, function_count, function_arity, function_name and call_batch: the registry and
+  !   the bulk call are reached through rm_call_array (see the test bulk), not through a generic.
   ! Remove a name from this list when the module gets the function: the test fails on a name
   ! that is in the list and also in the module.
-  character(len=24), parameter :: exceptions(nexc) = [character(len=24) :: &
+  character(len=32), parameter :: exceptions(nexc) = [character(len=32) :: &
     'bessel_in', 'bessel_ine', 'bessel_jn', 'bessel_kn',&
     'bessel_kne', 'bessel_yn', 'cos_integral', 'cos_integral_cin',&
     'cosh_integral', 'sin_integral', 'sin_integral_si', 'sin_cos_integral',&
@@ -28,7 +33,14 @@ program coverage
     'fresnel', 'fresnel_c', 'fresnel_f', 'fresnel_g',&
     'fresnel_s', 'lambert_w0', 'lambert_w0_branch', 'lambert_w0_prime',&
     'lambert_w0_prime_branch', 'lambert_wm1', 'lambert_wm1_branch', 'lambert_wm1_prime',&
-    'lambert_wm1_prime_branch', 'wright_omega', 'wright_omega_prime']
+    'lambert_wm1_prime_branch', 'wright_omega', 'wright_omega_prime',&
+    'hyp1f1', 'hyp1f1_regularized', 'hyperu', 'ln_hyp1f1',&
+    'hyp2f1', 'hyp2f1_regularized', 'polylog', 'fermi_dirac',&
+    'fermi_dirac_minus_half', 'fermi_dirac_half', 'fermi_dirac_three_halves', 'bose_einstein',&
+    'zeta_complex', 'hurwitz_zeta_complex', 'riemann_siegel_theta', 'hardy_z',&
+    'gram_point', 'zeta_zero', 'stieltjes_gamma', 'dirichlet_l',&
+    'dirichlet_character_value', 'dirichlet_character_info', 'function_id', 'function_count',&
+    'function_arity', 'function_name', 'call_batch']
   character(len=:), allocatable :: header, source, broken, uheader
   character(len=1024) :: hpath, spath, upath
   integer :: failures, nfound, p, nmiss

@@ -31,10 +31,19 @@ const stableNames = new Set(
     " ",
   ),
 );
+// The distribution functions replay tests/data/distributions/distributions.tsv in distributions.test.ts.
+for (const name of "chi2_cdf chi2_sf chi_square_quantile chi_square_quantile_upper gamma_dist_cdf gamma_dist_sf gamma_dist_quantile poisson_cdf poisson_sf student_t_sf student_t_ppf student_t_two_sided_quantile f_quantile f_quantile_upper binomial_sf neg_binomial_cdf".split(
+  " ",
+)) {
+  stableNames.add(name);
+}
 const wrapperMembers = (): string[] =>
   Object.keys(special.f64).filter(
     (name): boolean =>
-      name !== "call" && !wasmOnly.test(name) && !stableNames.has(customName(name)),
+      name !== "call" &&
+      name !== "callArray" &&
+      !wasmOnly.test(name) &&
+      !stableNames.has(customName(name)),
   );
 function coverage(bindings: typeof bound): void {
   for (const member of wrapperMembers()) {

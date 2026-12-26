@@ -18,6 +18,8 @@ The plain call keeps its signature, its type hints, its error messages, its retu
 
 ## The plain call and the uncertain call
 
+In Rust, `Measured` is the type shared by the ricemath libraries (`ricemath_core::measured`). A value of it goes into a `_u` function of this library with no conversion. `ricemath_special::uncertain` exports it again.
+
 The example uses `erf` at 0.5 with a standard deviation of 0.01. In each language the plain call is on the left or first, and the uncertain call is next to it.
 
 | Language | Plain call | Uncertain call |

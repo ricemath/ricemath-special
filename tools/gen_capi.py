@@ -9,32 +9,61 @@ ROOT = Path(__file__).resolve().parent.parent
 HEADER = Path("capi/include/ricemath_special.h")
 TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double"}
 FIXED = {
-    "rm_special_error_kind(code: i32) -> i32":
-        "int32_t rm_special_error_kind(int32_t code);",
-    "rm_special_error_kind_name(code: i32) -> *const c_char":
-        "const char *rm_special_error_kind_name(int32_t code);",
+    "rm_special_error_kind(code: i32) -> i32": "int32_t rm_special_error_kind(int32_t code);",
+    "rm_special_error_kind_name(code: i32) -> *const c_char": (
+        "const char *rm_special_error_kind_name(int32_t code);"
+    ),
     "rm_special_version() -> *const c_char": "const char *rm_special_version(void);",
     "$lse(x: *const $t, len: u64, out: *mut $t, detail: *mut RmSpecialErrorDetail) -> i32": (
         "/* stable helpers: x points to len values; a null x needs len 0 */\n"
         "int32_t rm_special_logsumexp(const double *x, uint64_t len, double *out, "
         "rm_special_error_detail *detail);\n"
         "int32_t rm_special_logsumexp_f32(const float *x, uint64_t len, float *out, "
-        "rm_special_error_detail *detail);"),
-    ("$lsew(x: *const $t, w: *const $t, len: u64, out: *mut $t, sign: *mut $t, "
-     "detail: *mut RmSpecialErrorDetail) -> i32"): (
+        "rm_special_error_detail *detail);"
+    ),
+    (
+        "$lsew(x: *const $t, w: *const $t, len: u64, out: *mut $t, sign: *mut $t, "
+        "detail: *mut RmSpecialErrorDetail) -> i32"
+    ): (
         "/* out gets ln|sum(w e^x)|; sign gets the sign of the sum (may be null) */\n"
         "int32_t rm_special_logsumexp_weighted(const double *x, const double *w, uint64_t len, "
         "double *out, double *sign, rm_special_error_detail *detail);\n"
         "int32_t rm_special_logsumexp_weighted_f32(const float *x, const float *w, uint64_t len, "
         "float *out, float *sign, rm_special_error_detail *detail);"),
+    ("$name(re: $ty, im: $ty, q: u32, n: u32, out: *mut $ty, "
+     "detail: *mut RmSpecialErrorDetail) -> i32"): "\n".join(
+        "/* Dirichlet L-function; the character has the Conrey label q, n; "
+        "out points to two values: the real and the imaginary part */\n"
+        f"int32_t rm_special_dirichlet_l{sfx}({k} re, {k} im, uint32_t q, uint32_t n, {k} *out, "
+        "rm_special_error_detail *detail);" for sfx, k in (("", "double"), ("_f32", "float"))),
+    ("$name(q: u32, n: u32, m: u32, out: *mut $ty, "
+     "detail: *mut RmSpecialErrorDetail) -> i32"): "\n".join(
+        "/* the value chi(m) of the character with the Conrey label q, n; "
+        "out points to two values: the real and the imaginary part */\n"
+        f"int32_t rm_special_dirichlet_character_value{sfx}(uint32_t q, uint32_t n, uint32_t m, "
+        f"{k} *out, rm_special_error_detail *detail);"
+        for sfx, k in (("", "double"), ("_f32", "float"))),
+    ("rm_special_dirichlet_character_info(q: u32, n: u32, props: *mut u32, "
+     "detail: *mut RmSpecialErrorDetail) -> i32"): (
+        "/* props points to four values: 1 if principal, 1 if even, the order, the conductor */\n"
+        "int32_t rm_special_dirichlet_character_info(uint32_t q, uint32_t n, uint32_t *props, "
+        "rm_special_error_detail *detail);"),
 }
 GROUPS = {
-    "gamma": "gamma", "digamma": "polygamma", "beta": "beta",
-    "gamma_ratio": "gamma ratio", "erf": "error function", "erfcx": "erfcx and Dawson",
-    "erf_inv": "inverse error function", "gamma_p": "incomplete gamma",
-    "gamma_p_inv": "inverse incomplete gamma", "beta_inc": "incomplete beta",
+    "gamma": "gamma",
+    "digamma": "polygamma",
+    "beta": "beta",
+    "gamma_ratio": "gamma ratio",
+    "erf": "error function",
+    "erfcx": "erfcx and Dawson",
+    "erf_inv": "inverse error function",
+    "gamma_p": "incomplete gamma",
+    "gamma_p_inv": "inverse incomplete gamma",
+    "beta_inc": "incomplete beta",
     "beta_inc_inv": "inverse incomplete beta",
-    "fresnel_c": "Fresnel integrals", "sin_integral": "sine and cosine integrals",
+    "chi2_cdf": "distribution functions",
+    "fresnel_c": "Fresnel integrals",
+    "sin_integral": "sine and cosine integrals",
     "expint_ein": "exponential integral Ei and logarithmic integral",
 }
 PAIRS = {"fresnel": "S, C", "sin_cos_integral": "Si, Ci"}
@@ -53,42 +82,121 @@ STABLE = [
     *("log1pmx", "hypot3"),
 ]
 EXTRA_MODULES = (
-    dict.fromkeys(["bessel_" + n for n in BESSEL] + ["spherical_bessel_j", "spherical_bessel_y"]
-                  + ["bessel_" + n + "_fill" for n in ("j", "y", "i", "ie", "k", "ke")], "bessel")
+    dict.fromkeys(
+        ["bessel_" + n for n in BESSEL]
+        + ["spherical_bessel_j", "spherical_bessel_y"]
+        + ["bessel_" + n + "_fill" for n in ("j", "y", "i", "ie", "k", "ke")],
+        "bessel",
+    )
     | dict.fromkeys(["airy_" + n for n in AIRY] + ["airy", "airy_scaled"], "airy")
     | dict.fromkeys(["erfi", "ln_erfc", "normal_cdf", "ln_normal_cdf"], "erfcx")
     | dict.fromkeys(["normal_quantile", "normal_quantile_upper", "ln_normal_quantile"], "erf_inv")
     | dict.fromkeys(["binomial", "ln_binomial", "ln_pochhammer"], "gamma_ratio")
     | dict.fromkeys(
-        ["beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "binomial_cdf"], "incomplete_beta")
+        ["zeta_complex", "hurwitz_zeta_complex", "riemann_siegel_theta", "hardy_z", "gram_point",
+         "zeta_zero", "stieltjes_gamma"], "zeta_complex")
+    | dict.fromkeys(
+        ["beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "binomial_cdf"], "incomplete_beta"
+    )
+    | dict.fromkeys(
+        [
+            "chi2_cdf",
+            "chi2_sf",
+            "chi_square_quantile",
+            "chi_square_quantile_upper",
+            "poisson_cdf",
+            "poisson_sf",
+            "student_t_sf",
+            "student_t_ppf",
+            "student_t_two_sided_quantile",
+            "gamma_dist_cdf",
+            "gamma_dist_sf",
+            "gamma_dist_quantile",
+            "f_quantile",
+            "f_quantile_upper",
+            "binomial_sf",
+            "neg_binomial_cdf",
+        ],
+        "distributions",
+    )
     | dict.fromkeys(["expint_en", "expint_e1"], "incomplete_gamma")
     | dict.fromkeys(
-        ["polygamma", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"], "polygamma")
+        ["polygamma", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"], "polygamma"
+    )
     | dict.fromkeys(["hyp1f1", "hyp1f1_regularized", "hyperu", "ln_hyp1f1"], "hyp1f1")
     | dict.fromkeys(["hyp2f1", "hyp2f1_regularized"], "hyp2f1")
     | dict.fromkeys(["polylog", "fermi_dirac", "fermi_dirac_minus_half", "fermi_dirac_half",
                      "fermi_dirac_three_halves", "bose_einstein"], "polylog")
     | dict.fromkeys(["fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "fresnel"], "fresnel")
     | dict.fromkeys(
-        ["sin_integral", "sin_integral_si", "cos_integral", "cos_integral_cin",
-         "sinh_integral", "cosh_integral", "trig_integral_f", "trig_integral_g",
-         "sin_cos_integral"], "trig_integrals")
+        [
+            "sin_integral",
+            "sin_integral_si",
+            "cos_integral",
+            "cos_integral_cin",
+            "sinh_integral",
+            "cosh_integral",
+            "trig_integral_f",
+            "trig_integral_g",
+            "sin_cos_integral",
+        ],
+        "trig_integrals",
+    )
     | dict.fromkeys(
         ["expint_ein", "expint_ei", "expint_ei_scaled", "log_integral", "log_integral_offset"],
-        "expint_ei")
+        "expint_ei",
+    )
     | dict.fromkeys(STABLE, "stable")
     | dict.fromkeys(["struve_h0", "struve_h1", "struve_l0", "struve_l1"], "struve")
     | dict.fromkeys(
-        ["lambert_w0", "lambert_wm1", "wright_omega", "lambert_w0_prime", "lambert_wm1_prime",
-         "wright_omega_prime", "lambert_w0_branch", "lambert_wm1_branch",
-         "lambert_w0_prime_branch", "lambert_wm1_prime_branch"], "lambert_w")
+        [
+            "lambert_w0",
+            "lambert_wm1",
+            "wright_omega",
+            "lambert_w0_prime",
+            "lambert_wm1_prime",
+            "wright_omega_prime",
+            "lambert_w0_branch",
+            "lambert_wm1_branch",
+            "lambert_w0_prime_branch",
+            "lambert_wm1_prime_branch",
+        ],
+        "lambert_w",
+    )
     | dict.fromkeys(
-        ["faddeeva_w", "erf_complex", "erfc_complex", "erfi_complex", "voigt_profile",
-         "voigt_profile_dx", "voigt_profile_dsigma", "voigt_profile_dgamma"], "faddeeva")
+        [
+            "faddeeva_w",
+            "erf_complex",
+            "erfc_complex",
+            "erfi_complex",
+            "voigt_profile",
+            "voigt_profile_dx",
+            "voigt_profile_dsigma",
+            "voigt_profile_dgamma",
+        ],
+        "faddeeva",
+    )
 )
+BULK = """
+/* bulk: one call for a whole array (capi/src/bulk.rs).
+ * rm_special_call_batch runs table function `function` for `rows` rows in f64.
+ * inputs: n_inputs pointers to rows values each; outputs: n_outputs (1) pointers to rows
+ * values each; row_status: rows entries. A bad row gets NaN and a status that is not 0.
+ * An error in the call itself returns 1 (unknown id or wrong column count) or 4 (null pointer)
+ * and writes nothing. rm_special_function_id writes *id and returns 0, or returns 1 for an
+ * unknown name and writes nothing. rm_special_function_name copies the NUL-terminated name. */
+int32_t rm_special_function_id(const char *name, int32_t *id);
+int32_t rm_special_function_count(void);
+int32_t rm_special_function_arity(int32_t function);
+int32_t rm_special_function_name(int32_t function, char *buffer, size_t capacity);
+int32_t rm_special_call_batch(int32_t function, size_t rows, size_t n_inputs,
+                              const double *const *inputs, size_t n_outputs,
+                              double *const *outputs, int32_t *row_status);
+"""
 PREAMBLE = """/* Generated by python3 -I tools/gen_capi.py. Do not edit by hand. */
 #ifndef RICEMATH_SPECIAL_H
 #define RICEMATH_SPECIAL_H
+#include <stddef.h>
 #include <stdint.h>
 #ifdef __cplusplus
 extern "C" {
@@ -143,8 +251,9 @@ def export(line: str, number: int) -> str:
     if signature in FIXED:
         return FIXED[signature]
     for name, kind in (("$name", "f64"), ("$f32", "f32")):
-        expected = (f"{name}($($arg: {kind},)+ out: *mut {kind}, "
-                    "detail: *mut RmSpecialErrorDetail) -> i32")
+        expected = (
+            f"{name}($($arg: {kind},)+ out: *mut {kind}, detail: *mut RmSpecialErrorDetail) -> i32"
+        )
         if signature == expected:
             return ""
     extra = (
@@ -155,11 +264,14 @@ def export(line: str, number: int) -> str:
         "$name($a: $ty, $b: $ty, $c: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(a: $ty, b: $ty, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(re: $ty, im: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name(re: $ty, im: $ty, a: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name($arg: $argty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
     )
     if signature in extra:
         return ""
-    if signature == ("$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
-                     "detail: *mut RmSpecialErrorDetail) -> i32"):
+    if signature == (
+        "$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
+    ):
         return ""
     ordered = "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
     if signature == ordered:
@@ -205,7 +317,8 @@ def functions(line: str, number: int) -> list[str]:
     if split is not None:
         return split
     pattern = (
-        r'f([1234]|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok[123])!\("(?:[^"\\]|\\.)*", '
+        r'f([1234]|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok[123])'
+        r'!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
     )
     match = re.fullmatch(pattern, line)
@@ -217,8 +330,15 @@ def functions(line: str, number: int) -> list[str]:
     expected_core = "ricemath_special::" + (module + "::" if module else "") + short
     if match[1] == "_cpair":
         args = ["re", "im"]
+    if match[1] == "_cpair_a":
+        args = ["re", "im", "a"]
+    index_type = ""
+    if match[1] == "_idx":
+        index_type, args = args[0], [args[1]]
     counts = {
         "_cpair": 2,
+        "_cpair_a": 3,
+        "_idx": 1,
         "_ok1": 1,
         "_ok2": 2,
         "_ok3": 3,
@@ -230,41 +350,48 @@ def functions(line: str, number: int) -> list[str]:
         "_pair": 1,
     }
     wanted = counts[match[1]] if match[1] in counts else int(match[1])
-    if (len(args) != wanted or single != name + "_f32"
-            or core != expected_core
-            or not all(re.fullmatch(r"[a-z][a-z0-9_]*", arg) for arg in args)
-            or not name.startswith("rm_special_")):
+    if (
+        len(args) != wanted
+        or single != name + "_f32"
+        or core != expected_core
+        or not all(re.fullmatch(r"[a-z][a-z0-9_]*", arg) for arg in args)
+        or not name.startswith("rm_special_")
+    ):
         fail(number, line)
     result = group_comment(short)
     for symbol, kind in ((name, "double"), (single, "float")):
-        if match[1] in ("_fill", "_zeros"):
-            lead = kind + " x, " if match[1] == "_fill" else ""
-            result.append("int32_t " + symbol + "(" + lead + kind + " *out, uint64_t len, "
-                          "rm_special_error_detail *detail);")
-            continue
-        if match[1] == "_cpair":
-            result.extend((
-                "/* out points to two values: the real and the imaginary part */",
-                "int32_t " + symbol + "(" + kind + " re, " + kind + " im, " + kind
-                + " *out, rm_special_error_detail *detail);"))
-            continue
-        if match[1] == "_pair":
-            result.extend((
-                "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-                "int32_t " + symbol + "(" + kind + " x, " + kind + " *out_a, " + kind
-                + " *out_b, rm_special_error_detail *detail);"))
-            continue
-        if match[1] == "_quad":
-            result.extend((
-                "/* out points to four values: Ai, Ai', Bi, Bi' */",
-                "int32_t " + symbol + "(" + kind + " x, " + kind
-                + " *out, rm_special_error_detail *detail);"))
-            continue
-        inputs = ", ".join(
-            (ORDER_TYPES.get(match[1], kind) if arg == "n" else kind) + " " + arg
-            for arg in args)
-        result.append(f"int32_t {symbol}({inputs}, {kind} *out, rm_special_error_detail *detail);")
+        result.extend(declare(match[1], symbol, kind, args, (index_type, short)))
     return result
+
+
+def declare(form: str, symbol: str, kind: str, args: list[str],
+            extra: tuple[str, str]) -> list[str]:
+    """Return the C declaration lines of one export of one floating type."""
+    index_type, short = extra
+    tail = kind + " *out, rm_special_error_detail *detail);"
+    head = "int32_t " + symbol + "("
+    cpair = "/* out points to two values: the real and the imaginary part */"
+    fixed = {
+        "_cpair": [cpair, head + kind + " re, " + kind + " im, " + tail],
+        "_cpair_a": [cpair, head + kind + " re, " + kind + " im, " + kind + " a, " + tail],
+        "_quad": ["/* out points to four values: Ai, Ai', Bi, Bi' */",
+                  head + kind + " x, " + tail],
+        "_fill": [head + kind + " x, " + kind + " *out, uint64_t len, "
+                  "rm_special_error_detail *detail);"],
+        "_zeros": [head + kind + " *out, uint64_t len, rm_special_error_detail *detail);"],
+    }
+    if form in fixed:
+        return fixed[form]
+    if form == "_idx":
+        ctype = {"i32": "int32_t", "u32": "uint32_t"}[index_type]
+        return [head + ctype + " " + args[0] + ", " + tail]
+    if form == "_pair":
+        return ["/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
+                head + kind + " x, " + kind + " *out_a, " + kind
+                + " *out_b, rm_special_error_detail *detail);"]
+    inputs = ", ".join(
+        (ORDER_TYPES.get(form, kind) if arg == "n" else kind) + " " + arg for arg in args)
+    return [f"{head}{inputs}, {tail}"]
 
 
 def constant(line: str, number: int) -> str:
@@ -313,10 +440,11 @@ def generate(source: str) -> str:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
         elif re.match(
-            r"fs?(?:\d+(?:_pair)?|_order|_int|_fill|_zeros|_quad|_pair|_cpair|_ok\d)!\((?!@)", line
+            r"fs?(?:\d+(?:_pair)?|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok\d)!\((?!@)",
+            line,
         ):
             output.extend(functions(line, number))
-    return "\n".join([*output, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
+    return "\n".join([*output, BULK, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
 
 def main() -> int:

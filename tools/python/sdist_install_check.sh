@@ -15,12 +15,21 @@ trap 'find "$TMP" -mindepth 1 -delete 2>/dev/null; rmdir "$TMP" 2>/dev/null || t
 unset RICEMATH_SPECIAL_LIB PYTHONPATH
 python3 -m venv --system-site-packages "$TMP/venv"
 PY="$TMP/venv/bin/python"
+# The source package has no vendor/ folder: point each `[patch.crates-io]` path for ricemath-core at the
+# checked copy of the repository (absolute path), in a patched copy of the package.
+mkdir "$TMP/unpacked" "$TMP/patched"
+tar -xzf "${ARCHIVES[0]}" -C "$TMP/unpacked"
+CORE="$ROOT/vendor/generated/num-core"
+while IFS= read -r manifest; do
+  sed -i -E "s|^(ricemath-core = \\{ path = )\"[^\"]*vendor/generated/num-core\"|\\1\"$CORE\"|" "$manifest"
+done < <(find "$TMP/unpacked" -name Cargo.toml)
+PKG=$(basename "${ARCHIVES[0]}")
+(cd "$TMP/unpacked" && tar -czf "$TMP/patched/$PKG" -- *)
+ARCHIVES=("$TMP/patched/$PKG")
 if "$PY" -c 'import maturin' 2>/dev/null; then
   "$PY" -m pip install --quiet --no-deps --no-build-isolation "${ARCHIVES[0]}"
 else
-  mkdir "$TMP/src"
-  tar -xzf "${ARCHIVES[0]}" -C "$TMP/src"
-  (cd "$TMP/src"/*/ && maturin build --quiet --release --offline --out "$TMP/wheels")
+  (cd "$TMP/unpacked"/*/ && maturin build --quiet --release --offline --out "$TMP/wheels")
   "$PY" -m pip install --quiet --no-deps --no-index --find-links "$TMP/wheels" pyrmathspecial
 fi
 mkdir "$TMP/run"

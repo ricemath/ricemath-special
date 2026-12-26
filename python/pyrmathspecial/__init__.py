@@ -13,6 +13,8 @@ from collections.abc import Callable
 from types import ModuleType
 
 from . import _errors, _functions, _stable, _uncertain
+from ._bulk import call_array as call_array
+from ._bulk import call_batch as call_batch
 from ._native import LIB as _LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 from ._uncertain import NearLimitWarning as NearLimitWarning
@@ -52,6 +54,8 @@ globals().update(
         "NearLimitWarning",
         *_functions.NAMES,
         *_stable.NAMES,
+        "call_array",
+        "call_batch",
         "__version__",
     ],
 )

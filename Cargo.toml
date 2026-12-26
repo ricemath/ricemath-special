@@ -65,10 +65,12 @@ name = "ricemath_special"
 default = ["std"]
 std = []
 
-# The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
-# results are bit-identical on every platform). No dev-dependency.
+# Owner decision 2026-11-28: all transcendental math goes through libm, so results are
+# bit-identical on every platform. Owner exception 2026-12-25: the shared number crate (alias
+# `num_core`). No dev-dependency.
 [dependencies]
 libm = "0.2"
+num_core = { package = "ricemath-core", version = "0.1.3" }
 
 [lints]
 workspace = true
@@ -76,3 +78,11 @@ workspace = true
 [[bench]]
 name = "plain_calls"
 harness = false
+
+[[bench]]
+name = "bulk_calls"
+harness = false
+
+# Until ricemath-core 0.1.3 is published: the checked copy written by the factory import step.
+[patch.crates-io]
+ricemath-core = { path = "vendor/generated/num-core" }

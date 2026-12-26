@@ -195,6 +195,22 @@ Every argument must be finite. Domains and endpoint errors follow the
 | `NoConvergenceError` | Also an `ArithmeticError`; the iteration limit was reached. |
 | `LibraryNotFoundError` | An `OSError` raised when the shared library cannot be found at import time. |
 | `__version__` | Version string read from `rm_special_version`. |
+| `chi2_cdf` | `rm_special_chi2_cdf` | `chi2_cdf_f32` | `rm_special_chi2_cdf_f32` |
+| `chi2_sf` | `rm_special_chi2_sf` | `chi2_sf_f32` | `rm_special_chi2_sf_f32` |
+| `chi_square_quantile` | `rm_special_chi_square_quantile` | `chi_square_quantile_f32` | `rm_special_chi_square_quantile_f32` |
+| `chi_square_quantile_upper` | `rm_special_chi_square_quantile_upper` | `chi_square_quantile_upper_f32` | `rm_special_chi_square_quantile_upper_f32` |
+| `poisson_cdf` | `rm_special_poisson_cdf` | `poisson_cdf_f32` | `rm_special_poisson_cdf_f32` |
+| `poisson_sf` | `rm_special_poisson_sf` | `poisson_sf_f32` | `rm_special_poisson_sf_f32` |
+| `student_t_sf` | `rm_special_student_t_sf` | `student_t_sf_f32` | `rm_special_student_t_sf_f32` |
+| `student_t_ppf` | `rm_special_student_t_ppf` | `student_t_ppf_f32` | `rm_special_student_t_ppf_f32` |
+| `student_t_two_sided_quantile` | `rm_special_student_t_two_sided_quantile` | `student_t_two_sided_quantile_f32` | `rm_special_student_t_two_sided_quantile_f32` |
+| `gamma_dist_cdf` | `rm_special_gamma_dist_cdf` | `gamma_dist_cdf_f32` | `rm_special_gamma_dist_cdf_f32` |
+| `gamma_dist_sf` | `rm_special_gamma_dist_sf` | `gamma_dist_sf_f32` | `rm_special_gamma_dist_sf_f32` |
+| `gamma_dist_quantile` | `rm_special_gamma_dist_quantile` | `gamma_dist_quantile_f32` | `rm_special_gamma_dist_quantile_f32` |
+| `f_quantile` | `rm_special_f_quantile` | `f_quantile_f32` | `rm_special_f_quantile_f32` |
+| `f_quantile_upper` | `rm_special_f_quantile_upper` | `f_quantile_upper_f32` | `rm_special_f_quantile_upper_f32` |
+| `binomial_sf` | `rm_special_binomial_sf` | `binomial_sf_f32` | `rm_special_binomial_sf_f32` |
+| `neg_binomial_cdf` | `rm_special_neg_binomial_cdf` | `neg_binomial_cdf_f32` | `rm_special_neg_binomial_cdf_f32` |
 
 The four `SpecialError` classes expose these fields (the loader's `LibraryNotFoundError` does not):
 
@@ -208,6 +224,21 @@ The four `SpecialError` classes expose these fields (the loader's `LibraryNotFou
 | `reason` | Core explanation copied from the detail's `reason`. |
 
 Errors are raised rather than returned. Underflow can round to zero without raising an error.
+
+
+### Bulk calls
+
+One call into the library for a whole array. Each row has the bits of the plain call. A bad row
+gets NaN and a status that is not 0, and the other rows are unchanged. The interpreter lock is
+released during the call, so parts of the rows can run on several threads.
+
+| Python function | C function | Call and input |
+|---|---|---|
+| `call_batch` | `rm_special_call_batch` | `call_batch(name, inputs, outputs, status)`: float64 buffers (`array.array`, NumPy, `memoryview`); needs no package |
+| `call_array` | `rm_special_call_batch` | `call_array(name, inputs)`: lists, NumPy arrays, pandas columns; returns `(values, status)`; needs the extra `pip install pyrmathspecial[numpy]` |
+| `function_id` (in `pyrmathspecial._bulk`) | `rm_special_function_id` | the id of a name; `KeyError` for an unknown name |
+
+See the [bulk data guide](guide/bulk-data.md) for examples (one column, a constant input, failed rows, chunks, threads) and [benchmarks](benchmarks.md#bulk-calls).
 
 ## Threads
 

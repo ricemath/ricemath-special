@@ -84,4 +84,4 @@ each refused reference point into one of them (each row of the test table has a 
 
 ## Languages
 
-The functions of this note are in the C library, C#, Java, Python (ctypes and pyo3) and MATLAB/Octave. Perl, R, Fortran, COBOL and the Excel XLL do not have them yet (a later row). See `docs/pages/functions.md`.
+The functions of this note are in the C library, C#, Java, Python (ctypes and pyo3), MATLAB/Octave and Go (a native port: plain forms only, no `_u`, `_propagate` or `_f32`). Ada, JavaScript (`wasm/`), the Excel add-in, Perl, R, Fortran, COBOL and the Excel XLL do not have them yet (a later row). See `docs/pages/functions.md`.

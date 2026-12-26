@@ -356,6 +356,262 @@ static int32_t rm_adapt_beta_inc_inv(const double *a, int single, double *out,
     return code;
 }
 
+static int32_t rm_adapt_chi2_cdf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_chi2_cdf_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_chi2_cdf(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_chi2_sf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_chi2_sf_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_chi2_sf(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_chi_square_quantile(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_chi_square_quantile_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_chi_square_quantile(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_chi_square_quantile_upper(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_chi_square_quantile_upper_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_chi_square_quantile_upper(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_poisson_cdf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_poisson_cdf_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_poisson_cdf(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_poisson_sf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_poisson_sf_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_poisson_sf(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_student_t_sf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_student_t_sf_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_student_t_sf(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_student_t_ppf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_student_t_ppf_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_student_t_ppf(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_student_t_two_sided_quantile(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_student_t_two_sided_quantile_f32((float)a[0], (float)a[1], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_student_t_two_sided_quantile(a[0], a[1], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_gamma_dist_cdf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_gamma_dist_cdf_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_gamma_dist_cdf(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_gamma_dist_sf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_gamma_dist_sf_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_gamma_dist_sf(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_gamma_dist_quantile(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_gamma_dist_quantile_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_gamma_dist_quantile(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_f_quantile(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_f_quantile_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_f_quantile(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_f_quantile_upper(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_f_quantile_upper_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_f_quantile_upper(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_binomial_sf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_binomial_sf_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_binomial_sf(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_neg_binomial_cdf(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_neg_binomial_cdf_f32((float)a[0], (float)a[1], (float)a[2], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_neg_binomial_cdf(a[0], a[1], a[2], out, detail);
+    }
+    return code;
+}
+
 static int32_t rm_adapt_log1pexp(const double *a, int single, double *out,
                                rm_special_error_detail *detail)
 {
@@ -2252,6 +2508,86 @@ static int32_t rm_adapt_log_integral_offset(const double *a, int single, double 
     return code;
 }
 
+static int32_t rm_adapt_riemann_siegel_theta(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_riemann_siegel_theta_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_riemann_siegel_theta(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_hardy_z(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_hardy_z_f32((float)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_hardy_z(a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_gram_point(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_gram_point_f32((int32_t)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_gram_point((int32_t)a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_zeta_zero(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_zeta_zero_f32((uint32_t)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_zeta_zero((uint32_t)a[0], out, detail);
+    }
+    return code;
+}
+
+static int32_t rm_adapt_stieltjes_gamma(const double *a, int single, double *out,
+                               rm_special_error_detail *detail)
+{
+    int32_t code;
+    if (single != 0) {
+        float r = 0.0F;
+        code = rm_special_stieltjes_gamma_f32((uint32_t)a[0], &r, detail);
+        if (code == 0) {
+            *out = (double)r;
+        }
+    } else {
+        code = rm_special_stieltjes_gamma((uint32_t)a[0], out, detail);
+    }
+    return code;
+}
+
 static const rm_entry rm_table[] = {
 
     {"gamma", 1, 0u, 0u, rm_adapt_gamma},
@@ -2295,6 +2631,38 @@ static const rm_entry rm_table[] = {
     {"beta_inc", 3, 0u, 0u, rm_adapt_beta_inc},
 
     {"beta_inc_inv", 3, 0u, 0u, rm_adapt_beta_inc_inv},
+
+    {"chi2_cdf", 2, 0u, 0u, rm_adapt_chi2_cdf},
+
+    {"chi2_sf", 2, 0u, 0u, rm_adapt_chi2_sf},
+
+    {"chi_square_quantile", 2, 0u, 0u, rm_adapt_chi_square_quantile},
+
+    {"chi_square_quantile_upper", 2, 0u, 0u, rm_adapt_chi_square_quantile_upper},
+
+    {"poisson_cdf", 2, 0u, 0u, rm_adapt_poisson_cdf},
+
+    {"poisson_sf", 2, 0u, 0u, rm_adapt_poisson_sf},
+
+    {"student_t_sf", 2, 0u, 0u, rm_adapt_student_t_sf},
+
+    {"student_t_ppf", 2, 0u, 0u, rm_adapt_student_t_ppf},
+
+    {"student_t_two_sided_quantile", 2, 0u, 0u, rm_adapt_student_t_two_sided_quantile},
+
+    {"gamma_dist_cdf", 3, 0u, 0u, rm_adapt_gamma_dist_cdf},
+
+    {"gamma_dist_sf", 3, 0u, 0u, rm_adapt_gamma_dist_sf},
+
+    {"gamma_dist_quantile", 3, 0u, 0u, rm_adapt_gamma_dist_quantile},
+
+    {"f_quantile", 3, 0u, 0u, rm_adapt_f_quantile},
+
+    {"f_quantile_upper", 3, 0u, 0u, rm_adapt_f_quantile_upper},
+
+    {"binomial_sf", 3, 0u, 0u, rm_adapt_binomial_sf},
+
+    {"neg_binomial_cdf", 3, 0u, 0u, rm_adapt_neg_binomial_cdf},
 
     {"log1pexp", 1, 0u, 0u, rm_adapt_log1pexp},
 
@@ -2532,9 +2900,19 @@ static const rm_entry rm_table[] = {
 
     {"log_integral_offset", 1, 0u, 0u, rm_adapt_log_integral_offset},
 
+    {"riemann_siegel_theta", 1, 0u, 0u, rm_adapt_riemann_siegel_theta},
+
+    {"hardy_z", 1, 0u, 0u, rm_adapt_hardy_z},
+
+    {"gram_point", 1, 0u, 1u, rm_adapt_gram_point},
+
+    {"zeta_zero", 1, 1u, 0u, rm_adapt_zeta_zero},
+
+    {"stieltjes_gamma", 1, 1u, 0u, rm_adapt_stieltjes_gamma},
+
 };
 
-enum { RM_TABLE_SIZE = 139 };
+enum { RM_TABLE_SIZE = 160 };
 
 typedef struct rm_uresult {
     double value, sd, grad[4];

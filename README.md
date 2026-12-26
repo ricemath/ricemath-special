@@ -102,6 +102,7 @@ All inputs and outputs are dimensionless. Convert physical quantities to dimensi
 Each function returns `Result<T, Error>` for `T: Float`, where `T` is `f32` or `f64`.
 In `f32`, each function computes in `f32` arithmetic. It converts its constants with `from_f64`. It does not compute in `f64` and then round.
 Use a suffix such as `4.5_f64` or `4.5_f32` to select the type.
+For a table with many rows, use the bulk call (47 functions): Rust `ricemath_special::bulk::call_batch`, C `rm_special_call_batch`, Python `call_batch` and `call_array`, R `rm_call_array`, MATLAB `ricemath.special.call_array`, Go `special.CallArray` (41 of the functions), JavaScript (wasm) `callArray`, Java `Special.callArray`, C# `SpecialFunctions.CallArray`, Fortran `rm_call_array`. Each row has the bits of the plain call. See the bulk data guide `docs/guide/bulk-data.md` in the repository.
 Each example below is a function body. Put it in a function that returns `Result<(), ricemath_special::Error>`, as the Quick start shows.
 
 Guides with more examples:
@@ -990,7 +991,7 @@ let plain = erf(0.5_f64)?;                              // a number
 let result = erf_u(Measured::new(0.5_f64, 0.01)?)?;     // value and std_dev
 ```
 
-`result.value` has the bits of `plain`. `result.std_dev` is the standard deviation of the result. An input near a limit gives a warning. See the [guide](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+`Measured` is the type shared by the ricemath libraries (`ricemath-core`, module `measured`). `result.value` has the bits of `plain`. `result.std_dev` is the standard deviation of the result. An input near a limit gives a warning. See the [guide](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Sources
 
