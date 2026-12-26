@@ -149,10 +149,10 @@ static const struct entry TABLE[] = {
     E(lambert_wm1_branch, D1),
     E(lambert_w0_prime_branch, D1),
     E(lambert_wm1_prime_branch, D1),
-    E(faddeeva_w, D2),
-    E(erf_complex, D2),
-    E(erfc_complex, D2),
-    E(erfi_complex, D2),
+    E(faddeeva_w, C2),
+    E(erf_complex, C2),
+    E(erfc_complex, C2),
+    E(erfi_complex, C2),
     E(voigt_profile, D3),
     E(voigt_profile_dx, D3),
     E(voigt_profile_dsigma, D3),
@@ -193,6 +193,7 @@ static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, 
         code = ((int32_t (*)(double, double *, detail_t *))e->f64)((double)a[0], out, d);
         break;
     case D2:
+    case C2:
         code = ((int32_t (*)(double, double, double *, detail_t *))e->f64)((double)a[0], (double)a[1], out, d);
         break;
     case D3:
@@ -252,6 +253,7 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
         code = ((int32_t (*)(float, float *, detail_t *))e->f32)((float)a[0], out, d);
         break;
     case D2:
+    case C2:
         code = ((int32_t (*)(float, float, float *, detail_t *))e->f32)((float)a[0], (float)a[1], out, d);
         break;
     case D3:
