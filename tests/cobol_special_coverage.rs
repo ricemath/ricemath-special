@@ -103,6 +103,11 @@ fn missing(header: &BTreeSet<String>, cobol: &BTreeSet<String>) -> Vec<String> {
         .collect()
 }
 
+/// The package copy of the crate has no `cobol/` or `capi/` folder: the tests then skip.
+fn in_repo() -> bool {
+    root().join("cobol").is_dir() && root().join("capi/include/ricemath_special.h").is_file()
+}
+
 fn header() -> BTreeSet<String> {
     header_names(
         &fs::read_to_string(root().join("capi/include/ricemath_special.h")).expect("header"),
@@ -118,6 +123,9 @@ fn folder_text() -> String {
 // Given the COBOL folder, when the header is read, then each of the 42 names is called.
 #[test]
 fn every_required_function_is_in_cobol_or_an_exception() {
+    if !in_repo() {
+        return;
+    }
     let gone = missing(&header(), &cobol_names(&folder_text()));
     assert!(gone.is_empty(), "not called in cobol/: {gone:?}");
 }
@@ -125,6 +133,9 @@ fn every_required_function_is_in_cobol_or_an_exception() {
 // Given the exception list, when it is read, then each name has a reason and is not called.
 #[test]
 fn exceptions_have_a_reason_and_are_not_called() {
+    if !in_repo() {
+        return;
+    }
     let names = cobol_names(&folder_text());
     for (n, why) in EXCEPTIONS {
         assert!(REQUIRED.contains(n), "{n} is not in REQUIRED");
@@ -140,6 +151,9 @@ fn exceptions_have_a_reason_and_are_not_called() {
 // names the function.
 #[test]
 fn copy_without_a_function_fails_and_names_it() {
+    if !in_repo() {
+        return;
+    }
     let text = folder_text().replace("\"rm_special_bessel_j0\"", "\"removed\"");
     let gone = missing(&header(), &cobol_names(&text));
     assert_eq!(gone, vec!["bessel_j0".to_string()]);
