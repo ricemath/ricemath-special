@@ -1,0 +1,1 @@
+- Fix clippy neg_cmp_op_on_partial_ord at src/polylog.rs:227 (lint-red finding). Only that line; no other changes.

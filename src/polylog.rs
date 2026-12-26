@@ -224,7 +224,7 @@ fn fermi_dirac_integral<T: Float>(s: T, x: T) -> Result<T, Error> {
     // Short pieces on both sides of the knee t = x: the poles of g are at x + i pi (2k + 1).
     while p < x {
         let q = (p + lit::<T>(4.0)).min(x);
-        if !(q > p) {
+        if q.partial_cmp(&p) != Some(core::cmp::Ordering::Greater) {
             // `p + 4` rounds to `p` in `T` (the spacing of `T` at `x` is above 4): the rest
             // `[p, x]` is shorter than one spacing. Its midpoint rule term is exact to the
             // rounding of `T`, and the loop could not advance.
