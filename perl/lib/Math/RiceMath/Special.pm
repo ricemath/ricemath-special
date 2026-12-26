@@ -88,56 +88,6 @@ sub _library_missing {
 }
 
 my @functions = (
-<<<<<<< HEAD
-    [ 'erf',                   'rm_special_erf',                   [qw(x)] ],
-    [ 'erfc',                  'rm_special_erfc',                  [qw(x)] ],
-    [ 'erfcx',                 'rm_special_erfcx',                 [qw(x)] ],
-    [ 'dawson',                'rm_special_dawson',                [qw(x)] ],
-    [ 'erfi',                  'rm_special_erfi',                  [qw(x)] ],
-    [ 'ln_erfc',               'rm_special_ln_erfc',               [qw(x)] ],
-    [ 'normal_cdf',            'rm_special_normal_cdf',            [qw(x)] ],
-    [ 'ln_normal_cdf',         'rm_special_ln_normal_cdf',         [qw(x)] ],
-    [ 'erf_inv',               'rm_special_erf_inv',               [qw(p)] ],
-    [ 'erfc_inv',              'rm_special_erfc_inv',              [qw(q)] ],
-    [ 'normal_quantile',       'rm_special_normal_quantile',       [qw(p)] ],
-    [ 'normal_quantile_upper', 'rm_special_normal_quantile_upper', [qw(q)] ],
-    [ 'ln_normal_quantile',    'rm_special_ln_normal_quantile',    [qw(ln_p)] ],
-    [ 'gamma',                 'rm_special_gamma',                 [qw(x)] ],
-    [ 'ln_gamma',              'rm_special_ln_gamma',              [qw(x)] ],
-    [ 'gamma_sign',            'rm_special_gamma_sign',            [qw(x)] ],
-    [ 'beta',                  'rm_special_beta',                  [qw(a b)] ],
-    [ 'ln_beta',               'rm_special_ln_beta',               [qw(a b)] ],
-    [ 'gamma_ratio',           'rm_special_gamma_ratio',           [qw(a b)] ],
-    [ 'pochhammer',            'rm_special_pochhammer',            [qw(x n)] ],
-    [ 'binomial',              'rm_special_binomial',              [qw(n k)] ],
-    [ 'ln_binomial',           'rm_special_ln_binomial',           [qw(n k)] ],
-    [ 'ln_pochhammer',         'rm_special_ln_pochhammer',         [qw(x n)] ],
-    [ 'beta_inc',              'rm_special_beta_inc',              [qw(a b x)] ],
-    [ 'beta_inc_c',            'rm_special_beta_inc_c',            [qw(a b x)] ],
-    [ 'student_t_cdf',         'rm_special_student_t_cdf',         [qw(df t)] ],
-    [ 'f_cdf',                 'rm_special_f_cdf',                 [qw(d1 d2 x)] ],
-    [ 'f_sf',                  'rm_special_f_sf',                  [qw(d1 d2 x)] ],
-    [ 'binomial_cdf',          'rm_special_binomial_cdf',          [qw(k n p)] ],
-    [ 'beta_inc_inv',          'rm_special_beta_inc_inv',          [qw(a b p)] ],
-    [ 'expint_en',             'rm_special_expint_en',             [qw(n x)], [ 'uint32', undef ] ],
-    [ 'expint_e1',             'rm_special_expint_e1',             [qw(x)] ],
-    [ 'gamma_p',               'rm_special_gamma_p',               [qw(a x)] ],
-    [ 'gamma_q',               'rm_special_gamma_q',               [qw(a x)] ],
-    [ 'gamma_p_inv',           'rm_special_gamma_p_inv',           [qw(a p)] ],
-    [ 'gamma_q_inv',           'rm_special_gamma_q_inv',           [qw(a q)] ],
-    [ 'digamma',               'rm_special_digamma',               [qw(x)] ],
-    [ 'trigamma',              'rm_special_trigamma',              [qw(x)] ],
-    [ 'polygamma',             'rm_special_polygamma',             [qw(n x)], [ 'uint32', undef ] ],
-    [ 'hurwitz_zeta',          'rm_special_hurwitz_zeta',          [qw(s q)] ],
-    [ 'zeta',                  'rm_special_zeta',                  [qw(s)] ],
-    [ 'zetac',                 'rm_special_zetac',                 [qw(s)] ],
-    [ 'dilog',                 'rm_special_dilog',                 [qw(x)] ],
-    [ 'dirichlet_eta',         'rm_special_dirichlet_eta',         [qw(s)] ],
-    [ 'struve_h0',             'rm_special_struve_h0',             [qw(x)] ],
-    [ 'struve_h1',             'rm_special_struve_h1',             [qw(x)] ],
-    [ 'struve_l0',             'rm_special_struve_l0',             [qw(x)] ],
-    [ 'struve_l1',             'rm_special_struve_l1',             [qw(x)] ],
-=======
     [ 'erf',                       'rm_special_erf',                   [qw(x)] ],
     [ 'erfc',                      'rm_special_erfc',                  [qw(x)] ],
     [ 'erfcx',                     'rm_special_erfcx',                 [qw(x)] ],
@@ -215,7 +165,6 @@ my @functions = (
     [ 'f_quantile_upper',    'rm_special_f_quantile_upper',    [qw(q d1 d2)] ],
     [ 'binomial_sf',         'rm_special_binomial_sf',         [qw(k n p)] ],
     [ 'neg_binomial_cdf',    'rm_special_neg_binomial_cdf',    [qw(k r p)] ],
->>>>>>> origin/dev-001
 
     # Airy and Bessel functions: the C library has no uncertain form for them.
     [ 'airy_ai',            'rm_special_airy_ai',            [qw(x)] ],
@@ -240,21 +189,6 @@ my @functions = (
     [ 'bessel_k1e',         'rm_special_bessel_k1e',         [qw(x)] ],
     [ 'spherical_bessel_j', 'rm_special_spherical_bessel_j', [qw(n x)], [ 'uint32', undef ] ],
     [ 'spherical_bessel_y', 'rm_special_spherical_bessel_y', [qw(n x)], [ 'uint32', undef ] ],
-<<<<<<< HEAD
-
-    [ 'hyp1f1',                   'rm_special_hyp1f1',                   [qw(a b x)] ],
-    [ 'hyp1f1_regularized',       'rm_special_hyp1f1_regularized',       [qw(a b x)] ],
-    [ 'hyperu',                   'rm_special_hyperu',                   [qw(a b x)] ],
-    [ 'hyp2f1',                   'rm_special_hyp2f1',                   [qw(a b c x)] ],
-    [ 'hyp2f1_regularized',       'rm_special_hyp2f1_regularized',       [qw(a b c x)] ],
-    [ 'polylog',                  'rm_special_polylog',                  [qw(s x)] ],
-    [ 'fermi_dirac',              'rm_special_fermi_dirac',              [qw(s x)] ],
-    [ 'fermi_dirac_minus_half',   'rm_special_fermi_dirac_minus_half',   [qw(x)] ],
-    [ 'fermi_dirac_half',         'rm_special_fermi_dirac_half',         [qw(x)] ],
-    [ 'fermi_dirac_three_halves', 'rm_special_fermi_dirac_three_halves', [qw(x)] ],
-    [ 'bose_einstein',            'rm_special_bose_einstein',            [qw(s x)] ],
-=======
->>>>>>> origin/dev-001
 );
 
 # Functions that return a list: C<airy> and C<airy_scaled> give four values, C<*_fill> and C<*_zeros> give C<len> values.
@@ -1243,8 +1177,6 @@ Gives the function C<bessel_k1e> of the Airy or Bessel family at C<x>. Call: C<m
 
 Single precision form of L</bessel_k1e>. C<my $result = bessel_k1e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k1e_f32(1);>
 
-<<<<<<< HEAD
-=======
 =head2 chi2_cdf
 
 Chance that a chi-square value with C<k> degrees of freedom is at most C<x>. Call: C<my $result = chi2_cdf($x, $k);> Inputs: C<x>: value, no unit, finite and at least 0. C<k>: degrees of freedom, no unit, finite and greater than 0. Result: A real number; for a chance, from 0 to 1. Errors: C<InvalidInput>: an input is not valid; the error names the argument. C<NoValue>: the result is not finite. Example: C<printf "%.10g\n", chi2_cdf(2.0, 2.0);>
@@ -1373,7 +1305,6 @@ Chance of at most C<k> failures before the C<r>-th success. Call: C<my $result =
 
 Single precision form of L</neg_binomial_cdf>. C<my $result = neg_binomial_cdf_f32($k, $r, $p);> Same domains and errors. C<printf "%.10g\n", neg_binomial_cdf_f32(2.0, 3.0, 0.5);>
 
->>>>>>> origin/dev-001
 =head1 ERRORS
 
 Failures throw L<Math::RiceMath::Special::Error> objects. Catch them with C<eval>; test the class with C<< $@->isa('Math::RiceMath::Special::Error::InvalidInput') >>. Subclasses are C<Math::RiceMath::Special::Error::InvalidInput> (invalid inputs or argument count), C<Math::RiceMath::Special::Error::NoValue> (poles, infinite endpoints, overflow), C<Math::RiceMath::Special::Error::NoConvergence> (iteration limits), C<Math::RiceMath::Special::Error::NullPointer> (null C output), C<Math::RiceMath::Special::Error::Panic> (Rust panic), C<Math::RiceMath::Special::Error::UnknownError> (unknown C failure), and C<Math::RiceMath::Special::Error::LibraryNotFound> (library discovery failure). Stringification gives the message. Methods C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, and C<position> expose C details. Position is zero based or C<undef>. Numeric accessors C<expected>, C<found>, C<index>, C<expected_value>, and C<found_value> return C<undef> when unset; this library leaves them unset. Perl errors contain only a message. C<throw(%fields)> throws an object; C<from_detail($detail)> builds one.
