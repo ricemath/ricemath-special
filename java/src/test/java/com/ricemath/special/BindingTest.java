@@ -396,6 +396,42 @@ public final class BindingTest {
         catch (SpecialException error) { require(error.field.equals("b"), "thread detail"); }
     }
 
+    /** Replay tests/data/distributions/distributions.tsv with the tolerance of each row; error rows must throw. */
+    private static void distributions() throws Exception {
+        int count = 0;
+        int errors = 0;
+        for (String line : Files.readAllLines(Path.of("tests/data/distributions/distributions.tsv"))) {
+            if (line.isEmpty() || line.startsWith("#") || line.startsWith("function")) continue;
+            String[] row = line.split("\t");
+            boolean three = row[0].startsWith("gamma_dist") || row[0].startsWith("f_quantile")
+                || row[0].startsWith("binomial") || row[0].startsWith("neg_binomial");
+            double a = number(row[1]);
+            double b = number(row[2]);
+            double c = row[3].equals("-") ? 0.5 : number(row[3]);
+            Method method = three
+                ? Special.class.getMethod(camel(row[0]), double.class, double.class, double.class)
+                : Special.class.getMethod(camel(row[0]), double.class, double.class);
+            Object[] args = three ? new Object[] {a, b, c} : new Object[] {a, b};
+            if (!row[7].equals("-")) {
+                try {
+                    method.invoke(null, args);
+                    throw new AssertionError("no error " + line);
+                } catch (InvocationTargetException error) {
+                    require(error.getCause() instanceof SpecialException, "error class " + line);
+                    errors++;
+                }
+                continue;
+            }
+            double got = (Double) method.invoke(null, args);
+            double want = Double.parseDouble(row[4]);
+            double err = want == 0.0 ? Math.abs(got) : Math.abs((got - want) / want);
+            require(err <= Double.parseDouble(row[6]), "distributions " + line + " got " + got);
+            count++;
+        }
+        require(count >= 1000 && errors >= 1, "incomplete distributions replay");
+        System.out.println("distributions: " + count + " rows, " + errors + " errors");
+    }
+
     private static void zetaFamily() {
         double[] z = Special.zetaComplex(2.0, 0.0);
         require(Math.abs(z[0] - Math.PI * Math.PI / 6.0) < 1e-12 && Math.abs(z[1]) < 1e-12, "zeta(2)");
@@ -428,6 +464,7 @@ public final class BindingTest {
         dataTables("tests/data/faddeeva/faddeeva_f32.tsv", false, true);
         lambertVoigtErrors();
         trigEi();
+        distributions();
         stable(false);
         stable(true);
         bessel();

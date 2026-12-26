@@ -1468,6 +1468,214 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 **In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The arrays must have the same length.
 
+### chi2Cdf
+
+`double chi2Cdf(double x, double k)` and a `float` overload with float arguments.
+
+**In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### chi2Sf
+
+`double chi2Sf(double x, double k)` and a `float` overload with float arguments.
+
+**In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
+
+**Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### chiSquareQuantile
+
+`double chiSquareQuantile(double p, double k)` and a `float` overload with float arguments.
+
+**In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### chiSquareQuantileUpper
+
+`double chiSquareQuantileUpper(double q, double k)` and a `float` overload with float arguments.
+
+**In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
+
+**Inputs:** `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### poissonCdf
+
+`double poissonCdf(double k, double mean)` and a `float` overload with float arguments.
+
+**In plain words:** Chance of at most `k` events when `mean` events are expected.
+
+**Inputs:** `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### poissonSf
+
+`double poissonSf(double k, double mean)` and a `float` overload with float arguments.
+
+**In plain words:** Chance of more than `k` events when `mean` events are expected.
+
+**Inputs:** As `poisson_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### studentTSf
+
+`double studentTSf(double t, double df)` and a `float` overload with float arguments.
+
+**In plain words:** Chance that a Student t value is above `t`.
+
+**Inputs:** `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### studentTPpf
+
+`double studentTPpf(double p, double df)` and a `float` overload with float arguments.
+
+**In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
+
+**Inputs:** `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### studentTTwoSidedQuantile
+
+`double studentTTwoSidedQuantile(double confidence, double df)` and a `float` overload with float arguments.
+
+**In plain words:** Critical value of a two-sided Student t interval.
+
+**Inputs:** `confidence`: from 0 to 1. `df`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### gammaDistCdf
+
+`double gammaDistCdf(double x, double shape, double scale)` and a `float` overload with float arguments.
+
+**In plain words:** Chance that a gamma value is at most `x`.
+
+**Inputs:** `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### gammaDistSf
+
+`double gammaDistSf(double x, double shape, double scale)` and a `float` overload with float arguments.
+
+**In plain words:** Chance that a gamma value is above `x`.
+
+**Inputs:** As `gamma_dist_cdf`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### gammaDistQuantile
+
+`double gammaDistQuantile(double p, double shape, double scale)` and a `float` overload with float arguments.
+
+**In plain words:** The `x` where the gamma chance of at most `x` is `p`.
+
+**Inputs:** `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### fQuantile
+
+`double fQuantile(double p, double d1, double d2)` and a `float` overload with float arguments.
+
+**In plain words:** The `x` where the F chance of at most `x` is `p`.
+
+**Inputs:** `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### fQuantileUpper
+
+`double fQuantileUpper(double q, double d1, double d2)` and a `float` overload with float arguments.
+
+**In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
+
+**Inputs:** `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### binomialSf
+
+`double binomialSf(double k, double n, double p)` and a `float` overload with float arguments.
+
+**In plain words:** Chance of more than `k` successes in `n` trials.
+
+**Inputs:** `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
+### negBinomialCdf
+
+`double negBinomialCdf(double k, double r, double p)` and a `float` overload with float arguments.
+
+**In plain words:** Chance of at most `k` failures before the `r`-th success.
+
+**Inputs:** `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**It fails when:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value).
+
+
 ## Numbers with an uncertainty
 
 A guide for all languages: [numbers with an uncertainty](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).

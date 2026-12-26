@@ -62,6 +62,7 @@ GROUPS = {
     "gamma_p_inv": "inverse incomplete gamma",
     "beta_inc": "incomplete beta",
     "beta_inc_inv": "inverse incomplete beta",
+    "chi2_cdf": "distribution functions",
     "fresnel_c": "Fresnel integrals",
     "sin_integral": "sine and cosine integrals",
     "expint_ein": "exponential integral Ei and logarithmic integral",
@@ -104,7 +105,29 @@ EXTRA_MODULES = (
         ["zeta_complex", "hurwitz_zeta_complex", "riemann_siegel_theta", "hardy_z", "gram_point",
          "zeta_zero", "stieltjes_gamma"], "zeta_complex")
     | dict.fromkeys(
-        ["beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "binomial_cdf"], "incomplete_beta")
+        ["beta_inc_c", "student_t_cdf", "f_cdf", "f_sf", "binomial_cdf"], "incomplete_beta"
+    )
+    | dict.fromkeys(
+        [
+            "chi2_cdf",
+            "chi2_sf",
+            "chi_square_quantile",
+            "chi_square_quantile_upper",
+            "poisson_cdf",
+            "poisson_sf",
+            "student_t_sf",
+            "student_t_ppf",
+            "student_t_two_sided_quantile",
+            "gamma_dist_cdf",
+            "gamma_dist_sf",
+            "gamma_dist_quantile",
+            "f_quantile",
+            "f_quantile_upper",
+            "binomial_sf",
+            "neg_binomial_cdf",
+        ],
+        "distributions",
+    )
     | dict.fromkeys(["expint_en", "expint_e1"], "incomplete_gamma")
     | dict.fromkeys(
         ["polygamma", "hurwitz_zeta", "zeta", "zetac", "dilog", "dirichlet_eta"], "polygamma"

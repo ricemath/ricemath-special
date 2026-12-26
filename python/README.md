@@ -2721,6 +2721,36 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 - **Method:** A series for small `abs(x)` and fitted auxiliary functions for large `abs(x)`.
 
+### `chi2_cdf`
+
+- **In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
+
+- **Call:** `def chi2_cdf(x: float, k: float) -> float`. The f32 form is `chi2_cdf_f32` with the same arguments.
+- **Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, no unit, finite and greater than 0.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none, except as the line above says | Argument `x`. | As the line above says. |
+  | `k` | `float` | none, except as the line above says | Argument `k`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.chi2_cdf(2.0, 2.0))
+  ```
+
+  ```text
+  0.6321205588285578
+  ```
+
+- **Method:** P(k/2, x/2) with `gamma_p`.
+
 ### `hyp1f1`
 
 - **In plain words:** Gives Kummer's confluent hypergeometric function M(a, b, x), also written 1F1.
@@ -2751,6 +2781,36 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```
 
 - **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: |a| <= 50, 1e-3 <= |b| <= 100 (b not within 1e-9 of 0 or a negative whole number), |x| <= 700. A few sub-regions of large |a| answer "not supported".
+
+### `chi2_sf`
+
+- **In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
+
+- **Call:** `def chi2_sf(x: float, k: float) -> float`. The f32 form is `chi2_sf_f32` with the same arguments.
+- **Inputs:** `x`: value, no unit, finite and at least 0. `k`: degrees of freedom, finite and greater than 0.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none, except as the line above says | Argument `x`. | As the line above says. |
+  | `k` | `float` | none, except as the line above says | Argument `k`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.chi2_sf(100.0, 3.0))
+  ```
+
+  ```text
+  1.5541594313896034e-21
+  ```
+
+- **Method:** Q(k/2, x/2) with `gamma_q`; a tiny tail keeps its digits.
 
 ### `hyp1f1_regularized`
 
@@ -2783,6 +2843,36 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 - **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: |a| <= 50, |b| <= 100, |x| <= 700. A few sub-regions of large |a| answer "not supported".
 
+### `chi_square_quantile`
+
+- **In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
+
+- **Call:** `def chi_square_quantile(p: float, k: float) -> float`. The f32 form is `chi_square_quantile_f32` with the same arguments.
+- **Inputs:** `p`: chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p` | `float` | none, except as the line above says | Argument `p`. | As the line above says. |
+  | `k` | `float` | none, except as the line above says | Argument `k`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.chi_square_quantile(0.95, 9.0))
+  ```
+
+  ```text
+  16.918977604620448
+  ```
+
+- **Method:** 2 times `gamma_p_inv(k/2, p)`.
+
 ### `hyperu`
 
 - **In plain words:** Gives the Tricomi confluent hypergeometric function U(a, b, x).
@@ -2813,6 +2903,36 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```
 
 - **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region: x > 0 up to the limits in the note. Some sub-regions answer "not supported".
+
+### `chi_square_quantile_upper`
+
+- **In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
+
+- **Call:** `def chi_square_quantile_upper(q: float, k: float) -> float`. The f32 form is `chi_square_quantile_upper_f32` with the same arguments.
+- **Inputs:** `q`: upper-tail chance from 0 to 1. `k`: degrees of freedom, finite and greater than 0.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `q` | `float` | none, except as the line above says | Argument `q`. | As the line above says. |
+  | `k` | `float` | none, except as the line above says | Argument `k`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.chi_square_quantile_upper(0.05, 9.0))
+  ```
+
+  ```text
+  16.91897760462045
+  ```
+
+- **Method:** 2 times `gamma_q_inv(k/2, q)`.
 
 ### `hyp2f1`
 
@@ -2846,6 +2966,36 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 - **Method:** see the note `docs/expansion/gauss-hypergeometric-rs.md`. Region: -1 <= x <= 0.9 (and the polynomial case). Other points answer "not supported".
 
+### `poisson_cdf`
+
+- **In plain words:** Chance of at most `k` events when `mean` events are expected.
+
+- **Call:** `def poisson_cdf(k: float, mean: float) -> float`. The f32 form is `poisson_cdf_f32` with the same arguments.
+- **Inputs:** `k`: whole number of events, 0 or more. `mean`: expected count, finite and at least 0.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k` | `float` | none, except as the line above says | Argument `k`. | As the line above says. |
+  | `mean` | `float` | none, except as the line above says | Argument `mean`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.poisson_cdf(3.0, 2.5))
+  ```
+
+  ```text
+  0.7575761331330659
+  ```
+
+- **Method:** Q(k + 1, mean).
+
 ### `hyp2f1_regularized`
 
 - **In plain words:** Gives 2F1(a, b; c; x) divided by gamma(c). It stays finite when c is 0 or a negative whole number.
@@ -2878,6 +3028,36 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 - **Method:** see the note `docs/expansion/gauss-hypergeometric-rs.md`. Region: -1 <= x <= 0.9 (and the polynomial case). Other points answer "not supported".
 
+### `poisson_sf`
+
+- **In plain words:** Chance of more than `k` events when `mean` events are expected.
+
+- **Call:** `def poisson_sf(k: float, mean: float) -> float`. The f32 form is `poisson_sf_f32` with the same arguments.
+- **Inputs:** As `poisson_cdf`.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k` | `float` | none, except as the line above says | Argument `k`. | As the line above says. |
+  | `mean` | `float` | none, except as the line above says | Argument `mean`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.poisson_sf(3.0, 2.5))
+  ```
+
+  ```text
+  0.24242386686693404
+  ```
+
+- **Method:** P(k + 1, mean).
+
 ### `polylog`
 
 - **In plain words:** Gives the polylogarithm Li_s(x) of real order `s`.
@@ -2907,6 +3087,36 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```
 
 - **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: x <= 1. Some points of negative order and negative x answer "not supported".
+
+### `student_t_sf`
+
+- **In plain words:** Chance that a Student t value is above `t`.
+
+- **Call:** `def student_t_sf(t: float, df: float) -> float`. The f32 form is `student_t_sf_f32` with the same arguments.
+- **Inputs:** `t`: finite, no unit. `df`: degrees of freedom, finite and greater than 0.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | `float` | none, except as the line above says | Argument `t`. | As the line above says. |
+  | `df` | `float` | none, except as the line above says | Argument `df`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.student_t_sf(0.0, 5.0))
+  ```
+
+  ```text
+  0.5
+  ```
+
+- **Method:** Built on `student_t_cdf` with the symmetry of the distribution.
 
 ### `fermi_dirac`
 
@@ -2938,6 +3148,36 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 - **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: the orders and arguments of the note. Other points answer "not supported".
 
+### `student_t_ppf`
+
+- **In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
+
+- **Call:** `def student_t_ppf(p: float, df: float) -> float`. The f32 form is `student_t_ppf_f32` with the same arguments.
+- **Inputs:** `p`: chance, greater than 0 and less than 1. `df`: finite and greater than 0.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p` | `float` | none, except as the line above says | Argument `p`. | As the line above says. |
+  | `df` | `float` | none, except as the line above says | Argument `df`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.student_t_ppf(0.975, 326.0))
+  ```
+
+  ```text
+  1.9672675222597515
+  ```
+
+- **Method:** The smaller tail goes through `beta_inc_inv`; closed forms for `df` = 1 and 2. It fails with no value at `p` = 0 and 1.
+
 ### `fermi_dirac_minus_half`
 
 - **In plain words:** Gives the Fermi-Dirac integral of order -1/2.
@@ -2966,6 +3206,36 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```
 
 - **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
+
+### `student_t_two_sided_quantile`
+
+- **In plain words:** Critical value of a two-sided Student t interval.
+
+- **Call:** `def student_t_two_sided_quantile(confidence: float, df: float) -> float`. The f32 form is `student_t_two_sided_quantile_f32` with the same arguments.
+- **Inputs:** `confidence`: from 0 to 1. `df`: finite and greater than 0.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `confidence` | `float` | none, except as the line above says | Argument `confidence`. | As the line above says. |
+  | `df` | `float` | none, except as the line above says | Argument `df`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.student_t_two_sided_quantile(0.95, 326.0))
+  ```
+
+  ```text
+  1.9672675222597515
+  ```
+
+- **Method:** `student_t_ppf((1 + confidence)/2, df)`.
 
 ### `fermi_dirac_half`
 
@@ -2996,6 +3266,37 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 - **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
 
+### `gamma_dist_cdf`
+
+- **In plain words:** Chance that a gamma value is at most `x`.
+
+- **Call:** `def gamma_dist_cdf(x: float, shape: float, scale: float) -> float`. The f32 form is `gamma_dist_cdf_f32` with the same arguments.
+- **Inputs:** `x`: value in the unit of `scale`, finite and at least 0. `shape` and `scale`: finite and greater than 0.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none, except as the line above says | Argument `x`. | As the line above says. |
+  | `shape` | `float` | none, except as the line above says | Argument `shape`. | As the line above says. |
+  | `scale` | `float` | none, except as the line above says | Argument `scale`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.gamma_dist_cdf(4.0, 2.0, 3.0))
+  ```
+
+  ```text
+  0.3849400110633041
+  ```
+
+- **Method:** P(shape, x/scale).
+
 ### `fermi_dirac_three_halves`
 
 - **In plain words:** Gives the Fermi-Dirac integral of order 3/2.
@@ -3024,6 +3325,37 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```
 
 - **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region as for `fermi_dirac`.
+
+### `gamma_dist_sf`
+
+- **In plain words:** Chance that a gamma value is above `x`.
+
+- **Call:** `def gamma_dist_sf(x: float, shape: float, scale: float) -> float`. The f32 form is `gamma_dist_sf_f32` with the same arguments.
+- **Inputs:** As `gamma_dist_cdf`.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none, except as the line above says | Argument `x`. | As the line above says. |
+  | `shape` | `float` | none, except as the line above says | Argument `shape`. | As the line above says. |
+  | `scale` | `float` | none, except as the line above says | Argument `scale`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.gamma_dist_sf(4.0, 2.0, 3.0))
+  ```
+
+  ```text
+  0.6150599889366959
+  ```
+
+- **Method:** Q(shape, x/scale).
 
 ### `bose_einstein`
 
@@ -3054,6 +3386,37 @@ The package also gives `__version__`, the version of the library, as a `str`.
   ```
 
 - **Method:** see the note `docs/expansion/polylog-and-fermi-dirac-rs.md`. Region: x < 0 as in the note. Other points answer "not supported".
+
+### `gamma_dist_quantile`
+
+- **In plain words:** The `x` where the gamma chance of at most `x` is `p`.
+
+- **Call:** `def gamma_dist_quantile(p: float, shape: float, scale: float) -> float`. The f32 form is `gamma_dist_quantile_f32` with the same arguments.
+- **Inputs:** `p`: chance from 0 to 1. `shape` and `scale`: finite and greater than 0; the result has the unit of `scale`.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p` | `float` | none, except as the line above says | Argument `p`. | As the line above says. |
+  | `shape` | `float` | none, except as the line above says | Argument `shape`. | As the line above says. |
+  | `scale` | `float` | none, except as the line above says | Argument `scale`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.gamma_dist_quantile(0.3849400110633042, 2.0, 3.0))
+  ```
+
+  ```text
+  4.0
+  ```
+
+- **Method:** scale times `gamma_p_inv(shape, p)`.
 
 ### `ln_hyp1f1`
 
@@ -3086,6 +3449,129 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 - **Method:** see the note `docs/expansion/kummer-hypergeometric-rs.md`. Region as for `hyp1f1`.
 
+### `f_quantile`
+
+- **In plain words:** The `x` where the F chance of at most `x` is `p`.
+
+- **Call:** `def f_quantile(p: float, d1: float, d2: float) -> float`. The f32 form is `f_quantile_f32` with the same arguments.
+- **Inputs:** `p`: from 0 to 1. `d1`, `d2`: degrees of freedom, finite and greater than 0.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p` | `float` | none, except as the line above says | Argument `p`. | As the line above says. |
+  | `d1` | `float` | none, except as the line above says | Argument `d1`. | As the line above says. |
+  | `d2` | `float` | none, except as the line above says | Argument `d2`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.f_quantile(0.95, 2.0, 12.0))
+  ```
+
+  ```text
+  3.885293834652394
+  ```
+
+- **Method:** `x = d2 y / (d1 (1 - y))` with `y` from `beta_inc_inv`.
+
+### `f_quantile_upper`
+
+- **In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
+
+- **Call:** `def f_quantile_upper(q: float, d1: float, d2: float) -> float`. The f32 form is `f_quantile_upper_f32` with the same arguments.
+- **Inputs:** `q`: from 0 to 1. `d1`, `d2`: finite and greater than 0.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `q` | `float` | none, except as the line above says | Argument `q`. | As the line above says. |
+  | `d1` | `float` | none, except as the line above says | Argument `d1`. | As the line above says. |
+  | `d2` | `float` | none, except as the line above says | Argument `d2`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.f_quantile_upper(0.05, 2.0, 12.0))
+  ```
+
+  ```text
+  3.885293834652394
+  ```
+
+- **Method:** The complement inverse keeps the digits of a small `q`.
+
+### `binomial_sf`
+
+- **In plain words:** Chance of more than `k` successes in `n` trials.
+
+- **Call:** `def binomial_sf(k: float, n: float, p: float) -> float`. The f32 form is `binomial_sf_f32` with the same arguments.
+- **Inputs:** `k`, `n`: whole numbers, `n` at least 0. `p`: success chance from 0 to 1.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k` | `float` | none, except as the line above says | Argument `k`. | As the line above says. |
+  | `n` | `float` | none, except as the line above says | Argument `n`. | As the line above says. |
+  | `p` | `float` | none, except as the line above says | Argument `p`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.binomial_sf(7.0, 10.0, 0.5))
+  ```
+
+  ```text
+  0.05468750000000016
+  ```
+
+- **Method:** I_p(k + 1, n - k) with `beta_inc`; no 1 - cdf cancellation.
+
+### `neg_binomial_cdf`
+
+- **In plain words:** Chance of at most `k` failures before the `r`-th success.
+
+- **Call:** `def neg_binomial_cdf(k: float, r: float, p: float) -> float`. The f32 form is `neg_binomial_cdf_f32` with the same arguments.
+- **Inputs:** `k`: whole number, 0 or more. `r`: finite and greater than 0. `p`: success chance from 0 to 1.
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k` | `float` | none, except as the line above says | Argument `k`. | As the line above says. |
+  | `r` | `float` | none, except as the line above says | Argument `r`. | As the line above says. |
+  | `p` | `float` | none, except as the line above says | Argument `p`. | As the line above says. |
+
+- **Result:** `float`. A real number; for a chance, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): an input is not in the limits; the exception names the argument. Pass a value that is in the limits.
+  - `NoValueError` (also `ArithmeticError`): the result is not finite.
+- **Example:**
+
+  ```python
+  import pyrmathspecial as special
+
+  print(special.neg_binomial_cdf(2.0, 3.0, 0.5))
+  ```
+
+  ```text
+  0.5
+  ```
+
+- **Method:** I_p(r, k + 1) with `beta_inc`.
 
 ### `bessel_j_nu`
 
