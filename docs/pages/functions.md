@@ -3719,7 +3719,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 - Java: all 8 real-order functions and the 4 zero functions, each with a `float` form (the name ends in `F32` when the call has no `float` argument). A failure throws `SpecialException`.
 - Python: all 8 real-order functions and the 4 zero functions, each with an `_f32` form, through the C library. The compiled module of the wheel does not have them yet: `pyrmathspecial.bessel_j_zero(0, 1)` gives `2.404825557695773`. A failure raises `InvalidInputError` or `NoValueError`; "not supported" is a `NoValueError` with that text.
 - Perl: the same functions through `Math::RiceMath::Special::Bessel` (`perl/t/12-bessel.t`).
-- Fortran and COBOL: not yet added; the C functions can be called by `CALL` or `bind(c)` by hand.
+- Fortran and COBOL: not yet added; the C functions can be called by hand with `bind(c)` or `CALL`.
 - Excel XLL: `SPECIAL.BESSEL_J_NU`, `BESSEL_Y_NU`, `BESSEL_I_NU`, `BESSEL_K_NU`, `BESSEL_I_NU_SCALED`, `BESSEL_K_NU_SCALED`, `BESSEL_J_ZERO`, `BESSEL_Y_ZERO` and `BESSEL_J_PRIME_ZERO`. A refused input, including "not supported", gives `#NUM!`. The pairs `bessel_jy_nu` and `bessel_ik_nu` and the fill `bessel_j_zeros` are not offered: a worksheet cell holds one value, and the single functions give the same numbers.
 - Not yet added: the compiled module of the Python wheel (pyo3). Its wrappers are written by hand and were not changed in this step; only the C-library layer of Python has these functions.
 - The `_u` forms of the six real-order functions are not in the C library. The generators of C#, R and MATLAB require a `_propagate` function for each measured form, and the Rust module has none.

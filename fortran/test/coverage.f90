@@ -6,11 +6,13 @@
 ! memory and expects the check to name it.
 program coverage
   implicit none
-  integer, parameter :: nexc = 75
+  integer, parameter :: nexc = 87
   ! Exceptions, with the reason of each group. A group is not written yet only when a later
   ! task row owns it; the reason names that family:
   ! - Bessel of integer order (bessel_in .. bessel_yn): the C functions take an integer order
   !   and give no fill form; the owner row for the Fortran integer-order Bessel family is open.
+  ! - Bessel of real order and Bessel zeros (bessel_j_nu .. bessel_j_zeros): not in the module yet;
+  !   the Fortran port is a later row.
   ! - Integrals (sine, cosine, hyperbolic, logarithmic, trigonometric f and g), complex error
   !   functions, Faddeeva, Voigt, exponential integrals Ei, Fresnel, Lambert W and Wright omega:
   !   these families return complex values, pairs or branch choices that the one-value module
@@ -44,7 +46,10 @@ program coverage
     'gram_point', 'zeta_zero', 'stieltjes_gamma', 'dirichlet_l',&
     'dirichlet_character_value', 'dirichlet_character_info', 'function_id', 'function_count',&
     'function_arity', 'function_name', 'call_batch', 'call_batch_stats',&
-    'summary_init', 'summary_values_get', 'summary_merge', 'bulk_stats_merge']
+    'summary_init', 'summary_values_get', 'summary_merge', 'bulk_stats_merge',&
+    'bessel_j_nu', 'bessel_y_nu', 'bessel_i_nu', 'bessel_k_nu',&
+    'bessel_i_nu_scaled', 'bessel_k_nu_scaled', 'bessel_jy_nu', 'bessel_ik_nu',&
+    'bessel_j_zero', 'bessel_y_zero', 'bessel_j_prime_zero', 'bessel_j_zeros']
   character(len=:), allocatable :: header, source, broken, uheader
   character(len=1024) :: hpath, spath, upath
   integer :: failures, nfound, p, nmiss
