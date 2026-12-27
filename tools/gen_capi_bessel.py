@@ -29,12 +29,11 @@ def render() -> str:
     ]
     for filename in ("ricemath_special.h", "ricemath_special_uncertain.h"):
         source = (ROOT / "capi/include" / filename).read_text(encoding="utf-8")
-        for line in source.splitlines():
-            if re.match(
-                r"int32_t rm_special_bessel_(?:[jyik]_nu|[ik]_nu_scaled|jy_nu|ik_nu|[jy]_zero|j_prime_zero|j_zeros)(?:_u)?(?:_f32)?\(",
-                line,
-            ):
-                lines.append(line)
+        pattern = (
+            r"int32_t rm_special_bessel_(?:[jyik]_nu|[ik]_nu_scaled|jy_nu|ik_nu|"
+            r"[jy]_zero|j_prime_zero|j_zeros)(?:_u)?(?:_f32)?\("
+        )
+        lines.extend(line for line in source.splitlines() if re.match(pattern, line))
     lines.extend(["#ifdef __cplusplus", "}", "#endif", "#endif", ""])
     return "\n".join(lines)
 
