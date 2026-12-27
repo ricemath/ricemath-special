@@ -45,7 +45,11 @@ fn oracle_rows(name: &str) -> Vec<(Vec<f64>, Vec<f64>)> {
             if fields.len() != 4 || fields[0] != format!("{name}_propagate") {
                 return None;
             }
-            let parse = |text: &str| text.split('|').map(str::parse).collect::<Result<Vec<f64>, _>>();
+            let parse = |text: &str| {
+                text.split('|')
+                    .map(str::parse)
+                    .collect::<Result<Vec<f64>, _>>()
+            };
             Some((parse(fields[1]).ok()?, parse(fields[3]).ok()?))
         })
         .collect()
@@ -153,8 +157,7 @@ fn replay<T: Float>(
                             .sum::<f64>()
                             .sqrt();
                         assert!(
-                            (u.std_dev.to_f64() - expected).abs()
-                                <= 2e-2 * expected + 1e-300,
+                            (u.std_dev.to_f64() - expected).abs() <= 2e-2 * expected + 1e-300,
                             "{} {p:?}: deviation {} vs oracle {expected}",
                             spec.name,
                             u.std_dev.to_f64()

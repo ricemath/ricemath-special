@@ -23,7 +23,9 @@ end
 
 %!function rows = reference_rows()
 %!  root = fullfile(fileparts(which('test_uncertain')), '..', '..');
-%!  lines = strsplit(fileread(fullfile(root, 'tests', 'data', 'uncertain_reference.tsv')), "\n");
+%!  text = [fileread(fullfile(root, 'tests', 'data', 'uncertain_reference.tsv')) ...
+%!          fileread(fullfile(root, 'tests', 'data', 'uncertain_reference_newer.tsv'))];
+%!  lines = strsplit(text, "\n");
 %!  rows = {};
 %!  for k = 1:numel(lines)
 %!    fields = strsplit(lines{k}, "\t");
