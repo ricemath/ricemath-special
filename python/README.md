@@ -15,7 +15,7 @@ The package needs no other package. You do not need to know Rust: the compiled c
 pip install pyrmathspecial
 ```
 
-The package is on PyPI, and the newest version is 0.1.1. It supports CPython 3.11 and later versions.
+The package is on PyPI. It supports CPython 3.11 and later versions.
 One wheel (`cp311-abi3`) works for all these Python versions.
 Wheels are built for these platforms:
 
@@ -3664,8 +3664,7 @@ and the [Python guide](https://github.com/ricemath/ricemath-special/blob/main/do
 Newest first. The [full changelog](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md) has all notes.
 
 - **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
-- **0.1.1 (2026-12-11):** first release of `pyrmathspecial` on PyPI. It has the 21 functions below, each in f64 and in f32, with the error classes and the type stubs. Wheels contain a compiled module and need no dependency.
-- **0.1.0 (2026-12-08):** first release of the library that the package uses. It has the 21 functions, input checks and a validation report. The package was not on PyPI in this version.
+- `pyrmathspecial` has the 21 functions below, each in f64 and f32, with error classes and type stubs. Wheels contain compiled code and need no dependency.
 
 ## Uncertain inputs
 
