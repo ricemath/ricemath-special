@@ -1921,7 +1921,7 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 **Result:** J_nu(x). At `x = 0`: 1 for `nu = 0`, 0 for `nu > 0`.
 
-**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". 
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported".
 
 ### BesselYNu
 
