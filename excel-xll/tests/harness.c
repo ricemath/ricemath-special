@@ -7,6 +7,7 @@
 #include <winnls.h>
 #include <stringapiset.h>
 #include "ricemath_special.h"
+#include "ricemath_special_uncertain.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -19,6 +20,7 @@ typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
 #define CALL_unary(name, a, out) rm_special_##name((a)[0], (out), NULL)
 #define CALL_binary(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
 #define CALL_ternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (out), NULL)
+#define CALL_zero(name, a, out) rm_special_##name((uint32_t)(a)[0], (uint32_t)(a)[1], (out), NULL)
 #define CALL_order(name, a, out) rm_special_##name((uint32_t)(a)[0], (a)[1], (out), NULL)
 #define UDF(name, id, shape, help) \
     static int32_t core_##name(const double *args, double *out) { return CALL_##shape(name, args, out); }
@@ -28,10 +30,15 @@ typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
 #define ARITY_binary 2
 #define ARITY_ternary 3
 #define ARITY_order 2
+#define ARITY_zero 2
 /* List functions (udf_list_array.h): each core fills a buffer of `count` values, the same call as the UDF. */
 #define CALLL_airy(name, a, out, count) ((void)(count), rm_special_##name((a)[0], (out), NULL))
 #define CALLL_zeros(name, a, out, count) ((void)(a), rm_special_##name((out), (count), NULL))
 #define CALLL_fill(name, a, out, count) rm_special_##name((a)[0], (out), (count), NULL)
+#define CALLL_pair(name, a, out, count) ((void)(count), rm_special_##name((a)[0], (a)[1], (out), NULL))
+#define CALLL_order_zeros(name, a, out, count) rm_special_##name((uint32_t)(a)[0], (out), (count), NULL)
+#define KIND_pair 3
+#define KIND_order_zeros 4
 #define KIND_airy 0
 #define KIND_zeros 1
 #define KIND_fill 2
@@ -186,6 +193,26 @@ static int is_family(const char *name) {
     }
     return 0;
 }
+/* Given zero indices, when the worksheet is called, then valid values match C and invalid counts give #NUM!. */
+static void exercise_zero(HMODULE library, unsigned index) {
+    const double bad[] = {-1.0, 0.5, 4294967296.0, NAN, INFINITY, -INFINITY};
+    for (unsigned at = 0; at < 2; ++at) {
+        for (unsigned j = 0; j < sizeof(bad) / sizeof(bad[0]); ++j) {
+            double args[2] = {0.0, 1.0};
+            args[at] = bad[j];
+            check_error(invoke(library, index, args));
+        }
+    }
+    const double zero_index[] = {0.0, 0.0};
+    check_error(invoke(library, index, zero_index));
+    for (unsigned n = 0; n < 2; ++n) {
+        const double args[] = {(double)n, 2.0};
+        double expected = 0.0;
+        check(entries[index].core(args, &expected) == 0);
+        const XLOPER12 *actual = invoke(library, index, args);
+        check(actual != NULL && actual->xltype == xltypeNum && same_bits(actual->val.num, expected));
+    }
+}
 static void exercise_family(HMODULE library, unsigned index) {
     const double points[] = {-2.5, -0.5, 0.0, 0.5, 3.0, 40.0, NAN, INFINITY, -INFINITY};
     unsigned successes = 0;
@@ -230,8 +257,8 @@ static const XLOPER12 *invoke_list(HMODULE library, unsigned index, const double
     return ((binary_udf)(void (*)(void))address)(args[0], args[1]);
 }
 static void check_list_cells(const XLOPER12 *actual, const double *expected, unsigned kind, uint64_t count) {
-    check(actual->val.array.rows == (kind == 0 ? 1 : (int32_t)count));
-    check(actual->val.array.columns == (kind == 0 ? (int32_t)count : 1));
+    check(actual->val.array.rows == ((kind == 0 || kind == 3) ? 1 : (int32_t)count));
+    check(actual->val.array.columns == ((kind == 0 || kind == 3) ? (int32_t)count : 1));
     for (uint64_t j = 0; j < count; ++j) {
         check(actual->val.array.lparray[j].xltype == xltypeNum &&
               same_bits(actual->val.array.lparray[j].val.num, expected[j]));
@@ -239,7 +266,7 @@ static void check_list_cells(const XLOPER12 *actual, const double *expected, uns
 }
 static void check_list_good(HMODULE library, unsigned index, const double *args, unsigned kind) {
     static double expected[LIST_CAPACITY];
-    const uint64_t count = kind == 0 ? 4U : 5U;
+    const uint64_t count = kind == 0 ? 4U : kind == 3 ? 2U : 5U;
     const int32_t code = lentries[index].core(args, expected, count);
     const XLOPER12 *actual = invoke_list(library, index, args);
     check(actual != NULL);
@@ -268,7 +295,7 @@ static void check_list_nan(HMODULE library, unsigned index) {
 static void check_list_good_set(HMODULE library, unsigned index, unsigned kind) {
     const double x_values[] = {0.5, -1.5, 7.0};
     for (unsigned i = 0; i < 3; ++i) {
-        const double args[2] = {kind == 1 ? 5.0 : x_values[i], 5.0};
+        const double args[2] = {kind == 1 ? 5.0 : kind == 4 ? 1.0 : x_values[i], 5.0};
         check_list_good(library, index, args, kind);
     }
 }
@@ -276,12 +303,30 @@ static void check_list_good_set(HMODULE library, unsigned index, unsigned kind) 
 static void exercise_list(HMODULE library, unsigned index) {
     const unsigned kind = lentries[index].kind;
     check_list_good_set(library, index, kind);
-    if (kind == 0) { check_list_nan(library, index); return; }
+    if (kind == 3) {
+        const double args[] = {0.5, 0.5};
+        check_list_good(library, index, args, kind);
+        const double invalid[][2] = {{0.5, 0.0}, {0.5, -1.0}, {NAN, 1.0}, {0.5, INFINITY}};
+        for (unsigned j = 0; j < sizeof(invalid) / sizeof(invalid[0]); ++j) {
+            check_error(invoke_list(library, index, invalid[j]));
+        }
+    }
+    if (kind == 0 || kind == 3) { check_list_nan(library, index); return; }
     check_list_bad(library, index, kind);
+    if (kind == 4) {
+        const double bad[] = {-1.0, 0.5, 4294967296.0, NAN, INFINITY, -INFINITY};
+        for (unsigned j = 0; j < sizeof(bad) / sizeof(bad[0]); ++j) {
+            const double args[] = {bad[j], 2.0};
+            check_error(invoke_list(library, index, args));
+        }
+        const double args[] = {0.0, 5.0};
+        check_list_good(library, index, args, kind);
+    }
 }
 static void exercise(HMODULE library, unsigned index) {
     double args[] = {0.5, 0.5, 0.5};
     const char *name = entries[index].procedure + 4;
+    if (strcmp(entries[index].names, "n,k") == 0) { exercise_zero(library, index); return; }
     if (is_family(name) != 0) { exercise_family(library, index); return; }
     if (strcmp(name, "binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
     if (strcmp(name, "binomial_sf") == 0 || strcmp(name, "neg_binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
@@ -476,6 +521,38 @@ static unsigned replay(HMODULE library, const char *path) {
 #include "docs.inc" /* Included source: the fixed gate compiles only harness.c. */
 #include "uncertain.inc"
 #include "reference.inc"
+/* Given exact real orders, when uncertainty is requested, then the value and deviation match C. */
+static void check_bessel_measured(HMODULE library) {
+    static const struct {
+        const char *name;
+        int32_t (*core)(double, rm_measured, rm_measured_out *, rm_special_error_detail *);
+    } calls[] = {
+#define BESSEL_MEASURED(name) {#name "_u", rm_special_##name##_u}
+        BESSEL_MEASURED(bessel_j_nu), BESSEL_MEASURED(bessel_y_nu),
+        BESSEL_MEASURED(bessel_i_nu), BESSEL_MEASURED(bessel_k_nu),
+        BESSEL_MEASURED(bessel_i_nu_scaled), BESSEL_MEASURED(bessel_k_nu_scaled)
+#undef BESSEL_MEASURED
+    };
+    for (unsigned i = 0; i < sizeof(calls) / sizeof(calls[0]); ++i) {
+        const unsigned index = find_measured(calls[i].name);
+        const double args[] = {0.5, 0.5};
+        const double sd[] = {0.0, 0.01};
+        rm_measured_out expected = {0};
+        check(calls[i].core(args[0], (rm_measured){args[1], sd[1]}, &expected, NULL) == 0);
+        const XLOPER12 *actual = invoke_u(library, index, args, sd);
+        check(is_row(actual));
+        if (is_row(actual) != 0) {
+            check(actual->val.array.lparray[0].xltype == xltypeNum &&
+                  same_bits(actual->val.array.lparray[0].val.num, expected.value));
+            check(actual->val.array.lparray[1].xltype == xltypeNum &&
+                  same_bits(actual->val.array.lparray[1].val.num, expected.std_dev));
+        }
+        const double refused[][2] = {{0.01, 0.01}, {NAN, 0.01}, {INFINITY, 0.01}};
+        for (unsigned j = 0; j < sizeof(refused) / sizeof(refused[0]); ++j) {
+            check(is_error_row(invoke_u(library, index, args, refused[j]), xlerrNum, "nu_sd"));
+        }
+    }
+}
 static void check_replay_format(void) {
     char valid[] = "R\tf64\terf\tformat\t-\t0\t-\t-\r\n";
     char extra[] = "R\tf64\terf\tformat\t-\t0\t-\t-\t\n";
@@ -521,6 +598,7 @@ int main(int argc, char **argv) {
         reject_registration = 1;
         check(open_addin() == 0 && frees == 2);
     }
+    check_bessel_measured(library);
     check_orders(library);
     check_struve(library);
     check_family_domain(library);
