@@ -2,9 +2,10 @@
 """Bessel functions of real order and Bessel zeros over the C library (the ctypes layer)."""
 
 import ctypes
+import importlib
 from collections.abc import Callable
 
-from ._errors import check
+from ._errors import check as _ctypes_check
 from ._native import LIB, ErrorDetail
 
 _MAX_U32 = 2**32 - 1
@@ -20,6 +21,22 @@ PAIRS = ("bessel_jy_nu", "bessel_ik_nu")
 ZEROS = ("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero")
 FILL = "bessel_j_zeros"
 NAMES = tuple(name + suffix for name in (*SCALAR, *PAIRS, *ZEROS, FILL) for suffix in ("", "_f32"))
+
+
+
+def check(code: int, detail: ErrorDetail) -> None:
+    """Raise the active backend's exception for a C status.
+
+    Raises:
+        SpecialError: The C function reported a failure.
+    """
+    if not code:
+        return
+    package = importlib.import_module(__package__ or "pyrmathspecial")
+    native = getattr(package, "_NATIVE_PYO3", None)
+    if native is not None:
+        native._raise_status(code, detail.field.decode(), detail.reason.decode())
+    _ctypes_check(code, detail)
 
 
 def _declare() -> None:
