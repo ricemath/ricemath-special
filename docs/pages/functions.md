@@ -4047,21 +4047,3 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Inputs:** as `call_batch_stats`; see [bulk data](../guide/bulk-data.md).
 
 **Sources:** these functions are bindings: their sources are the "Sources" line of `call_batch_stats` above (`spec/bulk.yaml`: Welford 1962; Chan, Golub and LeVeque 1983; `locator: "missing"`, `read: none`).
-<<<<<<< HEAD
-
-## C Bessel extension
-
-The real-order Bessel functions and whole-order Bessel zeros also have C calls
-in `ricemath_special_bessel.h`. Use the `rm_special_` prefix; add `_f32` for
-single precision. The argument units and domains are the same as the Rust
-functions above. Plain scalar calls write one result; `bessel_jy_nu` and
-`bessel_ik_nu` write two values in letter order. `bessel_j_zeros` fills a
-caller-owned buffer. Every call returns a status and accepts caller-owned
-error detail. A refusal includes the reason; outputs stay unchanged.
-The six real-order `_u` forms keep `nu` exact and propagate uncertainty in x.
-See [the C examples and error rules](../c-api.md#bessel-functions-of-real-order-and-zeros).
-
-Ada excludes all functions of this family: [domains and reasons](../ada.md#bessel-real-order-and-whole-order-zeros).
-Go, JavaScript and Excel expose the plain functions; their language pages name the measured forms they cannot adapt.
-=======
->>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615

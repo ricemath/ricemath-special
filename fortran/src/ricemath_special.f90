@@ -1139,8 +1139,6 @@ module ricemath_special
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_struve_l1_f32
-<<<<<<< HEAD
-=======
     function c_bessel_j_nu(nu, x, out, detail) bind(c, name='rm_special_bessel_j_nu') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
       real(c_double), value :: nu, x
@@ -1311,7 +1309,6 @@ module ricemath_special
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_j_zeros_f32
->>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
     function c_airy_ai(x, out, detail) bind(c, name='rm_special_airy_ai') result(code)
       import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
       real(c_double), value :: x
@@ -5546,8 +5543,6 @@ contains
     status = int(code)
   end subroutine rm_struve_l1_f32
 
-<<<<<<< HEAD
-=======
   subroutine rm_bessel_j_nu_f64(nu, x, result, status, detail)
     real(c_double), intent(in) :: nu, x
     real(c_double), intent(out) :: result
@@ -5768,7 +5763,6 @@ contains
     status = int(c_bessel_j_zeros_f32(int(n, c_int32_t), result, int(size(result), c_int64_t), detail))
   end subroutine rm_bessel_j_zeros_f32
 
->>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
   subroutine rm_airy_ai_f64(x, result, status, detail)
     real(c_double), intent(in) :: x
     real(c_double), intent(out) :: result

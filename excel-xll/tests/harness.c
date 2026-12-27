@@ -297,14 +297,8 @@ static void exercise(HMODULE library, unsigned index) {
     if (strcmp(name, "poisson_cdf") == 0 || strcmp(name, "poisson_sf") == 0) { args[0] = 1.0; args[1] = 2.0; }
     if (strcmp(name, "ln_normal_quantile") == 0) { args[0] = -1.0; }
     if (strcmp(name, "hurwitz_zeta") == 0) { args[0] = 2.0; }
-<<<<<<< HEAD
-    if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0) { args[0] = 1.0; }
-    if (strstr(name, "bessel_") == name && strstr(name, "_zero") != NULL) { args[0] = 1.0; args[1] = 2.0; }
-    if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0 || strncmp(name, "spherical_bessel_", 17) == 0) { args[0] = 1.0; }
-=======
     if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0 || strncmp(name, "spherical_bessel_", 17) == 0) { args[0] = 1.0; }
     if (strstr(name, "bessel_") == name && strstr(name, "_zero") != NULL) { args[0] = 1.0; args[1] = 2.0; }
->>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
     double expected = 0.0;
     check(entries[index].core(args, &expected) == 0);
     const XLOPER12 *actual = invoke(library, index, args);

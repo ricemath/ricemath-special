@@ -135,18 +135,8 @@ for _suffix in ("", "_f32"):
 for _name in NAMES:
     _function = globals()[_name]
     _precision = "f32" if _name.endswith("_f32") else "f64"
-<<<<<<< HEAD
-    _text = f"Call the Rust function `{_name.removesuffix('_f32')}` in {_precision}."
-    for _attribute, _value in (
-        ("__name__", _name),
-        ("__qualname__", _name),
-        ("__doc__", _text),
-    ):
-        setattr(_function, _attribute, _value)
-=======
     _describe(
         _function,
         _name,
         f"Call the Rust function `{_name.removesuffix('_f32')}` in {_precision}.",
     )
->>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615

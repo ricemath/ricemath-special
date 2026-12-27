@@ -49,11 +49,7 @@ for my $r ( rows('bessel_real/ik.tsv') ) {
     next if $name eq 'bessel_ik_nu';
     my $column = ( $name =~ /scaled$/xms ? 2 : 0 ) + ( $name =~ /bessel_k/xms ? 1 : 0 );
     next if $r->[ 3 + $column ] eq q{-};
-<<<<<<< HEAD
-    my $got = named( $name, $nu, $x );
-=======
     my $got = Math::RiceMath::Special::Bessel->can($name)->( $nu, $x );
->>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
     ok( near( $got, $r->[ 3 + $column ], 1e-13 ), "$name $nu $x" ) or last;
     $count++;
 }
@@ -64,11 +60,7 @@ my ( $answered, $refused ) = ( 0, 0 );
 for my $r ( rows('bessel_real/jy.tsv') ) {
     my ( $name, $nu, $x ) = @{$r};
     next if $name eq 'bessel_jy_nu';
-<<<<<<< HEAD
-    my $got = eval { named( $name, $nu, $x ) };
-=======
     my $got = eval { Math::RiceMath::Special::Bessel->can($name)->( $nu, $x ) };
->>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
     if ( !defined $got ) {
         isa_ok( $@, ['Math::RiceMath::Special::Error'] );
         $refused++;
@@ -89,11 +81,7 @@ for my $r ( rows('bessel_zeros/zeros.tsv') ) {
     my $got
         = $name eq 'bessel_j_zeros'
         ? ( bessel_j_zeros( $n, $k ) )[ $k - 1 ]
-<<<<<<< HEAD
-        : named( $name, $n, $k );
-=======
         : Math::RiceMath::Special::Bessel->can($name)->( $n, $k );
->>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
     ok( abs( $got - $want ) <= 4 * 2**-52 * $want, "$name $n $k" ) or last;
     $count++;
 }
@@ -120,8 +108,5 @@ isa_ok( $error, ['Math::RiceMath::Special::Error'] );
 like( $error->reason, qr/not[ ]supported/xms, 'not supported reaches the caller with text' );
 
 done_testing;
-<<<<<<< HEAD
-=======
 
->>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
 1;

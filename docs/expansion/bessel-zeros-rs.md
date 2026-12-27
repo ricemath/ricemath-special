@@ -43,21 +43,6 @@ The McMahon and Olver expansions were not written (no copy of DLMF 10.21 in `doc
 - Real (non-whole) order: not in this task.
 - `capi/` and the language folders: the next tasks.
 
-<<<<<<< HEAD
-## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-C-BINDINGS)
-
-C (`rm_special_bessel_j_zero`, `_y_zero`, `_j_prime_zero`, `_j_zeros`, with `_f32` forms), C# and Java have the four functions.
-Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet (see `docs/pages/functions.md`).
-
-## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-NATIVE-PORTS)
-
-Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zeros.go`). WebAssembly and JavaScript have them (`wasm/src/real_order.rs`, `wasm/js/special.js`); the Excel add-in has them (`excel/src/airy_bessel.ts`). Ada does not have them yet (see `docs/pages/functions.md`).
-## C extension header
-
-`capi/include/ricemath_special_bessel.h` exposes the canonical C declarations in
-both precisions, including measured forms with zero deviation in the order.
-The C tests replay shared references and check details, null pointers and unchanged outputs.
-=======
 ## C binding availability
 
 C now exports every function listed in this note in double and float precision.
@@ -65,4 +50,7 @@ The scalar uncertainty calls take measured nu with zero deviation and measured x
 See docs/c-api.md for domains, errors and checked examples.
 C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL wrappers
 for these functions remain to be added; their current wrappers cover earlier families.
->>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
+
+## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-NATIVE-PORTS)
+
+Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zeros.go`). WebAssembly and JavaScript have them (`wasm/src/real_order.rs`, `wasm/js/special.js`); the Excel add-in has them (`excel/src/airy_bessel.ts`). Ada does not have them yet (see `docs/pages/functions.md`).
