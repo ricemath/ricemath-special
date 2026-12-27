@@ -102,7 +102,7 @@ async function replayReal(m, file, argCount, outputs) {
     const relative = jy && whole ? 1e-14 : transition ? 1e-13 : jy ? 2.2e-15 : 5e-15;
     outputs(name).forEach((at, i) => {
       if (Number.isNaN(want[at])) return;
-      if (!(Math.abs(got[i] - want[at]) <= (file.includes('/zeros.tsv') ? 4 * Number.EPSILON : relative) * Math.abs(want[at]) + (jy ? 1e-15 : 0))) {
+      if (!(Math.abs(got[i] - want[at]) <= (file.includes('/zeros.tsv') ? 4 * Number.EPSILON * 2 ** Math.floor(Math.log2(want[at])) : relative * Math.abs(want[at])) + (jy ? 1e-15 : 0))) {
         bad.push(`${line} -> ${got[i]}`);
       }
     });

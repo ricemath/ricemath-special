@@ -133,7 +133,9 @@ function replayReal(
         !Number.isNaN(w) &&
         !(
           Math.abs(g - w) <=
-          (file.includes("/zeros.tsv") ? 4 * Number.EPSILON : relative) * Math.abs(w) +
+          (file.includes("/zeros.tsv")
+            ? 4 * Number.EPSILON * 2 ** Math.floor(Math.log2(w))
+            : relative * Math.abs(w)) +
             (jy ? 1e-15 : 0)
         )
       )

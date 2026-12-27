@@ -512,3 +512,8 @@ Arguments use each function's first good fixture row; loading is outside the tim
 ## Stable helper functions
 
 The package has the 20 stable helper functions of the Rust module `stable`: `Log1pExp`, `Log1mExp`, `LogAddExp`, `LogSubExp`, `LogSumExp`, `LogSumExpWeighted`, `Logit`, `Expit`, `LogExpit`, `Xlogy`, `Xlog1py`, `Entr`, `RelEntr`, `Sinc`, `SincPi`, `Cosm1`, `Exprel`, `Powm1`, `Sqrt1pm1`, `Log1pmx` and `Hypot3`. Each is generic over `float32` and `float64`. Inputs are dimensionless numbers. A function with a limited input returns `(value, error)`; a bad input gives an `*InvalidInputError`. `LogSumExp` takes one slice. `LogSumExpWeighted` returns a struct with `Log` (ln of the absolute sum) and `Sign`. Example: `special.Log1pExp(0.0)` is 0.693147 (checked by `go/example_test.go`). The test is `go/stable_test.go`. It replays `tests/data/stable.dat` and `stable_f32.dat` in place and tests `Logit(2)`.
+
+The measured real-order forms `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`,
+`bessel_i_nu_scaled_u` and `bessel_k_nu_scaled_u`
+are not offered in Go. Its wrapper accepts plain numeric arguments for this family;
+it has no adapter for an exact order and a measured x. Use the Rust or C measured API.

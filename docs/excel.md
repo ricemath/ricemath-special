@@ -3975,3 +3975,8 @@ It also checks the document sections and exercises a changed output line as a ne
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+The measured real-order forms `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`,
+`bessel_i_nu_scaled_u` and `bessel_k_nu_scaled_u`
+are not offered in Excel. Its wrapper accepts plain numeric arguments for this family;
+it has no adapter for an exact order and a measured x. Use the Rust or C measured API.

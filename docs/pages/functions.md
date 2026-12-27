@@ -3722,7 +3722,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 - Fortran and COBOL: not yet added; the C functions can be called by hand with `bind(c)` or `CALL`.
 - Excel XLL: `SPECIAL.BESSEL_J_NU`, `BESSEL_Y_NU`, `BESSEL_I_NU`, `BESSEL_K_NU`, `BESSEL_I_NU_SCALED`, `BESSEL_K_NU_SCALED`, `BESSEL_J_ZERO`, `BESSEL_Y_ZERO` and `BESSEL_J_PRIME_ZERO`. A refused input, including "not supported", gives `#NUM!`. The pairs `bessel_jy_nu` and `bessel_ik_nu` and the fill `bessel_j_zeros` are not offered: a worksheet cell holds one value, and the single functions give the same numbers.
 - Not yet added: the compiled module of the Python wheel (pyo3). Its wrappers are written by hand and were not changed in this step; only the C-library layer of Python has these functions.
-- The `_u` forms of the six real-order functions are not in the C library. The generators of C#, R and MATLAB require a `_propagate` function for each measured form, and the Rust module has none.
+- The six real-order `_u` forms are in C. The order is measured with zero deviation. C#, R and MATLAB require a `_propagate` partner and do not expose these forms.
 
 **Errors:** An input outside the limits gives the status `invalid_input`. A region that the Rust code does not answer ("not supported", for example `J` at `x = 0` with a negative order that is not whole) gives the status `no_value` and the text "not supported" in the detail; in R it is the condition `ricemath_no_value`. An order `n` above 100 or an index outside 1 to 1000 gives `invalid_input` with the text "not supported". A null out-pointer gives `null_pointer` and writes nothing. A panic never crosses the C call.
 
@@ -4059,3 +4059,6 @@ caller-owned buffer. Every call returns a status and accepts caller-owned
 error detail. A refusal includes the reason; outputs stay unchanged.
 The six real-order `_u` forms keep `nu` exact and propagate uncertainty in x.
 See [the C examples and error rules](../c-api.md#bessel-functions-of-real-order-and-zeros).
+
+Ada excludes all functions of this family: [domains and reasons](../ada.md#bessel-real-order-and-whole-order-zeros).
+Go, JavaScript and Excel expose the plain functions; their language pages name the measured forms they cannot adapt.
