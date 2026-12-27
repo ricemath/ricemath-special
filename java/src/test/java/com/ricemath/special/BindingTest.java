@@ -428,6 +428,104 @@ public final class BindingTest {
         System.out.println("distributions: " + count + " rows, " + errors + " errors");
     }
 
+    // Given the real-order C API, when Java calls it, then values, pairs and errors retain the C contract.
+    private static void besselRealAndZeros() throws Exception {
+        double x = 1.25;
+        double factor = Math.sqrt(2.0 / (Math.PI * x));
+        String[] names = {"besselJNu", "besselYNu", "besselINu", "besselKNu",
+                "besselINuScaled", "besselKNuScaled"};
+        double[] expected = {factor * Math.sin(x), -factor * Math.cos(x),
+                factor * Math.sinh(x), Math.sqrt(Math.PI / (2.0 * x)) * Math.exp(-x),
+                factor * Math.sinh(x) * Math.exp(-x), Math.sqrt(Math.PI / (2.0 * x))};
+        for (boolean single : new boolean[] {false, true}) {
+            Class<?> type = single ? float.class : double.class;
+            Number nu;
+            Number argument;
+            if (single) { nu = 0.5f; argument = (float) x; }
+            else { nu = 0.5; argument = x; }
+            for (int i = 0; i < names.length; i++) {
+                Method method = Special.class.getMethod(names[i], type, type);
+                double actual = ((Number) method.invoke(null, nu, argument)).doubleValue();
+                require(Math.abs(actual - expected[i]) <= (single ? 2e-6 : 2e-13) * Math.abs(expected[i]),
+                        "half-order " + names[i] + " single=" + single);
+                try {
+                    Number invalid;
+                    if (single) invalid = Float.NaN; else invalid = Double.NaN;
+                    method.invoke(null, invalid, argument);
+                    throw new AssertionError("accepted invalid order " + names[i]);
+                } catch (InvocationTargetException error) {
+                    require(error.getCause() instanceof SpecialException nativeError
+                            && nativeError.kind == SpecialException.Kind.INVALID_INPUT
+                            && nativeError.field.equals("nu"), "real-order error detail");
+                }
+            }
+        }
+        double[] jy = Special.besselJyNu(0.5, x);
+        double[] ik = Special.besselIkNu(0.5, x);
+        float[] jyf = Special.besselJyNu(0.5f, (float) x);
+        float[] ikf = Special.besselIkNu(0.5f, (float) x);
+        require(jy.length == 2 && jy[0] == Special.besselJNu(0.5, x)
+                && jy[1] == Special.besselYNu(0.5, x), "J/Y pair order");
+        require(ik.length == 2 && ik[0] == Special.besselINu(0.5, x)
+                && ik[1] == Special.besselKNu(0.5, x), "I/K pair order");
+        require(jyf.length == 2 && jyf[0] == Special.besselJNu(0.5f, (float) x)
+                && jyf[1] == Special.besselYNu(0.5f, (float) x), "float J/Y pair order");
+        require(ikf.length == 2 && ikf[0] == Special.besselINu(0.5f, (float) x)
+                && ikf[1] == Special.besselKNu(0.5f, (float) x), "float I/K pair order");
+        for (String name : new String[] {"besselJyNu", "besselIkNu"}) {
+            for (boolean single : new boolean[] {false, true}) {
+                Class<?> type = single ? float.class : double.class;
+                Object nu;
+                Object invalid;
+                if (single) { nu = 0.5f; invalid = -1.0f; }
+                else { nu = 0.5; invalid = -1.0; }
+                try {
+                    Special.class.getMethod(name, type, type).invoke(null, nu, invalid);
+                    throw new AssertionError("accepted negative x");
+                } catch (InvocationTargetException error) {
+                    require(error.getCause() instanceof SpecialException nativeError
+                            && nativeError.field.equals("x"), "pair error detail");
+                }
+            }
+        }
+        double[] zeros = new double[3];
+        float[] zerosf = new float[3];
+        require(Special.besselJZeros(2, zeros) == zeros, "same double output array");
+        require(Special.besselJZeros(2, zerosf) == zerosf, "same float output array");
+        for (int k = 1; k <= zeros.length; k++) {
+            require(zeros[k - 1] == Special.besselJZero(2, k), "double zero array");
+            require(zerosf[k - 1] == Special.besselJZeroFloat(2, k), "float zero array");
+            require(Math.abs(Special.besselJn(2, zeros[k - 1])) < 1e-12, "J zero residual");
+            require(k == 1 || zeros[k - 2] < zeros[k - 1], "increasing zeros");
+        }
+        require(Special.besselJZeros(0, new double[0]).length == 0, "empty double zeros");
+        require(Special.besselJZeros(0, new float[0]).length == 0, "empty float zeros");
+        for (String name : new String[] {"besselJZero", "besselYZero", "besselJPrimeZero"}) {
+            for (String suffix : new String[] {"", "Float"}) {
+                Method method = Special.class.getMethod(name + suffix, long.class, long.class);
+                double zero = ((Number) method.invoke(null, 0L, 1L)).doubleValue();
+                double residual = name.equals("besselJZero") ? Special.besselJ0(zero)
+                        : name.equals("besselYZero") ? Special.besselY0(zero) : Special.besselJ1(zero);
+                require(zero > 0 && Math.abs(residual) < (suffix.isEmpty() ? 1e-12 : 1e-6), "positive zero residual");
+                for (long[] bad : new long[][] {{0, 0}, {101, 1}, {0, 1001}, {-1, 1}, {0, 0x1_0000_0000L}}) {
+                    try {
+                        method.invoke(null, bad[0], bad[1]);
+                        throw new AssertionError("accepted invalid zero inputs");
+                    } catch (InvocationTargetException error) {
+                        require(error.getCause() instanceof SpecialException nativeError
+                                && nativeError.kind == SpecialException.Kind.INVALID_INPUT, "zero input error");
+                    }
+                }
+            }
+        }
+        double[] unchanged = {7.0};
+        try { Special.besselJZeros(101, unchanged); throw new AssertionError("accepted invalid array order"); }
+        catch (SpecialException error) {
+            require(error.field.equals("n") && unchanged[0] == 7.0, "array failure preserves output");
+        }
+        System.out.println("real-order Bessel and zeros: values, pairs, arrays and errors");
+    }
+
     private static void zetaFamily() {
         double[] z = Special.zetaComplex(2.0, 0.0);
         require(Math.abs(z[0] - Math.PI * Math.PI / 6.0) < 1e-12 && Math.abs(z[1]) < 1e-12, "zeta(2)");
@@ -450,6 +548,7 @@ public final class BindingTest {
      */
     public static void main(String[] args) throws Exception {
         coverage();
+        besselRealAndZeros();
         zetaFamily();
         fixtures(false);
         fixtures(true);
