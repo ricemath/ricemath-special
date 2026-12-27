@@ -38,7 +38,7 @@ The [specs](spec/) record these citations. The `Read` column says how the author
 |---|---|---|---|
 | Mathematical definitions, series, continued fractions, recurrences and reflection formulas | missing | none | the methods of every function |
 | M. Abramowitz and I. A. Stegun (1964), *Handbook of Mathematical Functions* | missing | none | the formulas; no source text was read |
-| NIST *Digital Library of Mathematical Functions* | missing | none | the formulas; no source text was read |
+| NIST *Digital Library of Mathematical Functions* | pages 5.2, 5.11, 7.2, 7.12, 8.2, 15.2, 25.12 and 13 others, read on 2026-12-26 (address and SHA-256 in the table of fetched documents below) | terms not checked | direct | equation numbers in `docs/bibliography/functions.toml` (`read: direct`); the saved pages are working copies, not committed; sections not listed were not read |
 | scipy.special 1.16.3 (BSD-3-Clause) | route X values only | none | reference values; source not read or ported |
 
 See [NOTICE](NOTICE) for the provenance statement. Licence of the crate: **MIT OR Apache-2.0**, as declared in `Cargo.toml`.
