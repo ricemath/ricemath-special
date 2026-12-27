@@ -73,7 +73,14 @@ macro_rules! zeros {
             detail: *mut RmSpecialErrorDetail) -> i32 {
             // SAFETY: out meets the caller-owned buffer contract.
             let result = unsafe { call_buffer(out, len, &["n", "out", "len"], 1, |slice| {
-                bessel_zeros::bessel_j_zeros(n, slice)
+                let mut scratch = [0.0; 1000];
+                let pending = scratch.get_mut(..slice.len()).ok_or(
+                    ricemath_special::Error::InvalidInput {
+                        name: "len", reason: "not supported: at most 1000 zeros",
+                    })?;
+                bessel_zeros::bessel_j_zeros(n, pending)?;
+                slice.copy_from_slice(pending);
+                Ok(())
             }) };
             // SAFETY: detail meets the caller-owned pointer contract.
             unsafe { finish(result, detail) }
