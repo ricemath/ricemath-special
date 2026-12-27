@@ -535,8 +535,8 @@ static void check_bessel_measured(HMODULE library) {
     };
     for (unsigned i = 0; i < sizeof(calls) / sizeof(calls[0]); ++i) {
         const unsigned index = find_measured(calls[i].name);
-        const double args[] = {0.5, 0.5};
-        const double sd[] = {0.0, 0.01};
+        const double args[3] = {0.5, 0.5, 0.0};
+        const double sd[3] = {0.0, 0.01, 0.0};
         rm_measured_out expected = {0};
         check(calls[i].core(args[0], (rm_measured){args[1], sd[1]}, &expected, NULL) == 0);
         const XLOPER12 *actual = invoke_u(library, index, args, sd);
@@ -547,7 +547,7 @@ static void check_bessel_measured(HMODULE library) {
             check(actual->val.array.lparray[1].xltype == xltypeNum &&
                   same_bits(actual->val.array.lparray[1].val.num, expected.std_dev));
         }
-        const double refused[][2] = {{0.01, 0.01}, {NAN, 0.01}, {INFINITY, 0.01}};
+        const double refused[][3] = {{0.01, 0.01, 0.0}, {NAN, 0.01, 0.0}, {INFINITY, 0.01, 0.0}};
         for (unsigned j = 0; j < sizeof(refused) / sizeof(refused[0]); ++j) {
             check(is_error_row(invoke_u(library, index, args, refused[j]), xlerrNum, "nu_sd"));
         }
