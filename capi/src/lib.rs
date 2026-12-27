@@ -1942,3 +1942,21 @@ pub unsafe extern "C" fn rm_special_dirichlet_character_info(
     // SAFETY: the caller guarantees the detail pointer contract.
     unsafe { finish(result, detail) }
 }
+
+#[rustfmt::skip]
+f2!("Real-order Bessel function; see the core module for its domain.", rm_special_bessel_j_nu, rm_special_bessel_j_nu_f32, ricemath_special::bessel_real::bessel_j_nu, nu, x);
+
+#[rustfmt::skip]
+f2!("Real-order Bessel function; see the core module for its domain.", rm_special_bessel_y_nu, rm_special_bessel_y_nu_f32, ricemath_special::bessel_real::bessel_y_nu, nu, x);
+
+#[rustfmt::skip]
+f2!("Real-order Bessel function; see the core module for its domain.", rm_special_bessel_i_nu, rm_special_bessel_i_nu_f32, ricemath_special::bessel_real::bessel_i_nu, nu, x);
+
+#[rustfmt::skip]
+f2!("Real-order Bessel function; see the core module for its domain.", rm_special_bessel_k_nu, rm_special_bessel_k_nu_f32, ricemath_special::bessel_real::bessel_k_nu, nu, x);
+
+#[rustfmt::skip]
+f2!("Real-order Bessel function; see the core module for its domain.", rm_special_bessel_i_nu_scaled, rm_special_bessel_i_nu_scaled_f32, ricemath_special::bessel_real::bessel_i_nu_scaled, nu, x);
+
+#[rustfmt::skip]
+f2!("Real-order Bessel function; see the core module for its domain.", rm_special_bessel_k_nu_scaled, rm_special_bessel_k_nu_scaled_f32, ricemath_special::bessel_real::bessel_k_nu_scaled, nu, x);
