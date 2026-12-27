@@ -1,4 +1,5 @@
 //! C Bessel bindings replay the Rust reference tables without copying reference values.
+use ricemath_special::Float;
 use ricemath_special_capi::{self as c, RmSpecialErrorDetail};
 
 type Scalar = unsafe extern "C" fn(f64, f64, *mut f64, *mut RmSpecialErrorDetail) -> i32;
@@ -541,6 +542,10 @@ fn given_parent_contracts_when_called_then_details_and_exact_values_hold() {
             772
         );
     }
+}
+
+#[test]
+fn given_parent_buffer_references_when_called_then_both_precisions_agree() {
     for row in rows(ZEROS).filter(|row| row[0] == "bessel_j_zeros") {
         let n = row[1].parse().unwrap();
         let k: usize = row[2].parse().unwrap();
@@ -566,13 +571,17 @@ fn given_parent_contracts_when_called_then_details_and_exact_values_hold() {
             values
                 .iter()
                 .zip(narrow)
-                .all(|(a, b)| (*a as f32).to_bits() == b.to_bits())
+                .all(|(a, b)| f32::from_f64(*a).to_bits() == b.to_bits())
         );
         assert!(
             (values[k - 1] - expected).abs()
                 <= 4.0 * (f64::from_bits(expected.to_bits() + 1) - expected)
         );
     }
+}
+
+#[test]
+fn given_exact_measurements_when_called_then_values_match_and_details_hold() {
     let measured = [
         c::rm_special_bessel_j_nu_u_f32,
         c::rm_special_bessel_y_nu_u_f32,
