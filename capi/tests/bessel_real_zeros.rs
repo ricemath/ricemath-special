@@ -138,8 +138,8 @@ macro_rules! replay {
                 assert_eq!(unsafe { zeros[0](3, u32::try_from(i).unwrap() + 1, &raw mut out, null_mut()) }, 0);
                 assert_eq!(value.to_bits(), out.to_bits());
             }
-            // SAFETY: an empty buffer may be null; a nonempty null buffer must be rejected.
-            assert_eq!(unsafe { $fill(0, null_mut(), 0, null_mut()) }, 0);
+            // SAFETY: the C boundary rejects null output buffers, including empty ones.
+            assert_eq!(unsafe { $fill(0, null_mut(), 0, null_mut()) }, c::RM_SPECIAL_NULL_POINTER + 512);
             // SAFETY: null pointers are explicitly checked by the boundary.
             assert_eq!(unsafe { $fill(0, null_mut(), 1, null_mut()) }, c::RM_SPECIAL_NULL_POINTER + 512);
         }

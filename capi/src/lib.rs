@@ -2009,4 +2009,4 @@ f_zero!("The kth positive Bessel zero; n <= 100 and 1 <= k <= 1000.", rm_special
 #[rustfmt::skip]
 f_zero!("The kth positive Bessel zero; n <= 100 and 1 <= k <= 1000.", rm_special_bessel_j_prime_zero, rm_special_bessel_j_prime_zero_f32, ricemath_special::bessel_zeros::bessel_j_prime_zero, n, k);
 #[rustfmt::skip]
-f_nfill!("The first len positive J_n zeros; n <= 100 and len <= 1000.", rm_special_bessel_j_zeros, rm_special_bessel_j_zeros_f32, ricemath_special::bessel_zeros::bessel_j_zeros, n);
+f_nfill!("The first len positive `J_n` zeros; n <= 100 and len <= 1000.", rm_special_bessel_j_zeros, rm_special_bessel_j_zeros_f32, ricemath_special::bessel_zeros::bessel_j_zeros, n);
