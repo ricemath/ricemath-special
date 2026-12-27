@@ -42,6 +42,7 @@ const wrapperMembers = (): string[] =>
     (name): boolean =>
       name !== "call" &&
       name !== "callArray" &&
+      name !== "mergeStats" &&
       !wasmOnly.test(name) &&
       !stableNames.has(customName(name)),
   );
