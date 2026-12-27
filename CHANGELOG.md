@@ -4,8 +4,12 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+<<<<<<< HEAD
 - Fortran, COBOL and the Excel XLL: the Bessel functions of real order and the Bessel zeros. Fortran has all 12 (`rm_bessel_j_nu`, `rm_bessel_j_zero` and others), COBOL calls the C names, the XLL has 9 `SPECIAL.BESSEL_*` functions; their tests replay the reference files of `tests/data`. Perl has the same functions in `Math::RiceMath::Special::Bessel`.
 - C library, C#, Java, Python (the C-library layer), R, MATLAB and Octave: the Bessel functions of real order (`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, the two scaled forms, the pairs `bessel_jy_nu` and `bessel_ik_nu`) and the Bessel zeros (`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`), each with an `_f32` form. Perl, Fortran, COBOL and the Excel XLL have them too (the XLL has 9 of the 12 functions). MATLAB and R do not have the pairs, R does not have the zero functions, and the compiled pyo3 module of Python does not have them yet. No language has the `_u` forms: the C library does not export them.
+=======
+- Build: the library builds with the minimum Rust version of `Cargo.toml` (1.85). Three spots used newer syntax (a `let` chain in `src/bessel.rs`, `_` for a const generic argument in `wasm/src/lib.rs`); they are rewritten with the same results. `tools/gate.sh` runs `cargo check --lib` with that toolchain (it is a fault in CI when the toolchain is missing).
+>>>>>>> origin/dev-001
 - COBOL: 12 more functions of the C library are called with `CALL` (`logsubexp`, `logsumexp`, `logsumexp_weighted`, `powm1`, `rel_entr`, `sinc`, `sinc_pi`, `spherical_bessel_j`, `spherical_bessel_y`, `sqrt1pm1`, `xlog1py`, `xlogy`); `cobol/tests/special_extra.cob` replays their reference rows and `tests/cobol_special_coverage.rs` now requires all 54
 - COBOL: the 42 Airy, Bessel and stable helper functions of the C library (`airy_ai`, `bessel_j0`, `logit` and the others) are called with `CALL` and have a test program, `cobol/tests/special_extra.cob`, that replays the reference files; a coverage test fails when one is not in `cobol/`
 - Excel XLL: the add-in has `SPECIAL.LOGSUBEXP`, `POWM1`, `REL_ENTR`, `SINC`, `SINC_PI`, `SQRT1PM1`, `XLOG1PY` and `XLOGY`; `logsumexp` and `logsumexp_weighted` are named on the page as not in the XLL (they take a vector). `tests/xll_coverage.rs` now covers these names.

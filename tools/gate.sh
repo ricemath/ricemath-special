@@ -318,6 +318,19 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "cargo check at the minimum Rust version (rust-version of Cargo.toml)"
+# The version is read from Cargo.toml; it is not written here a second time.
+msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+[ -n "$msrv" ] || fail "Cargo.toml has no rust-version"
+if rustup toolchain list | awk '{print $1}' | grep -Eq "^${msrv}(\.[0-9]+)?-"; then
+  RUSTUP_TOOLCHAIN="$msrv" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
+  echo "minimum Rust version $msrv: cargo check was run"
+elif [ "${CI:-}" = "true" ]; then
+  fail "Rust toolchain $msrv (rust-version of Cargo.toml) is not installed; CI requires it"
+else
+  echo "minimum Rust version $msrv: toolchain not installed, cargo check was NOT run"
+fi
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 step "Go: every uncertainty form of the C header has a Go form (coverage test)"

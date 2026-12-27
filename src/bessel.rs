@@ -1308,9 +1308,7 @@ fn fill_backward<T: Float>(
     let mut status = Ok(());
     miller(x, top, kref, 0.0, sign, |k, v, r| {
         let idx = usize::try_from(k).unwrap_or(usize::MAX);
-        if k >= from
-            && let Some(slot) = out.get_mut(idx)
-        {
+        if let Some(slot) = out.get_mut(idx).filter(|_| k >= from) {
             if let Err(e) = put(slot, nm.apply(v, r) * post) {
                 status = Err(e);
             }
