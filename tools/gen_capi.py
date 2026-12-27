@@ -62,6 +62,7 @@ GROUPS = {
     "beta_inc": "incomplete beta",
     "beta_inc_inv": "inverse incomplete beta",
     "chi2_cdf": "distribution functions",
+    "bessel_j_nu": "Bessel functions of real order",
     "fresnel_c": "Fresnel integrals",
     "sin_integral": "sine and cosine integrals",
     "expint_ein": "exponential integral Ei and logarithmic integral",
