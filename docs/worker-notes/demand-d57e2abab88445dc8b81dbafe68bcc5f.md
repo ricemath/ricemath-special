@@ -5,3 +5,4 @@ Bessel generator gate line already exists; generator and uncertainty self-test p
 Perl critic, syntax and tidy checks now pass after dispatch cleanup. Ada gnatcheck passed; Ada formatting/build and Rust C uncertainty/gate regressions are running.
 All 11 Rust gate-checker regressions pass (0.28s), including retained Bessel gate invocation and stale-header rejection. C newer-function replay passes (0.23s); uncertainty coverage/header checks pass. Release C build is preparing Perl/Ada replay.
 Ada formatting, test build and all 25 AUnit tests pass; no Ada edits needed. Running SPARK proof plus Perl Bessel replay and preparing full Perl dependency tests.
+Perl Bessel replay passes: 6329 tests in 7 seconds. Ada SPARK proof passes all 30 checks. Running the complete Perl prove step to cover consumers of the Bessel module.
