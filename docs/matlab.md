@@ -4096,6 +4096,12 @@ This table maps spreadsheet names to the functions of this library, with the arg
 | `NEGBINOM.DIST(k, r, p, TRUE)` | `ricemath.special.neg_binomial_cdf(k, r, p)` | |
 
 
+## Measured inputs
+
+Pass a scalar struct with fields `value` and `std_dev` in place of a number. The result is a struct with `value`, `std_dev` and `gradient`. A plain numeric call is unchanged.
+
+These newer functions accept that struct: `sin_integral`, `cos_integral`, `sinh_integral`, `cosh_integral`, `fresnel_c`, `fresnel_s`, `expint_ein`, `expint_ei`, `expint_ei_scaled`, `log_integral`, `log_integral_offset`, `expit`, `logit`, `exprel`, `log1pexp`, `sinc`, `xlogy`, `polylog`, `fermi_dirac`, `bose_einstein`, `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `hyp1f1`, `hyperu`, `lambert_w0`, `lambert_wm1`, `wright_omega` and `voigt_profile`. For the six real-order Bessel functions and for `hyp1f1` and `hyperu`, every argument except `x` must have `std_dev` 0. The pairs `fresnel`, `sin_cos_integral`, `bessel_jy_nu` and `bessel_ik_nu`, and the zero functions, stay plain.
+
 ## Errors
 
 Every numerical function supports `y = ricemath.special.f(...)` and
