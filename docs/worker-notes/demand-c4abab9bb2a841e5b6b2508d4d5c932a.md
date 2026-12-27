@@ -5,3 +5,4 @@ Reproduced gofumpt failure in go/cgo/bulk_stats.go; applied gofumpt without chan
 Cargo.toml contains only the three owner-authorized package exclusions; all statistics tests remain in the repository and gate.
 Both Go formatters now report no files. All 22 focused Rust statistics tests pass; page checks and fixture integrity pass.
 Building the C library for Go race tests and Java statistics replay; checking crate package exclusions next.
+Java bulk/statistics/plain-overload tests pass. Staticcheck hit a read-only home cache; rerunning with a workspace cache.
