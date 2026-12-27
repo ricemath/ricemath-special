@@ -22,7 +22,7 @@ static unsigned bessel_real_file(HMODULE library, const char *path, unsigned off
     if (input == NULL) { return 1; }
     char line[1024] = {0};
     unsigned rows = 0;
-    unsigned failures = 0;
+    unsigned differences = 0;
     while (fgets(line, sizeof(line), input) != NULL) {
         if (strncmp(line, "bessel_", 7) != 0) { continue; }
         char *fields[7] = {0};
@@ -30,23 +30,23 @@ static unsigned bessel_real_file(HMODULE library, const char *path, unsigned off
         unsigned count = 0;
         for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && count < 7;
              part = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = part; }
-        if (count != (offset == 0 ? 5U : 7U)) { ++failures; continue; }
+        if (count != (offset == 0 ? 5U : 7U)) { ++differences; continue; }
         const double nu = strtod(fields[1], NULL);
         const double x = strtod(fields[2], NULL);
         for (unsigned i = 3; i < count; ++i) {
             if (strcmp(fields[i], "-") == 0) { continue; }
             ++rows;
             if (bessel_real_value(library, names[offset + i - 3], nu, x,
-                                  strtod(fields[i], NULL), offset == 0) == 0) { ++failures; }
+                                  strtod(fields[i], NULL), offset == 0) == 0) { ++differences; }
         }
     }
-    failures += (ferror(input) != 0 ? 1U : 0U) + (fclose(input) != 0 ? 1U : 0U);
+    differences += (ferror(input) != 0 ? 1U : 0U) + (fclose(input) != 0 ? 1U : 0U);
     /* Given an invalid order, each UDF returns the usual Excel numeric error. */
     for (unsigned i = offset; i < (offset == 0 ? 2U : 6U); ++i) {
         XLOPER12 value = {0};
         if (reference_scalar(library, names[i], 201.0, 1.0, &value) == 0 ||
-            value.xltype != xltypeErr || value.val.err != xlerrNum) { ++failures; }
+            value.xltype != xltypeErr || value.val.err != xlerrNum) { ++differences; }
     }
-    (void)printf("XLL real-order Bessel: %u rows, %u differences\n", rows, failures);
-    return rows > 800 ? failures : failures + 1;
+    (void)printf("XLL real-order Bessel: %u rows, %u differences\n", rows, differences);
+    return rows > 800 ? differences : differences + 1;
 }
