@@ -128,7 +128,8 @@ fn given_zero_reference_when_c_called_then_four_ulp_and_f32_rounding() -> TestRe
         .filter(|line| line.starts_with("bessel_"))
     {
         let mut fields = line.split('\t');
-        let (function, single): (Zero, Zero32) = match fields.next().ok_or("name")? {
+        let name = fields.next().ok_or("name")?;
+        let (function, single): (Zero, Zero32) = match name {
             "bessel_j_zero" | "bessel_j_zeros" => {
                 (rm_special_bessel_j_zero, rm_special_bessel_j_zero_f32)
             }
@@ -157,6 +158,21 @@ fn given_zero_reference_when_c_called_then_four_ulp_and_f32_rounding() -> TestRe
             0
         );
         assert!((f64::from(output32) - expected).abs() <= f64::from(f32::EPSILON) * expected);
+        if name == "bessel_j_zeros" {
+            let mut values = vec![0.0; usize::try_from(k)?];
+            // SAFETY: values holds k writable elements and detail may be null.
+            let status = unsafe {
+                rm_special_bessel_j_zeros(n, values.as_mut_ptr(), u64::from(k), ptr::null_mut())
+            };
+            assert_eq!(status, 0);
+            let last = values.last().ok_or("empty fill reference")?;
+            assert!((*last - expected).abs() <= 4.0 * ulp, "{line}");
+        }
+        assert_eq!(
+            // SAFETY: output32 is writable; invalid k is rejected without changing it.
+            unsafe { single(n, 0, &raw mut output32, ptr::null_mut()) },
+            513
+        );
         count += 1;
     }
     assert!(count >= 2400);
@@ -469,6 +485,10 @@ fn given_f32_exports_when_called_then_reference_and_error_contracts_hold() -> Te
             assert!((f64::from(*value) - expected).abs() <= 1e-6 * expected.abs());
         }
     }
+    check_f32_pairs_and_buffers(&nominal)
+}
+
+fn check_f32_pairs_and_buffers(nominal: &[f32]) -> TestResult {
     let pairs: [Real32; 2] = [rm_special_bessel_jy_nu_f32, rm_special_bessel_ik_nu_f32];
     for (pair, expected) in pairs.into_iter().zip(nominal.chunks_exact(2)) {
         let mut output = [42.0; 2];

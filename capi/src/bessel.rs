@@ -73,6 +73,7 @@ macro_rules! zeros {
             detail: *mut RmSpecialErrorDetail) -> i32 {
             // SAFETY: out meets the caller-owned buffer contract.
             let result = unsafe { call_buffer(out, len, &["n", "out", "len"], 1, |slice| {
+                bessel_zeros::bessel_j_zeros::<$ty>(n, &mut [])?;
                 let mut scratch = [0.0; 1000];
                 let pending = scratch.get_mut(..slice.len()).ok_or(
                     ricemath_special::Error::InvalidInput {
