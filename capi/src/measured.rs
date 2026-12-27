@@ -11,7 +11,7 @@ use ricemath_special::Float;
 use ricemath_special::uncertain::{Measured, Uncertain, UncertainError};
 
 // A measured input: the deviation must be finite and at least 0.
-fn measure<T: Float>(
+pub(super) fn measure<T: Float>(
     names: &[&'static str],
     name: &'static str,
     m: RmMeasured<T>,
@@ -39,7 +39,7 @@ fn exact<T: Float>(
 }
 
 // SAFETY contract: out is null or writable for one value.
-unsafe fn run_u<T: Float>(
+pub(super) unsafe fn run_u<T: Float>(
     names: &[&'static str],
     out: *mut RmMeasuredOut<T>,
     f: impl FnOnce() -> Result<Uncertain<T>, Fault>,

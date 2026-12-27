@@ -1,5 +1,7 @@
 # Changelog
 
+
+- Add C real-order Bessel functions, measured forms and whole-order zeros in both precisions through `ricemath_special_bessel.h`.
 Release notes for users of ricemath-special.
 
 ## Unreleased
