@@ -289,6 +289,14 @@ Not in this language: `ln_hyp1f1`, `hyp1f1_u`, `hyperu_u`, `ln_hyp1f1_f32`, `bes
 | [`f_quantile_upper`](#f_quantile_upper) | `ricemath.special.f_quantile_upper(q, d1, d2)` |
 | [`binomial_sf`](#binomial_sf) | `ricemath.special.binomial_sf(k, n, p)` |
 | [`neg_binomial_cdf`](#neg_binomial_cdf) | `ricemath.special.neg_binomial_cdf(k, r, p)` |
+| [`bessel_jn`](#bessel_jn) | `ricemath.special.bessel_jn(n, x)` |
+| [`bessel_yn`](#bessel_yn) | `ricemath.special.bessel_yn(n, x)` |
+| [`bessel_in`](#bessel_in) | `ricemath.special.bessel_in(n, x)` |
+| [`bessel_ine`](#bessel_ine) | `ricemath.special.bessel_ine(n, x)` |
+| [`bessel_kn`](#bessel_kn) | `ricemath.special.bessel_kn(n, x)` |
+| [`bessel_kne`](#bessel_kne) | `ricemath.special.bessel_kne(n, x)` |
+| [`bessel_i_nu`](#bessel_i_nu) | `ricemath.special.bessel_i_nu(nu, x)` |
+| [`bessel_k_nu`](#bessel_k_nu) | `ricemath.special.bessel_k_nu(nu, x)` |
 | `version` | `ricemath.special.version()` gives the library version as a character vector. |
 
 ### `beta`
