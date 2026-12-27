@@ -20,6 +20,10 @@ citations:
   - source: "scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported"
     locator: "route X values only; source not read"
     read: none
+  - source: "NIST Digital Library of Mathematical Functions, section 7.2 (https://dlmf.nist.gov/7.2), read in the saved page: w(z) = exp(-z^2) erfc(-iz), from which erfcx follows by substitution"
+    work: dlmf
+    locator: "7.2.3"
+    read: direct
 validation:
   - route: O
     what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"

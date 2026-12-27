@@ -728,6 +728,12 @@ fn citation_records_keep_unread_sources_explicit() {
                     .trim_matches('"')
             };
             // A record read through a task text names that task in `via:` and gives a locator.
+            if field("read:") == "direct" {
+                // A record read in a kept working copy gives a real place, never "missing".
+                assert!(!matches!(field("locator:"), "" | "missing"), "{path:?}");
+                count += 1;
+                continue;
+            }
             if field("read:") == "via" {
                 assert!(!field("via:").is_empty(), "{path:?}");
                 assert!(!field("locator:").is_empty(), "{path:?}");

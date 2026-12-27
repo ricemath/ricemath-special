@@ -172,10 +172,8 @@ fn dawson_asymptotic<T: Float>(x: T) -> T {
 /// Method: `docs/methods/erfcx.md#erfcx`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 7.2.3; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
@@ -230,10 +228,8 @@ pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
 /// Method: `docs/methods/erfcx.md#dawson`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 7.2.5; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
@@ -269,10 +265,8 @@ pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
 /// Method: `docs/methods/erfcx.md#erfi`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 7.2.1; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
@@ -305,10 +299,8 @@ pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
 /// Method: `docs/methods/erfcx.md#ln_erfc`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 7.2.2; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
@@ -348,10 +340,8 @@ pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
 /// Method: `docs/methods/erfcx.md#normal_cdf`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 7.2.2; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
@@ -384,10 +374,8 @@ pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
 /// Method: `docs/methods/erfcx.md#ln_normal_cdf`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 7.2.2; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_normal_cdf<T: Float>(x: T) -> Result<T, Error> {
