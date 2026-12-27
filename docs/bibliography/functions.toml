@@ -401,7 +401,7 @@ kind = "textbook"
 method = "docs/methods/beta.md#beta"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 5.12 (beta function) was not among the pages read." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -410,7 +410,7 @@ kind = "textbook"
 method = "docs/methods/beta.md#ln_beta"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 5.12 (beta function) was not among the pages read." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -469,7 +469,7 @@ kind = "algorithm"
 method = "docs/methods/beta_inc_inv.md#beta_inc_inv"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 8.17 (incomplete beta) and its inverse were not among the pages read." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -478,7 +478,7 @@ kind = "textbook"
 method = "docs/methods/erf.md#erf"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "7.2.1", read = "direct", role = "formula" },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -487,7 +487,7 @@ kind = "textbook"
 method = "docs/methods/erf.md#erfc"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "7.2.2", read = "direct", role = "formula" },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -496,7 +496,7 @@ kind = "algorithm"
 method = "docs/methods/erf_inv.md#erf_inv"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 7.17 (inverse error functions) was not among the pages read; 7.2 does not have it." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -505,7 +505,7 @@ kind = "algorithm"
 method = "docs/methods/erf_inv.md#erfc_inv"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 7.17 (inverse error functions) was not among the pages read; 7.2 does not have it." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -514,7 +514,7 @@ kind = "algorithm"
 method = "docs/methods/erf_inv.md#normal_quantile"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 7.17 (inverse error functions) was not among the pages read; 7.2 does not have it." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -523,7 +523,7 @@ kind = "algorithm"
 method = "docs/methods/erf_inv.md#normal_quantile_upper"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 7.17 (inverse error functions) was not among the pages read; 7.2 does not have it." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -532,7 +532,7 @@ kind = "algorithm"
 method = "docs/methods/erf_inv.md#ln_normal_quantile"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 7.17 (inverse error functions) was not among the pages read; 7.2 does not have it." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -581,7 +581,7 @@ kind = "algorithm"
 method = "docs/methods/erfcx.md#erfcx"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "7.2.3", read = "direct", role = "formula", note = "erfcx(x) = w(ix) follows from 7.2.3 by substitution; DLMF 7.2 does not name erfcx." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -590,7 +590,7 @@ kind = "algorithm"
 method = "docs/methods/erfcx.md#dawson"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "7.2.5", read = "direct", role = "formula" },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -599,7 +599,7 @@ kind = "algorithm"
 method = "docs/methods/erfcx.md#erfi"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "7.2.1", read = "direct", role = "formula", note = "erfi(x) = -i erf(ix) follows from 7.2.1 with complex argument; DLMF 7.2 does not name erfi." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -608,7 +608,7 @@ kind = "algorithm"
 method = "docs/methods/erfcx.md#ln_erfc"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "7.2.2", read = "direct", role = "formula", note = "The logarithm is the code step; DLMF 7.2.2 defines erfc." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -617,7 +617,7 @@ kind = "algorithm"
 method = "docs/methods/erfcx.md#normal_cdf"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "7.2.2", read = "direct", role = "formula", note = "Phi(x) = erfc(-x/sqrt(2))/2 is the code identity; DLMF 7.2 does not state it." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -626,7 +626,7 @@ kind = "algorithm"
 method = "docs/methods/erfcx.md#ln_normal_cdf"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "7.2.2", read = "direct", role = "formula", note = "The logarithm of Phi is the code step; DLMF 7.2.2 defines erfc." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -869,7 +869,7 @@ kind = "algorithm"
 method = "docs/methods/gamma.md#gamma"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "5.2.1, 5.11.1", read = "direct", role = "formula" },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -878,7 +878,7 @@ kind = "algorithm"
 method = "docs/methods/gamma.md#ln_gamma"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "5.2.1, 5.11.1", read = "direct", role = "formula" },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -887,7 +887,7 @@ kind = "algorithm"
 method = "docs/methods/gamma.md#gamma_sign"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "5.2.1", read = "direct", role = "formula", note = "Sign for x < 0 follows from the reflection formula; that formula is in DLMF 5.5, a page not read in this run." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -912,7 +912,7 @@ kind = "algorithm"
 method = "docs/methods/gamma_inv.md#gamma_p_inv"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "The inverse of P(a, x) is not in DLMF 8.2 (the page read)." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -921,7 +921,7 @@ kind = "algorithm"
 method = "docs/methods/gamma_inv.md#gamma_q_inv"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "The inverse of Q(a, x) is not in DLMF 8.2 (the page read)." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -946,7 +946,7 @@ kind = "algorithm"
 method = "docs/methods/gamma_ratio.md#gamma_ratio"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 5.2 has no formula for the ratio Gamma(a)/Gamma(b) as the code computes it; 5.11.14 is an asymptotic form only." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -955,7 +955,7 @@ kind = "algorithm"
 method = "docs/methods/gamma_ratio.md#pochhammer"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "5.2.4, 5.2.5", read = "direct", role = "formula" },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -964,7 +964,7 @@ kind = "algorithm"
 method = "docs/methods/gamma_ratio.md#binomial"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 5.2 has no definition of the binomial coefficient; the page for it (1.2) was not read." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -973,7 +973,7 @@ kind = "algorithm"
 method = "docs/methods/gamma_ratio.md#ln_binomial"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 5.2 has no definition of the binomial coefficient; the page for it (1.2) was not read." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -982,7 +982,7 @@ kind = "algorithm"
 method = "docs/methods/gamma_ratio.md#ln_pochhammer"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "5.2.4, 5.2.5", read = "direct", role = "formula", note = "The logarithm is the code step; DLMF 5.2.5 gives the ratio of gamma values." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1088,7 +1088,7 @@ method = "docs/methods/hyp2f1.md#hyp2f1"
 note = "DLMF 15.8 (Pfaff and the 1-x form) was confirmed with the generator and not read; the spec gives it read: via with locator missing, the register gives read: none because a via ref needs a locator"
 refs = [
   { work = "dlmf", locator = "15.2.1, 15.2.2", read = "via", via = "task-text-hyp2f1", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "algorithm" },
+  { work = "dlmf", locator = "15.2.1", read = "direct", role = "formula" },
 ]
 
 ["hyp2f1_regularized"]
@@ -1097,7 +1097,7 @@ method = "docs/methods/hyp2f1.md#hyp2f1_regularized"
 note = "DLMF 15.8 was confirmed with the generator and not read; see hyp2f1"
 refs = [
   { work = "dlmf", locator = "15.2.1, 15.2.2", read = "via", via = "task-text-hyp2f1", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "algorithm" },
+  { work = "dlmf", locator = "15.2.2", read = "direct", role = "formula" },
 ]
 
 ["beta_inc"]
@@ -1105,7 +1105,7 @@ kind = "algorithm"
 method = "docs/methods/incomplete_beta.md#beta_inc"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 8.17 (incomplete beta) was not among the pages read." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1114,7 +1114,7 @@ kind = "algorithm"
 method = "docs/methods/incomplete_beta.md#beta_inc_c"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 8.17 (incomplete beta) was not among the pages read." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1123,7 +1123,7 @@ kind = "algorithm"
 method = "docs/methods/incomplete_beta.md#student_t_cdf"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 8.17 (incomplete beta) was not among the pages read; the page read (8.2) does not have this formula." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1132,7 +1132,7 @@ kind = "algorithm"
 method = "docs/methods/incomplete_beta.md#f_cdf"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 8.17 (incomplete beta) was not among the pages read; the page read (8.2) does not have this formula." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1141,7 +1141,7 @@ kind = "algorithm"
 method = "docs/methods/incomplete_beta.md#f_sf"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 8.17 (incomplete beta) was not among the pages read; the page read (8.2) does not have this formula." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1150,7 +1150,7 @@ kind = "algorithm"
 method = "docs/methods/incomplete_beta.md#binomial_cdf"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 8.17 (incomplete beta) was not among the pages read; the page read (8.2) does not have this formula." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1223,7 +1223,7 @@ kind = "algorithm"
 method = "docs/methods/incomplete_gamma.md#gamma_p"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "8.2.4", read = "direct", role = "formula" },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1232,7 +1232,7 @@ kind = "algorithm"
 method = "docs/methods/incomplete_gamma.md#gamma_q"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "8.2.4, 8.2.5", read = "direct", role = "formula" },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1355,7 +1355,7 @@ kind = "algorithm"
 method = "docs/methods/polygamma.md#digamma"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "5.2.2", read = "direct", role = "formula" },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1364,7 +1364,7 @@ kind = "algorithm"
 method = "docs/methods/polygamma.md#trigamma"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 5.15 (polygamma functions) was not among the pages read; 5.2 defines psi only." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1373,7 +1373,7 @@ kind = "algorithm"
 method = "docs/methods/polygamma.md#polygamma"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 5.15 (polygamma functions) was not among the pages read; 5.2 defines psi only." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1382,7 +1382,7 @@ kind = "algorithm"
 method = "docs/methods/polygamma.md#hurwitz_zeta"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 25.11 (Hurwitz zeta) was not among the pages read; 25.12 only uses it." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1391,7 +1391,7 @@ kind = "algorithm"
 method = "docs/methods/polygamma.md#zeta"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 25.2 (Riemann zeta definition) was not among the pages read; 25.12 only uses it." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1400,7 +1400,7 @@ kind = "algorithm"
 method = "docs/methods/polygamma.md#zetac"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 25.2 (Riemann zeta definition) was not among the pages read; 25.12 only uses it." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1409,7 +1409,7 @@ kind = "algorithm"
 method = "docs/methods/polygamma.md#dilog"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "25.12.1, 25.12.2", read = "direct", role = "formula" },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -1418,7 +1418,7 @@ kind = "algorithm"
 method = "docs/methods/polygamma.md#dirichlet_eta"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 25.2 (Dirichlet eta) was not among the pages read." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 

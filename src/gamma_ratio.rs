@@ -180,10 +180,8 @@ pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
 /// Method: `docs/methods/gamma_ratio.md#pochhammer`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 5.2.4, 5.2.5; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {
@@ -360,10 +358,8 @@ pub fn ln_binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
 /// Method: `docs/methods/gamma_ratio.md#ln_pochhammer`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 5.2.4, 5.2.5; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_pochhammer<T: Float>(x: T, n: T) -> Result<T, Error> {

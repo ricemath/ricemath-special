@@ -310,7 +310,7 @@ fn checked<T: Float>(a: T, b: T, c: T, x: T) -> Result<(f64, f64, f64, f64), Err
 /// Method: `docs/methods/hyp2f1.md#hyp2f1`. Sources (a locator is written only if it was read):
 ///
 /// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 15.2.1, 15.2.2; read through another work; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: algorithm)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 15.2.1; read directly; role: formula)
 pub fn hyp2f1<T: Float>(a: T, b: T, c: T, x: T) -> Result<T, Error> {
     let (a, b, c, x) = checked(a, b, c, x)?;
     value(T::from_f64(core(a, b, c, x)?))
@@ -343,7 +343,7 @@ pub fn hyp2f1<T: Float>(a: T, b: T, c: T, x: T) -> Result<T, Error> {
 /// Method: `docs/methods/hyp2f1.md#hyp2f1_regularized`. Sources (a locator is written only if it was read):
 ///
 /// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 15.2.1, 15.2.2; read through another work; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: algorithm)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 15.2.2; read directly; role: formula)
 pub fn hyp2f1_regularized<T: Float>(a: T, b: T, c: T, x: T) -> Result<T, Error> {
     let (a, b, c, x) = checked(a, b, c, x)?;
     let f = core(a, b, c, x)?;
