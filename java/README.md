@@ -971,6 +971,78 @@ Calls the C function `rm_special_bessel_k_fill`. It returns an array that holds 
 
 Calls the C function `rm_special_bessel_ke_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
+### besselJNu
+
+`double besselJNu(double nu, double x)`. The float overload takes float arguments.
+
+Calls the C function `rm_special_bessel_j_nu`. Both inputs must be finite, with `abs(nu) <= 200` and `0 <= x <= 100000`. The C library rejects unsupported regions and results outside the output type. An input that the library cannot use throws `SpecialException`.
+
+### besselYNu
+
+`double besselYNu(double nu, double x)`. The float overload takes float arguments.
+
+Calls the C function `rm_special_bessel_y_nu`. Both inputs must be finite, with `abs(nu) <= 200` and `0 <= x <= 100000`. The C library rejects unsupported regions and results outside the output type. An input that the library cannot use throws `SpecialException`.
+
+### besselINu
+
+`double besselINu(double nu, double x)`. The float overload takes float arguments.
+
+Calls the C function `rm_special_bessel_i_nu`. Both inputs must be finite, with `abs(nu) <= 200` and `0 <= x <= 100000`. The C library rejects unsupported regions and results outside the output type. An input that the library cannot use throws `SpecialException`.
+
+### besselKNu
+
+`double besselKNu(double nu, double x)`. The float overload takes float arguments.
+
+Calls the C function `rm_special_bessel_k_nu`. Both inputs must be finite, with `abs(nu) <= 200` and `0 <= x <= 100000`. The C library rejects unsupported regions and results outside the output type. An input that the library cannot use throws `SpecialException`.
+
+### besselINuScaled
+
+`double besselINuScaled(double nu, double x)`. The float overload takes float arguments.
+
+Calls the C function `rm_special_bessel_i_nu_scaled`. Both inputs must be finite, with `abs(nu) <= 200` and `0 <= x <= 100000`. The C library rejects unsupported regions and results outside the output type. Scaling is `exp(-x) * I_nu(x)`. An input that the library cannot use throws `SpecialException`.
+
+### besselKNuScaled
+
+`double besselKNuScaled(double nu, double x)`. The float overload takes float arguments.
+
+Calls the C function `rm_special_bessel_k_nu_scaled`. Both inputs must be finite, with `abs(nu) <= 200` and `0 <= x <= 100000`. The C library rejects unsupported regions and results outside the output type. Scaling is `exp(x) * K_nu(x)`. An input that the library cannot use throws `SpecialException`.
+
+### besselJyNu
+
+`double[] besselJyNu(double nu, double x)`. The float overload takes float arguments.
+
+Calls the C function `rm_special_bessel_jy_nu`. Both inputs must be finite, with `abs(nu) <= 200` and `0 <= x <= 100000`. The C library rejects unsupported regions and results outside the output type. The result contains J, Y in that order. An input that the library cannot use throws `SpecialException`.
+
+### besselIkNu
+
+`double[] besselIkNu(double nu, double x)`. The float overload takes float arguments.
+
+Calls the C function `rm_special_bessel_ik_nu`. Both inputs must be finite, with `abs(nu) <= 200` and `0 <= x <= 100000`. The C library rejects unsupported regions and results outside the output type. The result contains I, K in that order. An input that the library cannot use throws `SpecialException`.
+
+### besselJZero
+
+`double besselJZero(long n, long k)`. The float form is `float besselJZeroFloat(long n, long k)`.
+
+Calls the C function `rm_special_bessel_j_zero`. Order `n` is from 0 to 100; zero index `k` is from 1 to 1000. Only positive zeros are counted. An input that the library cannot use throws `SpecialException`.
+
+### besselYZero
+
+`double besselYZero(long n, long k)`. The float form is `float besselYZeroFloat(long n, long k)`.
+
+Calls the C function `rm_special_bessel_y_zero`. Order `n` is from 0 to 100; zero index `k` is from 1 to 1000. Only positive zeros are counted. An input that the library cannot use throws `SpecialException`.
+
+### besselJPrimeZero
+
+`double besselJPrimeZero(long n, long k)`. The float form is `float besselJPrimeZeroFloat(long n, long k)`.
+
+Calls the C function `rm_special_bessel_j_prime_zero`. Order `n` is from 0 to 100; zero index `k` is from 1 to 1000. Only positive zeros are counted. An input that the library cannot use throws `SpecialException`.
+
+### besselJZeros
+
+`double[] besselJZeros(long n, double[] out)`. The float overload takes a float array.
+
+Calls the C function `rm_special_bessel_j_zeros`. Order `n` is from 0 to 100. The array length is at most 1000; an empty array is valid. Returns the same array, filled with positive zeros in increasing order. An error leaves the array unchanged. An input that the library cannot use throws `SpecialException`.
+
 ### airy
 
 `double[] airy(double x)` and a `float` overload with float arguments.

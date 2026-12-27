@@ -34,7 +34,8 @@ public final class BindingTest {
         var types = new Class<?>[values.length];
         var args = new Object[values.length];
         for (int i = 0; i < values.length; i++) {
-            if (i == 0 && (name.equals("expint_en") || name.equals("polygamma"))) {
+            if ((i == 0 && (name.equals("expint_en") || name.equals("polygamma")))
+                    || Set.of("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero").contains(name)) {
                 types[i] = long.class;
                 args[i] = Long.parseLong(values[i]);
             } else if (single) {
@@ -46,7 +47,7 @@ public final class BindingTest {
             }
         }
         try {
-            return (Number) Special.class.getMethod(camel(name), types).invoke(null, args);
+            return (Number) Special.class.getMethod(camel(name) + (single && Set.of("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero").contains(name) ? "Float" : ""), types).invoke(null, args);
         } catch (InvocationTargetException error) {
             if (error.getCause() instanceof SpecialException nativeError) throw nativeError;
             throw error;
@@ -99,11 +100,13 @@ public final class BindingTest {
             }
             boolean array = declaration.contains("uint64_t len")
                     || base.equals("airy") || base.equals("airy_scaled") || base.equals("ln_hyp1f1")
+                    || base.equals("bessel_jy_nu") || base.equals("bessel_ik_nu")
                     || base.equals("faddeeva_w") || base.endsWith("_complex")
                     || base.equals("dirichlet_l") || base.equals("dirichlet_character_value")
                     || declaration.contains("out_a");
             Class<?> element = single ? float.class : double.class;
-            Method method = Special.class.getMethod(camel(base) + (single && java.util.Set.of("gram_point", "zeta_zero", "stieltjes_gamma", "dirichlet_character_value").contains(base) ? "Float" : ""), parameters.toArray(Class<?>[]::new));
+            Method method = Special.class.getMethod(camel(base) + (single && java.util.Set.of("gram_point", "zeta_zero", "stieltjes_gamma", "dirichlet_character_value",
+                    "bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero").contains(base) ? "Float" : ""), parameters.toArray(Class<?>[]::new));
             require(method.getReturnType() == (base.equals("dirichlet_character_info") ? long[].class
                     : base.equals("error_kind") ? SpecialException.Kind.class
                     : base.equals("error_kind_name") || base.equals("version") ? String.class
