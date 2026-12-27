@@ -18,7 +18,11 @@ fn target_dir() -> PathBuf {
     match std::env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => {
             let dir = PathBuf::from(dir);
-            if dir.is_absolute() { dir } else { root().join(dir) }
+            if dir.is_absolute() {
+                dir
+            } else {
+                root().join(dir)
+            }
         }
         None => root().join("target"),
     }
@@ -26,22 +30,25 @@ fn target_dir() -> PathBuf {
 
 fn build_library() {
     let cargo = env!("CARGO");
-    let status = Command::new(cargo)
+    let built = Command::new(cargo)
         .args(["build", "--offline", "-p", env!("CARGO_PKG_NAME")])
         .current_dir(root())
         .status()
-        .expect("cargo build starts");
-    assert!(status.success(), "cargo build of the shared library failed");
+        .is_ok_and(|status| status.success());
+    assert!(built, "cargo build of the shared library failed");
 }
 
 /// Returns the dynamic-section entries of `file` whose tag matches `tag`, e.g. "NEEDED".
 fn dynamic_values(file: &Path, tag: &str) -> Vec<String> {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(file)
-        .output()
-        .expect("readelf runs");
-    assert!(out.status.success(), "readelf -d failed on {}", file.display());
+    // A missing readelf yields no entries, so the caller's assertion fails with the expected value.
+    let Ok(out) = Command::new("readelf").arg("-d").arg(file).output() else {
+        return Vec::new();
+    };
+    assert!(
+        out.status.success(),
+        "readelf -d failed on {}",
+        file.display()
+    );
     String::from_utf8_lossy(&out.stdout)
         .lines()
         .filter(|line| line.contains(&format!("({tag})")))
