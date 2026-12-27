@@ -369,6 +369,12 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_special_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: Bessel example and documented output"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/bessel.c target/release/libricemath_special_capi.a -ldl -lpthread -lm -o target/capi/bessel
+awk 'f==0 && /^<!-- expected output of capi\/examples\/bessel.c -->$/ {f=1; next} f==1 && /^```text$/ {f=2; next} f==2 && /^```$/ {exit} f==2 {print}' docs/c-api.md > target/capi/bessel.expected
+test -s target/capi/bessel.expected
+target/capi/bessel > target/capi/bessel.actual
+diff -u target/capi/bessel.expected target/capi/bessel.actual
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-special-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_special_capi.a
@@ -522,7 +528,7 @@ test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
 step "Python: ruff check and ruff format --check (python/)"
-ruff check --config tools/lint/ruff.toml python
+ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python

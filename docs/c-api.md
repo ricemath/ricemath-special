@@ -2905,3 +2905,17 @@ int main(void) {
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+The complete example is `capi/examples/bessel.c`:
+
+```c
+#include "ricemath_special.h"
+double value;
+rm_special_error_detail detail;
+int32_t status = rm_special_bessel_j_nu(0.0, 0.0, &value, &detail);
+```
+
+<!-- expected output of capi/examples/bessel.c -->
+```text
+J0(0) = 1
+```
