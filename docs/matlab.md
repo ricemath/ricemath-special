@@ -3452,9 +3452,9 @@ fprintf('%.12g\n', y(end));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` or `single` array | none | Parameter. | |a| at most 50. |
-| `b` | `double` or `single` array | none | Parameter. | |b| from 1e-3 to 100, not within 1e-9 of 0, -1, -2, ... |
-| `x` | `double` or `single` array | none | Argument. | |x| at most 700. |
+| `a` | `double` or `single` array | none | Parameter. | abs(a) at most 50. |
+| `b` | `double` or `single` array | none | Parameter. | abs(b) from 1e-3 to 100, not within 1e-9 of 0, -1, -2, ... |
+| `x` | `double` or `single` array | none | Argument. | abs(x) at most 700. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of M(a, b, x).
 - **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
@@ -3478,9 +3478,9 @@ fprintf('%.12g\n', ricemath.special.hyp1f1(1, 2, 1));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` or `single` array | none | Parameter. | |a| at most 50. |
-| `b` | `double` or `single` array | none | Parameter. | |b| at most 100. |
-| `x` | `double` or `single` array | none | Argument. | |x| at most 700. |
+| `a` | `double` or `single` array | none | Parameter. | abs(a) at most 50. |
+| `b` | `double` or `single` array | none | Parameter. | abs(b) at most 100. |
+| `x` | `double` or `single` array | none | Argument. | abs(x) at most 700. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of M(a, b, x) / Gamma(b).
 - **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
@@ -3504,8 +3504,8 @@ fprintf('%.12g\n', ricemath.special.hyp1f1_regularized(1, 2, 1));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` or `single` array | none | Parameter. | |a| at most 30. |
-| `b` | `double` or `single` array | none | Parameter. | |b| at most 30. |
+| `a` | `double` or `single` array | none | Parameter. | abs(a) at most 30. |
+| `b` | `double` or `single` array | none | Parameter. | abs(b) at most 30. |
 | `x` | `double` or `single` array | none | Argument. | 0 < x <= 700. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of U(a, b, x).
@@ -4502,7 +4502,7 @@ fprintf('%.12g\n', ricemath.special.log_integral_offset(2.5));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t` | `double` or `single` array | none | height on the critical line, no unit, `|t| <= 1000000` | height on the critical line, no unit, `|t| <= 1000000` |
+| `t` | `double` or `single` array | none | height on the critical line, no unit, `abs(t) <= 1000000` | height on the critical line, no unit, `abs(t) <= 1000000` |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). `theta(t)` in radians. It is odd in `t`.
 - **Errors:** `t` is not finite or `|t| > 10^6` (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
@@ -4525,7 +4525,7 @@ fprintf('%.12g\n', ricemath.special.riemann_siegel_theta(20));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t` | `double` or `single` array | none | height on the critical line, no unit, `|t| <= 1000000` | height on the critical line, no unit, `|t| <= 1000000` |
+| `t` | `double` or `single` array | none | height on the critical line, no unit, `abs(t) <= 1000000` | height on the critical line, no unit, `abs(t) <= 1000000` |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). `Z(t)`, no unit. It is real and even.
 - **Errors:** `t` is not finite or `|t| > 10^6` (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
@@ -4732,7 +4732,7 @@ fprintf('%.12g\n', ricemath.special.trig_integral_g(1.5));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `nu` | `double` or `single` array | none | the order, a real number, no unit, `|nu| <= 200` | the order, a real number, no unit, `|nu| <= 200`. |
+| `nu` | `double` or `single` array | none | the order, a real number, no unit, `abs(nu) <= 200` | the order, a real number, no unit, `abs(nu) <= 200`. |
 | `x` | `double` or `single` array | none | a real number, no unit, from 0 to 100000 | a real number, no unit, from 0 to 100000. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). J_nu(x). At `x = 0`: 1 for `nu = 0`, 0 for `nu > 0`.
@@ -4754,7 +4754,7 @@ fprintf('%.12g\n', ricemath.special.bessel_j_nu(0.5, 1.5));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `nu` | `double` or `single` array | none | the order, a real number, no unit, `|nu| <= 200` | the order, a real number, no unit, `|nu| <= 200`. |
+| `nu` | `double` or `single` array | none | the order, a real number, no unit, `abs(nu) <= 200` | the order, a real number, no unit, `abs(nu) <= 200`. |
 | `x` | `double` or `single` array | none | a real number, no unit, from 0 to 100000 | a real number, no unit, from 0 to 100000. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Y_nu(x).
@@ -4776,7 +4776,7 @@ fprintf('%.12g\n', ricemath.special.bessel_y_nu(0.5, 1.5));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `nu` | `double` or `single` array | none | the order, a real number, no unit, `|nu| <= 200` | the order, a real number, no unit, `|nu| <= 200`. |
+| `nu` | `double` or `single` array | none | the order, a real number, no unit, `abs(nu) <= 200` | the order, a real number, no unit, `abs(nu) <= 200`. |
 | `x` | `double` or `single` array | none | a real number, no unit, from 0 to 100000 | a real number, no unit, from 0 to 100000. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). I_nu(x); for the pair, a tuple of two numbers.
@@ -4798,7 +4798,7 @@ fprintf('%.12g\n', ricemath.special.bessel_i_nu(0.5, 1.5));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `nu` | `double` or `single` array | none | the order, a real number, no unit, `|nu| <= 200` | the order, a real number, no unit, `|nu| <= 200`. |
+| `nu` | `double` or `single` array | none | the order, a real number, no unit, `abs(nu) <= 200` | the order, a real number, no unit, `abs(nu) <= 200`. |
 | `x` | `double` or `single` array | none | a real number, no unit, from 0 to 100000 | a real number, no unit, from 0 to 100000. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). K_nu(x); for the pair, a tuple of two numbers.
@@ -4820,7 +4820,7 @@ fprintf('%.12g\n', ricemath.special.bessel_k_nu(0.5, 1.5));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `nu` | `double` or `single` array | none | the order, a real number, no unit, `|nu| <= 200` | the order, a real number, no unit, `|nu| <= 200`. |
+| `nu` | `double` or `single` array | none | the order, a real number, no unit, `abs(nu) <= 200` | the order, a real number, no unit, `abs(nu) <= 200`. |
 | `x` | `double` or `single` array | none | a real number, no unit, from 0 to 100000 | a real number, no unit, from 0 to 100000. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). exp(-x) I_nu(x); for the pair, a tuple of two numbers.
@@ -4842,7 +4842,7 @@ fprintf('%.12g\n', ricemath.special.bessel_i_nu_scaled(0.5, 1.5));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `nu` | `double` or `single` array | none | the order, a real number, no unit, `|nu| <= 200` | the order, a real number, no unit, `|nu| <= 200`. |
+| `nu` | `double` or `single` array | none | the order, a real number, no unit, `abs(nu) <= 200` | the order, a real number, no unit, `abs(nu) <= 200`. |
 | `x` | `double` or `single` array | none | a real number, no unit, from 0 to 100000 | a real number, no unit, from 0 to 100000. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). exp(x) K_nu(x); for the pair, a tuple of two numbers.
