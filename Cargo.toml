@@ -38,8 +38,6 @@ include = [
     "!/tests/support/**", "!/tests/sverif/**",
     # The bibliography test (in the package) uses this helper; the other tests that use it are excluded.
     "!/tests/data/plain_api.txt",
-    # Runs tools/bibliography.py, which the package does not contain.
-    "!/tests/bibliography/**",
 ]
 
 [workspace]
