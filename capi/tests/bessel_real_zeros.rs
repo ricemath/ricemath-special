@@ -159,7 +159,6 @@ fn given_pairs_when_called_then_values_match_scalars_and_fail_atomically() {
             if code == 0 {
                 for (actual, index) in [(a, family * 2), (b, family * 2 + 1)] {
                     let mut expected = 0.0;
-                    // SAFETY: expected is writable and detail may be null.
                     assert_eq!(
                         // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
                         unsafe {
@@ -218,7 +217,6 @@ fn given_zero_reference_when_called_then_four_ulp_and_float_rounding_hold() {
         let k = row[2].parse().unwrap();
         let expected: f64 = row[3].parse().unwrap();
         let (mut output, mut output32) = (0.0, 0.0);
-        // SAFETY: both calls have writable outputs; detail may be null.
         assert_eq!(
             // SAFETY: output storage covers each declared length; null pointers are checked.
             unsafe { f(n, k, &raw mut output, core::ptr::null_mut()) },
@@ -239,7 +237,6 @@ fn given_zero_reference_when_called_then_four_ulp_and_float_rounding_hold() {
     for (f, small) in functions {
         for (n, k, position) in [(101, 1, 1), (0, 0, 2), (0, 1001, 2)] {
             let (mut output, mut output32) = (42.0, 42.0);
-            // SAFETY: output storage is writable and detail may be null.
             assert_eq!(
                 // SAFETY: output storage covers each declared length; null pointers are checked.
                 unsafe { f(n, k, &raw mut output, core::ptr::null_mut()) },
@@ -260,7 +257,6 @@ fn given_zero_reference_when_called_then_four_ulp_and_float_rounding_hold() {
 fn given_zero_buffer_when_called_then_reference_values_and_bounds_hold() {
     let mut output = [0.0; 12];
     let mut small = [0.0_f32; 12];
-    // SAFETY: buffers each have 12 writable values.
     assert_eq!(
         // SAFETY: output storage covers each declared length; null pointers are checked.
         unsafe { c::rm_special_bessel_j_zeros(3, output.as_mut_ptr(), 12, core::ptr::null_mut()) },
@@ -286,7 +282,6 @@ fn given_zero_buffer_when_called_then_reference_values_and_bounds_hold() {
         assert!((f64::from(small[k - 1]) - expected).abs() <= f64::from(f32::EPSILON) * expected);
     }
     let mut bad = [42.0; 1001];
-    // SAFETY: buffers cover the declared lengths; null output is explicitly checked.
     assert_eq!(
         // SAFETY: output storage covers each declared length; null pointers are checked.
         unsafe { c::rm_special_bessel_j_zeros(0, bad.as_mut_ptr(), 1001, core::ptr::null_mut()) },
@@ -374,7 +369,6 @@ fn given_uncertainty_reference_when_called_then_slope_tolerance_and_errors_hold(
                 std_dev: 43.0,
                 note: 44,
             };
-            // SAFETY: output is writable; detail may be null.
             assert_eq!(
                 // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
                 unsafe { f(nu, x, &raw mut output, core::ptr::null_mut()) },
@@ -398,15 +392,18 @@ fn given_float_forms_when_called_then_pairs_and_uncertainty_replay() {
     ];
     for (i, pair) in pairs.into_iter().enumerate() {
         let (mut a, mut b) = (0.0, 0.0);
-        // SAFETY: outputs are writable and disjoint; null detail is allowed.
         assert_eq!(
             // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
             unsafe { pair(0.5, 1.0, &raw mut a, &raw mut b, core::ptr::null_mut()) },
             0
         );
+        let reference = rows(if i == 0 { JY } else { IK })
+            .find(|r| r[1].parse::<f64>() == Ok(0.5) && r[2].parse::<f64>() == Ok(1.0))
+            .unwrap();
         for (value, index) in [(a, 2 * i), (b, 2 * i + 1)] {
+            let oracle: f64 = reference[3 + index - 2 * i].parse().unwrap();
+            assert!((f64::from(value) - oracle).abs() <= 1e-6 * oracle.abs());
             let mut expected = 0.0;
-            // SAFETY: expected is writable; null detail is allowed.
             assert_eq!(
                 // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
                 unsafe {
@@ -416,7 +413,11 @@ fn given_float_forms_when_called_then_pairs_and_uncertainty_replay() {
             );
             assert_eq!(value.to_bits(), expected.to_bits());
         }
-        // SAFETY: the null output must be rejected before validating inputs.
+        let saved = (a.to_bits(), b.to_bits());
+        // SAFETY: outputs are writable and disjoint; detail may be null.
+        let code = unsafe { pair(201.0, 1.0, &raw mut a, &raw mut b, core::ptr::null_mut()) };
+        assert_eq!(code, 257);
+        assert_eq!((a.to_bits(), b.to_bits()), saved);
         assert_eq!(
             // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
             unsafe {
@@ -511,7 +512,6 @@ fn given_float_uncertainty_when_called_then_reference_and_errors_hold() {
             std_dev: 43.0,
             note: 44,
         };
-        // SAFETY: output is writable and detail may be null.
         assert_eq!(
             // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
             unsafe { f(nu, x, &raw mut output, core::ptr::null_mut()) },
@@ -535,7 +535,6 @@ fn given_parent_contracts_when_called_then_details_and_exact_values_hold() {
         assert_eq!(error.field[0..3], [110, 117, 0]); // "nu"
         assert_eq!(error.code, status);
         assert_eq!(out, 42.0);
-        // SAFETY: null output is checked before invalid input.
         assert_eq!(
             // SAFETY: null output is checked before invalid input.
             unsafe { plain(f64::NAN, 1.0, core::ptr::null_mut(), &raw mut error) },
@@ -552,6 +551,23 @@ fn given_parent_contracts_when_called_then_details_and_exact_values_hold() {
             c::rm_special_bessel_j_zeros(n, values.as_mut_ptr(), k as u64, core::ptr::null_mut())
         };
         assert_eq!(status, 0);
+        let mut narrow = vec![0.0; k];
+        // SAFETY: narrow holds k writable elements; detail may be null.
+        let status = unsafe {
+            c::rm_special_bessel_j_zeros_f32(
+                n,
+                narrow.as_mut_ptr(),
+                k as u64,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(status, 0);
+        assert!(
+            values
+                .iter()
+                .zip(narrow)
+                .all(|(a, b)| (*a as f32).to_bits() == b.to_bits())
+        );
         assert!(
             (values[k - 1] - expected).abs()
                 <= 4.0 * (f64::from_bits(expected.to_bits() + 1) - expected)
@@ -580,13 +596,11 @@ fn given_parent_contracts_when_called_then_details_and_exact_values_hold() {
             value: 1.0,
             std_dev: 0.0,
         };
-        // SAFETY: outputs are writable and detail may be null.
         assert_eq!(
             // SAFETY: output is writable and detail may be null.
             unsafe { plain(exact.value, x.value, &raw mut value, core::ptr::null_mut()) },
             0
         );
-        // SAFETY: output is writable and detail may be null.
         assert_eq!(
             // SAFETY: output is writable and detail may be null.
             unsafe { measured(exact, x, &raw mut out, core::ptr::null_mut()) },
