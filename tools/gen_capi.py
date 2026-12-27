@@ -29,7 +29,8 @@ FIXED = {
         "int32_t rm_special_logsumexp_weighted(const double *x, const double *w, uint64_t len, "
         "double *out, double *sign, rm_special_error_detail *detail);\n"
         "int32_t rm_special_logsumexp_weighted_f32(const float *x, const float *w, uint64_t len, "
-        "float *out, float *sign, rm_special_error_detail *detail);"),
+        "float *out, float *sign, rm_special_error_detail *detail);"
+    ),
     ("$name(re: $ty, im: $ty, q: u32, n: u32, out: *mut $ty, "
      "detail: *mut RmSpecialErrorDetail) -> i32"): "\n".join(
         "/* Dirichlet L-function; the character has the Conrey label q, n; "
@@ -65,9 +66,19 @@ GROUPS = {
     "fresnel_c": "Fresnel integrals",
     "sin_integral": "sine and cosine integrals",
     "expint_ein": "exponential integral Ei and logarithmic integral",
+    "bessel_j_nu": "Bessel functions of real order; nu and x are dimensionless",
+    "bessel_j_zero": "zeros of J_n, Y_n and J_n' (n <= 100, 1 <= k <= 1000, else not supported)",
 }
-PAIRS = {"fresnel": "S, C", "sin_cos_integral": "Si, Ci"}
+PAIRS = {
+    "fresnel": "S, C",
+    "sin_cos_integral": "Si, Ci",
+    "bessel_jy_nu": "J_nu, Y_nu",
+    "bessel_ik_nu": "I_nu, K_nu",
+}
+KINDS = "_order|_int|_fill|_pair_nu|_zero_nk|_zeros_n|_zeros|_quad|_pair|_cpair_a|_cpair|_idx"
 ORDER_TYPES = {"_order": "uint32_t", "_int": "int32_t"}
+REAL_BESSEL = ["j_nu", "y_nu", "i_nu", "k_nu", "i_nu_scaled", "k_nu_scaled", "jy_nu", "ik_nu"]
+
 BESSEL = [
     *("j0", "j1", "y0", "y1", "i0", "i1", "i0e", "i1e", "k0", "k1", "k0e", "k1e"),
     *("jn", "yn", "in", "ine", "kn", "kne"),
@@ -82,7 +93,12 @@ STABLE = [
     *("log1pmx", "hypot3"),
 ]
 EXTRA_MODULES = (
-    dict.fromkeys(
+    dict.fromkeys(["bessel_" + n for n in REAL_BESSEL], "bessel_real")
+    | dict.fromkeys(
+        ["bessel_" + n for n in ("j_zero", "y_zero", "j_prime_zero", "j_zeros")],
+        "bessel_zeros",
+    )
+    | dict.fromkeys(
         ["bessel_" + n for n in BESSEL]
         + ["spherical_bessel_j", "spherical_bessel_y"]
         + ["bessel_" + n + "_fill" for n in ("j", "y", "i", "ie", "k", "ke")],
@@ -125,8 +141,10 @@ EXTRA_MODULES = (
     )
     | dict.fromkeys(["hyp1f1", "hyp1f1_regularized", "hyperu", "ln_hyp1f1"], "hyp1f1")
     | dict.fromkeys(["hyp2f1", "hyp2f1_regularized"], "hyp2f1")
-    | dict.fromkeys(["polylog", "fermi_dirac", "fermi_dirac_minus_half", "fermi_dirac_half",
-                     "fermi_dirac_three_halves", "bose_einstein"], "polylog")
+    | dict.fromkeys(
+        ["polylog", "fermi_dirac", "fermi_dirac_minus_half", "fermi_dirac_half",
+         "fermi_dirac_three_halves", "bose_einstein"], "polylog"
+    )
     | dict.fromkeys(["fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "fresnel"], "fresnel")
     | dict.fromkeys(
         [
@@ -299,6 +317,18 @@ def field(line: str, number: int) -> str:
     return ""
 
 
+MORE_SIGNATURES = (
+    "$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+    (
+        "$name(nu: $ty, x: $ty, out_a: *mut $ty, out_b: *mut $ty, "
+        "detail: *mut RmSpecialErrorDetail) -> i32"
+    ),
+    "$name(n: u32, k: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+    "$name(n: u32, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
+    "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+)
+
+
 def export(line: str, number: int) -> str:
     """Validate direct exports and both macro expansion signatures."""
     match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (.+) \{', line)
@@ -314,6 +344,8 @@ def export(line: str, number: int) -> str:
         if signature == expected:
             return ""
     extra = (
+        "$name(n: u32, k: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name(n: u32, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(n: i32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(x: $ty, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
@@ -324,14 +356,11 @@ def export(line: str, number: int) -> str:
         "$name(re: $ty, im: $ty, a: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name($arg: $argty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
     )
-    if signature in extra:
-        return ""
-    if signature == (
-        "$name(x: $ty, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
-    ):
-        return ""
-    ordered = "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
-    if signature == ordered:
+    pair = (
+        "$name($($arg: $ty,)+ out_a: *mut $ty, out_b: *mut $ty, "
+        "detail: *mut RmSpecialErrorDetail) -> i32"
+    )
+    if signature in (*extra, *MORE_SIGNATURES, pair):
         return ""
     fail(number, line + " (expected final argument detail)")
     return ""
@@ -374,8 +403,7 @@ def functions(line: str, number: int) -> list[str]:
     if split is not None:
         return split
     pattern = (
-        r'f([1234]|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok[123])'
-        r'!\("(?:[^"\\]|\\.)*", '
+        r"f([1234]|" + KINDS + r'|_ok[123])!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
     )
     match = re.fullmatch(pattern, line)
@@ -405,6 +433,9 @@ def functions(line: str, number: int) -> list[str]:
         "_zeros": 1,
         "_quad": 1,
         "_pair": 1,
+        "_pair_nu": 2,
+        "_zero_nk": 2,
+        "_zeros_n": 1,
     }
     wanted = counts[match[1]] if match[1] in counts else int(match[1])
     if (
@@ -439,12 +470,18 @@ def declare(form: str, symbol: str, kind: str, args: list[str],
     }
     if form in fixed:
         return fixed[form]
+    if form == "_zero_nk":
+        return [head + "uint32_t n, uint32_t k, " + tail]
+    if form == "_zeros_n":
+        return [head + "uint32_t n, " + kind + " *out, uint64_t len, "
+                "rm_special_error_detail *detail);"]
     if form == "_idx":
         ctype = {"i32": "int32_t", "u32": "uint32_t"}[index_type]
         return [head + ctype + " " + args[0] + ", " + tail]
-    if form == "_pair":
+    if form in ("_pair", "_pair_nu"):
         return ["/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-                head + kind + " x, " + kind + " *out_a, " + kind
+                head + ", ".join(kind + " " + arg for arg in args)
+                + ", " + kind + " *out_a, " + kind
                 + " *out_b, rm_special_error_detail *detail);"]
     inputs = ", ".join(
         (ORDER_TYPES.get(form, kind) if arg == "n" else kind) + " " + arg for arg in args)
@@ -497,8 +534,7 @@ def generate(source: str) -> str:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
         elif re.match(
-            r"fs?(?:\d+(?:_pair)?|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok\d)!\((?!@)",
-            line,
+            r"fs?(?:\d+(?:_pair)?|" + KINDS + r"|_ok\d)!\((?!@)", line
         ):
             output.extend(functions(line, number))
     return "\n".join([*output, BULK, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])

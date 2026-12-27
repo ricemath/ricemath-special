@@ -180,7 +180,13 @@
   expint_ei = c("x"),
   expint_ei_scaled = c("x"),
   log_integral = c("x"),
-  log_integral_offset = c("x")
+  log_integral_offset = c("x"),
+  bessel_j_nu = c("nu", "x"),
+  bessel_y_nu = c("nu", "x"),
+  bessel_i_nu = c("nu", "x"),
+  bessel_k_nu = c("nu", "x"),
+  bessel_i_nu_scaled = c("nu", "x"),
+  bessel_k_nu_scaled = c("nu", "x")
 )
 
 .uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y", "zeta_zero", "stieltjes_gamma")
@@ -1085,6 +1091,30 @@ rm_log_integral_f32 <- function(x) .invoke("log_integral", TRUE, list(x))
 rm_log_integral_offset <- function(x) .invoke("log_integral_offset", FALSE, list(x))
 
 rm_log_integral_offset_f32 <- function(x) .invoke("log_integral_offset", TRUE, list(x))
+
+rm_bessel_j_nu <- function(nu, x) .invoke("bessel_j_nu", FALSE, list(nu, x))
+
+rm_bessel_j_nu_f32 <- function(nu, x) .invoke("bessel_j_nu", TRUE, list(nu, x))
+
+rm_bessel_y_nu <- function(nu, x) .invoke("bessel_y_nu", FALSE, list(nu, x))
+
+rm_bessel_y_nu_f32 <- function(nu, x) .invoke("bessel_y_nu", TRUE, list(nu, x))
+
+rm_bessel_i_nu <- function(nu, x) .invoke("bessel_i_nu", FALSE, list(nu, x))
+
+rm_bessel_i_nu_f32 <- function(nu, x) .invoke("bessel_i_nu", TRUE, list(nu, x))
+
+rm_bessel_k_nu <- function(nu, x) .invoke("bessel_k_nu", FALSE, list(nu, x))
+
+rm_bessel_k_nu_f32 <- function(nu, x) .invoke("bessel_k_nu", TRUE, list(nu, x))
+
+rm_bessel_i_nu_scaled <- function(nu, x) .invoke("bessel_i_nu_scaled", FALSE, list(nu, x))
+
+rm_bessel_i_nu_scaled_f32 <- function(nu, x) .invoke("bessel_i_nu_scaled", TRUE, list(nu, x))
+
+rm_bessel_k_nu_scaled <- function(nu, x) .invoke("bessel_k_nu_scaled", FALSE, list(nu, x))
+
+rm_bessel_k_nu_scaled_f32 <- function(nu, x) .invoke("bessel_k_nu_scaled", TRUE, list(nu, x))
 
 # One C call for a whole column. Give the function name and one numeric vector (or data frame
 # column) for each input; a vector of length 1 is used for every row. The result is a list with

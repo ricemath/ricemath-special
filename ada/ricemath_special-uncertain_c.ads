@@ -57,13 +57,30 @@ is
       F_Expint_E1,
       F_Expint_En,
       F_Polygamma,
-      F_Binomial_Cdf);
+      F_Binomial_Cdf,
+      F_Sin_Integral,
+      F_Cos_Integral,
+      F_Sinh_Integral,
+      F_Cosh_Integral,
+      F_Fresnel_C,
+      F_Fresnel_S,
+      F_Expint_Ei,
+      F_Expint_Ei_Scaled,
+      F_Expint_Ein,
+      F_Log_Integral,
+      F_Log_Integral_Offset,
+      F_Logit,
+      F_Expit,
+      F_Exprel,
+      F_Log1pexp,
+      F_Sinc,
+      F_Xlogy);
 
    type C_Measured is record
       Value   : Interfaces.C.double;
       Std_Dev : Interfaces.C.double;
    end record
-   with Convention => C;
+   with Convention => C_Pass_By_Copy;
 
    type C_Measured_Array is array (Positive range <>) of aliased C_Measured
    with Convention => C;
@@ -103,6 +120,21 @@ is
    --  expint_en and binomial_cdf. Calls rm_special_<name>_propagate with
    --  independent inputs.
    --  Returns the status of the C function (0 is success).
+
+   type Bessel_Id is
+     (F_Bessel_J_Nu,
+      F_Bessel_Y_Nu,
+      F_Bessel_I_Nu,
+      F_Bessel_K_Nu,
+      F_Bessel_I_Nu_Scaled,
+      F_Bessel_K_Nu_Scaled);
+
+   function Call_Bessel
+     (Id     : Bessel_Id;
+      Nu, X  : C_Measured;
+      Output : out C_Out;
+      Detail : out C_Detail) return Interfaces.C.int;
+   --  Calls the measured-only _u forms; order must have zero deviation.
 
    function Note_Text (Note : Interfaces.C.int) return String;
    --  The static text of rm_special_note_text.

@@ -140,6 +140,66 @@ internal static partial class Native
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_struve_l1_propagate")]
     internal static partial int StruveL1Propagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
 
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_sin_integral_propagate")]
+    internal static partial int SinIntegralPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_cos_integral_propagate")]
+    internal static partial int CosIntegralPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_sinh_integral_propagate")]
+    internal static partial int SinhIntegralPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_cosh_integral_propagate")]
+    internal static partial int CoshIntegralPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_expint_ein_propagate")]
+    internal static partial int ExpintEinPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_expint_ei_propagate")]
+    internal static partial int ExpintEiPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_expint_ei_scaled_propagate")]
+    internal static partial int ExpintEiScaledPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_log_integral_propagate")]
+    internal static partial int LogIntegralPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_log_integral_offset_propagate")]
+    internal static partial int LogIntegralOffsetPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_fresnel_c_propagate")]
+    internal static partial int FresnelCPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_fresnel_s_propagate")]
+    internal static partial int FresnelSPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_log1pexp_propagate")]
+    internal static partial int Log1pexpPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_logit_propagate")]
+    internal static partial int LogitPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_expit_propagate")]
+    internal static partial int ExpitPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_sinc_propagate")]
+    internal static partial int SincPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_exprel_propagate")]
+    internal static partial int ExprelPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_xlogy_propagate")]
+    internal static partial int XlogyPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_polylog_propagate")]
+    internal static partial int PolylogPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_fermi_dirac_propagate")]
+    internal static partial int FermiDiracPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bose_einstein_propagate")]
+    internal static partial int BoseEinsteinPropagate(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_binomial_cdf_propagate")]
     internal static partial int BinomialCdfPropagate(double k, double n, ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
 

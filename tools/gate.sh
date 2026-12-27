@@ -361,6 +361,8 @@ step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_capi_uncertain.py --check
 python3 -I tools/gen_capi_bessel.py --check
+python3 -I tools/check_capi_uncertain.py --self-test
+python3 -I tools/check_capi_uncertain.py
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-special-capi
 mkdir -p target/capi
@@ -857,13 +859,15 @@ step "Fortran: fpm test (replay, uncertain, errors, airy_bessel, stable, coverag
 step "COBOL: replay and uncertain tests with cobc"
 python3 -I cobol/tools/gen_dispatch.py capi/include/ricemath_special.h target/langs/cobol
 cc -c -Icapi/include target/langs/cobol/rmcob_f32.c -o target/langs/cobol/shim.o
-for t in replay uncertain; do
+for t in replay uncertain bessel_real; do
   cobc -x -Wall -fstatic-call -I cobol/copy -I target/langs/cobol -o "target/langs/cobol/$t" "cobol/tests/$t.cob" target/langs/cobol/shim.o "$LANG_LIB/libricemath_special_capi.a" -lpthread -ldl -lm
 done
 target/langs/cobol/replay target/langs/fixture_results.tsv | tee target/langs/cobol/replay.out
 grep -q "replay: ok" target/langs/cobol/replay.out
 target/langs/cobol/uncertain tests/data/uncertain_reference.tsv | tee target/langs/cobol/uncertain.out
 grep -q "uncertain: ok" target/langs/cobol/uncertain.out
+target/langs/cobol/bessel_real tests/data | tee target/langs/cobol/bessel_real.out
+grep -q "bessel_real: ok" target/langs/cobol/bessel_real.out
 cobc -x -Wall -fstatic-call -I cobol/copy -o target/langs/cobol/special_extra cobol/tests/special_extra.cob "$LANG_LIB/libricemath_special_capi.a" -lpthread -ldl -lm
 target/langs/cobol/special_extra tests/data/airy/airy.tsv tests/data/bessel/bessel.tsv tests/data/stable.dat | tee target/langs/cobol/special_extra.out
 grep -q "specialx: ok" target/langs/cobol/special_extra.out

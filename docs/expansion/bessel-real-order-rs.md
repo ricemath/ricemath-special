@@ -158,12 +158,18 @@ test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 
 `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu` and
 `bessel_ik_nu` all exist in `src/bessel_real.rs` with the signatures and the measured accuracy above.
 
-## C binding status
+## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-C-BINDINGS)
 
-The C extension `capi/include/ricemath_special_bessel.h` exposes every function
-in this note in both precisions, including the real-order measured forms.
-`capi/tests/bessel_real_zeros.rs` replays the common reference tables and checks
-error details, null pointers and unchanged outputs on errors.
-C#, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and
-Excel XLL wrappers remain to be added. The assigned checkout did not contain
-the earlier language-binding work mentioned in the work packet.
+The eight functions above and the four of `docs/expansion/bessel-zeros-rs.md` are now in the C library
+(`rm_special_<name>` and `_f32`; header made by `tools/gen_capi.py`), in C# (`csharp/`, generated), in Java (`java/`, `Special.java`), in Python (`python/pyrmathspecial/_bessel.py`, the C-library layer only), in R (`r/`, generated)
+in MATLAB and Octave (`matlab/generated/`), in Perl (`perl/lib/Math/RiceMath/Special/Bessel.pm`), in Fortran (`fortran/src/ricemath_special.f90`, all 12 functions, `rm_bessel_*`), in COBOL (by `CALL` of the C names; test `cobol/tests/bessel_real.cob`) and in the Excel XLL (`excel-xll/`, 9 functions). MATLAB does not offer the pair calls and `bessel_j_zeros`; R does not offer the pairs and the four zero functions (their
+generators read one result pointer; the R shapes do not cover two whole-number arguments). the compiled pyo3 module of Python does not have
+them yet (its wrappers are written by hand and are not part of this step); the XLL does not have the two pairs and `bessel_j_zeros` (a cell holds one value). The six scalar `_u` forms are exported to C; `nu` must have zero deviation.
+There is no `_propagate` form for this family.
+The reference tables are replayed in place by `capi/tests/bessel_real_zeros.rs`, `python/tests/test_bessel_real.py` `r/tests/testthat/test-bessel-real.R`, `fortran/test/bessel_real.f90` and `cobol/tests/bessel_real.cob`.
+## C binding availability
+
+C now exports every function listed in this note in double and float precision.
+The scalar uncertainty calls take measured nu with zero deviation and measured x.
+See docs/c-api.md for domains, errors and checked examples.
+Language coverage and shape limitations are listed above.

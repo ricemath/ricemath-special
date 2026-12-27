@@ -201,6 +201,8 @@ contains
       if (q - start <= 10) cycle
       if (h(q - 10:q - 1) /= '_propagate') cycle
       if (index(h(start:q - 11), '_f32') > 0) cycle
+      ! A measured binding requires a nominal Fortran function.
+      if (.not. in_module(h(start:q - 11), src)) cycle
       count = count + 1
       if (index(src, 'function c_p_'//h(start:q - 11)//'(') == 0) then
         nfail = nfail + 1

@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Kevin J. Rice */
-#include "ricemath_special_bessel.h"
+#include "ricemath_special.h"
 #include <stdio.h>
 
 int main(void) {

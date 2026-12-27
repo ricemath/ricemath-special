@@ -10,6 +10,9 @@ with Ricemath_Special.Gamma_Ratio;
 with Ricemath_Special.Polygamma;
 with Ricemath_Special.Erf_Inv;
 with Ricemath_Special.Struve;
+with Ricemath_Special.Fresnel_Trig;
+with Ricemath_Special.Expint_Ei;
+with Ricemath_Special.Stable;
 with Ricemath_Special.Uncertain_C;
 
 package body Ricemath_Special.Uncertain
@@ -30,6 +33,9 @@ is
    package Pg is new Ricemath_Special.Polygamma (G);
    package Ei is new Ricemath_Special.Erf_Inv (Real, Ex);
    package Sv is new Ricemath_Special.Struve (Real);
+   package Ft is new Ricemath_Special.Fresnel_Trig (Real);
+   package Xe is new Ricemath_Special.Expint_Ei (Real);
+   package Sb is new Ricemath_Special.Stable (Real);
 
    Nothing : constant Error := No_Value_Error ("");
 
@@ -827,5 +833,157 @@ is
            Extra_1 => Interfaces.C.double (K),
            Extra_2 => Interfaces.C.double (N));
    end Binomial_Cdf;
+
+   generic
+      with package Plain_Results is new Results (Real);
+   function Finish_Unary
+     (Id    : Function_Id;
+      Name  : String;
+      X     : Measured;
+      Plain : Plain_Results.Result) return Result;
+
+   function Finish_Unary
+     (Id    : Function_Id;
+      Name  : String;
+      X     : Measured;
+      Plain : Plain_Results.Result) return Result is
+   begin
+      return
+        Finish
+          (Id,
+           Name,
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Finish_Unary;
+
+   function Finish_Ft is new Finish_Unary (Ft.R);
+   function Finish_Xe is new Finish_Unary (Xe.R);
+   function Finish_Sb is new Finish_Unary (Sb.R);
+
+   function Sin_Integral (X : Measured) return Result
+   is (Finish_Ft (F_Sin_Integral, "x", X, Ft.Sin_Integral (X.Value)));
+
+   function Cos_Integral (X : Measured) return Result
+   is (Finish_Ft (F_Cos_Integral, "x", X, Ft.Cos_Integral (X.Value)));
+
+   function Sinh_Integral (X : Measured) return Result
+   is (Finish_Ft (F_Sinh_Integral, "x", X, Ft.Sinh_Integral (X.Value)));
+
+   function Cosh_Integral (X : Measured) return Result
+   is (Finish_Ft (F_Cosh_Integral, "x", X, Ft.Cosh_Integral (X.Value)));
+
+   function Fresnel_C (X : Measured) return Result
+   is (Finish_Ft (F_Fresnel_C, "x", X, Ft.Fresnel_C (X.Value)));
+
+   function Fresnel_S (X : Measured) return Result
+   is (Finish_Ft (F_Fresnel_S, "x", X, Ft.Fresnel_S (X.Value)));
+
+   function Expint_Ei (X : Measured) return Result
+   is (Finish_Xe (F_Expint_Ei, "x", X, Xe.Expint_Ei (X.Value)));
+
+   function Expint_Ei_Scaled (X : Measured) return Result
+   is (Finish_Xe (F_Expint_Ei_Scaled, "x", X, Xe.Expint_Ei_Scaled (X.Value)));
+
+   function Expint_Ein (X : Measured) return Result
+   is (Finish_Xe (F_Expint_Ein, "x", X, Xe.Expint_Ein (X.Value)));
+
+   function Log_Integral (X : Measured) return Result
+   is (Finish_Xe (F_Log_Integral, "x", X, Xe.Log_Integral (X.Value)));
+
+   function Log_Integral_Offset (X : Measured) return Result
+   is (Finish_Xe
+         (F_Log_Integral_Offset, "x", X, Xe.Log_Integral_Offset (X.Value)));
+
+   function Logit (P : Measured) return Result
+   is (Finish_Sb (F_Logit, "p", P, Sb.Logit (P.Value)));
+
+   function Expit (X : Measured) return Result
+   is (Finish (F_Expit, "x", [X], True, Sb.Expit (X.Value), Nothing));
+
+   function Exprel (X : Measured) return Result
+   is (Finish (F_Exprel, "x", [X], True, Sb.Exprel (X.Value), Nothing));
+
+   function Log1pexp (X : Measured) return Result
+   is (Finish (F_Log1pexp, "x", [X], True, Sb.Log1p_Exp (X.Value), Nothing));
+
+   function Sinc (X : Measured) return Result
+   is (Finish (F_Sinc, "x", [X], True, Sb.Sinc (X.Value), Nothing));
+
+   function Xlogy (X, Y : Measured) return Result
+   is (Finish
+         (F_Xlogy, "x,y", [X, Y], True, Sb.Xlogy (X.Value, Y.Value), Nothing));
+   function Bessel_Result (Id : Bessel_Id; Nu, X : Measured) return Result;
+
+   function Bessel_Result (Id : Bessel_Id; Nu, X : Measured) return Result is
+      C_Nu     : constant C_Measured :=
+        (Interfaces.C.double (Nu.Value), Interfaces.C.double (Nu.Std_Dev));
+      C_X      : constant C_Measured :=
+        (Interfaces.C.double (X.Value), Interfaces.C.double (X.Std_Dev));
+      C_Output : C_Out;
+      Detail   : C_Detail;
+      Status   : Interfaces.C.int;
+      Item     : Measured_Result;
+   begin
+      Status := Call_Bessel (Id, C_Nu, C_X, C_Output, Detail);
+      if Status /= 0 then
+         declare
+            Field  : constant String :=
+              Clip (Interfaces.C.To_Ada (Detail.Field));
+            Reason : constant String :=
+              Clip (Interfaces.C.To_Ada (Detail.Reason));
+         begin
+            case Status mod 256 is
+               when 1      =>
+                  return
+                    (Ok      => False,
+                     Failure => Invalid_Input_Error (Field, Reason));
+
+               when 3      =>
+                  return
+                    (Ok => False, Failure => No_Convergence_Error (Reason));
+
+               when others =>
+                  return
+                    (Ok      => False,
+                     Failure =>
+                       No_Value_Error
+                         (Clip
+                            ((if Status mod 256 = 8
+                              then "unavailable: "
+                              else "")
+                             & Reason)));
+            end case;
+         end;
+      end if;
+      Item.Number := Real (C_Output.Value);
+      Item.Spread := Real (C_Output.Std_Dev);
+      if C_Output.Note /= 0 then
+         Item.Note :=
+           (Kind   => Near_Limit,
+            Input  => To_Text (if C_Output.Note / 256 = 1 then "nu" else "x"),
+            Reason => To_Text (""));
+      end if;
+      return (Ok => True, Item => Item);
+   end Bessel_Result;
+
+   function Bessel_J_Nu (Nu, X : Measured) return Result
+   is (Bessel_Result (F_Bessel_J_Nu, Nu, X));
+
+   function Bessel_Y_Nu (Nu, X : Measured) return Result
+   is (Bessel_Result (F_Bessel_Y_Nu, Nu, X));
+
+   function Bessel_I_Nu (Nu, X : Measured) return Result
+   is (Bessel_Result (F_Bessel_I_Nu, Nu, X));
+
+   function Bessel_K_Nu (Nu, X : Measured) return Result
+   is (Bessel_Result (F_Bessel_K_Nu, Nu, X));
+
+   function Bessel_I_Nu_Scaled (Nu, X : Measured) return Result
+   is (Bessel_Result (F_Bessel_I_Nu_Scaled, Nu, X));
+
+   function Bessel_K_Nu_Scaled (Nu, X : Measured) return Result
+   is (Bessel_Result (F_Bessel_K_Nu_Scaled, Nu, X));
 
 end Ricemath_Special.Uncertain;

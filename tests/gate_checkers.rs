@@ -206,3 +206,60 @@ fn given_repository_when_checkers_run_then_specs_and_fixture_digests_pass() {
          runpy.run_path('tools/check_fixtures.py', run_name='__main__')",
     );
 }
+
+#[test]
+fn given_consolidated_c_exports_when_bessel_generator_checked_then_headers_are_current() {
+    let output = Command::new("python3")
+        .args(["-I", "tools/gen_capi_bessel.py", "--check"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 must start");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn given_consolidated_bessel_exports_when_header_is_stale_then_legacy_check_fails() {
+    python(
+        r"
+import pathlib
+import runpy
+import sys
+from contextlib import redirect_stdout
+from io import StringIO
+from unittest.mock import patch
+
+main = runpy.run_path('tools/gen_capi_bessel.py')['main']
+read_text = pathlib.Path.read_text
+header = pathlib.Path('capi/include/ricemath_special.h').resolve()
+
+def stale(path, *args, **kwargs):
+    text = read_text(path, *args, **kwargs)
+    if path.resolve() == header:
+        assert 'rm_special_bessel_j_nu(' in text
+        return text.replace('rm_special_bessel_j_nu(', 'removed_bessel_j_nu(')
+    return text
+
+output = StringIO()
+with patch.object(sys, 'argv', ['tools/gen_capi_bessel.py', '--check']), \
+     patch.object(pathlib.Path, 'read_text', stale), redirect_stdout(output):
+    assert main() == 1
+assert 'stale: capi/include/ricemath_special.h' in output.getvalue(), output.getvalue()
+",
+    );
+}
+
+#[test]
+fn given_bessel_generator_compatibility_entry_when_gate_runs_then_check_is_retained() {
+    let gate = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/gate.sh"))
+        .expect("read gate");
+    assert!(
+        gate.lines()
+            .any(|line| line == "python3 -I tools/gen_capi_bessel.py --check"),
+        "the gate must run the Bessel generator compatibility check"
+    );
+}

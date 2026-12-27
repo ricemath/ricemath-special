@@ -20,6 +20,19 @@ internal struct RmMeasuredOut
 /// <summary>Shared steps of the Propagate methods.</summary>
 internal static class Propagation
 {
+    internal delegate int Call(ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    // Keep argument validation, buffers and result conversion common to scalar propagation calls.
+    internal static MeasuredResult Run(Call call, ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation, string[] names)
+    {
+        RmMeasured[] input = Pack(values, stdDevs, correlation, names.Length);
+        double[] gradient = new double[names.Length];
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = call(input, correlation, ref output, gradient, ref detail);
+        return Finish(code, in detail, in output, gradient, names);
+    }
+
     // Checks the arrays and packs them for the C call.
     internal static RmMeasured[] Pack(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation, int count)
     {
