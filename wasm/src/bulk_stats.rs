@@ -40,19 +40,22 @@ fn store(b: Bundle) -> u32 {
     })
 }
 
+/// A count as f64. The memory of the module holds under 2^32 rows, so a count fits u32.
+fn num(c: u64) -> f64 {
+    f64::from(u32::try_from(c).unwrap_or(u32::MAX))
+}
+
 fn put_summary(out: &mut Vec<f64>, s: &RunningSummary) {
     let (min_row, min) = s.min().unwrap_or((0, f64::NAN));
     let (max_row, max) = s.max().unwrap_or((0, f64::NAN));
-    // Counts are small whole numbers; a row number is below 2^53 for any real column.
-    #[allow(clippy::cast_precision_loss, reason = "counts and rows are below 2^53")]
     out.extend([
-        s.count() as f64,
-        s.failed() as f64,
+        num(s.count()),
+        num(s.failed()),
         s.mean().unwrap_or(f64::NAN),
         s.std_dev().unwrap_or(f64::NAN),
-        min_row as f64,
+        num(min_row),
         min,
-        max_row as f64,
+        num(max_row),
         max,
     ]);
 }
@@ -60,7 +63,6 @@ fn put_summary(out: &mut Vec<f64>, s: &RunningSummary) {
 /// Runs one bulk call with statistics. Arguments: the first column, the second column, the
 /// limits, then the group numbers of the whole file. Results: the values, the status codes
 /// (as f64) and the handle of the statistics. Returns 0 or `RM_SPECIAL_WASM_BAD_CALL`.
-#[allow(clippy::too_many_arguments, reason = "one number for each part of the options")]
 fn run(
     function: u32,
     rows: u32,
@@ -96,16 +98,8 @@ fn run(
         let ids: Vec<u32> = rest
             .iter()
             .take(ni)
-            .map(|v| {
-                if *v >= 0.0 && *v < f64::from(u32::MAX) {
-                    // A whole group number that fits u32; the cast cannot lose a bit.
-                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "range checked")]
-                    let g = *v as u32;
-                    g
-                } else {
-                    u32::MAX
-                }
-            })
+            // A group number is the low 32 bits of the slot (JavaScript writes it as a u32).
+            .map(|v| u32::try_from(v.to_bits() & 0xFFFF_FFFF).unwrap_or(u32::MAX))
             .collect();
         if a.len() != la || (arity == 2 && b.len() != lb) || limit_values.len() != nl || ids.len() != ni {
             return bad_detail(detail, "argument list is too short");
@@ -182,14 +176,11 @@ fn read(handle: u32) -> i32 {
             } = &mut *s.borrow_mut();
             results.clear();
             put_summary(results, &b.summary);
-            #[allow(clippy::cast_precision_loss, reason = "counts are below 2^53")]
-            {
-                for l in &b.limits {
-                    results.extend([l.below as f64, l.at_or_above as f64]);
-                }
-                results.extend([b.outside[0] as f64, b.outside[1] as f64]);
-                results.extend(b.bins.iter().map(|c| *c as f64));
+            for l in &b.limits {
+                results.extend([num(l.below), num(l.at_or_above)]);
             }
+            results.extend([num(b.outside[0]), num(b.outside[1])]);
+            results.extend(b.bins.iter().map(|c| num(*c)));
             for g in &b.groups {
                 put_summary(results, g);
             }

@@ -1,5 +1,6 @@
 //! Numbered C ABI calls for all special functions, with no host callbacks.
 //! One instance is for one thread; a Rust panic is a trap. The module allocates its lists.
+mod bulk_stats;
 mod distributions;
 mod stable;
 mod zeta;

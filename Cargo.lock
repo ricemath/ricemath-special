@@ -35,6 +35,7 @@ dependencies = [
 name = "ricemath-special-wasm"
 version = "0.1.2"
 dependencies = [
+ "ricemath-core",
  "ricemath-special",
  "ricemath-special-capi",
 ]
