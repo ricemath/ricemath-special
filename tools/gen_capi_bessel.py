@@ -1,6 +1,5 @@
 """Generate the Bessel extension header from the canonical C headers."""
 
-import re
 import sys
 from pathlib import Path
 
