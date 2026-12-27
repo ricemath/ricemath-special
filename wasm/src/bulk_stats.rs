@@ -9,8 +9,6 @@ use ricemath_special::bulk;
 /// The most limits, bins and groups of one call.
 const MAX_LIMITS: usize = 16;
 const MAX_BINS: usize = 256;
-/// The numbers written for one summary.
-const SUMMARY_FIELDS: usize = 8;
 
 /// The state of one statistics result.
 #[derive(Debug, Clone)]
@@ -60,6 +58,15 @@ fn put_summary(out: &mut Vec<f64>, s: &RunningSummary) {
     ]);
 }
 
+/// The group numbers: each is the low 32 bits of one slot (JavaScript writes it as a u32).
+fn group_ids(slots: &[f64], n: usize) -> Vec<u32> {
+    slots
+        .iter()
+        .take(n)
+        .map(|v| u32::try_from(v.to_bits() & 0xFFFF_FFFF).unwrap_or(u32::MAX))
+        .collect()
+}
+
 /// Runs one bulk call with statistics. Arguments: the first column, the second column, the
 /// limits, then the group numbers of the whole file. Results: the values, the status codes
 /// (as f64) and the handle of the statistics. Returns 0 or `RM_SPECIAL_WASM_BAD_CALL`.
@@ -95,12 +102,7 @@ fn run(
         let (a, rest) = args.split_at(la.min(args.len()));
         let (b, rest) = rest.split_at(lb.min(rest.len()));
         let (limit_values, rest) = rest.split_at(nl.min(rest.len()));
-        let ids: Vec<u32> = rest
-            .iter()
-            .take(ni)
-            // A group number is the low 32 bits of the slot (JavaScript writes it as a u32).
-            .map(|v| u32::try_from(v.to_bits() & 0xFFFF_FFFF).unwrap_or(u32::MAX))
-            .collect();
+        let ids = group_ids(rest, ni);
         if a.len() != la || (arity == 2 && b.len() != lb) || limit_values.len() != nl || ids.len() != ni {
             return bad_detail(detail, "argument list is too short");
         }
@@ -128,7 +130,7 @@ fn run(
             None
         };
         let (out, codes) = results.split_at_mut(n);
-        let mut stats = BulkStatistics {
+        let mut opts = BulkStatistics {
             summary: Some(&mut bundle.summary),
             limits: &mut bundle.limits,
             histogram: hist.as_mut(),
@@ -144,7 +146,7 @@ fn run(
             u64::from(first_row),
             Some(out),
             Some(&mut status),
-            &mut stats,
+            &mut opts,
         );
         if done.is_err() {
             results.clear();
