@@ -6,8 +6,20 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-/// Functions that cannot have a Go form, each with its reason. "Not written yet" is not a reason.
-const EXEMPT: &[(&str, &str)] = &[];
+/// Forms outside the Go API's domain, each with its reason. "Not written yet" is not a reason.
+/// The Go Bessel API accepts integer orders only (`go/bessel.go`); casting a real order would
+/// change the function. `docs/go.md` and `go/README.md` document the real-order exclusion.
+const EXEMPT: &[(&str, &str)] = &[
+    ("bessel_j_nu_u", INTEGER_ORDER_ONLY),
+    ("bessel_y_nu_u", INTEGER_ORDER_ONLY),
+    ("bessel_i_nu_u", INTEGER_ORDER_ONLY),
+    ("bessel_k_nu_u", INTEGER_ORDER_ONLY),
+    ("bessel_i_nu_scaled_u", INTEGER_ORDER_ONLY),
+    ("bessel_k_nu_scaled_u", INTEGER_ORDER_ONLY),
+];
+
+const INTEGER_ORDER_ONLY: &str =
+    "Go's Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).";
 
 /// Key of a form: lower case, no underscore, so `gamma_p_u` and `GammaPU` agree.
 fn key(name: &str) -> String {
@@ -107,7 +119,10 @@ fn every_exemption_has_a_real_reason() {
     for (name, reason) in EXEMPT {
         let form = key(name);
         assert!(header.contains(&form), "{name}: not a C uncertainty form");
-        assert!(!go.contains(&form), "{name}: Go form makes exemption obsolete");
+        assert!(
+            !go.contains(&form),
+            "{name}: Go form makes exemption obsolete"
+        );
         assert!(seen.insert(form), "{name}: duplicate exemption");
         let r = reason.trim().to_ascii_lowercase();
         assert!(!r.is_empty(), "{name}: empty reason");
