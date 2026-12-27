@@ -11,3 +11,4 @@ Cross-link succeeded with cargo native libraries. GCC analyzer caught two-elemen
 The exact XLL gate block now cross-builds with -Werror and is running clang-tidy/cppcheck. Both coverage suites also pass in no_std mode, and changelog assertions confirm both entries and no conflict markers.
 Clang found the same dispatcher width issue in scalar-zero tests and rejected two nested conditional expressions. Padded scalar arguments and replaced nested expressions with simple assignments; rerunning the XLL block.
 Final source and documentation checks find no conflict markers or whitespace errors. Rebuilt the Windows DLL and harness; waiting for lint and Wine runtime results before final handoff.
+XLL build, clang-tidy, cppcheck, coverage and all fixture replays pass. Wine harness reports two assertion failures in new checks; added assertion line diagnostics to locate and correct them.

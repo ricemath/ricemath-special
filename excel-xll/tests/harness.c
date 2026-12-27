@@ -100,7 +100,10 @@ static unsigned registrations;
 static unsigned frees;
 static int reject_registration;
 static XCHAR module_name[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
-static void check(int condition) { if (condition == 0) { ++failures; } }
+static void check_at(int condition, unsigned line) {
+    if (condition == 0) { (void)printf("XLL check failed at line %u\n", line); ++failures; }
+}
+#define check(condition) check_at((condition), __LINE__)
 static int equals(const XLOPER12 *value, const char *text) {
     XCHAR expected[256];
     int count = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text, -1, expected, 256);
