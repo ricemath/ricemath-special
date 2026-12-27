@@ -131,8 +131,10 @@ func (s *Statistics) Close() {
 		return
 	}
 	c := s.c
-	for _, p := range []unsafe.Pointer{unsafe.Pointer(c.summary), unsafe.Pointer(c.limits), unsafe.Pointer(c.bin_counts),
-		unsafe.Pointer(c.groups), unsafe.Pointer(c.group_ids), unsafe.Pointer(c)} {
+	for _, p := range []unsafe.Pointer{
+		unsafe.Pointer(c.summary), unsafe.Pointer(c.limits), unsafe.Pointer(c.bin_counts),
+		unsafe.Pointer(c.groups), unsafe.Pointer(c.group_ids), unsafe.Pointer(c),
+	} {
 		C.free(p)
 	}
 	s.c = nil
@@ -142,8 +144,10 @@ func (s *Statistics) Close() {
 func readSummary(p *C.rm_special_summary) SummaryValues {
 	var v C.rm_special_summary_values
 	C.rm_special_summary_values_get(p, &v)
-	return SummaryValues{uint64(v.count), uint64(v.failed), float64(v.mean), float64(v.std_dev),
-		uint64(v.min_row), float64(v.min), uint64(v.max_row), float64(v.max)}
+	return SummaryValues{
+		uint64(v.count), uint64(v.failed), float64(v.mean), float64(v.std_dev),
+		uint64(v.min_row), float64(v.min), uint64(v.max_row), float64(v.max),
+	}
 }
 
 // refresh copies the numbers of the C library into the named fields.
