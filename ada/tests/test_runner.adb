@@ -317,5 +317,212 @@ is
              " series at one");
       Check (E.Cfx (1.0).Value > 0.0 and
              E.Cfx (1.0).Value < Factor * 0.5, " cfx at one");
-      Check (abs (Factor * 0.5 / 6.0 - E.C
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 6715 bytes)
+      Check (abs (Factor * 0.5 / 6.0 - E.Cfx (6.0).Value)
+             <= (Factor * 0.5 / 6.0) / 36.0, " cfx asymptotic");
+      Check (E.Cfx (5.0).Value > 0.0 and
+             E.Cfx (5.0).Value < Factor * 0.5 / 5.0, " cfx at five");
+      Check (E.Erfc (30.0).Value = 0.0, " erfc underflow");
+      for X of Inputs'[Real'Last, -Real'Last] loop
+         Check (E.Erf (X).Value = Real'Copy_Sign (1.0, X), " erf limit");
+         Check (E.Erfc (X).Value = (if X > 0.0 then 0.0 else 2.0),
+                " erfc limit");
+      end loop;
+   end Erf_Properties;
+
+   procedure Properties64 is new Erf_Properties (Long_Float);
+   procedure Properties32 is new Erf_Properties (Float);
+
+   procedure Check_Erf_Rust_Tests
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Properties64;
+      Properties32;
+   end Check_Erf_Rust_Tests;
+
+   procedure Check_Erfcx (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Erfcx_Tests;
+   end Check_Erfcx;
+
+   procedure Check_Stable (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Stable_Tests;
+   end Check_Stable;
+
+   procedure Check_Struve (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Struve_Tests;
+   end Check_Struve;
+
+   procedure Check_Fresnel_Trig (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Fresnel_Trig_Tests;
+   end Check_Fresnel_Trig;
+
+   procedure Check_Zeta_Complex
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Zeta_Complex_Tests;
+   end Check_Zeta_Complex;
+
+   procedure Check_Bessel (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Bessel_Tests;
+   end Check_Bessel;
+
+   procedure Check_Airy (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Airy_Tests;
+   end Check_Airy;
+
+   procedure Check_Gamma (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Gamma_Tests;
+   end Check_Gamma;
+
+   procedure Check_Beta (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Beta_Tests;
+   end Check_Beta;
+
+   procedure Check_Incomplete_Gamma
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Incomplete_Gamma_Tests;
+   end Check_Incomplete_Gamma;
+
+   procedure Check_Gamma_Inv (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Gamma_Inv_Tests;
+   end Check_Gamma_Inv;
+
+   procedure Check_Distributions
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Distributions_Tests;
+   end Check_Distributions;
+
+   procedure Check_Erf_Inv (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Erf_Inv_Tests;
+   end Check_Erf_Inv;
+
+   procedure Check_Polygamma (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Polygamma_Tests;
+   end Check_Polygamma;
+
+   procedure Check_Uncertain
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Uncertain_Tests;
+   end Check_Uncertain;
+
+   overriding procedure Register_Tests (T : in out Test) is
+   begin
+      Register_Routine
+        (T, Check_Distributions'Unrestricted_Access,
+         "distribution functions");
+      Register_Routine
+        (T, Check_Uncertain'Unrestricted_Access, "uncertain calls");
+      Register_Routine
+        (T, Check_Erf_Inv'Unrestricted_Access,
+         "inverse error functions and normal quantiles");
+      Register_Routine
+        (T, Check_Polygamma'Unrestricted_Access, "polygamma and zeta");
+      Register_Routine
+        (T, Check_Gamma_Inv'Unrestricted_Access, "incomplete gamma inverses");
+      Register_Routine
+        (T, Check_Incomplete_Gamma'Unrestricted_Access,
+         "incomplete gamma and exponential integrals");
+      Register_Routine
+        (T, Check_Beta'Unrestricted_Access, "incomplete beta and inverse");
+      Register_Routine
+        (T, Check_Gamma'Unrestricted_Access, "gamma, beta, gamma_ratio");
+      Register_Routine
+        (T, Check_Stable'Unrestricted_Access, "stable helper functions");
+      Register_Routine
+        (T, Check_Erfcx'Unrestricted_Access, "scaled error functions");
+      Register_Routine
+        (T, Check_Struve'Unrestricted_Access, "Struve functions");
+      Register_Routine
+        (T,
+         Check_Fresnel_Trig'Unrestricted_Access,
+         "Fresnel, trig and Ei integrals");
+      Register_Routine
+        (T,
+         Check_Zeta_Complex'Unrestricted_Access,
+         "complex zeta and L-functions");
+      Register_Routine
+        (T, Check_Bessel'Unrestricted_Access, "Bessel functions");
+      Register_Routine
+        (T, Check_Airy'Unrestricted_Access, "Airy functions");
+      Register_Routine
+        (T, Check_Erf_Replay'Unrestricted_Access, "erf and erfc replay");
+      Register_Routine
+        (T, Check_Erf_Rust_Tests'Unrestricted_Access, "erf Rust tests");
+      Register_Routine
+        (T, Check_Version'Unrestricted_Access, "Version equals Cargo.toml");
+      Register_Routine
+        (T, Check_Texts'Unrestricted_Access, "error texts equal Rust");
+      Register_Routine
+        (T, Check_Float'Unrestricted_Access, "Float result");
+      Register_Routine
+        (T, Check_Long_Float'Unrestricted_Access, "Long_Float result");
+      Register_Routine
+        (T, Check_Row_Counts'Unrestricted_Access, "row counts equal Go");
+      Register_Routine
+        (T, Check_Bad_Row'Unrestricted_Access, "bad row names the line");
+      Register_Routine
+        (T, Check_Numbers'Unrestricted_Access, "number fields");
+      Register_Routine
+        (T, Check_Replay'Unrestricted_Access, "replay rejects wrong results");
+   end Register_Tests;
+
+   overriding function Name (T : Test) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Ricemath_Special");
+   end Name;
+
+   The_Suite : aliased AUnit.Test_Suites.Test_Suite;
+   The_Test  : aliased Test;
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+   begin
+      The_Suite.Add_Test (The_Test'Unchecked_Access);
+      return The_Suite'Unchecked_Access;
+   end Suite;
+
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
+   Reporter : AUnit.Reporter.Text.Text_Reporter;
+   Status   : AUnit.Status;
+   use type AUnit.Status;
+begin
+   Status := Run (Reporter);
+   if Status /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
+end Test_Runner;

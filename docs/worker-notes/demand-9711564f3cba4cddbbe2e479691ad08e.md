@@ -14,3 +14,5 @@ The installed AUnit project is under /usr/share/gpr; retry the harness with that
 Ada lint and SPARK proof passed (all 30 checks); C Bessel integration suite passed (8 tests).
 Companion Go and XLL coverage checks fail on the same six new C names; these are additional binding gaps beyond the reported Ada failure.
 AUnit initially exceeded the default stack; rerunning with an unlimited stack. Removed unrelated test formatting changes.
+Restored exact test sources via /usr/bin/git: the launcher git shim truncates captured show output, so it cannot restore files safely.
+Only the intended Bessel test additions remain; rerunning the harness under the debugger to locate its runtime storage error.
