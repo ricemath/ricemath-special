@@ -7,6 +7,7 @@ from collections.abc import Callable
 
 from ._errors import check as _ctypes_check
 from ._native import LIB, ErrorDetail
+from ._stable import _describe, _make_scalar
 
 _MAX_U32 = 2**32 - 1
 SCALAR = (
@@ -67,18 +68,6 @@ def _order(name: str, value: int, label: str) -> int:
     return value
 
 
-def _scalar(name: str, suffix: str) -> Callable[[float, float], float]:
-    scalar = ctypes.c_float if suffix else ctypes.c_double
-    native = getattr(LIB, f"rm_special_{name}{suffix}")
-
-    def function(nu: float, x: float) -> float:
-        output, detail = scalar(), ErrorDetail()
-        check(native(nu, x, ctypes.byref(output), ctypes.byref(detail)), detail)
-        return output.value
-
-    return function
-
-
 def _pair(name: str, suffix: str) -> Callable[[float, float], tuple[float, float]]:
     scalar = ctypes.c_float if suffix else ctypes.c_double
     native = getattr(LIB, f"rm_special_{name}{suffix}")
@@ -126,7 +115,7 @@ def _fill(suffix: str) -> Callable[[int, int], list[float]]:
 _declare()
 for _suffix in ("", "_f32"):
     for _name in SCALAR:
-        globals()[_name + _suffix] = _scalar(_name, _suffix)
+        globals()[_name + _suffix] = _make_scalar(_name, ("nu", "x"), _suffix, status_check=check)
     for _name in PAIRS:
         globals()[_name + _suffix] = _pair(_name, _suffix)
     for _name in ZEROS:
@@ -134,6 +123,8 @@ for _suffix in ("", "_f32"):
     globals()[FILL + _suffix] = _fill(_suffix)
 for _name in NAMES:
     _function = globals()[_name]
-    _function.__name__ = _function.__qualname__ = _name
     _precision = "f32" if _name.endswith("_f32") else "f64"
-    _function.__doc__ = f"Call the Rust function `{_name.removesuffix('_f32')}` in {_precision}."
+    _describe(
+        _function, _name,
+        f"Call the Rust function `{_name.removesuffix('_f32')}` in {_precision}.",
+    )

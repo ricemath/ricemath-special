@@ -76,7 +76,10 @@ def _declare() -> None:
 _declare()
 
 
-def _make_scalar(name: str, arguments: tuple[str, ...], suffix: str) -> Callable[..., float]:
+def _make_scalar(
+    name: str, arguments: tuple[str, ...], suffix: str,
+    *, status_check: Callable[[int, ErrorDetail], None] = check,
+) -> Callable[..., float]:
     scalar = ctypes.c_float if suffix else ctypes.c_double
     native = getattr(LIB, f"rm_special_{name}{suffix}")
     signature = Signature(
@@ -88,7 +91,7 @@ def _make_scalar(name: str, arguments: tuple[str, ...], suffix: str) -> Callable
         bound = signature.bind(*args, **kwargs)
         output, detail = scalar(), ErrorDetail()
         code = native(*bound.arguments.values(), ctypes.byref(output), ctypes.byref(detail))
-        check(code, detail)
+        status_check(code, detail)
         return output.value
 
     _describe(
