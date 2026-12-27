@@ -45,10 +45,13 @@ end
 %!         assert(~whole && ~(abs(nu - round(nu)) >= 0.25 && x <= 1.5 * sqrt(abs(nu) + 1)));
 %!         continue
 %!       end
-%!       assert(abs(got - want) <= relative * abs(want) || (table == 1 && abs(got - want) <= 1e-15));
-%!       if double(single(nu)) == nu && double(single(x)) == x && abs(want) >= 1e-30 && abs(want) <= 1e37
+%!       assert(abs(got - want) <= relative * abs(want) || ...
+%!              (table == 1 && abs(got - want) <= 1e-15));
+%!       if double(single(nu)) == nu && double(single(x)) == x && ...
+%!          abs(want) >= 1e-30 && abs(want) <= 1e37
 %!         actual = double(f(single(nu), single(x)));
-%!         assert(abs(actual - want) <= 1e-6 * abs(want) || (table == 1 && abs(actual - want) <= 1e-6));
+%!         assert(abs(actual - want) <= 1e-6 * abs(want) || ...
+%!                (table == 1 && abs(actual - want) <= 1e-6));
 %!       end
 %!       checked = checked + 1;
 %!     end
