@@ -5,6 +5,7 @@ package specialcgo
 import (
 	"errors"
 	"math"
+	"slices"
 	"testing"
 
 	special "ricemath.com/special"
@@ -51,10 +52,10 @@ func TestCallArrayStatsFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := range plain {
-		if math.Float64bits(value[i]) != math.Float64bits(plain[i]) || status[i] != plainStatus[i] {
-			t.Fatalf("row %d differs from the plain call", i)
-		}
+	if !slices.EqualFunc(value, plain, func(a, b float64) bool {
+		return math.Float64bits(a) == math.Float64bits(b)
+	}) || !slices.Equal(status, plainStatus) {
+		t.Fatal("values or statuses differ from the plain call")
 	}
 	var sum float64
 	lo, hi := math.Inf(1), math.Inf(-1)
