@@ -18,3 +18,4 @@ Restored exact test sources via /usr/bin/git: the launcher git shim truncates ca
 Only the intended Bessel test additions remain; rerunning the harness under the debugger to locate its runtime storage error.
 Runtime diagnosis found the new C records must use Ada C_Pass_By_Copy; corrected that ABI declaration.
 Rebuilding the harness and repeating runtime tests after the ABI fix.
+Finished the reported Ada repair: original coverage tests 3/3, C Bessel integration 8/8, Ada runtime 25/25. Go coverage (2 failures) and XLL coverage (3 failures) remain separate binding gaps; no coverage exemptions were added.
