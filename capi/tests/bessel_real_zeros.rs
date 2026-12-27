@@ -129,7 +129,9 @@ fn given_zero_reference_when_c_called_then_four_ulp_and_f32_rounding() -> TestRe
     {
         let mut fields = line.split('\t');
         let (function, single): (Zero, Zero32) = match fields.next().ok_or("name")? {
-            "bessel_j_zero" => (rm_special_bessel_j_zero, rm_special_bessel_j_zero_f32),
+            "bessel_j_zero" | "bessel_j_zeros" => {
+                (rm_special_bessel_j_zero, rm_special_bessel_j_zero_f32)
+            }
             "bessel_y_zero" => (rm_special_bessel_y_zero, rm_special_bessel_y_zero_f32),
             "bessel_j_prime_zero" => (
                 rm_special_bessel_j_prime_zero,
@@ -382,4 +384,130 @@ fn given_invalid_inputs_when_called_then_details_and_outputs_are_preserved() {
         assert_eq!(out.note, -1);
         assert_eq!(text(&error.field), "std_dev");
     }
+}
+
+type Real32 = unsafe extern "C" fn(f32, f32, *mut f32, *mut RmSpecialErrorDetail) -> i32;
+type Measured32 = unsafe extern "C" fn(
+    f32,
+    RmMeasured<f32>,
+    *mut RmMeasuredOut<f32>,
+    *mut RmSpecialErrorDetail,
+) -> i32;
+
+#[test]
+fn given_f32_exports_when_called_then_reference_and_error_contracts_hold() -> TestResult {
+    let functions: [(Real32, Measured32); 6] = [
+        (rm_special_bessel_j_nu_f32, rm_special_bessel_j_nu_u_f32),
+        (rm_special_bessel_y_nu_f32, rm_special_bessel_y_nu_u_f32),
+        (rm_special_bessel_i_nu_f32, rm_special_bessel_i_nu_u_f32),
+        (rm_special_bessel_k_nu_f32, rm_special_bessel_k_nu_u_f32),
+        (
+            rm_special_bessel_i_nu_scaled_f32,
+            rm_special_bessel_i_nu_scaled_u_f32,
+        ),
+        (
+            rm_special_bessel_k_nu_scaled_f32,
+            rm_special_bessel_k_nu_scaled_u_f32,
+        ),
+    ];
+    let mut nominal = [0.0; 6];
+    for ((plain, measured), value) in functions.into_iter().zip(&mut nominal) {
+        // SAFETY: value is writable; detail may be null.
+        assert_eq!(unsafe { plain(0.5, 1.0, value, ptr::null_mut()) }, 0);
+        let mut output = RmMeasuredOut {
+            value: 42.0,
+            std_dev: 42.0,
+            note: -1,
+        };
+        // SAFETY: output is writable; detail may be null.
+        let status = unsafe {
+            measured(
+                0.5,
+                RmMeasured {
+                    value: 1.0,
+                    std_dev: 0.0,
+                },
+                &raw mut output,
+                ptr::null_mut(),
+            )
+        };
+        assert_eq!(status, 0);
+        assert_eq!(output.value.to_bits(), value.to_bits());
+        assert_eq!(output.std_dev.to_bits(), 0.0_f32.to_bits());
+        let mut error = detail();
+        // SAFETY: value and error are writable and disjoint.
+        assert_eq!(unsafe { plain(201.0, 1.0, value, &raw mut error) }, 257);
+        // SAFETY: output and error are writable and disjoint.
+        let status = unsafe {
+            measured(
+                0.5,
+                RmMeasured {
+                    value: 1.0,
+                    std_dev: -1.0,
+                },
+                &raw mut output,
+                &raw mut error,
+            )
+        };
+        assert_eq!(status, 513);
+    }
+    let tables = [
+        (include_str!("../../tests/data/bessel_real/jy.tsv"), 0),
+        (include_str!("../../tests/data/bessel_real/ik.tsv"), 2),
+    ];
+    for (table, offset) in tables {
+        let row = table
+            .lines()
+            .find(|line| {
+                let mut fields = line.split('\t').skip(1);
+                fields.next().and_then(|v| v.parse::<f64>().ok()) == Some(0.5)
+                    && fields.next().and_then(|v| v.parse::<f64>().ok()) == Some(1.0)
+            })
+            .ok_or("missing reference point")?;
+        for (value, reference) in nominal.iter().skip(offset).zip(row.split('\t').skip(3)) {
+            let expected: f64 = reference.parse()?;
+            assert!((f64::from(*value) - expected).abs() <= 1e-6 * expected.abs());
+        }
+    }
+    let pairs: [Real32; 2] = [rm_special_bessel_jy_nu_f32, rm_special_bessel_ik_nu_f32];
+    for (pair, expected) in pairs.into_iter().zip(nominal.chunks_exact(2)) {
+        let mut output = [42.0; 2];
+        assert_eq!(
+            // SAFETY: output has two writable elements; detail may be null.
+            unsafe { pair(0.5, 1.0, output.as_mut_ptr(), ptr::null_mut()) },
+            0
+        );
+        assert!(
+            output
+                .iter()
+                .zip(expected)
+                .all(|(a, b)| a.to_bits() == b.to_bits())
+        );
+        assert_eq!(
+            // SAFETY: output has two writable elements; detail may be null.
+            unsafe { pair(201.0, 1.0, output.as_mut_ptr(), ptr::null_mut()) },
+            257
+        );
+    }
+    let mut zeros = [0.0; 8];
+    assert_eq!(
+        // SAFETY: zeros has eight writable elements; detail may be null.
+        unsafe { rm_special_bessel_j_zeros_f32(2, zeros.as_mut_ptr(), 8, ptr::null_mut()) },
+        0
+    );
+    for (index, value) in zeros.into_iter().enumerate() {
+        let mut expected = 0.0;
+        // SAFETY: expected is writable; detail may be null.
+        let status = unsafe {
+            rm_special_bessel_j_zero_f32(
+                2,
+                u32::try_from(index)? + 1,
+                &raw mut expected,
+                ptr::null_mut(),
+            )
+        };
+        assert_eq!(status, 0);
+        assert_eq!(value.to_bits(), expected.to_bits());
+    }
+    Ok(())
 }
