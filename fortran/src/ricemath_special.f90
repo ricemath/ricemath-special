@@ -3186,6 +3186,107 @@ contains
     call_status = 0
   end subroutine rm_call_array
 
+  ! The C view of a statistics object (the pointers point into stats and ids).
+  subroutine stats_to_c(stats, ids, c)
+    type(rm_bulk_stats), intent(inout), target :: stats
+    integer(c_int32_t), intent(in), target, optional :: ids(:)
+    type(c_bulk_stats), intent(out) :: c
+    c%size = int(c_sizeof(c), c_size_t)
+    c%summary = c_loc(stats%summary)
+    c%n_limits = 0
+    c%limits = c_null_ptr
+    if (allocated(stats%limits)) then
+      c%n_limits = size(stats%limits, kind=c_size_t)
+      if (c%n_limits > 0) c%limits = c_loc(stats%limits(1))
+    end if
+    c%n_bins = 0
+    c%bin_counts = c_null_ptr
+    if (allocated(stats%bin_counts)) then
+      c%n_bins = size(stats%bin_counts, kind=c_size_t)
+      if (c%n_bins > 0) c%bin_counts = c_loc(stats%bin_counts(1))
+    end if
+    c%hist_low = stats%hist_low
+    c%hist_high = stats%hist_high
+    c%hist_below = stats%hist_below
+    c%hist_above = stats%hist_above
+    c%n_groups = 0
+    c%groups = c_null_ptr
+    if (allocated(stats%groups)) then
+      c%n_groups = size(stats%groups, kind=c_size_t)
+      if (c%n_groups > 0) c%groups = c_loc(stats%groups(1))
+    end if
+    c%n_group_ids = 0
+    c%group_ids = c_null_ptr
+    if (present(ids)) then
+      c%n_group_ids = size(ids, kind=c_size_t)
+      if (c%n_group_ids > 0) c%group_ids = c_loc(ids(1))
+    end if
+  end subroutine stats_to_c
+
+  !> Sets a statistics object to empty. limits: the limits to count; bins, low, high: a histogram of
+  !> bins equal bins over [low, high); groups: the number of groups. Each part is optional.
+  subroutine rm_bulk_stats_init(stats, limits, bins, low, high, groups)
+    type(rm_bulk_stats), intent(inout), target :: stats
+    real(c_double), intent(in), optional :: limits(:)
+    integer, intent(in), optional :: bins, groups
+    real(c_double), intent(in), optional :: low, high
+    integer :: i, code
+    type(c_ptr) :: p
+
+    code = c_summary_init(c_loc(stats%summary), 1_c_size_t)
+    if (allocated(stats%limits)) deallocate (stats%limits)
+    if (allocated(stats%bin_counts)) deallocate (stats%bin_counts)
+    if (allocated(stats%groups)) deallocate (stats%groups)
+    stats%hist_low = 0
+    stats%hist_high = 0
+    stats%hist_below = 0
+    stats%hist_above = 0
+    if (present(limits)) then
+      allocate (stats%limits(size(limits)))
+      do i = 1, size(limits)
+        stats%limits(i) = rm_limit_count(limits(i), 0_c_int64_t, 0_c_int64_t)
+      end do
+    end if
+    if (present(bins)) then
+      if (bins > 0) then
+        allocate (stats%bin_counts(bins))
+        stats%bin_counts = 0
+        if (present(low)) stats%hist_low = low
+        if (present(high)) stats%hist_high = high
+      end if
+    end if
+    if (present(groups)) then
+      if (groups > 0) then
+        allocate (stats%groups(groups))
+        p = c_loc(stats%groups(1))
+        code = c_summary_init(p, int(groups, c_size_t))
+      end if
+    end if
+  end subroutine rm_bulk_stats_init
+
+  !> Joins other into into (both set with the same options). call_status is 0, or 1 when the shapes differ.
+  subroutine rm_bulk_stats_merge(into, other, call_status)
+    type(rm_bulk_stats), intent(inout), target :: into
+    type(rm_bulk_stats), intent(inout), target :: other
+    integer, intent(out) :: call_status
+    type(c_bulk_stats) :: a, b
+    call stats_to_c(into, c=a)
+    call stats_to_c(other, c=b)
+    call_status = int(c_bulk_stats_merge(a, b))
+    if (call_status == 0) then
+      into%hist_below = a%hist_below
+      into%hist_above = a%hist_above
+    end if
+  end subroutine rm_bulk_stats_merge
+
+  !> The named numbers of one summary (the summary of stats, or one of stats%groups).
+  subroutine rm_summary_get(summary, values, call_status)
+    type(rm_summary), intent(in) :: summary
+    type(rm_summary_values), intent(out) :: values
+    integer, intent(out) :: call_status
+    call_status = int(c_summary_values_get(summary, values))
+  end subroutine rm_summary_get
+
   !> The name of the argument that an error names.
   function rm_detail_field(detail) result(s)
     type(rm_error_detail), intent(in) :: detail
