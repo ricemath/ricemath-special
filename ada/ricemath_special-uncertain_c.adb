@@ -6,129 +6,129 @@ package body Ricemath_Special.Uncertain_C
 is
 
    function U_Bessel_J_Nu
-     (Nu : Interfaces.C.double;
-      X : C_Measured;
+     (Nu     : Interfaces.C.double;
+      X      : C_Measured;
       Output : out C_Out;
       Detail : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C,
-     External_Name => "rm_special_bessel_j_nu_u";
+   with Import, Convention => C, External_Name => "rm_special_bessel_j_nu_u";
 
    function V_Bessel_J_Nu
-     (Nu, X : Interfaces.C.double;
+     (Nu, X  : Interfaces.C.double;
       Output : out Interfaces.C.double;
       Detail : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C,
-     External_Name => "rm_special_bessel_j_nu";
+   with Import, Convention => C, External_Name => "rm_special_bessel_j_nu";
 
    function U_Bessel_Y_Nu
-     (Nu : Interfaces.C.double;
-      X : C_Measured;
+     (Nu     : Interfaces.C.double;
+      X      : C_Measured;
       Output : out C_Out;
       Detail : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C,
-     External_Name => "rm_special_bessel_y_nu_u";
+   with Import, Convention => C, External_Name => "rm_special_bessel_y_nu_u";
 
    function V_Bessel_Y_Nu
-     (Nu, X : Interfaces.C.double;
+     (Nu, X  : Interfaces.C.double;
       Output : out Interfaces.C.double;
       Detail : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C,
-     External_Name => "rm_special_bessel_y_nu";
+   with Import, Convention => C, External_Name => "rm_special_bessel_y_nu";
 
    function U_Bessel_I_Nu
-     (Nu : Interfaces.C.double;
-      X : C_Measured;
+     (Nu     : Interfaces.C.double;
+      X      : C_Measured;
       Output : out C_Out;
       Detail : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C,
-     External_Name => "rm_special_bessel_i_nu_u";
+   with Import, Convention => C, External_Name => "rm_special_bessel_i_nu_u";
 
    function V_Bessel_I_Nu
-     (Nu, X : Interfaces.C.double;
+     (Nu, X  : Interfaces.C.double;
       Output : out Interfaces.C.double;
       Detail : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C,
-     External_Name => "rm_special_bessel_i_nu";
+   with Import, Convention => C, External_Name => "rm_special_bessel_i_nu";
 
    function U_Bessel_K_Nu
-     (Nu : Interfaces.C.double;
-      X : C_Measured;
+     (Nu     : Interfaces.C.double;
+      X      : C_Measured;
       Output : out C_Out;
       Detail : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C,
-     External_Name => "rm_special_bessel_k_nu_u";
+   with Import, Convention => C, External_Name => "rm_special_bessel_k_nu_u";
 
    function V_Bessel_K_Nu
-     (Nu, X : Interfaces.C.double;
+     (Nu, X  : Interfaces.C.double;
       Output : out Interfaces.C.double;
       Detail : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C,
-     External_Name => "rm_special_bessel_k_nu";
+   with Import, Convention => C, External_Name => "rm_special_bessel_k_nu";
 
    function U_Bessel_I_Nu_Scaled
-     (Nu : Interfaces.C.double;
-      X : C_Measured;
+     (Nu     : Interfaces.C.double;
+      X      : C_Measured;
       Output : out C_Out;
       Detail : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C,
+   with
+     Import,
+     Convention    => C,
      External_Name => "rm_special_bessel_i_nu_scaled_u";
 
    function V_Bessel_I_Nu_Scaled
-     (Nu, X : Interfaces.C.double;
+     (Nu, X  : Interfaces.C.double;
       Output : out Interfaces.C.double;
       Detail : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C,
+   with
+     Import,
+     Convention    => C,
      External_Name => "rm_special_bessel_i_nu_scaled";
 
    function U_Bessel_K_Nu_Scaled
-     (Nu : Interfaces.C.double;
-      X : C_Measured;
+     (Nu     : Interfaces.C.double;
+      X      : C_Measured;
       Output : out C_Out;
       Detail : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C,
+   with
+     Import,
+     Convention    => C,
      External_Name => "rm_special_bessel_k_nu_scaled_u";
 
    function V_Bessel_K_Nu_Scaled
-     (Nu, X : Interfaces.C.double;
+     (Nu, X  : Interfaces.C.double;
       Output : out Interfaces.C.double;
       Detail : out C_Detail) return Interfaces.C.int
-   with Import, Convention => C,
+   with
+     Import,
+     Convention    => C,
      External_Name => "rm_special_bessel_k_nu_scaled";
 
    function Call_Bessel
-     (Id : Bessel_Function_Id;
-      Nu : Interfaces.C.double;
-      X : C_Measured;
-      Output : out C_Out;
+     (Id       : Bessel_Function_Id;
+      Nu       : Interfaces.C.double;
+      X        : C_Measured;
+      Output   : out C_Out;
       Gradient : out C_Gradient;
-      Detail : out C_Detail) return Interfaces.C.int;
+      Detail   : out C_Detail) return Interfaces.C.int;
 
    function Call_Bessel
-     (Id : Bessel_Function_Id;
-      Nu : Interfaces.C.double;
-      X : C_Measured;
-      Output : out C_Out;
+     (Id       : Bessel_Function_Id;
+      Nu       : Interfaces.C.double;
+      X        : C_Measured;
+      Output   : out C_Out;
       Gradient : out C_Gradient;
-      Detail : out C_Detail) return Interfaces.C.int
+      Detail   : out C_Detail) return Interfaces.C.int
    is
       use type Interfaces.C.int;
       use type Interfaces.C.double;
-      Status : Interfaces.C.int;
+      Status   : Interfaces.C.int;
       Previous : Interfaces.C.double;
-      Ratio : Interfaces.C.double;
+      Ratio    : Interfaces.C.double;
    begin
       Gradient := [others => 0.0];
       case Id is
-         when F_Bessel_J_Nu =>
+         when F_Bessel_J_Nu        =>
             Status := U_Bessel_J_Nu (Nu, X, Output, Detail);
 
-         when F_Bessel_Y_Nu =>
+         when F_Bessel_Y_Nu        =>
             Status := U_Bessel_Y_Nu (Nu, X, Output, Detail);
 
-         when F_Bessel_I_Nu =>
+         when F_Bessel_I_Nu        =>
             Status := U_Bessel_I_Nu (Nu, X, Output, Detail);
 
-         when F_Bessel_K_Nu =>
+         when F_Bessel_K_Nu        =>
             Status := U_Bessel_K_Nu (Nu, X, Output, Detail);
 
          when F_Bessel_I_Nu_Scaled =>
@@ -144,29 +144,25 @@ is
       --  The successful measured call has checked X > 0 and Nu - 1.
       --  Use the same recurrence as slope_nu in src/bessel_real.rs.
       case Id is
-         when F_Bessel_J_Nu =>
-            Status := V_Bessel_J_Nu
-              (Nu - 1.0, X.Value, Previous, Detail);
+         when F_Bessel_J_Nu        =>
+            Status := V_Bessel_J_Nu (Nu - 1.0, X.Value, Previous, Detail);
 
-         when F_Bessel_Y_Nu =>
-            Status := V_Bessel_Y_Nu
-              (Nu - 1.0, X.Value, Previous, Detail);
+         when F_Bessel_Y_Nu        =>
+            Status := V_Bessel_Y_Nu (Nu - 1.0, X.Value, Previous, Detail);
 
-         when F_Bessel_I_Nu =>
-            Status := V_Bessel_I_Nu
-              (Nu - 1.0, X.Value, Previous, Detail);
+         when F_Bessel_I_Nu        =>
+            Status := V_Bessel_I_Nu (Nu - 1.0, X.Value, Previous, Detail);
 
-         when F_Bessel_K_Nu =>
-            Status := V_Bessel_K_Nu
-              (Nu - 1.0, X.Value, Previous, Detail);
+         when F_Bessel_K_Nu        =>
+            Status := V_Bessel_K_Nu (Nu - 1.0, X.Value, Previous, Detail);
 
          when F_Bessel_I_Nu_Scaled =>
-            Status := V_Bessel_I_Nu_Scaled
-              (Nu - 1.0, X.Value, Previous, Detail);
+            Status :=
+              V_Bessel_I_Nu_Scaled (Nu - 1.0, X.Value, Previous, Detail);
 
          when F_Bessel_K_Nu_Scaled =>
-            Status := V_Bessel_K_Nu_Scaled
-              (Nu - 1.0, X.Value, Previous, Detail);
+            Status :=
+              V_Bessel_K_Nu_Scaled (Nu - 1.0, X.Value, Previous, Detail);
 
       end case;
       if Status /= 0 then
@@ -177,13 +173,13 @@ is
          when F_Bessel_J_Nu | F_Bessel_Y_Nu | F_Bessel_I_Nu =>
             Gradient (1) := Previous - Ratio * Output.Value;
 
-         when F_Bessel_K_Nu =>
+         when F_Bessel_K_Nu                                 =>
             Gradient (1) := -Previous - Ratio * Output.Value;
 
-         when F_Bessel_I_Nu_Scaled =>
+         when F_Bessel_I_Nu_Scaled                          =>
             Gradient (1) := Previous - (Ratio + 1.0) * Output.Value;
 
-         when F_Bessel_K_Nu_Scaled =>
+         when F_Bessel_K_Nu_Scaled                          =>
             Gradient (1) := (1.0 - Ratio) * Output.Value - Previous;
       end case;
       return 0;
@@ -851,9 +847,10 @@ is
       N : constant System.Address := System.Null_Address;
    begin
       case Id is
-         when Bessel_Function_Id =>
-            return Call_Bessel
-              (Id, Extra_1, Input (Input'First), Output, Gradient, Detail);
+         when Bessel_Function_Id      =>
+            return
+              Call_Bessel
+                (Id, Extra_1, Input (Input'First), Output, Gradient, Detail);
 
          when F_Digamma               =>
             return P_Digamma (A, N, Output, Gradient, Detail);

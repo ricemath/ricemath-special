@@ -835,48 +835,84 @@ is
    begin
       return
         Finish
-          (F_Bessel_J_Nu, "x", [1 => X], True, 0.0, Nothing,
-           Extra_1 => Interfaces.C.double (Nu), C_Value => True);
+          (F_Bessel_J_Nu,
+           "x",
+           [1 => X],
+           True,
+           0.0,
+           Nothing,
+           Extra_1 => Interfaces.C.double (Nu),
+           C_Value => True);
    end Bessel_J_Nu;
 
    function Bessel_Y_Nu (Nu : Real; X : Measured) return Result is
    begin
       return
         Finish
-          (F_Bessel_Y_Nu, "x", [1 => X], True, 0.0, Nothing,
-           Extra_1 => Interfaces.C.double (Nu), C_Value => True);
+          (F_Bessel_Y_Nu,
+           "x",
+           [1 => X],
+           True,
+           0.0,
+           Nothing,
+           Extra_1 => Interfaces.C.double (Nu),
+           C_Value => True);
    end Bessel_Y_Nu;
 
    function Bessel_I_Nu (Nu : Real; X : Measured) return Result is
    begin
       return
         Finish
-          (F_Bessel_I_Nu, "x", [1 => X], True, 0.0, Nothing,
-           Extra_1 => Interfaces.C.double (Nu), C_Value => True);
+          (F_Bessel_I_Nu,
+           "x",
+           [1 => X],
+           True,
+           0.0,
+           Nothing,
+           Extra_1 => Interfaces.C.double (Nu),
+           C_Value => True);
    end Bessel_I_Nu;
 
    function Bessel_K_Nu (Nu : Real; X : Measured) return Result is
    begin
       return
         Finish
-          (F_Bessel_K_Nu, "x", [1 => X], True, 0.0, Nothing,
-           Extra_1 => Interfaces.C.double (Nu), C_Value => True);
+          (F_Bessel_K_Nu,
+           "x",
+           [1 => X],
+           True,
+           0.0,
+           Nothing,
+           Extra_1 => Interfaces.C.double (Nu),
+           C_Value => True);
    end Bessel_K_Nu;
 
    function Bessel_I_Nu_Scaled (Nu : Real; X : Measured) return Result is
    begin
       return
         Finish
-          (F_Bessel_I_Nu_Scaled, "x", [1 => X], True, 0.0, Nothing,
-           Extra_1 => Interfaces.C.double (Nu), C_Value => True);
+          (F_Bessel_I_Nu_Scaled,
+           "x",
+           [1 => X],
+           True,
+           0.0,
+           Nothing,
+           Extra_1 => Interfaces.C.double (Nu),
+           C_Value => True);
    end Bessel_I_Nu_Scaled;
 
    function Bessel_K_Nu_Scaled (Nu : Real; X : Measured) return Result is
    begin
       return
         Finish
-          (F_Bessel_K_Nu_Scaled, "x", [1 => X], True, 0.0, Nothing,
-           Extra_1 => Interfaces.C.double (Nu), C_Value => True);
+          (F_Bessel_K_Nu_Scaled,
+           "x",
+           [1 => X],
+           True,
+           0.0,
+           Nothing,
+           Extra_1 => Interfaces.C.double (Nu),
+           C_Value => True);
    end Bessel_K_Nu_Scaled;
 
 end Ricemath_Special.Uncertain;
