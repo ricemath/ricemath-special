@@ -401,3 +401,20 @@ against exactly one table row and reports the first differing example line.
 For a focused check, replace the reference-results argument with `--docs-only`
 to skip fixture replay. The document path is relative to the repository root.
 Run the full gate before handing in.
+
+## Bessel functions of real order
+
+`=SPECIAL.BESSEL_J_NU(0, 0)` gives `1`.
+
+The six scalar functions `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled` and `bessel_k_nu_scaled` take dimensionless `nu` and `x`. Use `|nu| <= 200` and `0 <= x <= 100000`. They return J, Y, I, K, `exp(-x) I` and `exp(x) K`, respectively. A nonfinite input or an input outside the domain is invalid. A region that cannot be evaluated returns an error with the text "not supported".
+
+| Function | Result |
+|---|---|
+| `SPECIAL.BESSEL_J_NU` | `j_nu` at `(nu, x)` |
+| `SPECIAL.BESSEL_Y_NU` | `y_nu` at `(nu, x)` |
+| `SPECIAL.BESSEL_I_NU` | `i_nu` at `(nu, x)` |
+| `SPECIAL.BESSEL_K_NU` | `k_nu` at `(nu, x)` |
+| `SPECIAL.BESSEL_I_NU_SCALED` | `i_nu_scaled` at `(nu, x)` |
+| `SPECIAL.BESSEL_K_NU_SCALED` | `k_nu_scaled` at `(nu, x)` |
+
+A rejected call returns the usual Excel numeric error; inspect the error detail.

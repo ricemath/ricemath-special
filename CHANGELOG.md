@@ -4,6 +4,8 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- C, C#, MATLAB/Octave and Excel XLL: the six real-order Bessel scalar functions, with reference replay and invalid-input checks; C, C# and MATLAB offer both precisions.
+
 - Build: the library builds with the minimum Rust version of `Cargo.toml` (1.85). Three spots used newer syntax (a `let` chain in `src/bessel.rs`, `_` for a const generic argument in `wasm/src/lib.rs`); they are rewritten with the same results. `tools/gate.sh` runs `cargo check --lib` with that toolchain (it is a fault in CI when the toolchain is missing).
 - COBOL: 12 more functions of the C library are called with `CALL` (`logsubexp`, `logsumexp`, `logsumexp_weighted`, `powm1`, `rel_entr`, `sinc`, `sinc_pi`, `spherical_bessel_j`, `spherical_bessel_y`, `sqrt1pm1`, `xlog1py`, `xlogy`); `cobol/tests/special_extra.cob` replays their reference rows and `tests/cobol_special_coverage.rs` now requires all 54
 - COBOL: the 42 Airy, Bessel and stable helper functions of the C library (`airy_ai`, `bessel_j0`, `logit` and the others) are called with `CALL` and have a test program, `cobol/tests/special_extra.cob`, that replays the reference files; a coverage test fails when one is not in `cobol/`

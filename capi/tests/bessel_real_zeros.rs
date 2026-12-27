@@ -54,8 +54,16 @@ fn replay(table: &str, offset: usize) {
     let mut checked = [0; 6];
     for line in table.lines().filter(|line| line.starts_with("bessel_")) {
         let columns: Vec<_> = line.split('\t').collect();
-        let nu: f64 = columns[1].parse().unwrap();
-        let x: f64 = columns[2].parse().unwrap();
+        let nu: f64 = columns
+            .get(1)
+            .expect("order column")
+            .parse()
+            .expect("numeric order");
+        let x: f64 = columns
+            .get(2)
+            .expect("argument column")
+            .parse()
+            .expect("numeric argument");
         let whole = (nu - nu.round()).abs() < 1e-12;
         let transition = nu.abs() >= 1.0 && x >= 0.5 * nu.abs() && x <= 2.0 * nu.abs();
         let relative = if offset == 0 && whole {
@@ -67,11 +75,11 @@ fn replay(table: &str, offset: usize) {
         } else {
             5e-15
         };
-        for (index, value) in columns[3..].iter().enumerate() {
+        for (index, value) in columns.iter().skip(3).enumerate() {
             let Ok(want) = value.parse::<f64>() else {
                 continue;
             };
-            let (double, single) = FUNCTIONS[offset + index];
+            let (double, single) = *FUNCTIONS.get(offset + index).expect("function column");
             let mut got = 17.0;
             let mut d = detail();
             // SAFETY: outputs and detail are writable, aligned and disjoint.
@@ -80,10 +88,15 @@ fn replay(table: &str, offset: usize) {
                 let distance = (nu - nu.round()).abs();
                 assert_eq!(offset, 0);
                 assert_eq!(code, capi::RM_SPECIAL_NO_VALUE);
-                assert!(!whole && !(distance >= 0.25 && x <= 1.5 * (nu.abs() + 1.0).sqrt()));
+                assert!(!(whole || distance >= 0.25 && x <= 1.5 * (nu.abs() + 1.0).sqrt()));
                 // SAFETY: the C boundary returns nul-terminated text in the detail buffer.
                 let reason = unsafe { core::ffi::CStr::from_ptr(d.reason.as_ptr()) };
-                assert!(reason.to_str().unwrap().starts_with("not supported"));
+                assert!(
+                    reason
+                        .to_str()
+                        .expect("UTF-8 reason")
+                        .starts_with("not supported")
+                );
                 assert_eq!(got, 17.0);
                 continue;
             }
@@ -94,10 +107,12 @@ fn replay(table: &str, offset: usize) {
                 error <= relative * want.abs() || (offset == 0 && error <= 1e-15),
                 "{line}: {got}"
             );
-            checked[offset + index] += 1;
+            *checked.get_mut(offset + index).expect("function counter") += 1;
             let nu32 = <f32 as ricemath_special::Float>::from_f64(nu);
             let x32 = <f32 as ricemath_special::Float>::from_f64(x);
-            if f64::from(nu32) == nu && f64::from(x32) == x && (1e-30..=1e37).contains(&want.abs())
+            if f64::from(nu32).to_bits() == nu.to_bits()
+                && f64::from(x32).to_bits() == x.to_bits()
+                && (1e-30..=1e37).contains(&want.abs())
             {
                 let mut out = 17.0_f32;
                 // SAFETY: output and detail are writable, aligned and disjoint.
@@ -112,8 +127,10 @@ fn replay(table: &str, offset: usize) {
         }
     }
     assert!(
-        checked[offset..offset + if offset == 0 { 2 } else { 4 }]
+        checked
             .iter()
+            .skip(offset)
+            .take(if offset == 0 { 2 } else { 4 })
             .all(|n| *n > 100)
     );
 }

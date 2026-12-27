@@ -2425,6 +2425,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### bessel_i_nu
 
+**C and language bindings:** `rm_special_bessel_i_nu` and its `_f32` form return the scalar value through a caller-owned output. C#, MATLAB/Octave and the Excel XLL also offer this plain call. Errors keep the usual status or exception and the explanation.
+
 **In plain words:** Gives the modified Bessel function I of real order `nu`. Use it for the Matern covariance and the von Mises-Fisher distribution.
 
 **Inputs:**
@@ -2447,6 +2449,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 
 ### bessel_j_nu
+
+**C and language bindings:** `rm_special_bessel_j_nu` and its `_f32` form return the scalar value through a caller-owned output. C#, MATLAB/Octave and the Excel XLL also offer this plain call. Errors keep the usual status or exception and the explanation.
 
 **In plain words:** Gives the Bessel function J of real order `nu`. Use it for heat conduction in wedges and Airy-type solutions.
 
@@ -2472,6 +2476,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 
 ### bessel_y_nu
+
+**C and language bindings:** `rm_special_bessel_y_nu` and its `_f32` form return the scalar value through a caller-owned output. C#, MATLAB/Octave and the Excel XLL also offer this plain call. Errors keep the usual status or exception and the explanation.
 
 **In plain words:** Gives the Bessel function Y of real order `nu`; it gives `-infinity` at `x = 0` for `nu >= 0`.
 
@@ -2520,6 +2526,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### bessel_k_nu
 
+**C and language bindings:** `rm_special_bessel_k_nu` and its `_f32` form return the scalar value through a caller-owned output. C#, MATLAB/Octave and the Excel XLL also offer this plain call. Errors keep the usual status or exception and the explanation.
+
 **In plain words:** Gives the modified Bessel function K of real order `nu`; it gives `+infinity` at `x = 0`. Use it for the Matern covariance and the von Mises-Fisher distribution.
 
 **Inputs:**
@@ -2543,6 +2551,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### bessel_i_nu_scaled
 
+**C and language bindings:** `rm_special_bessel_i_nu_scaled` and its `_f32` form return the scalar value through a caller-owned output. C#, MATLAB/Octave and the Excel XLL also offer this plain call. Errors keep the usual status or exception and the explanation.
+
 **In plain words:** Gives `exp(-x)` times [bessel_i_nu](#bessel_i_nu); it does not overflow for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
 
 **Inputs:**
@@ -2565,6 +2575,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 
 ### bessel_k_nu_scaled
+
+**C and language bindings:** `rm_special_bessel_k_nu_scaled` and its `_f32` form return the scalar value through a caller-owned output. C#, MATLAB/Octave and the Excel XLL also offer this plain call. Errors keep the usual status or exception and the explanation.
 
 **In plain words:** Gives `exp(x)` times [bessel_k_nu](#bessel_k_nu); it does not fall to 0 for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
 

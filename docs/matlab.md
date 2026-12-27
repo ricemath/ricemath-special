@@ -4820,3 +4820,11 @@ MATLAB lint exceptions require a reason and use only
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Scalar Bessel functions of real order
+
+`ricemath.special.bessel_j_nu(0, 0)` gives `1`. Single inputs give a single result.
+
+The six scalar functions `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled` and `bessel_k_nu_scaled` take dimensionless `nu` and `x`. Use `|nu| <= 200` and `0 <= x <= 100000`. They return J, Y, I, K, `exp(-x) I` and `exp(x) K`, respectively. A nonfinite input or an input outside the domain is invalid. A region that cannot be evaluated returns an error with the text "not supported".
+
+A plain call raises the usual exception on failure. With `[value, err]`, the value is empty and `err` holds the status and explanation.

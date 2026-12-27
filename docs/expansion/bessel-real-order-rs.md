@@ -157,3 +157,7 @@ test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 
 
 `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu` and
 `bessel_ik_nu` all exist in `src/bessel_real.rs` with the signatures and the measured accuracy above.
+
+## C binding progress
+
+The six plain scalar functions now have C double and float exports, generated C# and MATLAB/Octave wrappers, and Excel XLL scalar calls. Pair calls, measured calls and the remaining language bindings are not included in this increment. The Python wheel on this base has no `_bessel` module.

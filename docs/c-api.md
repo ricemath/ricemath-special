@@ -2800,3 +2800,26 @@ The test `capi/tests/page_examples.rs` compiles each C example block of this pag
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Scalar Bessel functions of real order
+
+```c
+#include <stdio.h>
+#include "ricemath_special.h"
+int main(void) {
+    double value = 0.0;
+    rm_special_error_detail detail;
+    int code = rm_special_bessel_j_nu(0.0, 0.0, &value, &detail);
+    if (code != 0) { return code; }
+    printf("%.0f\n", value);
+    return 0;
+}
+```
+
+```text
+1
+```
+
+The six scalar functions `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled` and `bessel_k_nu_scaled` take dimensionless `nu` and `x`. Use `|nu| <= 200` and `0 <= x <= 100000`. They return J, Y, I, K, `exp(-x) I` and `exp(x) K`, respectively. A nonfinite input or an input outside the domain is invalid. A region that cannot be evaluated returns an error with the text "not supported".
+
+Add the prefix `rm_special_` to each name. The `_f32` suffix uses float inputs and output. Each call takes one output pointer and an optional error-detail pointer. Status zero means success; errors preserve the output and explain the failure in the detail.
