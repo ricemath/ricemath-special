@@ -9,135 +9,41 @@ use std::fs;
 use std::path::PathBuf;
 
 /// Functions that cannot have an XLL form, each with its reason.
+const REASON_0: &str = "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list";
+
 const NOT_POSSIBLE: &[(&str, &str)] = &[
-    (
-        "bessel_i_nu",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "bessel_i_nu_scaled",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "bessel_j_nu",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "bessel_k_nu",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "bessel_k_nu_scaled",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "bessel_y_nu",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "bose_einstein",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "cosh_integral",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "cos_integral",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "expint_ei",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "expint_ein",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "expint_ei_scaled",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "expit",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "exprel",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "fermi_dirac",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "fresnel_c",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "fresnel_s",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "hyp1f1",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "hyperu",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "lambert_w0",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "lambert_wm1",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "log1pexp",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "log_integral",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "log_integral_offset",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "logit",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "polylog",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "sinc",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "sinh_integral",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "sin_integral",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "voigt_profile",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "wright_omega",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
-    (
-        "xlogy",
-        "the XLL holds no plain Excel function of this name, so a _U form has no plain function to extend; the XLL list is generated from the plain list",
-    ),
+    ("bessel_i_nu", REASON_0),
+    ("bessel_i_nu_scaled", REASON_0),
+    ("bessel_j_nu", REASON_0),
+    ("bessel_k_nu", REASON_0),
+    ("bessel_k_nu_scaled", REASON_0),
+    ("bessel_y_nu", REASON_0),
+    ("bose_einstein", REASON_0),
+    ("cosh_integral", REASON_0),
+    ("cos_integral", REASON_0),
+    ("expint_ei", REASON_0),
+    ("expint_ein", REASON_0),
+    ("expint_ei_scaled", REASON_0),
+    ("expit", REASON_0),
+    ("exprel", REASON_0),
+    ("fermi_dirac", REASON_0),
+    ("fresnel_c", REASON_0),
+    ("fresnel_s", REASON_0),
+    ("hyp1f1", REASON_0),
+    ("hyperu", REASON_0),
+    ("lambert_w0", REASON_0),
+    ("lambert_wm1", REASON_0),
+    ("log1pexp", REASON_0),
+    ("log_integral", REASON_0),
+    ("log_integral_offset", REASON_0),
+    ("logit", REASON_0),
+    ("polylog", REASON_0),
+    ("sinc", REASON_0),
+    ("sinh_integral", REASON_0),
+    ("sin_integral", REASON_0),
+    ("voigt_profile", REASON_0),
+    ("wright_omega", REASON_0),
+    ("xlogy", REASON_0),
 ];
 
 fn root() -> PathBuf {

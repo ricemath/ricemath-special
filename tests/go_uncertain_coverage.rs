@@ -7,199 +7,59 @@ use std::fs;
 use std::path::Path;
 
 /// Functions that cannot have a Go form, each with its reason. "Not written yet" is not a reason.
+const REASON_0: &str =
+    "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).";
+const REASON_1: &str = "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library";
+
 const EXEMPT: &[(&str, &str)] = &[
-    (
-        "besselinuscaledu",
-        "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).",
-    ),
-    (
-        "besselinuu",
-        "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).",
-    ),
-    (
-        "besseljnuu",
-        "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).",
-    ),
-    (
-        "besselknuscaledu",
-        "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).",
-    ),
-    (
-        "besselknuu",
-        "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).",
-    ),
-    (
-        "besselynuu",
-        "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).",
-    ),
-    (
-        "boseeinsteinpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "boseeinsteinu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "coshintegralpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "coshintegralu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "cosintegralpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "cosintegralu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "expinteinpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "expinteinu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "expinteipropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "expinteiscaledpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "expinteiscaledu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "expinteiu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "expitpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "expitu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "exprelpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "exprelu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "fermidiracpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "fermidiracu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "fresnelcpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "fresnelcu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "fresnelspropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "fresnelsu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "hyp1f1u",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "hyperuu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "log1pexppropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "log1pexpu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "logintegraloffsetpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "logintegraloffsetu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "logintegralpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "logintegralu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "logitpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "logitu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "polylogpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "polylogu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "sincpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "sincu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "sinhintegralpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "sinhintegralu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "sinintegralpropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "sinintegralu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "xlogypropagate",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
-    (
-        "xlogyu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
-    ),
+    ("besselinuscaledu", REASON_0),
+    ("besselinuu", REASON_0),
+    ("besseljnuu", REASON_0),
+    ("besselknuscaledu", REASON_0),
+    ("besselknuu", REASON_0),
+    ("besselynuu", REASON_0),
+    ("boseeinsteinpropagate", REASON_1),
+    ("boseeinsteinu", REASON_1),
+    ("coshintegralpropagate", REASON_1),
+    ("coshintegralu", REASON_1),
+    ("cosintegralpropagate", REASON_1),
+    ("cosintegralu", REASON_1),
+    ("expinteinpropagate", REASON_1),
+    ("expinteinu", REASON_1),
+    ("expinteipropagate", REASON_1),
+    ("expinteiscaledpropagate", REASON_1),
+    ("expinteiscaledu", REASON_1),
+    ("expinteiu", REASON_1),
+    ("expitpropagate", REASON_1),
+    ("expitu", REASON_1),
+    ("exprelpropagate", REASON_1),
+    ("exprelu", REASON_1),
+    ("fermidiracpropagate", REASON_1),
+    ("fermidiracu", REASON_1),
+    ("fresnelcpropagate", REASON_1),
+    ("fresnelcu", REASON_1),
+    ("fresnelspropagate", REASON_1),
+    ("fresnelsu", REASON_1),
+    ("hyp1f1u", REASON_1),
+    ("hyperuu", REASON_1),
+    ("log1pexppropagate", REASON_1),
+    ("log1pexpu", REASON_1),
+    ("logintegraloffsetpropagate", REASON_1),
+    ("logintegraloffsetu", REASON_1),
+    ("logintegralpropagate", REASON_1),
+    ("logintegralu", REASON_1),
+    ("logitpropagate", REASON_1),
+    ("logitu", REASON_1),
+    ("polylogpropagate", REASON_1),
+    ("polylogu", REASON_1),
+    ("sincpropagate", REASON_1),
+    ("sincu", REASON_1),
+    ("sinhintegralpropagate", REASON_1),
+    ("sinhintegralu", REASON_1),
+    ("sinintegralpropagate", REASON_1),
+    ("sinintegralu", REASON_1),
+    ("xlogypropagate", REASON_1),
+    ("xlogyu", REASON_1),
 ];
 
 /// Key of a form: lower case, no underscore, so `gamma_p_u` and `GammaPU` agree.

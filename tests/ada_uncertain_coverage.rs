@@ -10,67 +10,24 @@ use std::path::PathBuf;
 
 /// Functions that cannot have an Ada form, each with its reason. Each name has no plain Ada
 /// function to wrap.
+const REASON_0: &str = "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm";
+
 const NOT_POSSIBLE: &[(&str, &str)] = &[
-    (
-        "bessel_i_nu",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "bessel_i_nu_scaled",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "bessel_j_nu",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "bessel_k_nu",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "bessel_k_nu_scaled",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "bessel_y_nu",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "bose_einstein",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "fermi_dirac",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "hyp1f1",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "hyperu",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "polylog",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "lambert_w0",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "lambert_wm1",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "voigt_profile",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
-    (
-        "wright_omega",
-        "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm",
-    ),
+    ("bessel_i_nu", REASON_0),
+    ("bessel_i_nu_scaled", REASON_0),
+    ("bessel_j_nu", REASON_0),
+    ("bessel_k_nu", REASON_0),
+    ("bessel_k_nu_scaled", REASON_0),
+    ("bessel_y_nu", REASON_0),
+    ("bose_einstein", REASON_0),
+    ("fermi_dirac", REASON_0),
+    ("hyp1f1", REASON_0),
+    ("hyperu", REASON_0),
+    ("polylog", REASON_0),
+    ("lambert_w0", REASON_0),
+    ("lambert_wm1", REASON_0),
+    ("voigt_profile", REASON_0),
+    ("wright_omega", REASON_0),
 ];
 
 fn root() -> PathBuf {
