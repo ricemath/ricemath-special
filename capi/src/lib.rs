@@ -1498,7 +1498,7 @@ macro_rules! f_pair {
         /// `detail` is null or aligned and writable for one struct, disjoint from both outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $ty),+, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
-            let count = [$(stringify!($arg)),+].len() as i32;
+            let count: i32 = [$(stringify!($arg)),+].iter().map(|_| 1).sum();
             let result = if out_a.is_null() || out_b.is_null() {
                 Err(Fault {
                     code: RM_SPECIAL_NULL_POINTER + 256 * if out_a.is_null() { count + 1 } else { count + 2 },
