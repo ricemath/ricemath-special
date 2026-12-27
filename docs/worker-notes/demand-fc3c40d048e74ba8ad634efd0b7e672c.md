@@ -1,0 +1,1 @@
+- lint fix: soname.rs fmt + clippy expect_used/panic removed; fmt ok, clippy ok, soname tests 2 pass.
