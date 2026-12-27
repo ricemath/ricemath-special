@@ -102,9 +102,37 @@ fn removing_one_form_fails_and_names_the_function() {
 
 #[test]
 fn every_exemption_has_a_real_reason() {
+    let (header, go) = load();
+    let mut seen = BTreeSet::new();
     for (name, reason) in EXEMPT {
+        let form = key(name);
+        assert!(header.contains(&form), "{name}: not a C uncertainty form");
+        assert!(!go.contains(&form), "{name}: Go form makes exemption obsolete");
+        assert!(seen.insert(form), "{name}: duplicate exemption");
         let r = reason.trim().to_ascii_lowercase();
         assert!(!r.is_empty(), "{name}: empty reason");
         assert!(!r.contains("not written yet"), "{name}: not a reason");
     }
+}
+
+/// Given real-order C forms, when Go coverage runs, then only the six scalar U forms are exempt.
+#[test]
+fn real_order_exemptions_do_not_hide_other_bessel_forms() {
+    let header = header_forms(
+        "int32_t rm_special_bessel_j_nu_u(rm_measured nu);\n\
+         int32_t rm_special_bessel_j_nu_u_f32(rm_measured_f32 nu);\n\
+         int32_t rm_special_bessel_y_nu_u(rm_measured nu);\n\
+         int32_t rm_special_bessel_i_nu_u(rm_measured nu);\n\
+         int32_t rm_special_bessel_k_nu_u(rm_measured nu);\n\
+         int32_t rm_special_bessel_i_nu_scaled_u(rm_measured nu);\n\
+         int32_t rm_special_bessel_k_nu_scaled_u(rm_measured nu);\n\
+         int32_t rm_special_bessel_j_nu_propagate(void);\n\
+         int32_t rm_special_bessel_j0_u(rm_measured x);\n\
+         int32_t rm_special_gamma_p_u(rm_measured a);",
+    );
+    assert_eq!(header.len(), 9, "f32 shares the f64 form");
+    assert_eq!(
+        missing(&header, &BTreeSet::new()),
+        vec!["besselj0u", "besseljnupropagate", "gammapu"]
+    );
 }
