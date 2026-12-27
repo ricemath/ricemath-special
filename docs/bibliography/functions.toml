@@ -946,7 +946,7 @@ kind = "algorithm"
 method = "docs/methods/gamma_ratio.md#gamma_ratio"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 5.2 has no formula for the ratio Gamma(a)/Gamma(b) as the code computes it; 5.11.14 is an asymptotic form only." },
+  { work = "dlmf", locator = "5.2.1", read = "direct", role = "formula", note = "5.2.1 defines Gamma; DLMF 5.2 has no formula for the ratio Gamma(a)/Gamma(b) as the code computes it (5.11.14 is asymptotic only)." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 
@@ -982,7 +982,7 @@ kind = "algorithm"
 method = "docs/methods/gamma_ratio.md#ln_pochhammer"
 refs = [
   { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
-  { work = "dlmf", locator = "5.2.4, 5.2.5", read = "direct", role = "formula", note = "The logarithm is the code step; DLMF 5.2.5 gives the ratio of gamma values." },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula", note = "DLMF 5.2.5 gives (a)_n = Gamma(a+n)/Gamma(a), but the spec of this function (binomial.yaml) is shared with the binomial, for which no place was read; the row stays a gap until the spec is split." },
   { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
 ]
 

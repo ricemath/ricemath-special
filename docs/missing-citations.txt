@@ -106,9 +106,6 @@ gamma_p_inv_u	no source was read for this method (read: none or no locator); onl
 gamma_q_inv	no source was read for this method (read: none or no locator); only the handbook family is named
 gamma_q_inv_propagate	no source was read for this method (read: none or no locator); only the handbook family is named
 gamma_q_inv_u	no source was read for this method (read: none or no locator); only the handbook family is named
-gamma_ratio	no source was read for this method (read: none or no locator); only the handbook family is named
-gamma_ratio_propagate	no source was read for this method (read: none or no locator); only the handbook family is named
-gamma_ratio_u	no source was read for this method (read: none or no locator); only the handbook family is named
 gram_point	no source was read for this method (read: none or no locator); only the handbook family is named
 hardy_z	no source was read for this method (read: none or no locator); only the handbook family is named
 hardy_z_u	no source was read for this method (read: none or no locator); only the handbook family is named
@@ -190,3 +187,6 @@ zeta_zero	no source was read for this method (read: none or no locator); only th
 zetac	no source was read for this method (read: none or no locator); only the handbook family is named
 zetac_propagate	no source was read for this method (read: none or no locator); only the handbook family is named
 zetac_u	no source was read for this method (read: none or no locator); only the handbook family is named
+ln_pochhammer	no source was read for this method (read: none or no locator); only the handbook family is named
+ln_pochhammer_propagate	no source was read for this method (read: none or no locator); only the handbook family is named
+ln_pochhammer_u	no source was read for this method (read: none or no locator); only the handbook family is named

@@ -22,6 +22,10 @@ citations:
   - source: "scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported"
     locator: "route X values only; source not read"
     read: none
+  - source: "NIST Digital Library of Mathematical Functions, section 5.2 and 5.11 (https://dlmf.nist.gov/5.2), read in the saved page: definition of Gamma as an integral (5.2.1) and the Stirling series of ln Gamma (5.11.1); the reflection formula (5.5) was not read"
+    work: dlmf
+    locator: "5.2.1, 5.11.1"
+    read: direct
 validation:
   - route: O
     what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"

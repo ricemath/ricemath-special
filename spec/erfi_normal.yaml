@@ -12,6 +12,10 @@ citations:
   - source: "Definitions and power series; mpmath and scipy.special reference values only; no source text read or code ported"
     locator: missing
     read: none
+  - source: "NIST Digital Library of Mathematical Functions, section 7.2 (https://dlmf.nist.gov/7.2), read in the saved page: definitions of erf and erfc; the code identities for erfi and the normal distribution are not in DLMF 7.2"
+    work: dlmf
+    locator: "7.2.1, 7.2.2"
+    read: direct
 validation:
   - route: O # mpmath at 80 digits; oracle_rows checks both precisions and named errors
     test: tests/erfi_normal.rs

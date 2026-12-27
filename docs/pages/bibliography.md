@@ -104,7 +104,7 @@ NIST (2026), NIST Digital Library of Mathematical Functions. Kind: web. Checked:
 - `gamma_p_inv`: not read, locator missing
 - `gamma_q`: read directly, locator 8.2.4, 8.2.5
 - `gamma_q_inv`: not read, locator missing
-- `gamma_ratio`: not read, locator missing
+- `gamma_ratio`: read directly, locator 5.2.1
 - `gamma_sign`: read directly, locator 5.2.1
 - `hurwitz_zeta`: not read, locator missing
 - `hyp1f1`: read through another work, locator 13.2.2, 13.2.39
@@ -121,7 +121,7 @@ NIST (2026), NIST Digital Library of Mathematical Functions. Kind: web. Checked:
 - `ln_hyp1f1`: read through another work, locator 13.2.2, 13.2.39
 - `ln_normal_cdf`: read directly, locator 7.2.2
 - `ln_normal_quantile`: not read, locator missing
-- `ln_pochhammer`: read directly, locator 5.2.4, 5.2.5
+- `ln_pochhammer`: not read, locator missing
 - `log_integral`: read through another work, locator 6.2.3 to 6.2.8
 - `log_integral_offset`: read through another work, locator 6.2.3 to 6.2.8
 - `normal_cdf`: read directly, locator 7.2.2
@@ -429,9 +429,6 @@ Welford, B. P. (1962), Note on a Method for Calculating Corrected Sums of Square
 - `gamma_q_inv`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gamma_q_inv_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gamma_q_inv_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_ratio`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_ratio_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_ratio_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gram_point`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `hardy_z`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `hardy_z_u`: no source was read for this method (read: none or no locator); only the handbook family is named
@@ -458,6 +455,9 @@ Welford, B. P. (1962), Note on a Method for Calculating Corrected Sums of Square
 - `ln_normal_quantile`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `ln_normal_quantile_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `ln_normal_quantile_u`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_pochhammer`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_pochhammer_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
+- `ln_pochhammer_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `neg_binomial_cdf`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `normal_quantile`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `normal_quantile_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
