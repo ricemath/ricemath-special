@@ -28,7 +28,10 @@ fn go_and_java_call_the_library_for_statistics() {
         ] {
             assert!(text.contains(entry), "{name}: {entry}");
         }
-        assert!(!text.contains("Math.sqrt") && !text.contains("math.Sqrt"), "{name}");
+        assert!(
+            !text.contains("Math.sqrt") && !text.contains("math.Sqrt"),
+            "{name}"
+        );
     }
     assert!(go.contains("func CallArrayStats("));
     assert!(java.contains("static BulkResult callBatchStats("));
@@ -49,7 +52,9 @@ fn the_plain_call_is_kept() {
         "func CallArray(name string, columns ...[]float64) (value []float64, status []int32, err error)"
     ));
     let special = read("java/src/main/java/com/ricemath/special/Special.java");
-    assert!(special.contains("public static BulkResult callArray(String name, double[]... columns)"));
+    assert!(
+        special.contains("public static BulkResult callArray(String name, double[]... columns)")
+    );
     let native = read("java/src/main/java/com/ricemath/special/Native.java");
     assert_eq!(native.matches("\"rm_special_call_batch\"").count(), 1);
 }

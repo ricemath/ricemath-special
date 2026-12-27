@@ -46,12 +46,6 @@ static int32_t batch(int32_t id, size_t rows, size_t n_inputs, const double *a, 
     double *outputs[1] = {out};
     return rm_special_call_batch(id, rows, n_inputs, inputs, 1, outputs, status);
 }
-
-// Same call with statistics: the structure and its arrays live in C memory (see bulk_stats.go).
-static int32_t batch_stats(int32_t id, size_t rows, uint64_t first_row, size_t n_inputs, const double *a, const double *b, double *out, int32_t *status, rm_special_bulk_stats *stats) {
-    const double *inputs[2] = {a, b};
-    return rm_special_call_batch_stats(id, rows, first_row, n_inputs, inputs, out, status, stats);
-}
 */
 import "C"
 
