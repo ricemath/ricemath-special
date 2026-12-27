@@ -3,6 +3,7 @@ package special
 import (
 	"errors"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -28,16 +29,19 @@ func realBesselForms() []struct {
 func TestRealBesselUncertaintyReplay(t *testing.T) {
 	table, err := repoTable(t, "tests/data/bessel_real/du.tsv")
 	require(t, err == nil, err)
+	checked := 0
 	for _, form := range realBesselForms() {
 		t.Run(form.name, func(t *testing.T) {
 			count := 0
 			for _, row := range table.Rows {
 				col := func(key string) string { return row[table.Col(key)] }
-				if col("function") != form.name {
-					continue
-				}
 				nu, x := num(col("nu")), num(col("x"))
 				r := form.call(nu, Measured{x, 0.01})
+				if r.Err != nil {
+					var unsupported *NoValueError
+					require(t, (form.slope == "dj" || form.slope == "dy") && errors.As(r.Err, &unsupported) && strings.HasPrefix(unsupported.Reason, "not supported"), row, r.Err)
+					continue
+				}
 				require(t, r.Err == nil, row, r.Err)
 				want := num(col(form.slope))
 				require(t, math.Abs(r.StdDev-math.Abs(want)*0.01) <= 5e-13*math.Max(1, math.Abs(want))*0.01, row, r)
@@ -45,9 +49,51 @@ func TestRealBesselUncertaintyReplay(t *testing.T) {
 				exact := form.call(nu, Exact(x))
 				require(t, exact.Err == nil && exact.Value == r.Value && exact.StdDev == 0, row, exact)
 				count++
+				checked++
 			}
-			require(t, count > 0, form.name)
+			require(t, count > 15, form.name, count)
 		})
+	}
+	require(t, checked > 200, checked)
+}
+
+// Given generated function values, when the Go forms run with exact x, then
+// their nominal results agree with the independent references.
+func TestRealBesselUncertaintyValues(t *testing.T) {
+	forms := realBesselForms()
+	for _, data := range []struct {
+		file string
+		cols []string
+		base int
+	}{
+		{"jy", []string{"j", "y"}, 0},
+		{"ik", []string{"i", "k", "is", "ks"}, 2},
+	} {
+		table, err := repoTable(t, "tests/data/bessel_real/"+data.file+".tsv")
+		require(t, err == nil, err)
+		checked := 0
+		for _, row := range table.Rows {
+			col := func(key string) string { return row[table.Col(key)] }
+			nu, x := num(col("nu")), num(col("x"))
+			if nu < -199 || x == 0 {
+				continue
+			}
+			for i, column := range data.cols {
+				if col(column) == "-" {
+					continue
+				}
+				r := forms[data.base+i].call(nu, Exact(x))
+				if r.Err != nil {
+					require(t, data.base == 0 && errors.Is(r.Err, ErrNoValue), row, r.Err)
+					continue
+				}
+				want := num(col(column))
+				diff := math.Abs(r.Value - want)
+				require(t, diff <= 1e-13*math.Abs(want) || (data.base == 0 && diff <= 1e-15), row, r)
+				checked++
+			}
+		}
+		require(t, checked > 100, data.file, checked)
 	}
 }
 
