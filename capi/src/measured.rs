@@ -83,19 +83,16 @@ macro_rules! meas {
             { $(let $a = measure(&N, stringify!($a), $a)?;)+ $core($($a),+).map_err(|e| fault_u(&e, &N)) });
     };
     (@one $name:ident, $ty:ty, $core:path, u32 [$n:ident; $($a:ident),+]) => {
-        meas!(@fn N, $name, $ty, [$n, $($a),+], [stringify!($n), $(stringify!($a)),+],
             ($n: u32, $($a: RmMeasured<$ty>),+),
             { $(let $a = measure(&N, stringify!($a), $a)?;)+ $core($n, $($a),+).map_err(|e| fault_u(&e, &N)) });
     };
     (@one $name:ident, $ty:ty, $core:path, exact [$($e:ident),+] [$($a:ident),+]) => {
-        meas!(@fn N, $name, $ty, [$($e),+, $($a),+], [$(stringify!($e)),+, $(stringify!($a)),+],
             ($($e: RmMeasured<$ty>,)+ $($a: RmMeasured<$ty>),+),
             { $(let $e = exact(&N, stringify!($e), $e)?;)+
               $(let $a = measure(&N, stringify!($a), $a)?;)+
               $core($($e,)+ $($a),+).map_err(|e| fault_u(&e, &N)) });
     };
     (@one $name:ident, $ty:ty, $core:path, wide [$($e:ident),+] [$a:ident]) => {
-        meas!(@fn N, $name, $ty, [$($e),+, $a], [$(stringify!($e)),+, stringify!($a)],
             ($($e: RmMeasured<$ty>,)+ $a: RmMeasured<$ty>),
             { $(let $e = exact(&N, stringify!($e), $e)?.to_f64();)+
               let $a = measure(&N, stringify!($a), $a)?;
@@ -212,12 +209,6 @@ pub mod measured_exports {
     meas!(rm_special_polylog_u, rm_special_polylog_u_f32, pl::polylog_u, [s, x]);
     meas!(rm_special_fermi_dirac_u, rm_special_fermi_dirac_u_f32, pl::fermi_dirac_u, [s, x]);
     meas!(rm_special_bose_einstein_u, rm_special_bose_einstein_u_f32, pl::bose_einstein_u, [s, x]);
-    meas!(rm_special_bessel_j_nu_u, rm_special_bessel_j_nu_u_f32, br::bessel_j_nu_u, exact [nu] [x]);
-    meas!(rm_special_bessel_y_nu_u, rm_special_bessel_y_nu_u_f32, br::bessel_y_nu_u, exact [nu] [x]);
-    meas!(rm_special_bessel_i_nu_u, rm_special_bessel_i_nu_u_f32, br::bessel_i_nu_u, exact [nu] [x]);
-    meas!(rm_special_bessel_k_nu_u, rm_special_bessel_k_nu_u_f32, br::bessel_k_nu_u, exact [nu] [x]);
-    meas!(rm_special_bessel_i_nu_scaled_u, rm_special_bessel_i_nu_scaled_u_f32, br::bessel_i_nu_scaled_u, exact [nu] [x]);
-    meas!(rm_special_bessel_k_nu_scaled_u, rm_special_bessel_k_nu_scaled_u_f32, br::bessel_k_nu_scaled_u, exact [nu] [x]);
     meas!(rm_special_hyp1f1_u, rm_special_hyp1f1_u_f32, hy::hyp1f1_u, wide [a, b] [x]);
     meas!(rm_special_hyperu_u, rm_special_hyperu_u_f32, hy::hyperu_u, wide [a, b] [x]);
     meas!(rm_special_lambert_w0_u, rm_special_lambert_w0_u_f32, lw::lambert_w0_u, [x]);

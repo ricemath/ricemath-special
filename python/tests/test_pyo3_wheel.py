@@ -109,8 +109,9 @@ def test_public_api_and_stubs_match() -> None:
     for name in _bessel.NAMES:
         _equal(getattr(special, name), getattr(_bessel, name))
         _equal(_parameters(getattr(special, name)), _parameters(getattr(_bessel, name)))
-    # The stable helpers come from the ctypes layer in both backends, so pyo3 need not hold them.
-    _equal({name for name in stubbed - set(_stable.NAMES) - set(_bessel.NAMES) if not hasattr(native, name)}, set())
+    # Stable and Bessel helpers use ctypes in both backends.
+    ctypes_names = set(_stable.NAMES) | set(_bessel.NAMES)
+    _equal({name for name in stubbed - ctypes_names if not hasattr(native, name)}, set())
 
 
 def test_workflow_builds_the_same_platforms_and_publishes_by_trusted_publishing() -> None:
