@@ -167,8 +167,7 @@ fn replay<T: Float>(
                     "{} {p:?} zero deviation",
                     spec.name
                 );
-            }
-            if scale != 0.0 {
+            } else {
                 check_oracle(spec, p, &m, u.std_dev.to_f64());
             }
             if let Some(f) = prop {

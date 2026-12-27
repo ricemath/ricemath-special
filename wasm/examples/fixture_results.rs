@@ -286,10 +286,10 @@ fn extra(out: &mut impl Write, data: &str, bound_only: bool) -> Result<(), Failu
         if path.extension().is_none_or(|ext| ext != "tsv") {
             continue;
         }
-        // tests/uncertain_u.rs replays uncertain_reference.tsv (derivative rows, not core calls).
+        // Uncertainty reference tables contain derivative rows, not plain core calls.
         if path
             .file_name()
-            .is_some_and(|n| n == "uncertain_reference.tsv")
+            .is_some_and(|n| n == "uncertain_reference.tsv" || n == "uncertain_reference_newer.tsv")
         {
             continue;
         }
