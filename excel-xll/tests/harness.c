@@ -286,7 +286,7 @@ static void exercise_list(HMODULE library, unsigned index) {
 static void exercise(HMODULE library, unsigned index) {
     double args[] = {0.5, 0.5, 0.5};
     const char *name = entries[index].procedure + 4;
-    if (is_family(name) != 0) { exercise_family(library, index); return; }
+    if (is_family(name) != 0 && strcmp(entries[index].names, "n,k") != 0) { exercise_family(library, index); return; }
     if (strcmp(name, "binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
     if (strcmp(name, "binomial_sf") == 0 || strcmp(name, "neg_binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
     if (strcmp(name, "poisson_cdf") == 0 || strcmp(name, "poisson_sf") == 0) { args[0] = 1.0; args[1] = 2.0; }
@@ -309,6 +309,14 @@ static void exercise(HMODULE library, unsigned index) {
     check_error(invoke(library, index, args));
     args[0] = INFINITY;
     check_error(invoke(library, index, args));
+    if (strcmp(entries[index].names, "n,k") == 0) {
+        const double bad_indices[] = {0.0, -1.0, 0.5, 1001.0, 4294967296.0, NAN, INFINITY};
+        args[0] = 1.0;
+        for (unsigned j = 0; j < sizeof(bad_indices) / sizeof(bad_indices[0]); ++j) {
+            args[1] = bad_indices[j];
+            check_error(invoke(library, index, args));
+        }
+    }
 }
 /* Given Struve arguments in each method range, the UDF bits and errors match the C library. */
 static void check_struve(HMODULE library) {
@@ -370,6 +378,8 @@ static void coverage(void) {
         "gamma_dist_quantile", "f_quantile", "f_quantile_upper", "binomial_sf", "neg_binomial_cdf",
         "struve_h0", "struve_h1", "struve_l0", "struve_l1",
         "airy_ai", "airy_aip", "airy_bi", "airy_bip", "airy_aie", "airy_aipe", "airy_bie", "airy_bipe",
+        "bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu", "bessel_i_nu_scaled", "bessel_k_nu_scaled",
+        "bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero",
         "bessel_j0", "bessel_j1", "bessel_y0", "bessel_y1", "bessel_i0", "bessel_i1", "bessel_i0e", "bessel_i1e",
         "bessel_k0", "bessel_k1", "bessel_k0e", "bessel_k1e", "cosm1", "entr", "expit", "exprel", "hypot3",
         "log1mexp", "log1pexp", "log1pmx", "log_expit", "logaddexp", "logit",
