@@ -1,3 +1,4 @@
 - Plan: fix MSRV-incompatible code (src/bessel.rs:1312 first), add 1.85.0 cargo check step to tools/gate.sh, verify with rustup toolchain if present.
 - Fixed bessel.rs:1312 let-chain via .filter(); running 1.85.0 check next
 - wasm/src/lib.rs macro g! changed to ident-path + ::<T>; 1.85.0 cargo check --workspace --lib now Finished. Next: gate step.
+- gate step added before cargo test; step block run standalone: passed (1.85 check Finished). Next: fmt, CHANGELOG, focused tests.
