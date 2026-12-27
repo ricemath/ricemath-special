@@ -1141,180 +1141,154 @@ module ricemath_special
     end function c_struve_l1_f32
     function c_bessel_j_nu(nu, x, out, detail) bind(c, name='rm_special_bessel_j_nu') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_double), value :: nu
-      real(c_double), value :: x
+      real(c_double), value :: nu, x
       real(c_double), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_j_nu
     function c_bessel_j_nu_f32(nu, x, out, detail) bind(c, name='rm_special_bessel_j_nu_f32') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_float), value :: nu
-      real(c_float), value :: x
+      real(c_float), value :: nu, x
       real(c_float), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_j_nu_f32
     function c_bessel_y_nu(nu, x, out, detail) bind(c, name='rm_special_bessel_y_nu') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_double), value :: nu
-      real(c_double), value :: x
+      real(c_double), value :: nu, x
       real(c_double), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_y_nu
     function c_bessel_y_nu_f32(nu, x, out, detail) bind(c, name='rm_special_bessel_y_nu_f32') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_float), value :: nu
-      real(c_float), value :: x
+      real(c_float), value :: nu, x
       real(c_float), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_y_nu_f32
     function c_bessel_i_nu(nu, x, out, detail) bind(c, name='rm_special_bessel_i_nu') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_double), value :: nu
-      real(c_double), value :: x
+      real(c_double), value :: nu, x
       real(c_double), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_i_nu
     function c_bessel_i_nu_f32(nu, x, out, detail) bind(c, name='rm_special_bessel_i_nu_f32') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_float), value :: nu
-      real(c_float), value :: x
+      real(c_float), value :: nu, x
       real(c_float), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_i_nu_f32
     function c_bessel_k_nu(nu, x, out, detail) bind(c, name='rm_special_bessel_k_nu') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_double), value :: nu
-      real(c_double), value :: x
+      real(c_double), value :: nu, x
       real(c_double), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_k_nu
     function c_bessel_k_nu_f32(nu, x, out, detail) bind(c, name='rm_special_bessel_k_nu_f32') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_float), value :: nu
-      real(c_float), value :: x
+      real(c_float), value :: nu, x
       real(c_float), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_k_nu_f32
     function c_bessel_i_nu_scaled(nu, x, out, detail) bind(c, name='rm_special_bessel_i_nu_scaled') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_double), value :: nu
-      real(c_double), value :: x
+      real(c_double), value :: nu, x
       real(c_double), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_i_nu_scaled
     function c_bessel_i_nu_scaled_f32(nu, x, out, detail) bind(c, name='rm_special_bessel_i_nu_scaled_f32') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_float), value :: nu
-      real(c_float), value :: x
+      real(c_float), value :: nu, x
       real(c_float), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_i_nu_scaled_f32
     function c_bessel_k_nu_scaled(nu, x, out, detail) bind(c, name='rm_special_bessel_k_nu_scaled') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_double), value :: nu
-      real(c_double), value :: x
+      real(c_double), value :: nu, x
       real(c_double), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_k_nu_scaled
     function c_bessel_k_nu_scaled_f32(nu, x, out, detail) bind(c, name='rm_special_bessel_k_nu_scaled_f32') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_float), value :: nu
-      real(c_float), value :: x
+      real(c_float), value :: nu, x
       real(c_float), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_k_nu_scaled_f32
     function c_bessel_jy_nu(nu, x, out_a, out_b, detail) bind(c, name='rm_special_bessel_jy_nu') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_double), value :: nu
-      real(c_double), value :: x
-      real(c_double), intent(out) :: out_a
-      real(c_double), intent(out) :: out_b
+      real(c_double), value :: nu, x
+      real(c_double), intent(out) :: out_a, out_b
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_jy_nu
     function c_bessel_jy_nu_f32(nu, x, out_a, out_b, detail) bind(c, name='rm_special_bessel_jy_nu_f32') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_float), value :: nu
-      real(c_float), value :: x
-      real(c_float), intent(out) :: out_a
-      real(c_float), intent(out) :: out_b
+      real(c_float), value :: nu, x
+      real(c_float), intent(out) :: out_a, out_b
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_jy_nu_f32
     function c_bessel_ik_nu(nu, x, out_a, out_b, detail) bind(c, name='rm_special_bessel_ik_nu') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_double), value :: nu
-      real(c_double), value :: x
-      real(c_double), intent(out) :: out_a
-      real(c_double), intent(out) :: out_b
+      real(c_double), value :: nu, x
+      real(c_double), intent(out) :: out_a, out_b
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_ik_nu
     function c_bessel_ik_nu_f32(nu, x, out_a, out_b, detail) bind(c, name='rm_special_bessel_ik_nu_f32') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      real(c_float), value :: nu
-      real(c_float), value :: x
-      real(c_float), intent(out) :: out_a
-      real(c_float), intent(out) :: out_b
+      real(c_float), value :: nu, x
+      real(c_float), intent(out) :: out_a, out_b
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_ik_nu_f32
     function c_bessel_j_zero(n, k, out, detail) bind(c, name='rm_special_bessel_j_zero') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      integer(c_int32_t), value :: n
-      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n, k
       real(c_double), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_j_zero
     function c_bessel_j_zero_f32(n, k, out, detail) bind(c, name='rm_special_bessel_j_zero_f32') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      integer(c_int32_t), value :: n
-      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n, k
       real(c_float), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_j_zero_f32
     function c_bessel_y_zero(n, k, out, detail) bind(c, name='rm_special_bessel_y_zero') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      integer(c_int32_t), value :: n
-      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n, k
       real(c_double), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_y_zero
     function c_bessel_y_zero_f32(n, k, out, detail) bind(c, name='rm_special_bessel_y_zero_f32') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      integer(c_int32_t), value :: n
-      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n, k
       real(c_float), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_y_zero_f32
     function c_bessel_j_prime_zero(n, k, out, detail) bind(c, name='rm_special_bessel_j_prime_zero') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      integer(c_int32_t), value :: n
-      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n, k
       real(c_double), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_bessel_j_prime_zero
     function c_bessel_j_prime_zero_f32(n, k, out, detail) bind(c, name='rm_special_bessel_j_prime_zero_f32') result(code)
       import :: c_int32_t, c_double, c_float, rm_error_detail
-      integer(c_int32_t), value :: n
-      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n, k
       real(c_float), intent(out) :: out
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
@@ -5584,363 +5558,205 @@ contains
   end subroutine rm_struve_l1_f32
 
   subroutine rm_bessel_j_nu_f64(nu, x, result, status, detail)
-    real(c_double), intent(in) :: nu
-    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: nu, x
     real(c_double), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_j_nu(nu, x, result, detail)
-    else
-      code = c_bessel_j_nu(nu, x, result)
-    end if
-    status = int(code)
+    status = int(c_bessel_j_nu(nu, x, result, detail))
   end subroutine rm_bessel_j_nu_f64
 
   subroutine rm_bessel_j_nu_f32(nu, x, result, status, detail)
-    real(c_float), intent(in) :: nu
-    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: nu, x
     real(c_float), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_j_nu_f32(nu, x, result, detail)
-    else
-      code = c_bessel_j_nu_f32(nu, x, result)
-    end if
-    status = int(code)
+    status = int(c_bessel_j_nu_f32(nu, x, result, detail))
   end subroutine rm_bessel_j_nu_f32
 
   subroutine rm_bessel_y_nu_f64(nu, x, result, status, detail)
-    real(c_double), intent(in) :: nu
-    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: nu, x
     real(c_double), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_y_nu(nu, x, result, detail)
-    else
-      code = c_bessel_y_nu(nu, x, result)
-    end if
-    status = int(code)
+    status = int(c_bessel_y_nu(nu, x, result, detail))
   end subroutine rm_bessel_y_nu_f64
 
   subroutine rm_bessel_y_nu_f32(nu, x, result, status, detail)
-    real(c_float), intent(in) :: nu
-    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: nu, x
     real(c_float), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_y_nu_f32(nu, x, result, detail)
-    else
-      code = c_bessel_y_nu_f32(nu, x, result)
-    end if
-    status = int(code)
+    status = int(c_bessel_y_nu_f32(nu, x, result, detail))
   end subroutine rm_bessel_y_nu_f32
 
   subroutine rm_bessel_i_nu_f64(nu, x, result, status, detail)
-    real(c_double), intent(in) :: nu
-    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: nu, x
     real(c_double), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_i_nu(nu, x, result, detail)
-    else
-      code = c_bessel_i_nu(nu, x, result)
-    end if
-    status = int(code)
+    status = int(c_bessel_i_nu(nu, x, result, detail))
   end subroutine rm_bessel_i_nu_f64
 
   subroutine rm_bessel_i_nu_f32(nu, x, result, status, detail)
-    real(c_float), intent(in) :: nu
-    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: nu, x
     real(c_float), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_i_nu_f32(nu, x, result, detail)
-    else
-      code = c_bessel_i_nu_f32(nu, x, result)
-    end if
-    status = int(code)
+    status = int(c_bessel_i_nu_f32(nu, x, result, detail))
   end subroutine rm_bessel_i_nu_f32
 
   subroutine rm_bessel_k_nu_f64(nu, x, result, status, detail)
-    real(c_double), intent(in) :: nu
-    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: nu, x
     real(c_double), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_k_nu(nu, x, result, detail)
-    else
-      code = c_bessel_k_nu(nu, x, result)
-    end if
-    status = int(code)
+    status = int(c_bessel_k_nu(nu, x, result, detail))
   end subroutine rm_bessel_k_nu_f64
 
   subroutine rm_bessel_k_nu_f32(nu, x, result, status, detail)
-    real(c_float), intent(in) :: nu
-    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: nu, x
     real(c_float), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_k_nu_f32(nu, x, result, detail)
-    else
-      code = c_bessel_k_nu_f32(nu, x, result)
-    end if
-    status = int(code)
+    status = int(c_bessel_k_nu_f32(nu, x, result, detail))
   end subroutine rm_bessel_k_nu_f32
 
   subroutine rm_bessel_i_nu_scaled_f64(nu, x, result, status, detail)
-    real(c_double), intent(in) :: nu
-    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: nu, x
     real(c_double), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_i_nu_scaled(nu, x, result, detail)
-    else
-      code = c_bessel_i_nu_scaled(nu, x, result)
-    end if
-    status = int(code)
+    status = int(c_bessel_i_nu_scaled(nu, x, result, detail))
   end subroutine rm_bessel_i_nu_scaled_f64
 
   subroutine rm_bessel_i_nu_scaled_f32(nu, x, result, status, detail)
-    real(c_float), intent(in) :: nu
-    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: nu, x
     real(c_float), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_i_nu_scaled_f32(nu, x, result, detail)
-    else
-      code = c_bessel_i_nu_scaled_f32(nu, x, result)
-    end if
-    status = int(code)
+    status = int(c_bessel_i_nu_scaled_f32(nu, x, result, detail))
   end subroutine rm_bessel_i_nu_scaled_f32
 
   subroutine rm_bessel_k_nu_scaled_f64(nu, x, result, status, detail)
-    real(c_double), intent(in) :: nu
-    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: nu, x
     real(c_double), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_k_nu_scaled(nu, x, result, detail)
-    else
-      code = c_bessel_k_nu_scaled(nu, x, result)
-    end if
-    status = int(code)
+    status = int(c_bessel_k_nu_scaled(nu, x, result, detail))
   end subroutine rm_bessel_k_nu_scaled_f64
 
   subroutine rm_bessel_k_nu_scaled_f32(nu, x, result, status, detail)
-    real(c_float), intent(in) :: nu
-    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: nu, x
     real(c_float), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_k_nu_scaled_f32(nu, x, result, detail)
-    else
-      code = c_bessel_k_nu_scaled_f32(nu, x, result)
-    end if
-    status = int(code)
+    status = int(c_bessel_k_nu_scaled_f32(nu, x, result, detail))
   end subroutine rm_bessel_k_nu_scaled_f32
 
   subroutine rm_bessel_jy_nu_f64(nu, x, first, second, status, detail)
-    real(c_double), intent(in) :: nu
-    real(c_double), intent(in) :: x
-    real(c_double), intent(out) :: first
-    real(c_double), intent(out) :: second
+    real(c_double), intent(in) :: nu, x
+    real(c_double), intent(out) :: first, second
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     first = 0
     second = 0
-    if (present(detail)) then
-      code = c_bessel_jy_nu(nu, x, first, second, detail)
-    else
-      code = c_bessel_jy_nu(nu, x, first, second)
-    end if
-    status = int(code)
+    status = int(c_bessel_jy_nu(nu, x, first, second, detail))
   end subroutine rm_bessel_jy_nu_f64
 
   subroutine rm_bessel_jy_nu_f32(nu, x, first, second, status, detail)
-    real(c_float), intent(in) :: nu
-    real(c_float), intent(in) :: x
-    real(c_float), intent(out) :: first
-    real(c_float), intent(out) :: second
+    real(c_float), intent(in) :: nu, x
+    real(c_float), intent(out) :: first, second
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     first = 0
     second = 0
-    if (present(detail)) then
-      code = c_bessel_jy_nu_f32(nu, x, first, second, detail)
-    else
-      code = c_bessel_jy_nu_f32(nu, x, first, second)
-    end if
-    status = int(code)
+    status = int(c_bessel_jy_nu_f32(nu, x, first, second, detail))
   end subroutine rm_bessel_jy_nu_f32
 
   subroutine rm_bessel_ik_nu_f64(nu, x, first, second, status, detail)
-    real(c_double), intent(in) :: nu
-    real(c_double), intent(in) :: x
-    real(c_double), intent(out) :: first
-    real(c_double), intent(out) :: second
+    real(c_double), intent(in) :: nu, x
+    real(c_double), intent(out) :: first, second
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     first = 0
     second = 0
-    if (present(detail)) then
-      code = c_bessel_ik_nu(nu, x, first, second, detail)
-    else
-      code = c_bessel_ik_nu(nu, x, first, second)
-    end if
-    status = int(code)
+    status = int(c_bessel_ik_nu(nu, x, first, second, detail))
   end subroutine rm_bessel_ik_nu_f64
 
   subroutine rm_bessel_ik_nu_f32(nu, x, first, second, status, detail)
-    real(c_float), intent(in) :: nu
-    real(c_float), intent(in) :: x
-    real(c_float), intent(out) :: first
-    real(c_float), intent(out) :: second
+    real(c_float), intent(in) :: nu, x
+    real(c_float), intent(out) :: first, second
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     first = 0
     second = 0
-    if (present(detail)) then
-      code = c_bessel_ik_nu_f32(nu, x, first, second, detail)
-    else
-      code = c_bessel_ik_nu_f32(nu, x, first, second)
-    end if
-    status = int(code)
+    status = int(c_bessel_ik_nu_f32(nu, x, first, second, detail))
   end subroutine rm_bessel_ik_nu_f32
 
   subroutine rm_bessel_j_zero_f64(n, k, result, status, detail)
-    integer, intent(in) :: n
-    integer, intent(in) :: k
+    integer, intent(in) :: n, k
     real(c_double), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_j_zero(int(n, c_int32_t), int(k, c_int32_t), result, detail)
-    else
-      code = c_bessel_j_zero(int(n, c_int32_t), int(k, c_int32_t), result)
-    end if
-    status = int(code)
+    status = int(c_bessel_j_zero(int(n, c_int32_t), int(k, c_int32_t), result, detail))
   end subroutine rm_bessel_j_zero_f64
 
   subroutine rm_bessel_j_zero_f32(n, k, result, status, detail)
-    integer, intent(in) :: n
-    integer, intent(in) :: k
+    integer, intent(in) :: n, k
     real(c_float), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_j_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result, detail)
-    else
-      code = c_bessel_j_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result)
-    end if
-    status = int(code)
+    status = int(c_bessel_j_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result, detail))
   end subroutine rm_bessel_j_zero_f32
 
   subroutine rm_bessel_y_zero_f64(n, k, result, status, detail)
-    integer, intent(in) :: n
-    integer, intent(in) :: k
+    integer, intent(in) :: n, k
     real(c_double), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_y_zero(int(n, c_int32_t), int(k, c_int32_t), result, detail)
-    else
-      code = c_bessel_y_zero(int(n, c_int32_t), int(k, c_int32_t), result)
-    end if
-    status = int(code)
+    status = int(c_bessel_y_zero(int(n, c_int32_t), int(k, c_int32_t), result, detail))
   end subroutine rm_bessel_y_zero_f64
 
   subroutine rm_bessel_y_zero_f32(n, k, result, status, detail)
-    integer, intent(in) :: n
-    integer, intent(in) :: k
+    integer, intent(in) :: n, k
     real(c_float), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_y_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result, detail)
-    else
-      code = c_bessel_y_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result)
-    end if
-    status = int(code)
+    status = int(c_bessel_y_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result, detail))
   end subroutine rm_bessel_y_zero_f32
 
   subroutine rm_bessel_j_prime_zero_f64(n, k, result, status, detail)
-    integer, intent(in) :: n
-    integer, intent(in) :: k
+    integer, intent(in) :: n, k
     real(c_double), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_j_prime_zero(int(n, c_int32_t), int(k, c_int32_t), result, detail)
-    else
-      code = c_bessel_j_prime_zero(int(n, c_int32_t), int(k, c_int32_t), result)
-    end if
-    status = int(code)
+    status = int(c_bessel_j_prime_zero(int(n, c_int32_t), int(k, c_int32_t), result, detail))
   end subroutine rm_bessel_j_prime_zero_f64
 
   subroutine rm_bessel_j_prime_zero_f32(n, k, result, status, detail)
-    integer, intent(in) :: n
-    integer, intent(in) :: k
+    integer, intent(in) :: n, k
     real(c_float), intent(out) :: result
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_j_prime_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result, detail)
-    else
-      code = c_bessel_j_prime_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result)
-    end if
-    status = int(code)
+    status = int(c_bessel_j_prime_zero_f32(int(n, c_int32_t), int(k, c_int32_t), result, detail))
   end subroutine rm_bessel_j_prime_zero_f32
 
   subroutine rm_bessel_j_zeros_f64(n, result, status, detail)
@@ -5948,14 +5764,8 @@ contains
     real(c_double), intent(out) :: result(:)
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_j_zeros(int(n, c_int32_t), result, int(size(result), c_int64_t), detail)
-    else
-      code = c_bessel_j_zeros(int(n, c_int32_t), result, int(size(result), c_int64_t))
-    end if
-    status = int(code)
+    status = int(c_bessel_j_zeros(int(n, c_int32_t), result, int(size(result), c_int64_t), detail))
   end subroutine rm_bessel_j_zeros_f64
 
   subroutine rm_bessel_j_zeros_f32(n, result, status, detail)
@@ -5963,14 +5773,8 @@ contains
     real(c_float), intent(out) :: result(:)
     integer, intent(out) :: status
     type(rm_error_detail), optional, intent(inout) :: detail
-    integer(c_int32_t) :: code
     result = 0
-    if (present(detail)) then
-      code = c_bessel_j_zeros_f32(int(n, c_int32_t), result, int(size(result), c_int64_t), detail)
-    else
-      code = c_bessel_j_zeros_f32(int(n, c_int32_t), result, int(size(result), c_int64_t))
-    end if
-    status = int(code)
+    status = int(c_bessel_j_zeros_f32(int(n, c_int32_t), result, int(size(result), c_int64_t), detail))
   end subroutine rm_bessel_j_zeros_f32
 
   subroutine rm_airy_ai_f64(x, result, status, detail)
