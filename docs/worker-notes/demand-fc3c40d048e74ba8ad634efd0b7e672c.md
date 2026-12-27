@@ -1,3 +1,6 @@
 - Plan: add capi/build.rs SONAME/install_name; add capi/tests SONAME test (readelf); add release workflow checks; CHANGELOG line.
 - Scope: s size, no migration, run only capi test + workflow yaml check.
 - wrote build.rs, capi/tests/soname.rs; running soname test
+- committed build.rs+test+workflow; next docs/changelog, workflow test
+- docs+changelog done; running c_release tests
+- c_release tests green; committing. Java LoaderTest not found in repo; not changed. Gate not run (time).

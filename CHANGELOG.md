@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- C library: the shared library no longer names the build folder; a program finds it through an rpath or a standard folder, and the macOS archives are checked for this before release.
 - Go (native), WebAssembly and JavaScript, and the Excel add-in: real-order Bessel functions and whole-order Bessel zeros; Ada and the measured forms are named on the language pages.
 - Fortran, COBOL and the Excel XLL: the Bessel functions of real order and the Bessel zeros. Fortran has all 12 (`rm_bessel_j_nu`, `rm_bessel_j_zero` and others), COBOL calls the C names, the XLL has 9 `SPECIAL.BESSEL_*` functions; their tests replay the reference files of `tests/data`. Perl has the same functions in `Math::RiceMath::Special::Bessel`.
 - C library, C#, Java, Python (the C-library layer), R, MATLAB and Octave: the Bessel functions of real order (`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, the two scaled forms, the pairs `bessel_jy_nu` and `bessel_ik_nu`) and the Bessel zeros (`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`), each with an `_f32` form. Perl, Fortran, COBOL and the Excel XLL have them too (the XLL has 9 of the 12 functions). MATLAB and R do not have the pairs, R does not have the zero functions, and the compiled pyo3 module of Python does not have them yet. C exports the six scalar `_u` forms with zero deviation in the order.
