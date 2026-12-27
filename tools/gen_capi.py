@@ -164,25 +164,6 @@ EXTRA_MODULES = (
         ["expint_ein", "expint_ei", "expint_ei_scaled", "log_integral", "log_integral_offset"],
         "expint_ei",
     )
-    | dict.fromkeys(
-        [
-            "bessel_" + n
-            for n in (
-                "j_nu",
-                "y_nu",
-                "i_nu",
-                "k_nu",
-                "i_nu_scaled",
-                "k_nu_scaled",
-                "jy_nu",
-                "ik_nu",
-            )
-        ],
-        "bessel_real",
-    )
-    | dict.fromkeys(
-        ["bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros"], "bessel_zeros"
-    )
     | dict.fromkeys(STABLE, "stable")
     | dict.fromkeys(["struve_h0", "struve_h1", "struve_l0", "struve_l1"], "struve")
     | dict.fromkeys(
@@ -385,24 +366,6 @@ def export(line: str, number: int) -> str:
     return ""
 
 
-def bessel_decl(form: str, symbol: str, kind: str, short: str) -> list[str]:
-    """Return the declaration of a real-order pair, a zero or a zeros fill, or an empty list."""
-    tail = "rm_special_error_detail *detail);"
-    if form == "_pair_nu":
-        return [
-            "/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-            f"int32_t {symbol}({kind} nu, {kind} x, {kind} *out_a, {kind} *out_b, {tail}",
-        ]
-    if form in ("_fill", "_zeros"):
-        lead = kind + " x, " if form == "_fill" else ""
-        return [f"int32_t {symbol}({lead}{kind} *out, uint64_t len, {tail}"]
-    if form == "_zero_nk":
-        return [f"int32_t {symbol}(uint32_t n, uint32_t k, {kind} *out, {tail}"]
-    if form == "_zeros_n":
-        return [f"int32_t {symbol}(uint32_t n, {kind} *out, uint64_t len, {tail}"]
-    return []
-
-
 def split_functions(line: str, number: int) -> list[str] | None:
     """Map an fs3 or fs3_pair invocation; give None when the line is another form."""
     split = re.fullmatch(
@@ -485,10 +448,6 @@ def functions(line: str, number: int) -> list[str]:
         fail(number, line)
     result = group_comment(short)
     for symbol, kind in ((name, "double"), (single, "float")):
-        bessel = bessel_decl(match[1], symbol, kind, short)
-        if bessel:
-            result.extend(bessel)
-            continue
         result.extend(declare(match[1], symbol, kind, args, (index_type, short)))
     return result
 
@@ -511,15 +470,15 @@ def declare(form: str, symbol: str, kind: str, args: list[str],
     }
     if form in fixed:
         return fixed[form]
-    if form == "_zero":
+    if form == "_zero_nk":
         return [head + "uint32_t n, uint32_t k, " + tail]
-    if form == "_order_zeros":
+    if form == "_zeros_n":
         return [head + "uint32_t n, " + kind + " *out, uint64_t len, "
                 "rm_special_error_detail *detail);"]
     if form == "_idx":
         ctype = {"i32": "int32_t", "u32": "uint32_t"}[index_type]
         return [head + ctype + " " + args[0] + ", " + tail]
-    if form == "_pair":
+    if form in ("_pair", "_pair_nu"):
         return ["/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
                 head + ", ".join(kind + " " + arg for arg in args)
                 + ", " + kind + " *out_a, " + kind

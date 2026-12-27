@@ -899,35 +899,21 @@ is
    function Logit (P : Measured) return Result
    is (Finish_Sb (F_Logit, "p", P, Sb.Logit (P.Value)));
 
-   function Expit (X : Measured) return Result is
-      Plain : constant Real := Sb.Expit (X.Value);
-   begin
-      return Finish (F_Expit, "x", [X], True, Plain, Nothing);
-   end Expit;
+   function Expit (X : Measured) return Result
+   is (Finish (F_Expit, "x", [X], True, Sb.Expit (X.Value), Nothing));
 
-   function Exprel (X : Measured) return Result is
-      Plain : constant Real := Sb.Exprel (X.Value);
-   begin
-      return Finish (F_Exprel, "x", [X], True, Plain, Nothing);
-   end Exprel;
+   function Exprel (X : Measured) return Result
+   is (Finish (F_Exprel, "x", [X], True, Sb.Exprel (X.Value), Nothing));
 
-   function Log1pexp (X : Measured) return Result is
-      Plain : constant Real := Sb.Log1p_Exp (X.Value);
-   begin
-      return Finish (F_Log1pexp, "x", [X], True, Plain, Nothing);
-   end Log1pexp;
+   function Log1pexp (X : Measured) return Result
+   is (Finish (F_Log1pexp, "x", [X], True, Sb.Log1p_Exp (X.Value), Nothing));
 
-   function Sinc (X : Measured) return Result is
-      Plain : constant Real := Sb.Sinc (X.Value);
-   begin
-      return Finish (F_Sinc, "x", [X], True, Plain, Nothing);
-   end Sinc;
+   function Sinc (X : Measured) return Result
+   is (Finish (F_Sinc, "x", [X], True, Sb.Sinc (X.Value), Nothing));
 
-   function Xlogy (X, Y : Measured) return Result is
-      Plain : constant Real := Sb.Xlogy (X.Value, Y.Value);
-   begin
-      return Finish (F_Xlogy, "x,y", [X, Y], True, Plain, Nothing);
-   end Xlogy;
+   function Xlogy (X, Y : Measured) return Result
+   is (Finish
+         (F_Xlogy, "x,y", [X, Y], True, Sb.Xlogy (X.Value, Y.Value), Nothing));
    function Bessel_Result (Id : Bessel_Id; Nu, X : Measured) return Result;
 
    function Bessel_Result (Id : Bessel_Id; Nu, X : Measured) return Result is
