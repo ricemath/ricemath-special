@@ -61,6 +61,10 @@ fn python_wheel_ships_notice_and_ignores_the_copy() {
             .lines()
             .any(|line| line.trim() == "/NOTICE")
     );
+    let workflow = read(".github/workflows/wheels.yml");
+    assert_eq!(workflow.matches("cp NOTICE python/NOTICE").count(), 4);
+    assert!(workflow.contains("python -m maturin build"));
+    assert!(workflow.contains("python -m maturin sdist"));
 }
 
 /// Given the npm package and the C archive, when their build files are read, then each ships NOTICE
