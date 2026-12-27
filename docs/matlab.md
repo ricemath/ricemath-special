@@ -114,6 +114,8 @@ The table lists each function. Each name links to its section. Every function wo
 The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`, `zeta_complex`, `hurwitz_zeta_complex`, `dirichlet_l` and `dirichlet_character_value` are not offered here. Each returns a real part and an imaginary part, and the one-value call of this package cannot return two values. The function `dirichlet_character_info` is not offered because it returns four values. Use the C library for them.
 The function `ln_hyp1f1` is not offered here. It returns two values, the log of the absolute value of M and its sign, and the one-value call of this package cannot return two values. Use the C library for it.
 
+Not in this language: `ln_hyp1f1`, `hyp1f1_u`, `hyperu_u`, `ln_hyp1f1_f32`, `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`, `lambert_w0_u`, `lambert_wm1_u`, `wright_omega_u`, `faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`, `voigt_profile_u`, `bessel_j_zeros`, `bessel_jy_nu`, `bessel_ik_nu`, `fresnel`, `sin_cos_integral`, `zeta_complex`, `hurwitz_zeta_complex`, `dirichlet_l`
+
 | Function | Call |
 |---|---|
 | [`beta`](#beta) | `ricemath.special.beta(a, b)` |
@@ -230,6 +232,71 @@ The function `ln_hyp1f1` is not offered here. It returns two values, the log of 
 | [`fermi_dirac_half`](#fermi_dirac_half) | `ricemath.special.fermi_dirac_half(x)` |
 | [`fermi_dirac_three_halves`](#fermi_dirac_three_halves) | `ricemath.special.fermi_dirac_three_halves(x)` |
 | [`bose_einstein`](#bose_einstein) | `ricemath.special.bose_einstein(s, x)` |
+| [`bessel_j0`](#bessel_j0) | `ricemath.special.bessel_j0(x)` |
+| [`bessel_j1`](#bessel_j1) | `ricemath.special.bessel_j1(x)` |
+| [`bessel_y0`](#bessel_y0) | `ricemath.special.bessel_y0(x)` |
+| [`bessel_y1`](#bessel_y1) | `ricemath.special.bessel_y1(x)` |
+| [`bessel_i0`](#bessel_i0) | `ricemath.special.bessel_i0(x)` |
+| [`bessel_i1`](#bessel_i1) | `ricemath.special.bessel_i1(x)` |
+| [`bessel_i0e`](#bessel_i0e) | `ricemath.special.bessel_i0e(x)` |
+| [`bessel_i1e`](#bessel_i1e) | `ricemath.special.bessel_i1e(x)` |
+| [`bessel_k0`](#bessel_k0) | `ricemath.special.bessel_k0(x)` |
+| [`bessel_k1`](#bessel_k1) | `ricemath.special.bessel_k1(x)` |
+| [`bessel_k0e`](#bessel_k0e) | `ricemath.special.bessel_k0e(x)` |
+| [`bessel_k1e`](#bessel_k1e) | `ricemath.special.bessel_k1e(x)` |
+| [`spherical_bessel_j`](#spherical_bessel_j) | `ricemath.special.spherical_bessel_j(n, x)` |
+| [`spherical_bessel_y`](#spherical_bessel_y) | `ricemath.special.spherical_bessel_y(n, x)` |
+| [`bessel_j_fill`](#bessel_j_fill) | `ricemath.special.bessel_j_fill(x, len)` |
+| [`bessel_y_fill`](#bessel_y_fill) | `ricemath.special.bessel_y_fill(x, len)` |
+| [`bessel_i_fill`](#bessel_i_fill) | `ricemath.special.bessel_i_fill(x, len)` |
+| [`bessel_ie_fill`](#bessel_ie_fill) | `ricemath.special.bessel_ie_fill(x, len)` |
+| [`bessel_k_fill`](#bessel_k_fill) | `ricemath.special.bessel_k_fill(x, len)` |
+| [`bessel_ke_fill`](#bessel_ke_fill) | `ricemath.special.bessel_ke_fill(x, len)` |
+| [`airy_ai`](#airy_ai) | `ricemath.special.airy_ai(x)` |
+| [`airy_aip`](#airy_aip) | `ricemath.special.airy_aip(x)` |
+| [`airy_bi`](#airy_bi) | `ricemath.special.airy_bi(x)` |
+| [`airy_bip`](#airy_bip) | `ricemath.special.airy_bip(x)` |
+| [`airy_aie`](#airy_aie) | `ricemath.special.airy_aie(x)` |
+| [`airy_aipe`](#airy_aipe) | `ricemath.special.airy_aipe(x)` |
+| [`airy_bie`](#airy_bie) | `ricemath.special.airy_bie(x)` |
+| [`airy_bipe`](#airy_bipe) | `ricemath.special.airy_bipe(x)` |
+| [`airy`](#airy) | `ricemath.special.airy(x)` |
+| [`airy_scaled`](#airy_scaled) | `ricemath.special.airy_scaled(x)` |
+| [`airy_ai_zeros`](#airy_ai_zeros) | `ricemath.special.airy_ai_zeros(len)` |
+| [`airy_aip_zeros`](#airy_aip_zeros) | `ricemath.special.airy_aip_zeros(len)` |
+| [`airy_bi_zeros`](#airy_bi_zeros) | `ricemath.special.airy_bi_zeros(len)` |
+| [`airy_bip_zeros`](#airy_bip_zeros) | `ricemath.special.airy_bip_zeros(len)` |
+| [`bessel_j_zero`](#bessel_j_zero) | `ricemath.special.bessel_j_zero(n, k)` |
+| [`bessel_y_zero`](#bessel_y_zero) | `ricemath.special.bessel_y_zero(n, k)` |
+| [`bessel_j_prime_zero`](#bessel_j_prime_zero) | `ricemath.special.bessel_j_prime_zero(n, k)` |
+| [`bessel_j_nu`](#bessel_j_nu) | `ricemath.special.bessel_j_nu(nu, x)` |
+| [`bessel_y_nu`](#bessel_y_nu) | `ricemath.special.bessel_y_nu(nu, x)` |
+| [`bessel_i_nu_scaled`](#bessel_i_nu_scaled) | `ricemath.special.bessel_i_nu_scaled(nu, x)` |
+| [`bessel_k_nu_scaled`](#bessel_k_nu_scaled) | `ricemath.special.bessel_k_nu_scaled(nu, x)` |
+| [`chi2_cdf`](#chi2_cdf) | `ricemath.special.chi2_cdf(x, k)` |
+| [`chi2_sf`](#chi2_sf) | `ricemath.special.chi2_sf(x, k)` |
+| [`chi_square_quantile`](#chi_square_quantile) | `ricemath.special.chi_square_quantile(p, k)` |
+| [`chi_square_quantile_upper`](#chi_square_quantile_upper) | `ricemath.special.chi_square_quantile_upper(q, k)` |
+| [`gamma_dist_cdf`](#gamma_dist_cdf) | `ricemath.special.gamma_dist_cdf(x, shape, scale)` |
+| [`gamma_dist_sf`](#gamma_dist_sf) | `ricemath.special.gamma_dist_sf(x, shape, scale)` |
+| [`gamma_dist_quantile`](#gamma_dist_quantile) | `ricemath.special.gamma_dist_quantile(p, shape, scale)` |
+| [`poisson_cdf`](#poisson_cdf) | `ricemath.special.poisson_cdf(k, mean)` |
+| [`poisson_sf`](#poisson_sf) | `ricemath.special.poisson_sf(k, mean)` |
+| [`student_t_sf`](#student_t_sf) | `ricemath.special.student_t_sf(t, df)` |
+| [`student_t_ppf`](#student_t_ppf) | `ricemath.special.student_t_ppf(p, df)` |
+| [`student_t_two_sided_quantile`](#student_t_two_sided_quantile) | `ricemath.special.student_t_two_sided_quantile(confidence, df)` |
+| [`f_quantile`](#f_quantile) | `ricemath.special.f_quantile(p, d1, d2)` |
+| [`f_quantile_upper`](#f_quantile_upper) | `ricemath.special.f_quantile_upper(q, d1, d2)` |
+| [`binomial_sf`](#binomial_sf) | `ricemath.special.binomial_sf(k, n, p)` |
+| [`neg_binomial_cdf`](#neg_binomial_cdf) | `ricemath.special.neg_binomial_cdf(k, r, p)` |
+| [`bessel_jn`](#bessel_jn) | `ricemath.special.bessel_jn(n, x)` |
+| [`bessel_yn`](#bessel_yn) | `ricemath.special.bessel_yn(n, x)` |
+| [`bessel_in`](#bessel_in) | `ricemath.special.bessel_in(n, x)` |
+| [`bessel_ine`](#bessel_ine) | `ricemath.special.bessel_ine(n, x)` |
+| [`bessel_kn`](#bessel_kn) | `ricemath.special.bessel_kn(n, x)` |
+| [`bessel_kne`](#bessel_kne) | `ricemath.special.bessel_kne(n, x)` |
+| [`bessel_i_nu`](#bessel_i_nu) | `ricemath.special.bessel_i_nu(nu, x)` |
+| [`bessel_k_nu`](#bessel_k_nu) | `ricemath.special.bessel_k_nu(nu, x)` |
 | `version` | `ricemath.special.version()` gives the library version as a character vector. |
 
 ### `beta`
@@ -341,7 +408,7 @@ fprintf('%.12g\n', ricemath.special.beta_inc_inv(2.5, 3.5, 0.5));
 
 ### `binomial`
 
-- **In plain words:** Gives the binomial coefficient: the number of ways to choose `k` items from `n`.
+- **In plain words:** Gives the binomial coefficient: the number of ways to choose `k` items from `n`, for real `n` and `k`.
 
 - **Call:** `y = ricemath.special.binomial(n, k)`, or `[y, err] = ricemath.special.binomial(n, k)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -619,7 +686,7 @@ fprintf('%.12g\n', ricemath.special.erfcx(2));
 
 ### `erfi`
 
-- **In plain words:** Gives the imaginary error function. It is the error function for an imaginary input, divided by the imaginary unit. Use it in some diffusion and plasma formulas.
+- **In plain words:** Gives the imaginary error function: erf of an imaginary argument, divided by i.
 
 - **Call:** `y = ricemath.special.erfi(x)`, or `[y, err] = ricemath.special.erfi(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -644,7 +711,7 @@ fprintf('%.12g\n', ricemath.special.erfi(0.5));
 
 ### `expint_e1`
 
-- **In plain words:** Gives the exponential integral E1 at `x`.
+- **In plain words:** Gives the exponential integral E1 of `x`, the integral from `x` to infinity of exp(-t)/t.
 
 - **Call:** `y = ricemath.special.expint_e1(x)`, or `[y, err] = ricemath.special.expint_e1(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1007,7 +1074,7 @@ fprintf('%.12g\n', ricemath.special.ln_binomial(10, 3));
 
 ### `ln_erfc`
 
-- **In plain words:** Gives the natural logarithm of the complementary error function. Use it when erfc is too small to store.
+- **In plain words:** Gives the natural logarithm of erfc(x) without underflow in the tail.
 
 - **Call:** `y = ricemath.special.ln_erfc(x)`, or `[y, err] = ricemath.special.ln_erfc(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1057,7 +1124,7 @@ fprintf('%.12g\n', ricemath.special.ln_gamma(10.5));
 
 ### `ln_normal_cdf`
 
-- **In plain words:** Gives the natural logarithm of the normal chance below `x`. Use it for very small chances.
+- **In plain words:** Gives the natural logarithm of the standard normal chance at or below `x`. It does not underflow in the tail.
 
 - **Call:** `y = ricemath.special.ln_normal_cdf(x)`, or `[y, err] = ricemath.special.ln_normal_cdf(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1082,7 +1149,7 @@ fprintf('%.12g\n', ricemath.special.ln_normal_cdf(-2));
 
 ### `ln_normal_quantile`
 
-- **In plain words:** Gives the z-score for a chance that you give as a natural logarithm `ln_p`.
+- **In plain words:** Gives the value `x` where the logarithm of the normal lower chance is `ln_p`. Use it when the chance is too small to store.
 
 - **Call:** `y = ricemath.special.ln_normal_quantile(ln_p)`, or `[y, err] = ricemath.special.ln_normal_quantile(ln_p)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1107,7 +1174,7 @@ fprintf('%.12g\n', ricemath.special.ln_normal_quantile(-1.5));
 
 ### `ln_pochhammer`
 
-- **In plain words:** Gives the natural logarithm of the Pochhammer symbol. Use it when the symbol is too big to store.
+- **In plain words:** Gives the natural logarithm of the rising product `x (x+1) ... (x+n-1)`. Use it when the product is too big to store.
 
 - **Call:** `y = ricemath.special.ln_pochhammer(x, n)`, or `[y, err] = ricemath.special.ln_pochhammer(x, n)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1133,7 +1200,7 @@ fprintf('%.12g\n', ricemath.special.ln_pochhammer(2.5, 3));
 
 ### `normal_cdf`
 
-- **In plain words:** Gives the chance that a standard normal variable is below `x`. Use it to turn a z-score into a chance.
+- **In plain words:** Gives the chance that a standard normal variable is at or below `x`.
 
 - **Call:** `y = ricemath.special.normal_cdf(x)`, or `[y, err] = ricemath.special.normal_cdf(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1158,7 +1225,7 @@ fprintf('%.12g\n', ricemath.special.normal_cdf(1.5));
 
 ### `normal_quantile`
 
-- **In plain words:** Gives the z-score for a lower-tail chance `p`. It is the inverse of the normal chance.
+- **In plain words:** Gives the value `x` where the normal distribution has the lower chance `p`. It is the inverse of `normal_cdf`.
 
 - **Call:** `y = ricemath.special.normal_quantile(p)`, or `[y, err] = ricemath.special.normal_quantile(p)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1183,7 +1250,7 @@ fprintf('%.12g\n', ricemath.special.normal_quantile(0.975));
 
 ### `normal_quantile_upper`
 
-- **In plain words:** Gives the z-score for an upper-tail chance `q`. Use it for small upper tails.
+- **In plain words:** Gives the value `x` where the normal distribution has the upper chance `q`. Use it for a small upper tail.
 
 - **Call:** `y = ricemath.special.normal_quantile_upper(q)`, or `[y, err] = ricemath.special.normal_quantile_upper(q)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1360,7 +1427,7 @@ fprintf('%.12g\n', ricemath.special.struve_l1(1.5));
 
 ### `student_t_cdf`
 
-- **In plain words:** Gives the chance that a Student t variable with `df` degrees of freedom is below `t`.
+- **In plain words:** Gives the chance that a Student t variable with `df` degrees of freedom is at or below `t`.
 
 - **Call:** `y = ricemath.special.student_t_cdf(df, t)`, or `[y, err] = ricemath.special.student_t_cdf(df, t)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1461,7 +1528,7 @@ fprintf('%.12g\n', ricemath.special.zetac(3));
 
 ### `bessel_j0`
 
-- **In plain words:** Gives the value of the special function `bessel_j0` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna. This is the fixed order 0 form of [bessel_jn](#bessel_jn) (no `n` argument).
 
 - **Call:** `y = ricemath.special.bessel_j0(x)`, or `[y, err] = ricemath.special.bessel_j0(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1486,7 +1553,7 @@ fprintf('%.12g\n', ricemath.special.bessel_j0(1.5));
 
 ### `bessel_j1`
 
-- **In plain words:** Gives the value of the special function `bessel_j1` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna. This is the fixed order 1 form of [bessel_jn](#bessel_jn) (no `n` argument).
 
 - **Call:** `y = ricemath.special.bessel_j1(x)`, or `[y, err] = ricemath.special.bessel_j1(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1511,7 +1578,7 @@ fprintf('%.12g\n', ricemath.special.bessel_j1(1.5));
 
 ### `bessel_y0`
 
-- **In plain words:** Gives the value of the special function `bessel_y0` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0. This is the fixed order 0 form of [bessel_yn](#bessel_yn) (no `n` argument).
 
 - **Call:** `y = ricemath.special.bessel_y0(x)`, or `[y, err] = ricemath.special.bessel_y0(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1536,7 +1603,7 @@ fprintf('%.12g\n', ricemath.special.bessel_y0(1.5));
 
 ### `bessel_y1`
 
-- **In plain words:** Gives the value of the special function `bessel_y1` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0. This is the fixed order 1 form of [bessel_yn](#bessel_yn) (no `n` argument).
 
 - **Call:** `y = ricemath.special.bessel_y1(x)`, or `[y, err] = ricemath.special.bessel_y1(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1561,7 +1628,7 @@ fprintf('%.12g\n', ricemath.special.bessel_y1(1.5));
 
 ### `bessel_i0`
 
-- **In plain words:** Gives the value of the special function `bessel_i0` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder. This is the fixed order 0 form of [bessel_in](#bessel_in) (no `n` argument).
 
 - **Call:** `y = ricemath.special.bessel_i0(x)`, or `[y, err] = ricemath.special.bessel_i0(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1586,7 +1653,7 @@ fprintf('%.12g\n', ricemath.special.bessel_i0(1.5));
 
 ### `bessel_i1`
 
-- **In plain words:** Gives the value of the special function `bessel_i1` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder. This is the fixed order 1 form of [bessel_in](#bessel_in) (no `n` argument).
 
 - **Call:** `y = ricemath.special.bessel_i1(x)`, or `[y, err] = ricemath.special.bessel_i1(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1611,7 +1678,7 @@ fprintf('%.12g\n', ricemath.special.bessel_i1(1.5));
 
 ### `bessel_i0e`
 
-- **In plain words:** Gives the value of the special function `bessel_i0e` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`. This is the fixed order 0 form of [bessel_ine](#bessel_ine) (no `n` argument).
 
 - **Call:** `y = ricemath.special.bessel_i0e(x)`, or `[y, err] = ricemath.special.bessel_i0e(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1636,7 +1703,7 @@ fprintf('%.12g\n', ricemath.special.bessel_i0e(1.5));
 
 ### `bessel_i1e`
 
-- **In plain words:** Gives the value of the special function `bessel_i1e` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`. This is the fixed order 1 form of [bessel_ine](#bessel_ine) (no `n` argument).
 
 - **Call:** `y = ricemath.special.bessel_i1e(x)`, or `[y, err] = ricemath.special.bessel_i1e(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1661,7 +1728,7 @@ fprintf('%.12g\n', ricemath.special.bessel_i1e(1.5));
 
 ### `bessel_k0`
 
-- **In plain words:** Gives the value of the special function `bessel_k0` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials. This is the fixed order 0 form of [bessel_kn](#bessel_kn) (no `n` argument).
 
 - **Call:** `y = ricemath.special.bessel_k0(x)`, or `[y, err] = ricemath.special.bessel_k0(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1686,7 +1753,7 @@ fprintf('%.12g\n', ricemath.special.bessel_k0(1.5));
 
 ### `bessel_k1`
 
-- **In plain words:** Gives the value of the special function `bessel_k1` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials. This is the fixed order 1 form of [bessel_kn](#bessel_kn) (no `n` argument).
 
 - **Call:** `y = ricemath.special.bessel_k1(x)`, or `[y, err] = ricemath.special.bessel_k1(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1711,7 +1778,7 @@ fprintf('%.12g\n', ricemath.special.bessel_k1(1.5));
 
 ### `bessel_k0e`
 
-- **In plain words:** Gives the value of the special function `bessel_k0e` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`. This is the fixed order 0 form of [bessel_kne](#bessel_kne) (no `n` argument).
 
 - **Call:** `y = ricemath.special.bessel_k0e(x)`, or `[y, err] = ricemath.special.bessel_k0e(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1736,7 +1803,7 @@ fprintf('%.12g\n', ricemath.special.bessel_k0e(1.5));
 
 ### `bessel_k1e`
 
-- **In plain words:** Gives the value of the special function `bessel_k1e` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`. This is the fixed order 1 form of [bessel_kne](#bessel_kne) (no `n` argument).
 
 - **Call:** `y = ricemath.special.bessel_k1e(x)`, or `[y, err] = ricemath.special.bessel_k1e(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1761,7 +1828,7 @@ fprintf('%.12g\n', ricemath.special.bessel_k1e(1.5));
 
 ### `airy_ai`
 
-- **In plain words:** Gives the value of the special function `airy_ai` (Airy function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the Airy function `Ai(x)`, the solution that goes to 0 for large positive `x`.
 
 - **Call:** `y = ricemath.special.airy_ai(x)`, or `[y, err] = ricemath.special.airy_ai(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1786,7 +1853,7 @@ fprintf('%.12g\n', ricemath.special.airy_ai(1.5));
 
 ### `airy_aip`
 
-- **In plain words:** Gives the value of the special function `airy_aip` (Airy function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the derivative `Ai'(x)` of the Airy function `Ai`.
 
 - **Call:** `y = ricemath.special.airy_aip(x)`, or `[y, err] = ricemath.special.airy_aip(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1811,7 +1878,7 @@ fprintf('%.12g\n', ricemath.special.airy_aip(1.5));
 
 ### `airy_bi`
 
-- **In plain words:** Gives the value of the special function `airy_bi` (Airy function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the Airy function `Bi(x)`, the solution that grows for large positive `x`.
 
 - **Call:** `y = ricemath.special.airy_bi(x)`, or `[y, err] = ricemath.special.airy_bi(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1836,7 +1903,7 @@ fprintf('%.12g\n', ricemath.special.airy_bi(1.5));
 
 ### `airy_bip`
 
-- **In plain words:** Gives the value of the special function `airy_bip` (Airy function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the derivative `Bi'(x)` of the Airy function `Bi`.
 
 - **Call:** `y = ricemath.special.airy_bip(x)`, or `[y, err] = ricemath.special.airy_bip(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1861,7 +1928,7 @@ fprintf('%.12g\n', ricemath.special.airy_bip(1.5));
 
 ### `airy_aie`
 
-- **In plain words:** Gives the value of the special function `airy_aie` (Airy function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives `exp(2/3 x^(3/2)) Ai(x)`, the scaled `Ai`, so that it does not underflow.
 
 - **Call:** `y = ricemath.special.airy_aie(x)`, or `[y, err] = ricemath.special.airy_aie(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1886,7 +1953,7 @@ fprintf('%.12g\n', ricemath.special.airy_aie(1.5));
 
 ### `airy_aipe`
 
-- **In plain words:** Gives the value of the special function `airy_aipe` (Airy function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives `exp(2/3 x^(3/2)) Ai'(x)`, the scaled derivative of `Ai`.
 
 - **Call:** `y = ricemath.special.airy_aipe(x)`, or `[y, err] = ricemath.special.airy_aipe(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1911,7 +1978,7 @@ fprintf('%.12g\n', ricemath.special.airy_aipe(1.5));
 
 ### `airy_bie`
 
-- **In plain words:** Gives the value of the special function `airy_bie` (Airy function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives `exp(-2/3 x^(3/2)) Bi(x)`, the scaled `Bi`, so that it does not overflow.
 
 - **Call:** `y = ricemath.special.airy_bie(x)`, or `[y, err] = ricemath.special.airy_bie(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1936,7 +2003,7 @@ fprintf('%.12g\n', ricemath.special.airy_bie(1.5));
 
 ### `airy_bipe`
 
-- **In plain words:** Gives the value of the special function `airy_bipe` (Airy function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives `exp(-2/3 x^(3/2)) Bi'(x)`, the scaled derivative of `Bi`.
 
 - **Call:** `y = ricemath.special.airy_bipe(x)`, or `[y, err] = ricemath.special.airy_bipe(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1961,7 +2028,7 @@ fprintf('%.12g\n', ricemath.special.airy_bipe(1.5));
 
 ### `bessel_jn`
 
-- **In plain words:** Gives the value of the special function `bessel_jn` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna.
 
 - **Call:** `y = ricemath.special.bessel_jn(n, x)`, or `[y, err] = ricemath.special.bessel_jn(n, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -1987,7 +2054,7 @@ fprintf('%.12g\n', ricemath.special.bessel_jn(2, 1.5));
 
 ### `bessel_yn`
 
-- **In plain words:** Gives the value of the special function `bessel_yn` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0.
 
 - **Call:** `y = ricemath.special.bessel_yn(n, x)`, or `[y, err] = ricemath.special.bessel_yn(n, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2013,7 +2080,7 @@ fprintf('%.12g\n', ricemath.special.bessel_yn(2, 1.5));
 
 ### `bessel_in`
 
-- **In plain words:** Gives the value of the special function `bessel_in` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder.
 
 - **Call:** `y = ricemath.special.bessel_in(n, x)`, or `[y, err] = ricemath.special.bessel_in(n, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2039,7 +2106,7 @@ fprintf('%.12g\n', ricemath.special.bessel_in(2, 1.5));
 
 ### `bessel_ine`
 
-- **In plain words:** Gives the value of the special function `bessel_ine` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`.
 
 - **Call:** `y = ricemath.special.bessel_ine(n, x)`, or `[y, err] = ricemath.special.bessel_ine(n, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2065,7 +2132,7 @@ fprintf('%.12g\n', ricemath.special.bessel_ine(2, 1.5));
 
 ### `bessel_kn`
 
-- **In plain words:** Gives the value of the special function `bessel_kn` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials.
 
 - **Call:** `y = ricemath.special.bessel_kn(n, x)`, or `[y, err] = ricemath.special.bessel_kn(n, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2091,7 +2158,7 @@ fprintf('%.12g\n', ricemath.special.bessel_kn(2, 1.5));
 
 ### `bessel_kne`
 
-- **In plain words:** Gives the value of the special function `bessel_kne` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`.
 
 - **Call:** `y = ricemath.special.bessel_kne(n, x)`, or `[y, err] = ricemath.special.bessel_kne(n, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2117,7 +2184,7 @@ fprintf('%.12g\n', ricemath.special.bessel_kne(2, 1.5));
 
 ### `spherical_bessel_j`
 
-- **In plain words:** Gives the value of the special function `spherical_bessel_j` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the spherical Bessel function j of integer order `n`. Use it for waves in three dimensions and for scattering.
 
 - **Call:** `y = ricemath.special.spherical_bessel_j(n, x)`, or `[y, err] = ricemath.special.spherical_bessel_j(n, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2143,7 +2210,7 @@ fprintf('%.12g\n', ricemath.special.spherical_bessel_j(2, 1.5));
 
 ### `spherical_bessel_y`
 
-- **In plain words:** Gives the value of the special function `spherical_bessel_y` (Bessel function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the spherical Bessel function y of integer order `n`; the second solution, which grows at 0.
 
 - **Call:** `y = ricemath.special.spherical_bessel_y(n, x)`, or `[y, err] = ricemath.special.spherical_bessel_y(n, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2169,7 +2236,7 @@ fprintf('%.12g\n', ricemath.special.spherical_bessel_y(2, 1.5));
 
 ### `airy`
 
-- **In plain words:** Gives the value of the special function `airy` (Airy function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives `Ai(x)`, `Ai'(x)`, `Bi(x)` and `Bi'(x)` in one call.
 
 - **Call:** `y = ricemath.special.airy(x)`, or `[y, err] = ricemath.special.airy(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2194,7 +2261,7 @@ fprintf('%.12g\n', ricemath.special.airy(1.5));
 
 ### `airy_scaled`
 
-- **In plain words:** Gives the value of the special function `airy_scaled` (Airy function). Use it for waves, round shapes and similar problems.
+- **In plain words:** Gives the four scaled values `(exp(z) Ai, exp(z) Ai', exp(-z) Bi, exp(-z) Bi')`, `z = 2/3 x^(3/2)`, in one call.
 
 - **Call:** `y = ricemath.special.airy_scaled(x)`, or `[y, err] = ricemath.special.airy_scaled(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2219,7 +2286,7 @@ fprintf('%.12g\n', ricemath.special.airy_scaled(1.5));
 
 ### `lambert_w0`
 
-- **In plain words:** Gives the principal Lambert W function W0(x). Use it to solve equations of the form w*exp(w) = x.
+- **In plain words:** Gives the Lambert W function of branch 0: the solution `w >= -1` of `w exp(w) = x`.
 
 - **Call:** `y = ricemath.special.lambert_w0(x)`, or `[y, err] = ricemath.special.lambert_w0(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2244,7 +2311,7 @@ fprintf('%.12g\n', ricemath.special.lambert_w0(1));
 
 ### `lambert_wm1`
 
-- **In plain words:** Gives the lower branch W-1 of the Lambert W function. Use it for the second solution of w*exp(w) = x.
+- **In plain words:** Gives the Lambert W function of branch -1: the solution `w <= -1` of `w exp(w) = x`.
 
 - **Call:** `y = ricemath.special.lambert_wm1(x)`, or `[y, err] = ricemath.special.lambert_wm1(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2269,7 +2336,7 @@ fprintf('%.12g\n', ricemath.special.lambert_wm1(-0.2));
 
 ### `wright_omega`
 
-- **In plain words:** Gives the Wright omega function. Use it where W(exp(x)) is needed without overflow for large x.
+- **In plain words:** Gives the Wright omega function `omega(x) = W0(exp(x))`, with no overflow of `exp(x)`.
 
 - **Call:** `y = ricemath.special.wright_omega(x)`, or `[y, err] = ricemath.special.wright_omega(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2294,7 +2361,7 @@ fprintf('%.12g\n', ricemath.special.wright_omega(1));
 
 ### `lambert_w0_prime`
 
-- **In plain words:** Gives the derivative of W0(x).
+- **In plain words:** Gives the slope `W0'(x) = 1 / (exp(W) (1 + W))` of branch 0.
 
 - **Call:** `y = ricemath.special.lambert_w0_prime(x)`, or `[y, err] = ricemath.special.lambert_w0_prime(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2319,7 +2386,7 @@ fprintf('%.12g\n', ricemath.special.lambert_w0_prime(1));
 
 ### `lambert_wm1_prime`
 
-- **In plain words:** Gives the derivative of W-1(x).
+- **In plain words:** Gives the slope `W-1'(x) = 1 / (exp(W) (1 + W))` of branch -1.
 
 - **Call:** `y = ricemath.special.lambert_wm1_prime(x)`, or `[y, err] = ricemath.special.lambert_wm1_prime(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2344,7 +2411,7 @@ fprintf('%.12g\n', ricemath.special.lambert_wm1_prime(-0.2));
 
 ### `wright_omega_prime`
 
-- **In plain words:** Gives the derivative of the Wright omega function.
+- **In plain words:** Gives the slope `omega'(x) = omega / (1 + omega)` of the Wright omega function.
 
 - **Call:** `y = ricemath.special.wright_omega_prime(x)`, or `[y, err] = ricemath.special.wright_omega_prime(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2369,7 +2436,7 @@ fprintf('%.12g\n', ricemath.special.wright_omega_prime(1));
 
 ### `lambert_w0_branch`
 
-- **In plain words:** Gives W0(-1/e + p). The input is the distance p from the branch point, so the result keeps its accuracy near -1/e.
+- **In plain words:** Gives `W0(p - 1/e)` for the distance `p` from the branch point `-1/e`: all digits are kept for very small `p`.
 
 - **Call:** `y = ricemath.special.lambert_w0_branch(p)`, or `[y, err] = ricemath.special.lambert_w0_branch(p)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2394,7 +2461,7 @@ fprintf('%.12g\n', ricemath.special.lambert_w0_branch(0.01));
 
 ### `lambert_wm1_branch`
 
-- **In plain words:** Gives W-1(-1/e + p). The input is the distance p from the branch point, so the result keeps its accuracy near -1/e.
+- **In plain words:** Gives `W-1(p - 1/e)` for the distance `p` from the branch point `-1/e`.
 
 - **Call:** `y = ricemath.special.lambert_wm1_branch(p)`, or `[y, err] = ricemath.special.lambert_wm1_branch(p)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2419,7 +2486,7 @@ fprintf('%.12g\n', ricemath.special.lambert_wm1_branch(0.01));
 
 ### `lambert_w0_prime_branch`
 
-- **In plain words:** Gives the derivative of W0 at -1/e + p, with the distance p from the branch point as input.
+- **In plain words:** Gives the slope of branch 0 at `x = p - 1/e`.
 
 - **Call:** `y = ricemath.special.lambert_w0_prime_branch(p)`, or `[y, err] = ricemath.special.lambert_w0_prime_branch(p)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2444,7 +2511,7 @@ fprintf('%.12g\n', ricemath.special.lambert_w0_prime_branch(0.01));
 
 ### `lambert_wm1_prime_branch`
 
-- **In plain words:** Gives the derivative of W-1 at -1/e + p, with the distance p from the branch point as input.
+- **In plain words:** Gives the slope of branch -1 at `x = p - 1/e`.
 
 - **Call:** `y = ricemath.special.lambert_wm1_prime_branch(p)`, or `[y, err] = ricemath.special.lambert_wm1_prime_branch(p)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2469,7 +2536,7 @@ fprintf('%.12g\n', ricemath.special.lambert_wm1_prime_branch(0.01));
 
 ### `voigt_profile`
 
-- **In plain words:** Gives the Voigt line profile: a Gaussian of standard deviation sigma convolved with a Lorentzian of half width gamma. Its area is 1. Use it for spectral lines.
+- **In plain words:** Gives the Voigt line profile `V(x; sigma, gamma)`: a Gaussian of standard deviation `sigma` convolved with a Lorentz profile of half width `gamma`, with area 1.
 
 - **Call:** `y = ricemath.special.voigt_profile(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile(x, sigma, gamma)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2496,7 +2563,7 @@ fprintf('%.12g\n', ricemath.special.voigt_profile(0.5, 1, 0.5));
 
 ### `voigt_profile_dx`
 
-- **In plain words:** Gives the derivative of the Voigt line profile with respect to x.
+- **In plain words:** Gives the derivative of the Voigt profile with respect to `x`.
 
 - **Call:** `y = ricemath.special.voigt_profile_dx(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile_dx(x, sigma, gamma)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2523,7 +2590,7 @@ fprintf('%.12g\n', ricemath.special.voigt_profile_dx(0.5, 1, 0.5));
 
 ### `voigt_profile_dsigma`
 
-- **In plain words:** Gives the derivative of the Voigt line profile with respect to sigma.
+- **In plain words:** Gives the derivative of the Voigt profile with respect to `sigma`.
 
 - **Call:** `y = ricemath.special.voigt_profile_dsigma(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile_dsigma(x, sigma, gamma)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2550,7 +2617,7 @@ fprintf('%.12g\n', ricemath.special.voigt_profile_dsigma(0.5, 1, 0.5));
 
 ### `voigt_profile_dgamma`
 
-- **In plain words:** Gives the derivative of the Voigt line profile with respect to gamma.
+- **In plain words:** Gives the derivative of the Voigt profile with respect to `gamma`.
 
 - **Call:** `y = ricemath.special.voigt_profile_dgamma(x, sigma, gamma)`, or `[y, err] = ricemath.special.voigt_profile_dgamma(x, sigma, gamma)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2577,7 +2644,7 @@ fprintf('%.12g\n', ricemath.special.voigt_profile_dgamma(0.5, 1, 0.5));
 
 ### `log1pexp`
 
-- **In plain words:** Gives ln(1 + e^x) without overflow. It is the softplus function.
+- **In plain words:** Gives ln(1 + e^x). Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.log1pexp(x)`, or `[y, err] = ricemath.special.log1pexp(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2602,7 +2669,7 @@ fprintf('%.12g\n', ricemath.special.log1pexp(30.0));
 
 ### `log1mexp`
 
-- **In plain words:** Gives ln(1 - e^x) for x at most 0. It stays exact for small absolute x.
+- **In plain words:** Gives ln(1 - e^x) for x at most 0. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.log1mexp(x)`, or `[y, err] = ricemath.special.log1mexp(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2627,7 +2694,7 @@ fprintf('%.12g\n', ricemath.special.log1mexp(-1e-10));
 
 ### `logaddexp`
 
-- **In plain words:** Gives ln(e^a + e^b) without overflow.
+- **In plain words:** Gives ln(e^a + e^b). Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.logaddexp(a, b)`, or `[y, err] = ricemath.special.logaddexp(a, b)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2653,7 +2720,7 @@ fprintf('%.12g\n', ricemath.special.logaddexp(1000.0, 1000.0));
 
 ### `logsubexp`
 
-- **In plain words:** Gives ln(e^a - e^b) for a at least b.
+- **In plain words:** Gives ln(e^a - e^b) for a at least b. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.logsubexp(a, b)`, or `[y, err] = ricemath.special.logsubexp(a, b)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2679,7 +2746,7 @@ fprintf('%.12g\n', ricemath.special.logsubexp(2.0, 1.0));
 
 ### `logit`
 
-- **In plain words:** Gives ln(p / (1 - p)), the inverse of expit.
+- **In plain words:** Gives ln(p / (1 - p)). Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.logit(p)`, or `[y, err] = ricemath.special.logit(p)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2704,7 +2771,7 @@ fprintf('%.12g\n', ricemath.special.logit(0.25));
 
 ### `expit`
 
-- **In plain words:** Gives 1 / (1 + e^-x), the logistic function.
+- **In plain words:** Gives 1 / (1 + e^-x), the logistic function. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.expit(x)`, or `[y, err] = ricemath.special.expit(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2729,7 +2796,7 @@ fprintf('%.12g\n', ricemath.special.expit(0.0));
 
 ### `log_expit`
 
-- **In plain words:** Gives ln(expit(x)) without loss for large |x|.
+- **In plain words:** Gives ln(expit(x)). Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.log_expit(x)`, or `[y, err] = ricemath.special.log_expit(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2754,7 +2821,7 @@ fprintf('%.12g\n', ricemath.special.log_expit(-40.0));
 
 ### `xlogy`
 
-- **In plain words:** Gives x times ln(y), and 0 when x is 0.
+- **In plain words:** Gives x ln y, with 0 when x = 0. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.xlogy(x, y)`, or `[y, err] = ricemath.special.xlogy(x, y)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2780,7 +2847,7 @@ fprintf('%.12g\n', ricemath.special.xlogy(0.0, 0.0));
 
 ### `xlog1py`
 
-- **In plain words:** Gives x times ln(1 + y), and 0 when x is 0.
+- **In plain words:** Gives x ln(1 + y), with 0 when x = 0. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.xlog1py(x, y)`, or `[y, err] = ricemath.special.xlog1py(x, y)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2806,7 +2873,7 @@ fprintf('%.12g\n', ricemath.special.xlog1py(2.0, 1e-20));
 
 ### `entr`
 
-- **In plain words:** Gives the entropy term -x ln(x) for x at least 0.
+- **In plain words:** Gives -x ln x. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.entr(x)`, or `[y, err] = ricemath.special.entr(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2831,7 +2898,7 @@ fprintf('%.12g\n', ricemath.special.entr(0.5));
 
 ### `rel_entr`
 
-- **In plain words:** Gives the relative entropy term x ln(x / y).
+- **In plain words:** Gives x ln(x / y). Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.rel_entr(x, y)`, or `[y, err] = ricemath.special.rel_entr(x, y)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2857,7 +2924,7 @@ fprintf('%.12g\n', ricemath.special.rel_entr(0.5, 0.25));
 
 ### `sinc`
 
-- **In plain words:** Gives sin(x) / x, and 1 at 0.
+- **In plain words:** Gives sin(x) / x. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.sinc(x)`, or `[y, err] = ricemath.special.sinc(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2882,7 +2949,7 @@ fprintf('%.12g\n', ricemath.special.sinc(3.0));
 
 ### `sinc_pi`
 
-- **In plain words:** Gives sin(pi x) / (pi x), and 1 at 0. It is the NumPy sinc.
+- **In plain words:** Gives sin(pi x) / (pi x), the NumPy sinc. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.sinc_pi(x)`, or `[y, err] = ricemath.special.sinc_pi(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2907,7 +2974,7 @@ fprintf('%.12g\n', ricemath.special.sinc_pi(0.5));
 
 ### `cosm1`
 
-- **In plain words:** Gives cos(x) - 1 without loss for small x.
+- **In plain words:** Gives cos(x) - 1. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.cosm1(x)`, or `[y, err] = ricemath.special.cosm1(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2932,7 +2999,7 @@ fprintf('%.12g\n', ricemath.special.cosm1(1e-05));
 
 ### `exprel`
 
-- **In plain words:** Gives (e^x - 1) / x, and 1 at 0.
+- **In plain words:** Gives (e^x - 1) / x. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.exprel(x)`, or `[y, err] = ricemath.special.exprel(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2957,7 +3024,7 @@ fprintf('%.12g\n', ricemath.special.exprel(1e-10));
 
 ### `powm1`
 
-- **In plain words:** Gives x^y - 1 without loss when x^y is near 1.
+- **In plain words:** Gives x^y - 1. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.powm1(x, y)`, or `[y, err] = ricemath.special.powm1(x, y)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -2983,7 +3050,7 @@ fprintf('%.12g\n', ricemath.special.powm1(1.0000001, 3.0));
 
 ### `sqrt1pm1`
 
-- **In plain words:** Gives sqrt(1 + x) - 1 without loss for small x.
+- **In plain words:** Gives sqrt(1 + x) - 1. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.sqrt1pm1(x)`, or `[y, err] = ricemath.special.sqrt1pm1(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -3008,7 +3075,7 @@ fprintf('%.12g\n', ricemath.special.sqrt1pm1(1e-10));
 
 ### `log1pmx`
 
-- **In plain words:** Gives ln(1 + x) - x without loss for small x.
+- **In plain words:** Gives ln(1 + x) - x. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.log1pmx(x)`, or `[y, err] = ricemath.special.log1pmx(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -3033,7 +3100,7 @@ fprintf('%.12g\n', ricemath.special.log1pmx(0.0001));
 
 ### `hypot3`
 
-- **In plain words:** Gives sqrt(x^2 + y^2 + z^2) without overflow.
+- **In plain words:** Gives sqrt(x^2 + y^2 + z^2). Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.hypot3(x, y, z)`, or `[y, err] = ricemath.special.hypot3(x, y, z)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -3060,7 +3127,7 @@ fprintf('%.12g\n', ricemath.special.hypot3(3.0, 4.0, 12.0));
 
 ### `logsumexp`
 
-- **In plain words:** Gives ln(sum(exp(x))) for a vector, without overflow.
+- **In plain words:** Gives ln of the sum of e^x_i over a slice. Use it where the plain formula loses digits.
 
 - **Call:** `y = ricemath.special.logsumexp(x)`, or `[y, err] = ricemath.special.logsumexp(x)`.
 - **Inputs:** real numeric or logical arrays.
@@ -3112,7 +3179,7 @@ fprintf('%.12g %d\n', y, sg);
 
 ### `bessel_j_fill`
 
-- **In plain words:** Gives the Bessel function J of the orders 0 to len - 1 for one argument `x`.
+- **In plain words:** Fills a caller-owned slice `out` with J of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
 
 - **Call:** `y = ricemath.special.bessel_j_fill(x, len)`, or `[y, err] = ricemath.special.bessel_j_fill(x, len)`.
 - **Inputs:** real numeric or logical arrays.
@@ -3139,7 +3206,7 @@ fprintf('%.12g\n', y(end));
 
 ### `bessel_y_fill`
 
-- **In plain words:** Gives the Bessel function Y of the orders 0 to len - 1 for one argument `x`.
+- **In plain words:** Fills a caller-owned slice `out` with Y of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
 
 - **Call:** `y = ricemath.special.bessel_y_fill(x, len)`, or `[y, err] = ricemath.special.bessel_y_fill(x, len)`.
 - **Inputs:** real numeric or logical arrays.
@@ -3166,7 +3233,7 @@ fprintf('%.12g\n', y(end));
 
 ### `bessel_i_fill`
 
-- **In plain words:** Gives the Bessel function I of the orders 0 to len - 1 for one argument `x`.
+- **In plain words:** Fills a caller-owned slice `out` with I of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
 
 - **Call:** `y = ricemath.special.bessel_i_fill(x, len)`, or `[y, err] = ricemath.special.bessel_i_fill(x, len)`.
 - **Inputs:** real numeric or logical arrays.
@@ -3193,7 +3260,7 @@ fprintf('%.12g\n', y(end));
 
 ### `bessel_ie_fill`
 
-- **In plain words:** Gives the Bessel function I scaled by exp(-abs(x)) of the orders 0 to len - 1 for one argument `x`.
+- **In plain words:** Fills a caller-owned slice `out` with the scaled I of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
 
 - **Call:** `y = ricemath.special.bessel_ie_fill(x, len)`, or `[y, err] = ricemath.special.bessel_ie_fill(x, len)`.
 - **Inputs:** real numeric or logical arrays.
@@ -3220,7 +3287,7 @@ fprintf('%.12g\n', y(end));
 
 ### `bessel_k_fill`
 
-- **In plain words:** Gives the Bessel function K of the orders 0 to len - 1 for one argument `x`.
+- **In plain words:** Fills a caller-owned slice `out` with K of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
 
 - **Call:** `y = ricemath.special.bessel_k_fill(x, len)`, or `[y, err] = ricemath.special.bessel_k_fill(x, len)`.
 - **Inputs:** real numeric or logical arrays.
@@ -3247,7 +3314,7 @@ fprintf('%.12g\n', y(end));
 
 ### `bessel_ke_fill`
 
-- **In plain words:** Gives the Bessel function K scaled by exp(x) of the orders 0 to len - 1 for one argument `x`.
+- **In plain words:** Fills a caller-owned slice `out` with the scaled K of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
 
 - **Call:** `y = ricemath.special.bessel_ke_fill(x, len)`, or `[y, err] = ricemath.special.bessel_ke_fill(x, len)`.
 - **Inputs:** real numeric or logical arrays.
@@ -3274,7 +3341,7 @@ fprintf('%.12g\n', y(end));
 
 ### `airy_ai_zeros`
 
-- **In plain words:** Gives the first `len` negative zeros of Ai, from the nearest to zero.
+- **In plain words:** Fills a slice with the first zeros of `Ai`, from the nearest to 0 downward. All are negative.
 
 - **Call:** `y = ricemath.special.airy_ai_zeros(len)`, or `[y, err] = ricemath.special.airy_ai_zeros(len)`.
 - **Inputs:** real numeric or logical arrays.
@@ -3300,7 +3367,7 @@ fprintf('%.12g\n', y(end));
 
 ### `airy_aip_zeros`
 
-- **In plain words:** Gives the first `len` negative zeros of Ai', from the nearest to zero.
+- **In plain words:** Fills a slice with the first zeros of `Ai'`, from the nearest to 0 downward. All are negative.
 
 - **Call:** `y = ricemath.special.airy_aip_zeros(len)`, or `[y, err] = ricemath.special.airy_aip_zeros(len)`.
 - **Inputs:** real numeric or logical arrays.
@@ -3326,7 +3393,7 @@ fprintf('%.12g\n', y(end));
 
 ### `airy_bi_zeros`
 
-- **In plain words:** Gives the first `len` negative zeros of Bi, from the nearest to zero.
+- **In plain words:** Fills a slice with the first zeros of `Bi`, from the nearest to 0 downward. All are negative.
 
 - **Call:** `y = ricemath.special.airy_bi_zeros(len)`, or `[y, err] = ricemath.special.airy_bi_zeros(len)`.
 - **Inputs:** real numeric or logical arrays.
@@ -3352,7 +3419,7 @@ fprintf('%.12g\n', y(end));
 
 ### `airy_bip_zeros`
 
-- **In plain words:** Gives the first `len` negative zeros of Bi', from the nearest to zero.
+- **In plain words:** Fills a slice with the first zeros of `Bi'`, from the nearest to 0 downward. All are negative.
 
 - **Call:** `y = ricemath.special.airy_bip_zeros(len)`, or `[y, err] = ricemath.special.airy_bip_zeros(len)`.
 - **Inputs:** real numeric or logical arrays.
@@ -3378,16 +3445,16 @@ fprintf('%.12g\n', y(end));
 
 ### `hyp1f1`
 
-- **In plain words:** Kummer's confluent hypergeometric function M(a, b, x), also called 1F1.
+- **In plain words:** Gives Kummer's function M(a, b, x), the sum of the series (a)(a+1)... x^s / ((b)(b+1)... s!).
 
 - **Call:** `y = ricemath.special.hyp1f1(a, b, x)`, or `[y, err] = ricemath.special.hyp1f1(a, b, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` or `single` array | none | Parameter. | |a| at most 50. |
-| `b` | `double` or `single` array | none | Parameter. | |b| from 1e-3 to 100, not within 1e-9 of 0, -1, -2, ... |
-| `x` | `double` or `single` array | none | Argument. | |x| at most 700. |
+| `a` | `double` or `single` array | none | Parameter. | abs(a) at most 50. |
+| `b` | `double` or `single` array | none | Parameter. | abs(b) from 1e-3 to 100, not within 1e-9 of 0, -1, -2, ... |
+| `x` | `double` or `single` array | none | Argument. | abs(x) at most 700. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of M(a, b, x).
 - **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
@@ -3404,16 +3471,16 @@ fprintf('%.12g\n', ricemath.special.hyp1f1(1, 2, 1));
 
 ### `hyp1f1_regularized`
 
-- **In plain words:** The regularized function M(a, b, x) / Gamma(b), defined also at b = 0, -1, -2, ...
+- **In plain words:** Gives M(a, b, x) divided by gamma(b). Unlike [hyp1f1](#hyp1f1) it has a finite value also when `b` is 0, -1, -2, ...
 
 - **Call:** `y = ricemath.special.hyp1f1_regularized(a, b, x)`, or `[y, err] = ricemath.special.hyp1f1_regularized(a, b, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` or `single` array | none | Parameter. | |a| at most 50. |
-| `b` | `double` or `single` array | none | Parameter. | |b| at most 100. |
-| `x` | `double` or `single` array | none | Argument. | |x| at most 700. |
+| `a` | `double` or `single` array | none | Parameter. | abs(a) at most 50. |
+| `b` | `double` or `single` array | none | Parameter. | abs(b) at most 100. |
+| `x` | `double` or `single` array | none | Argument. | abs(x) at most 700. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of M(a, b, x) / Gamma(b).
 - **Errors:** an input outside the limits gives `ricemath:special:invalid_input`. It gives "not supported" where the series cannot reach the tolerance. With two outputs, `err` holds the error and `y` is empty.
@@ -3430,15 +3497,15 @@ fprintf('%.12g\n', ricemath.special.hyp1f1_regularized(1, 2, 1));
 
 ### `hyperu`
 
-- **In plain words:** Tricomi's confluent hypergeometric function U(a, b, x).
+- **In plain words:** Gives Tricomi's function U(a, b, x), the second solution of Kummer's equation, which decays like x^(-a) for large x.
 
 - **Call:** `y = ricemath.special.hyperu(a, b, x)`, or `[y, err] = ricemath.special.hyperu(a, b, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` or `single` array | none | Parameter. | |a| at most 30. |
-| `b` | `double` or `single` array | none | Parameter. | |b| at most 30. |
+| `a` | `double` or `single` array | none | Parameter. | abs(a) at most 30. |
+| `b` | `double` or `single` array | none | Parameter. | abs(b) at most 30. |
 | `x` | `double` or `single` array | none | Argument. | 0 < x <= 700. |
 
 - **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). No unit. The value of U(a, b, x).
@@ -3456,7 +3523,7 @@ fprintf('%.12g\n', ricemath.special.hyperu(1, 2, 1));
 
 ### `hyp2f1`
 
-- **In plain words:** The Gauss hypergeometric function 2F1(a, b; c; x).
+- **In plain words:** Gives the Gauss hypergeometric function `F(a, b; c; x)`.
 
 - **Call:** `y = ricemath.special.hyp2f1(a, b, c, x)`, or `[y, err] = ricemath.special.hyp2f1(a, b, c, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -3483,7 +3550,7 @@ fprintf('%.12g\n', ricemath.special.hyp2f1(1, 1, 2, 0.5));
 
 ### `hyp2f1_regularized`
 
-- **In plain words:** The regularized function 2F1(a, b; c; x) / Gamma(c).
+- **In plain words:** Gives the regularized Gauss hypergeometric function `F(a, b; c; x) / Gamma(c)`.
 
 - **Call:** `y = ricemath.special.hyp2f1_regularized(a, b, c, x)`, or `[y, err] = ricemath.special.hyp2f1_regularized(a, b, c, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -3510,7 +3577,7 @@ fprintf('%.12g\n', ricemath.special.hyp2f1_regularized(1, 1, 2, 0.5));
 
 ### `polylog`
 
-- **In plain words:** The polylogarithm Li_s(x) of real order s.
+- **In plain words:** Gives the polylogarithm `Li_s(x)` of real order `s` for real `x` up to 1.
 
 - **Call:** `y = ricemath.special.polylog(s, x)`, or `[y, err] = ricemath.special.polylog(s, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -3535,7 +3602,7 @@ fprintf('%.12g\n', ricemath.special.polylog(2, 0.5));
 
 ### `fermi_dirac`
 
-- **In plain words:** The Fermi-Dirac integral F_s(x), with the factor 1 / Gamma(s + 1).
+- **In plain words:** Gives the Fermi-Dirac integral `F_s(x)` of order `s`: the integral of `t^s / (e^(t-x) + 1)` from 0 to infinity, divided by `Gamma(s+1)`.
 
 - **Call:** `y = ricemath.special.fermi_dirac(s, x)`, or `[y, err] = ricemath.special.fermi_dirac(s, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -3560,7 +3627,7 @@ fprintf('%.12g\n', ricemath.special.fermi_dirac(1, 0));
 
 ### `fermi_dirac_minus_half`
 
-- **In plain words:** The Fermi-Dirac integral F_{-1/2}(x).
+- **In plain words:** Gives the Fermi-Dirac integral of order -1/2, with the factor `1/Gamma(1/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
 
 - **Call:** `y = ricemath.special.fermi_dirac_minus_half(x)`, or `[y, err] = ricemath.special.fermi_dirac_minus_half(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -3584,7 +3651,7 @@ fprintf('%.12g\n', ricemath.special.fermi_dirac_minus_half(0));
 
 ### `fermi_dirac_half`
 
-- **In plain words:** The Fermi-Dirac integral F_{1/2}(x).
+- **In plain words:** Gives the Fermi-Dirac integral of order 1/2, with the factor `1/Gamma(3/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
 
 - **Call:** `y = ricemath.special.fermi_dirac_half(x)`, or `[y, err] = ricemath.special.fermi_dirac_half(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -3608,7 +3675,7 @@ fprintf('%.12g\n', ricemath.special.fermi_dirac_half(0));
 
 ### `fermi_dirac_three_halves`
 
-- **In plain words:** The Fermi-Dirac integral F_{3/2}(x).
+- **In plain words:** Gives the Fermi-Dirac integral of order 3/2, with the factor `1/Gamma(5/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
 
 - **Call:** `y = ricemath.special.fermi_dirac_three_halves(x)`, or `[y, err] = ricemath.special.fermi_dirac_three_halves(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -3632,7 +3699,7 @@ fprintf('%.12g\n', ricemath.special.fermi_dirac_three_halves(0));
 
 ### `bose_einstein`
 
-- **In plain words:** The Bose-Einstein integral G_s(x), with the factor 1 / Gamma(s + 1).
+- **In plain words:** Gives the Bose-Einstein integral `G_s(x)` of order `s`: the integral of `t^s / (e^(t-x) - 1)` from 0 to infinity, divided by `Gamma(s+1)`.
 
 - **Call:** `y = ricemath.special.bose_einstein(s, x)`, or `[y, err] = ricemath.special.bose_einstein(s, x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
@@ -4152,19 +4219,17 @@ These notes are for maintainers.
 
 ### `cos_integral`
 
-- **In plain words:** Gives the cosine integral Ci(x) for `x` above 0.
+- **In plain words:** Gives the cosine integral Ci(x) for positive `x`. Use it in signal processing and in the study of oscillating integrals.
 
 - **Call:** `y = ricemath.special.cos_integral(x)`, or `[y, err] = ricemath.special.cos_integral(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit | a real number, no unit. It must be finite and greater than 0. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Ci(x), which goes to 0 for large `x` and is 0 near 0.6165. Near a zero the error is absolute, below 2e-16.
+- **Errors:** `x` is not finite, or it is 0 or negative (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.cos_integral(1.5));
@@ -4177,19 +4242,17 @@ fprintf('%.12g\n', ricemath.special.cos_integral(1.5));
 
 ### `cos_integral_cin`
 
-- **In plain words:** Gives the entire cosine integral Cin(x), the integral of (1 - cos(t)) / t from 0 to `x`.
+- **In plain words:** Gives the entire cosine integral Cin(x), the integral of (1 - cos t)/t from 0 to x. It is defined for all `x`, also at 0 and below.
 
 - **Call:** `y = ricemath.special.cos_integral_cin(x)`, or `[y, err] = ricemath.special.cos_integral_cin(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit | a real number, no unit. It must be finite. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Cin(x). It is even, and Cin(x) = ln|x| + gamma - Ci(|x|).
+- **Errors:** `x` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.cos_integral_cin(1.5));
@@ -4202,19 +4265,17 @@ fprintf('%.12g\n', ricemath.special.cos_integral_cin(1.5));
 
 ### `cosh_integral`
 
-- **In plain words:** Gives the hyperbolic cosine integral Chi(x) for `x` above 0.
+- **In plain words:** Gives the hyperbolic cosine integral Chi(x) for positive `x`.
 
 - **Call:** `y = ricemath.special.cosh_integral(x)`, or `[y, err] = ricemath.special.cosh_integral(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit | a real number, no unit. It must be finite and greater than 0. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Chi(x) = gamma + ln x + the integral of (cosh t - 1)/t from 0 to x. It is 0 near 0.5238, where the error is absolute, below 2e-16.
+- **Errors:** `x` is not finite, or it is 0 or negative (invalid input), or the result is above the largest finite number (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.cosh_integral(1.5));
@@ -4227,19 +4288,17 @@ fprintf('%.12g\n', ricemath.special.cosh_integral(1.5));
 
 ### `expint_ei`
 
-- **In plain words:** Gives the exponential integral Ei(x), the principal value of the integral of e^t / t from minus infinity to `x`.
+- **In plain words:** Gives the exponential integral `Ei(x)` for a real `x`. For negative `x` it is minus the function `E1` of `-x`.
 
 - **Call:** `y = ricemath.special.expint_ei(x)`, or `[y, err] = ricemath.special.expint_ei(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit, finite | a real number, no unit, finite. `x = 0` gives minus infinity. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). The value `Ei(x)`, no unit. It is 0 at `x = 0.3725074107813666`.
+- **Errors:** `x` is not finite (invalid input). `x` is above about 709.7 and the result does not fit in the type (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.expint_ei(1.5));
@@ -4252,19 +4311,17 @@ fprintf('%.12g\n', ricemath.special.expint_ei(1.5));
 
 ### `expint_ei_scaled`
 
-- **In plain words:** Gives e^-x Ei(x), which does not overflow for large `x`.
+- **In plain words:** Gives `e^-x Ei(x)`. Use it for large `x`, where `Ei(x)` itself does not fit in the type.
 
 - **Call:** `y = ricemath.special.expint_ei_scaled(x)`, or `[y, err] = ricemath.special.expint_ei_scaled(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit, finite | a real number, no unit, finite. `x = 0` gives minus infinity. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). The value `e^-x Ei(x)`, no unit. For large `|x|` it is close to `1/x`.
+- **Errors:** `x` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.expint_ei_scaled(1.5));
@@ -4277,19 +4334,17 @@ fprintf('%.12g\n', ricemath.special.expint_ei_scaled(1.5));
 
 ### `expint_ein`
 
-- **In plain words:** Gives the entire exponential integral Ein(x).
+- **In plain words:** Gives the entire function `Ein(x)`, the integral of `(1 - e^-t) / t` from 0 to `x`, for every real `x`.
 
 - **Call:** `y = ricemath.special.expint_ein(x)`, or `[y, err] = ricemath.special.expint_ein(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit, finite | a real number, no unit, finite. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). The value `Ein(x)`, no unit. `Ein(0)` is 0.
+- **Errors:** `x` is not finite (invalid input). `x` is below about -710 and the result does not fit in the type (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.expint_ein(1.5));
@@ -4302,19 +4357,17 @@ fprintf('%.12g\n', ricemath.special.expint_ein(1.5));
 
 ### `fresnel_c`
 
-- **In plain words:** Gives the Fresnel integral C(x), the integral of cos(pi t^2 / 2) from 0 to `x`.
+- **In plain words:** Gives the Fresnel cosine integral C(x), the integral of cos(pi t squared / 2) from 0 to x. Use it for diffraction, antenna work and transition curves (clothoids) of roads and rails.
 
 - **Call:** `y = ricemath.special.fresnel_c(x)`, or `[y, err] = ricemath.special.fresnel_c(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit | a real number, no unit. It must be finite. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). It is odd, and it goes to 1/2 for large `x`.
+- **Errors:** `x` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.fresnel_c(1.5));
@@ -4327,19 +4380,17 @@ fprintf('%.12g\n', ricemath.special.fresnel_c(1.5));
 
 ### `fresnel_f`
 
-- **In plain words:** Gives the Fresnel auxiliary function f(x).
+- **In plain words:** Gives the Fresnel auxiliary function f(x). It is smooth, and `fresnel_c` and `fresnel_s` for large `x` are made from it.
 
 - **Call:** `y = ricemath.special.fresnel_f(x)`, or `[y, err] = ricemath.special.fresnel_f(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit | a real number, no unit. It must be finite and 0 or more. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). f(x) for `x` of 0 or more. `f(0)` is 1/2, and `f(x)` goes to 1/(pi x) for large `x`.
+- **Errors:** `x` is negative or not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.fresnel_f(1.5));
@@ -4352,19 +4403,17 @@ fprintf('%.12g\n', ricemath.special.fresnel_f(1.5));
 
 ### `fresnel_g`
 
-- **In plain words:** Gives the Fresnel auxiliary function g(x).
+- **In plain words:** Gives the Fresnel auxiliary function g(x), the companion of `fresnel_f`.
 
 - **Call:** `y = ricemath.special.fresnel_g(x)`, or `[y, err] = ricemath.special.fresnel_g(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit | a real number, no unit. It must be finite and 0 or more. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). g(x) for `x` of 0 or more. `g(0)` is 1/2, and `g(x)` goes to 1/(pi squared x cubed) for large `x`.
+- **Errors:** `x` is negative or not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.fresnel_g(1.5));
@@ -4377,19 +4426,17 @@ fprintf('%.12g\n', ricemath.special.fresnel_g(1.5));
 
 ### `fresnel_s`
 
-- **In plain words:** Gives the Fresnel integral S(x), the integral of sin(pi t^2 / 2) from 0 to `x`.
+- **In plain words:** Gives the Fresnel sine integral S(x), the integral of sin(pi t squared / 2) from 0 to x. Use it with `fresnel_c` for diffraction and clothoid curves.
 
 - **Call:** `y = ricemath.special.fresnel_s(x)`, or `[y, err] = ricemath.special.fresnel_s(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit | a real number, no unit. It must be finite. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). It is odd, and it goes to 1/2 for large `x`.
+- **Errors:** `x` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.fresnel_s(1.5));
@@ -4402,19 +4449,17 @@ fprintf('%.12g\n', ricemath.special.fresnel_s(1.5));
 
 ### `log_integral`
 
-- **In plain words:** Gives the logarithmic integral li(x), which is Ei(ln x).
+- **In plain words:** Gives the logarithmic integral `li(x)`, the integral of `1 / ln t` from 0 to `x`. It estimates the number of primes up to `x`.
 
 - **Call:** `y = ricemath.special.log_integral(x)`, or `[y, err] = ricemath.special.log_integral(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit, finite, at least 0 | a real number, no unit, finite, at least 0. `x = 1` gives minus infinity. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). The value `li(x) = Ei(ln x)`, no unit. `li(0)` is 0. The zero of `li` is at `1.4513692348833811`.
+- **Errors:** `x` is not finite or is negative (invalid input). The result does not fit in the type (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.log_integral(1.5));
@@ -4427,19 +4472,17 @@ fprintf('%.12g\n', ricemath.special.log_integral(1.5));
 
 ### `log_integral_offset`
 
-- **In plain words:** Gives li(x) minus li(2).
+- **In plain words:** Gives `li(x) - li(2)` for `x` of at least 2. Use it as the estimate of the number of primes up to `x`.
 
 - **Call:** `y = ricemath.special.log_integral_offset(x)`, or `[y, err] = ricemath.special.log_integral_offset(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit, finite, at least 2 | a real number, no unit, finite, at least 2. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). The value of the integral of `1 / ln t` from 2 to `x`, no unit. `x = 2` gives 0.
+- **Errors:** `x` is below 2 or not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.log_integral_offset(2.5));
@@ -4452,19 +4495,17 @@ fprintf('%.12g\n', ricemath.special.log_integral_offset(2.5));
 
 ### `riemann_siegel_theta`
 
-- **In plain words:** Gives the Riemann-Siegel theta function, the phase of the zeta function on the critical line.
+- **In plain words:** Gives the phase `theta(t)` that turns `zeta(1/2 + i t)` into a real number.
 
 - **Call:** `y = ricemath.special.riemann_siegel_theta(t)`, or `[y, err] = ricemath.special.riemann_siegel_theta(t)`.
-- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t` | `double` or `single` array | none | real, in radians per unit of height | see the function page; NaN is invalid. |
+| `t` | `double` or `single` array | none | height on the critical line, no unit, `abs(t) <= 1000000` | height on the critical line, no unit, `abs(t) <= 1000000` |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** `t` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). `theta(t)` in radians. It is odd in `t`.
+- **Errors:** `t` is not finite or `|t| > 10^6` (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.riemann_siegel_theta(20));
@@ -4477,19 +4518,17 @@ fprintf('%.12g\n', ricemath.special.riemann_siegel_theta(20));
 
 ### `hardy_z`
 
-- **In plain words:** Gives the Hardy Z function Z(t), the real value of zeta(1/2 + it) with its phase removed.
+- **In plain words:** Gives the real function `Z(t) = exp(i theta(t)) zeta(1/2 + i t)`, which is zero where zeta has a zero on the critical line.
 
 - **Call:** `y = ricemath.special.hardy_z(t)`, or `[y, err] = ricemath.special.hardy_z(t)`.
-- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t` | `double` or `single` array | none | real height on the critical line | see the function page; NaN is invalid. |
+| `t` | `double` or `single` array | none | height on the critical line, no unit, `abs(t) <= 1000000` | height on the critical line, no unit, `abs(t) <= 1000000` |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** `t` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). `Z(t)`, no unit. It is real and even.
+- **Errors:** `t` is not finite or `|t| > 10^6` (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.hardy_z(10));
@@ -4502,19 +4541,17 @@ fprintf('%.12g\n', ricemath.special.hardy_z(10));
 
 ### `gram_point`
 
-- **In plain words:** Gives the Gram point g(n), where theta(t) equals n times pi.
+- **In plain words:** Gives the Gram point `g_n`, where `theta(t) = n pi`.
 
 - **Call:** `y = ricemath.special.gram_point(n)`, or `[y, err] = ricemath.special.gram_point(n)`.
-- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `double` or `single` array | none | integer index | see the function page; NaN is invalid. |
+| `n` | `double` or `single` array | none | the index, no unit, `-1 <= n <= 10001` | the index, no unit, `-1 <= n <= 10001` |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** `n` is not a valid index (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). The height `g_n`, no unit. `g_0` is 17.8456.
+- **Errors:** `n` is outside the range (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.gram_point(0));
@@ -4527,19 +4564,17 @@ fprintf('%.12g\n', ricemath.special.gram_point(0));
 
 ### `zeta_zero`
 
-- **In plain words:** Gives the height of the k-th non-trivial zero of zeta on the critical line.
+- **In plain words:** Gives the height `t` of the `n`-th zero of zeta on the line `Re s = 1/2`.
 
-- **Call:** `y = ricemath.special.zeta_zero(k)`, or `[y, err] = ricemath.special.zeta_zero(k)`.
-- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+- **Call:** `y = ricemath.special.zeta_zero(n)`, or `[y, err] = ricemath.special.zeta_zero(n)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | `double` or `single` array | none | integer, 1 or more | see the function page; NaN is invalid. |
+| `n` | `double` or `single` array | none | the number of the zero, no unit, `1 <= n <= 10000` | the number of the zero, no unit, `1 <= n <= 10000` |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** `k` is 0 (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). The height `t` of the zero `1/2 + i t`. `zeta_zero(1)` is 14.134725141734694.
+- **Errors:** `n` is 0 or above 10000 (invalid input), or the count of sign changes of `Z` in the Gram block does not agree with `n` (no convergence). It never returns a wrong index. MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.zeta_zero(1));
@@ -4552,19 +4587,17 @@ fprintf('%.12g\n', ricemath.special.zeta_zero(1));
 
 ### `stieltjes_gamma`
 
-- **In plain words:** Gives the Stieltjes constant gamma_k.
+- **In plain words:** Gives the Stieltjes constant `gamma_k`, a coefficient of the series of zeta at its pole `s = 1`.
 
 - **Call:** `y = ricemath.special.stieltjes_gamma(k)`, or `[y, err] = ricemath.special.stieltjes_gamma(k)`.
-- **Inputs:** each input is a real numeric array. Scalars broadcast; other sizes must agree.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | `double` or `single` array | none | integer, 0 or more | see the function page; NaN is invalid. |
+| `k` | `double` or `single` array | none | the index, no unit, `0 <= k <= 20` | the index, no unit, `0 <= k <= 20` |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** `k` is not valid (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). `gamma_k`, no unit. `gamma_0` is 0.5772156649015329.
+- **Errors:** `k > 20` (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.stieltjes_gamma(1));
@@ -4577,19 +4610,17 @@ fprintf('%.12g\n', ricemath.special.stieltjes_gamma(1));
 
 ### `sin_integral`
 
-- **In plain words:** Gives the sine integral Si(x), the integral of sin(t) / t from 0 to `x`.
+- **In plain words:** Gives the sine integral Si(x), the integral of sin(t)/t from 0 to x. Use it in signal processing (the Gibbs effect) and in diffraction.
 
 - **Call:** `y = ricemath.special.sin_integral(x)`, or `[y, err] = ricemath.special.sin_integral(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit | a real number, no unit. It must be finite. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Si(x). It is odd, and it goes to pi/2 for large `x`.
+- **Errors:** `x` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.sin_integral(1.5));
@@ -4602,19 +4633,17 @@ fprintf('%.12g\n', ricemath.special.sin_integral(1.5));
 
 ### `sin_integral_si`
 
-- **In plain words:** Gives the shifted sine integral si(x), which is Si(x) minus pi / 2.
+- **In plain words:** Gives si(x), which is Si(x) minus pi/2, without the loss of digits that the subtraction has for large `x`.
 
 - **Call:** `y = ricemath.special.sin_integral_si(x)`, or `[y, err] = ricemath.special.sin_integral_si(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit | a real number, no unit. It must be finite. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). si(x) = Si(x) - pi/2. For negative `x`, si(-x) = -si(x) - pi.
+- **Errors:** `x` is not finite (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.sin_integral_si(1.5));
@@ -4627,19 +4656,17 @@ fprintf('%.12g\n', ricemath.special.sin_integral_si(1.5));
 
 ### `sinh_integral`
 
-- **In plain words:** Gives the hyperbolic sine integral Shi(x), the integral of sinh(t) / t from 0 to `x`.
+- **In plain words:** Gives the hyperbolic sine integral Shi(x), the integral of sinh(t)/t from 0 to x.
 
 - **Call:** `y = ricemath.special.sinh_integral(x)`, or `[y, err] = ricemath.special.sinh_integral(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit | a real number, no unit. It must be finite. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Shi(x). It is odd, and it grows like exp(x)/(2x).
+- **Errors:** `x` is not finite (invalid input), or the result is above the largest finite number (no value, for `|x|` above about 713). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.sinh_integral(1.5));
@@ -4652,19 +4679,17 @@ fprintf('%.12g\n', ricemath.special.sinh_integral(1.5));
 
 ### `trig_integral_f`
 
-- **In plain words:** Gives the auxiliary function f(x) of the sine and cosine integrals.
+- **In plain words:** Gives the auxiliary function f(x) = Ci(x) sin x - si(x) cos x for positive `x`. It is smooth, and it is the base of the large-`x` values of Si and Ci.
 
 - **Call:** `y = ricemath.special.trig_integral_f(x)`, or `[y, err] = ricemath.special.trig_integral_f(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit | a real number, no unit. It must be finite and greater than 0. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). f(x), which goes to 1/x for large `x`.
+- **Errors:** `x` is not finite, or it is 0 or negative (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.trig_integral_f(1.5));
@@ -4677,19 +4702,17 @@ fprintf('%.12g\n', ricemath.special.trig_integral_f(1.5));
 
 ### `trig_integral_g`
 
-- **In plain words:** Gives the auxiliary function g(x) of the sine and cosine integrals.
+- **In plain words:** Gives the auxiliary function g(x) = -Ci(x) cos x - si(x) sin x for positive `x`, the companion of `trig_integral_f`.
 
 - **Call:** `y = ricemath.special.trig_integral_g(x)`, or `[y, err] = ricemath.special.trig_integral_g(x)`.
 - **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `double` or `single` array | none | real coordinate | see the function page; NaN is invalid. |
+| `x` | `double` or `single` array | none | a real number, no unit | a real number, no unit. It must be finite and greater than 0. |
 
-- **Result:** `y`, the same shape as the input, class `double` (class `single` if the input is `single`). No unit. The value of the function.
-- **Errors:** An input is NaN, outside the limits (invalid input), or the result is not finite (no value). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow.
-- **Example:**
-
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). g(x), which goes to 1/x squared for large `x`.
+- **Errors:** `x` is not finite, or it is 0 or negative (invalid input). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.trig_integral_g(1.5));
@@ -4702,15 +4725,18 @@ fprintf('%.12g\n', ricemath.special.trig_integral_g(1.5));
 
 ### `bessel_j_nu`
 
-Returns Bessel J of real order. Call `y = ricemath.special.bessel_j_nu(nu, x)`, or
-`[y, err] = ricemath.special.bessel_j_nu(nu, x)` to receive error details.
-Real dimensionless order `nu` and positive dimensionless `x`. Scalars broadcast; array sizes must otherwise agree.
-The result is dimensionless, double by default and single when an input is single.
-Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
-`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
-The method is the same Rust core used by the C exports
-`rm_special_bessel_j_nu` and `rm_special_bessel_j_nu_f32`.
+- **In plain words:** Gives the Bessel function J of real order `nu`. Use it for heat conduction in wedges and Airy-type solutions.
 
+- **Call:** `y = ricemath.special.bessel_j_nu(nu, x)`, or `[y, err] = ricemath.special.bessel_j_nu(nu, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | `double` or `single` array | none | the order, a real number, no unit, `abs(nu) <= 200` | the order, a real number, no unit, `abs(nu) <= 200`. |
+| `x` | `double` or `single` array | none | a real number, no unit, from 0 to 100000 | a real number, no unit, from 0 to 100000. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). J_nu(x). At `x = 0`: 1 for `nu = 0`, 0 for `nu > 0`.
+- **Errors:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.bessel_j_nu(0.5, 1.5));
@@ -4721,15 +4747,18 @@ fprintf('%.12g\n', ricemath.special.bessel_j_nu(0.5, 1.5));
 
 ### `bessel_y_nu`
 
-Returns Bessel Y of real order. Call `y = ricemath.special.bessel_y_nu(nu, x)`, or
-`[y, err] = ricemath.special.bessel_y_nu(nu, x)` to receive error details.
-Real dimensionless order `nu` and positive dimensionless `x`. Scalars broadcast; array sizes must otherwise agree.
-The result is dimensionless, double by default and single when an input is single.
-Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
-`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
-The method is the same Rust core used by the C exports
-`rm_special_bessel_y_nu` and `rm_special_bessel_y_nu_f32`.
+- **In plain words:** Gives the Bessel function Y of real order `nu`; it gives `-infinity` at `x = 0` for `nu >= 0`.
 
+- **Call:** `y = ricemath.special.bessel_y_nu(nu, x)`, or `[y, err] = ricemath.special.bessel_y_nu(nu, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | `double` or `single` array | none | the order, a real number, no unit, `abs(nu) <= 200` | the order, a real number, no unit, `abs(nu) <= 200`. |
+| `x` | `double` or `single` array | none | a real number, no unit, from 0 to 100000 | a real number, no unit, from 0 to 100000. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). Y_nu(x).
+- **Errors:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". The result outside the range of `f64` (small `x`, large `nu`) is an error, as for `bessel_yn`. MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.bessel_y_nu(0.5, 1.5));
@@ -4740,15 +4769,18 @@ fprintf('%.12g\n', ricemath.special.bessel_y_nu(0.5, 1.5));
 
 ### `bessel_i_nu`
 
-Returns modified Bessel I of real order. Call `y = ricemath.special.bessel_i_nu(nu, x)`, or
-`[y, err] = ricemath.special.bessel_i_nu(nu, x)` to receive error details.
-Real dimensionless order `nu` and positive dimensionless `x`. Scalars broadcast; array sizes must otherwise agree.
-The result is dimensionless, double by default and single when an input is single.
-Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
-`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
-The method is the same Rust core used by the C exports
-`rm_special_bessel_i_nu` and `rm_special_bessel_i_nu_f32`.
+- **In plain words:** Gives the modified Bessel function I of real order `nu`. Use it for the Matern covariance and the von Mises-Fisher distribution.
 
+- **Call:** `y = ricemath.special.bessel_i_nu(nu, x)`, or `[y, err] = ricemath.special.bessel_i_nu(nu, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | `double` or `single` array | none | the order, a real number, no unit, `abs(nu) <= 200` | the order, a real number, no unit, `abs(nu) <= 200`. |
+| `x` | `double` or `single` array | none | a real number, no unit, from 0 to 100000 | a real number, no unit, from 0 to 100000. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). I_nu(x); for the pair, a tuple of two numbers.
+- **Errors:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.bessel_i_nu(0.5, 1.5));
@@ -4759,15 +4791,18 @@ fprintf('%.12g\n', ricemath.special.bessel_i_nu(0.5, 1.5));
 
 ### `bessel_k_nu`
 
-Returns modified Bessel K of real order. Call `y = ricemath.special.bessel_k_nu(nu, x)`, or
-`[y, err] = ricemath.special.bessel_k_nu(nu, x)` to receive error details.
-Real dimensionless order `nu` and positive dimensionless `x`. Scalars broadcast; array sizes must otherwise agree.
-The result is dimensionless, double by default and single when an input is single.
-Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
-`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
-The method is the same Rust core used by the C exports
-`rm_special_bessel_k_nu` and `rm_special_bessel_k_nu_f32`.
+- **In plain words:** Gives the modified Bessel function K of real order `nu`; it gives `+infinity` at `x = 0`. Use it for the Matern covariance and the von Mises-Fisher distribution.
 
+- **Call:** `y = ricemath.special.bessel_k_nu(nu, x)`, or `[y, err] = ricemath.special.bessel_k_nu(nu, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | `double` or `single` array | none | the order, a real number, no unit, `abs(nu) <= 200` | the order, a real number, no unit, `abs(nu) <= 200`. |
+| `x` | `double` or `single` array | none | a real number, no unit, from 0 to 100000 | a real number, no unit, from 0 to 100000. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). K_nu(x); for the pair, a tuple of two numbers.
+- **Errors:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.bessel_k_nu(0.5, 1.5));
@@ -4778,15 +4813,18 @@ fprintf('%.12g\n', ricemath.special.bessel_k_nu(0.5, 1.5));
 
 ### `bessel_i_nu_scaled`
 
-Returns exp(-x) times modified Bessel I of real order. Call `y = ricemath.special.bessel_i_nu_scaled(nu, x)`, or
-`[y, err] = ricemath.special.bessel_i_nu_scaled(nu, x)` to receive error details.
-Real dimensionless order `nu` and positive dimensionless `x`. Scalars broadcast; array sizes must otherwise agree.
-The result is dimensionless, double by default and single when an input is single.
-Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
-`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
-The method is the same Rust core used by the C exports
-`rm_special_bessel_i_nu_scaled` and `rm_special_bessel_i_nu_scaled_f32`.
+- **In plain words:** Gives `exp(-x)` times [bessel_i_nu](#bessel_i_nu); it does not overflow for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
 
+- **Call:** `y = ricemath.special.bessel_i_nu_scaled(nu, x)`, or `[y, err] = ricemath.special.bessel_i_nu_scaled(nu, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | `double` or `single` array | none | the order, a real number, no unit, `abs(nu) <= 200` | the order, a real number, no unit, `abs(nu) <= 200`. |
+| `x` | `double` or `single` array | none | a real number, no unit, from 0 to 100000 | a real number, no unit, from 0 to 100000. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). exp(-x) I_nu(x); for the pair, a tuple of two numbers.
+- **Errors:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.bessel_i_nu_scaled(0.5, 1.5));
@@ -4797,15 +4835,18 @@ fprintf('%.12g\n', ricemath.special.bessel_i_nu_scaled(0.5, 1.5));
 
 ### `bessel_k_nu_scaled`
 
-Returns exp(x) times modified Bessel K of real order. Call `y = ricemath.special.bessel_k_nu_scaled(nu, x)`, or
-`[y, err] = ricemath.special.bessel_k_nu_scaled(nu, x)` to receive error details.
-Real dimensionless order `nu` and positive dimensionless `x`. Scalars broadcast; array sizes must otherwise agree.
-The result is dimensionless, double by default and single when an input is single.
-Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
-`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
-The method is the same Rust core used by the C exports
-`rm_special_bessel_k_nu_scaled` and `rm_special_bessel_k_nu_scaled_f32`.
+- **In plain words:** Gives `exp(x)` times [bessel_k_nu](#bessel_k_nu); it does not fall to 0 for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
 
+- **Call:** `y = ricemath.special.bessel_k_nu_scaled(nu, x)`, or `[y, err] = ricemath.special.bessel_k_nu_scaled(nu, x)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nu` | `double` or `single` array | none | the order, a real number, no unit, `abs(nu) <= 200` | the order, a real number, no unit, `abs(nu) <= 200`. |
+| `x` | `double` or `single` array | none | a real number, no unit, from 0 to 100000 | a real number, no unit, from 0 to 100000. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). exp(x) K_nu(x); for the pair, a tuple of two numbers.
+- **Errors:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.bessel_k_nu_scaled(0.5, 1.5));
@@ -4816,15 +4857,18 @@ fprintf('%.12g\n', ricemath.special.bessel_k_nu_scaled(0.5, 1.5));
 
 ### `bessel_j_zero`
 
-Returns the kth positive zero of Bessel J of integer order n. Call `y = ricemath.special.bessel_j_zero(n, k)`, or
-`[y, err] = ricemath.special.bessel_j_zero(n, k)` to receive error details.
-Exact integer order `0 <= n <= 100` and index `1 <= k <= 1000`. Scalars broadcast; array sizes must otherwise agree.
-The result is dimensionless, double by default and single when an input is single.
-Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
-`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
-The method is the same Rust core used by the C exports
-`rm_special_bessel_j_zero` and `rm_special_bessel_j_zero_f32`.
+- **In plain words:** Gives the k-th positive zero of the Bessel function J of order `n`. Use it for the vibration modes of a round membrane.
 
+- **Call:** `y = ricemath.special.bessel_j_zero(n, k)`, or `[y, err] = ricemath.special.bessel_j_zero(n, k)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `double` or `single` array | none | the order, a whole number from 0 to 100 | the order, a whole number from 0 to 100. |
+| `k` | `double` or `single` array | none | the index of the zero, from 1 to 1000 | the index of the zero, from 1 to 1000. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). A real number, no unit (the zero, as the argument `x` of the Bessel function).
+- **Errors:** `n` is above 100, `k` is 0 or above 1000 (not supported). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.bessel_j_zero(0, 1));
@@ -4835,15 +4879,18 @@ fprintf('%.12g\n', ricemath.special.bessel_j_zero(0, 1));
 
 ### `bessel_y_zero`
 
-Returns the kth positive zero of Bessel Y of integer order n. Call `y = ricemath.special.bessel_y_zero(n, k)`, or
-`[y, err] = ricemath.special.bessel_y_zero(n, k)` to receive error details.
-Exact integer order `0 <= n <= 100` and index `1 <= k <= 1000`. Scalars broadcast; array sizes must otherwise agree.
-The result is dimensionless, double by default and single when an input is single.
-Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
-`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
-The method is the same Rust core used by the C exports
-`rm_special_bessel_y_zero` and `rm_special_bessel_y_zero_f32`.
+- **In plain words:** Gives the k-th positive zero of the Bessel function Y of order `n`.
 
+- **Call:** `y = ricemath.special.bessel_y_zero(n, k)`, or `[y, err] = ricemath.special.bessel_y_zero(n, k)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `double` or `single` array | none | the order, a whole number from 0 to 100 | the order, a whole number from 0 to 100. |
+| `k` | `double` or `single` array | none | the index of the zero, from 1 to 1000 | the index of the zero, from 1 to 1000. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). A real number, no unit (the zero, as the argument `x` of the Bessel function).
+- **Errors:** `n` is above 100, `k` is 0 or above 1000 (not supported). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.bessel_y_zero(0, 1));
@@ -4854,15 +4901,18 @@ fprintf('%.12g\n', ricemath.special.bessel_y_zero(0, 1));
 
 ### `bessel_j_prime_zero`
 
-Returns the kth positive zero of the derivative of Bessel J of integer order n. Call `y = ricemath.special.bessel_j_prime_zero(n, k)`, or
-`[y, err] = ricemath.special.bessel_j_prime_zero(n, k)` to receive error details.
-Exact integer order `0 <= n <= 100` and index `1 <= k <= 1000`. Scalars broadcast; array sizes must otherwise agree.
-The result is dimensionless, double by default and single when an input is single.
-Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
-`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
-The method is the same Rust core used by the C exports
-`rm_special_bessel_j_prime_zero` and `rm_special_bessel_j_prime_zero_f32`.
+- **In plain words:** Gives the k-th positive zero of the derivative of J of order `n`. Use it for the cut-off of the TE modes of a round waveguide.
 
+- **Call:** `y = ricemath.special.bessel_j_prime_zero(n, k)`, or `[y, err] = ricemath.special.bessel_j_prime_zero(n, k)`.
+- **Inputs:** each input is a real numeric or logical array. Scalars broadcast; other sizes must agree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `double` or `single` array | none | the order, a whole number from 0 to 100 | the order, a whole number from 0 to 100. |
+| `k` | `double` or `single` array | none | the index of the zero, from 1 to 1000 | the index of the zero, from 1 to 1000. |
+
+- **Result:** `y`, the same shape as the inputs, class `double` (class `single` if any input is `single`). A real number, no unit (the zero, as the argument `x` of the Bessel function).
+- **Errors:** `n` is above 100, `k` is 0 or above 1000 (not supported). MATLAB throws `ricemath:special:invalid_input` for an invalid input and `ricemath:special:no_value` for a pole or an overflow. Catch it with `try ... catch err`, and read `err.identifier`. With two outputs, `y` is empty and `err.status` holds the code. Correct the input to fit the limits.
 <!-- function example -->
 ```matlab
 fprintf('%.12g\n', ricemath.special.bessel_j_prime_zero(0, 1));
