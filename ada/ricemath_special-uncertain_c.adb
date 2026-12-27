@@ -745,6 +745,14 @@ is
       Input    : C_Measured_Array;
       Output   : out C_Out;
       Gradient : out C_Gradient;
+      Detail   : out C_Detail) return Interfaces.C.int;
+   --  Integral and elementary functions use the same propagation signature.
+
+   function Call_Newer
+     (Id       : Function_Id;
+      Input    : C_Measured_Array;
+      Output   : out C_Out;
+      Gradient : out C_Gradient;
       Detail   : out C_Detail) return Interfaces.C.int
    is
       A : constant System.Address := Input (Input'First)'Address;
