@@ -154,14 +154,14 @@ procedure Bessel_Real_Tests with SPARK_Mode => Off is
             K    : constant Natural := Natural (Num (To_String (Row (3))));
             O    : constant Long_Float := Num (To_String (Row (4)));
             Got  : constant Z64.R.Result :=
-              (if Name = "bessel_j_zero" then Z64.Bessel_J_Zero (N, K)
+              (if Name in "bessel_j_zero" | "bessel_j_zeros" then Z64.Bessel_J_Zero (N, K)
                elsif Name = "bessel_y_zero" then Z64.Bessel_Y_Zero (N, K)
                else Z64.Bessel_J_Prime_Zero (N, K));
          begin
             Rows := Rows + 1;
             if not Got.Ok then
                Note (Name & " n" & N'Image & " k" & K'Image & " error");
-            elsif abs (Got.Value - O) > 4.0 * Eps * abs O then
+            elsif abs (Got.Value - O) > 4.0 * (Long_Float'Succ (O) - O) then
                Note (Name & " n" & N'Image & " k" & K'Image & " differs");
             end if;
          end;
