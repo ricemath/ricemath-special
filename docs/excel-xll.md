@@ -188,7 +188,9 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.BESSEL_J_ZEROS` | `n, len` | `rm_special_bessel_j_zeros` |
 
 The Airy, Bessel and stable helper functions follow the same rules. `SPECIAL.LOGIT` takes a
-probability `p` in [0, 1]; `SPECIAL.LOG1MEXP` takes `x` below 0. The six real-order scalar Bessel functions also have `_U` forms: pass
+probability `p` in [0, 1]; `SPECIAL.LOG1MEXP` takes `x` below 0.
+
+The six real-order scalar Bessel functions also have `_U` forms: pass
 `nu, x, nu_sd, x_sd`, with `nu_sd = 0` because only uncertainty in `x` is supported.
 The paired forms `BESSEL_JY_NU` and `BESSEL_IK_NU` return one row of two cells,
 in J/Y and I/K order. `BESSEL_J_ZEROS(n, len)` returns one column of positive zeros.

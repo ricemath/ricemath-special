@@ -96,7 +96,7 @@ static XLOPER12 *order_u(int32_t (*function)(uint32_t, rm_measured, rm_measured_
     int32_t code = function((uint32_t)n, (rm_measured){x, sx}, &out, &detail);
     return finish_u(code, &out, &detail, names);
 }
-/* List functions: the array lives in thread-local storage until Excel has copied it. */
+/* Real order is exact; only the deviation in x is propagated. */
 static XLOPER12 *real_order_u(int32_t (*function)(double, rm_measured, rm_measured_out *, rm_special_error_detail *),
                               const char *names, double nu, double x, double snu, double sx) {
     if (!(snu == 0.0)) { return error_row(xlerrNum, "nu_sd: must be 0 for this input", ""); }
@@ -105,6 +105,7 @@ static XLOPER12 *real_order_u(int32_t (*function)(double, rm_measured, rm_measur
     int32_t code = function(nu, (rm_measured){x, sx}, &out, &detail);
     return finish_u(code, &out, &detail, names);
 }
+/* List functions: the array lives in thread-local storage until Excel has copied it. */
 static _Thread_local XLOPER12 list_cells[LIST_CAPACITY];
 static _Thread_local double list_values[LIST_CAPACITY];
 static _Thread_local XLOPER12 list_result;
