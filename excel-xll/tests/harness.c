@@ -184,6 +184,7 @@ static int is_family(const char *name) {
     static const char *const stable[] = {"cosm1", "entr", "expit", "exprel", "hypot3", "log1mexp", "log1pexp",
                                          "log1pmx", "log_expit", "logaddexp", "logit", "logsubexp", "powm1",
                                          "rel_entr", "sinc", "sinc_pi", "sqrt1pm1", "xlog1py", "xlogy"};
+    if (strstr(name, "_zero") != NULL) { return 0; }
     if (strncmp(name, "airy_", 5) == 0 || strncmp(name, "bessel_", 7) == 0) { return 1; }
     for (unsigned i = 0; i < sizeof(stable) / sizeof(stable[0]); ++i) {
         if (strcmp(name, stable[i]) == 0) { return 1; }
