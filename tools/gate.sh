@@ -866,11 +866,8 @@ target/langs/cobol/replay target/langs/fixture_results.tsv | tee target/langs/co
 grep -q "replay: ok" target/langs/cobol/replay.out
 target/langs/cobol/uncertain tests/data/uncertain_reference.tsv | tee target/langs/cobol/uncertain.out
 grep -q "uncertain: ok" target/langs/cobol/uncertain.out
-<<<<<<< HEAD
-=======
 target/langs/cobol/bessel_real tests/data | tee target/langs/cobol/bessel_real.out
 grep -q "bessel_real: ok" target/langs/cobol/bessel_real.out
->>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
 cobc -x -Wall -fstatic-call -I cobol/copy -o target/langs/cobol/special_extra cobol/tests/special_extra.cob "$LANG_LIB/libricemath_special_capi.a" -lpthread -ldl -lm
 target/langs/cobol/special_extra tests/data/airy/airy.tsv tests/data/bessel/bessel.tsv tests/data/stable.dat | tee target/langs/cobol/special_extra.out
 grep -q "specialx: ok" target/langs/cobol/special_extra.out

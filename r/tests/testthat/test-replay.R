@@ -437,14 +437,9 @@ test_that("Given the header, when the package is loaded, then each function is c
   declared <- sub(pattern, "\\1", grep(pattern, header, value = TRUE))
   exported <- setdiff(getNamespaceExports("ricemathspecial"), c("rm_version", "rm_call_array", "rm_bulk_stats", "rm_bulk_stats_merge"))
   # R has no call with four inputs or with two results: the README names these functions.
-<<<<<<< HEAD
-  not_offered <- c("ln_hyp1f1", "ln_hyp1f1_f32", "hyp2f1", "hyp2f1_f32", "hyp2f1_regularized", "hyp2f1_regularized_f32")
-  not_offered <- c(not_offered, paste0(rep(c("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros"), each = 2L), c("", "_f32")))
-=======
   not_offered <- c("ln_hyp1f1", "ln_hyp1f1_f32", "hyp2f1", "hyp2f1_f32", "hyp2f1_regularized", "hyp2f1_regularized_f32",
                    "bessel_j_zero", "bessel_j_zero_f32", "bessel_y_zero", "bessel_y_zero_f32",
                    "bessel_j_prime_zero", "bessel_j_prime_zero_f32", "bessel_j_zeros", "bessel_j_zeros_f32")
->>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
   expect_setequal(exported, paste0("rm_", setdiff(declared, not_offered)))
   # Replay each real-order scalar here too: testthat isolates the files' environments.
   real_bessel_seen <- character(0)
