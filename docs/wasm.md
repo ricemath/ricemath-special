@@ -309,3 +309,8 @@ The wrapper has 12 functions of the Rust modules `bessel_real` and `bessel_zeros
 ## Distribution functions
 
 The wrapper has the 16 distribution functions of the Rust module `distributions`, on `m.f64` and `m.f32`: `chi2Cdf`, `chi2Sf`, `chiSquareQuantile`, `chiSquareQuantileUpper`, `gammaDistCdf`, `gammaDistSf`, `gammaDistQuantile`, `poissonCdf`, `poissonSf`, `studentTSf`, `studentTPpf`, `studentTTwoSidedQuantile`, `fQuantile`, `fQuantileUpper`, `binomialSf` and `negBinomialCdf`. The argument order is that of the Rust function. Inputs are plain numbers; `x`, `scale` and the gamma quantile share one unit. Each call returns one number. A bad argument throws `SpecialError` with `field` set to the name of the argument (shape arguments are checked first); an infinite quantile (`studentTPpf` at `p = 0` or `1`) or an overflow throws `SpecialError` of kind `NO_VALUE`. The module numbers these functions from 400. No function is left out. The plain call is `m.f64.chi2Cdf(2, 2)`, which gives 0.6321205588285577. The script `wasm/tests/distributions.mjs` replays `tests/data/distributions/distributions.tsv` in place at the tolerance of each row and tests invalid input; the gate runs it.
+
+The measured real-order forms `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`,
+`bessel_i_nu_scaled_u` and `bessel_k_nu_scaled_u`
+are not offered in JavaScript. Its wrapper accepts plain numeric arguments for this family;
+it has no adapter for an exact order and a measured x. Use the Rust or C measured API.

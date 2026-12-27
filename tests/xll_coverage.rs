@@ -79,6 +79,18 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "bessel_kne",
         "takes a signed 32-bit order; the XLL order shape is unsigned, and bessel_ke_fill gives the orders 0 to len-1",
     ),
+    (
+        "bessel_jy_nu",
+        "writes to two separate output pointers; use the scalar bessel_j_nu and bessel_y_nu XLL functions for the pair",
+    ),
+    (
+        "bessel_ik_nu",
+        "writes to two separate output pointers; use the scalar bessel_i_nu and bessel_k_nu XLL functions for the pair",
+    ),
+    (
+        "bessel_j_zeros",
+        "takes an unsigned order before the output buffer and length; the XLL fill shape takes a real argument before that buffer",
+    ),
 ];
 
 fn root() -> PathBuf {

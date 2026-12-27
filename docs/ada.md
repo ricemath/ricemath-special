@@ -1201,3 +1201,14 @@ The generic package `Ricemath_Special.Stable` has the 20 stable helper functions
 ## Distribution functions
 
 The generic package `Ricemath_Special.Distributions` (instantiate it with `Float` or `Long_Float`) has the 16 distribution functions of the Rust module `distributions`: `Chi2_Cdf`, `Chi2_Sf`, `Chi_Square_Quantile`, `Chi_Square_Quantile_Upper`, `Gamma_Dist_Cdf`, `Gamma_Dist_Sf`, `Gamma_Dist_Quantile`, `Poisson_Cdf`, `Poisson_Sf`, `Student_T_Sf`, `Student_T_Ppf`, `Student_T_Two_Sided_Quantile`, `F_Quantile`, `F_Quantile_Upper`, `Binomial_Sf` and `Neg_Binomial_Cdf`. The argument order is that of the Rust function. Inputs are plain numbers; `X`, `Scale` and the gamma quantile share one unit. Each function returns a `R.Result`: `Ok` is true and `Value` holds the number, or `Ok` is false and `Failure` is `Invalid_Input` with the name of the argument (shape arguments first) or `No_Value` for an infinite quantile or an overflow. No function is left out. The call is `D.Chi2_Cdf (2.0, 2.0)`, which gives 0.6321205588285577. The test is `ada/tests/distributions_tests.adb`: it replays `tests/data/distributions/distributions.tsv` in place at the tolerance of the Rust test and tests invalid inputs.
+
+## Bessel real order and whole-order zeros
+
+Ada does not offer `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`,
+`bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu`, `bessel_ik_nu`,
+`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero` or `bessel_j_zeros`.
+Its native Bessel package implements integer-order recurrences, not the real-order
+series, quadrature and zero-bracketing methods. It has no measured real-order
+forms (`bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`,
+`bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`) for the same reason.
+Use the Rust or C API for these functions.
