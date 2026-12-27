@@ -771,247 +771,541 @@ The input and output have no unit.
 
 `double besselJ0(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_j0`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna. This is the fixed order 0 form of [bessel_jn](#bessel_jn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_jn](#bessel_jn) for the limits.
+
+**Result:** The value of J. It is even or odd by the order: `J(n, -x) = (-1)^n J(n, x)`. `J(0, 0) = 1`; for other orders it is 0 at 0.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
 
 ### besselJ1
 
 `double besselJ1(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_j1`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna. This is the fixed order 1 form of [bessel_jn](#bessel_jn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_jn](#bessel_jn) for the limits.
+
+**Result:** The value of J. It is even or odd by the order: `J(n, -x) = (-1)^n J(n, x)`. `J(0, 0) = 1`; for other orders it is 0 at 0.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
 
 ### besselY0
 
 `double besselY0(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_y0`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0. This is the fixed order 0 form of [bessel_yn](#bessel_yn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_yn](#bessel_yn) for the limits.
+
+**Result:** The value of Y.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
 
 ### besselY1
 
 `double besselY1(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_y1`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0. This is the fixed order 1 form of [bessel_yn](#bessel_yn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_yn](#bessel_yn) for the limits.
+
+**Result:** The value of Y.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
 
 ### besselI0
 
 `double besselI0(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_i0`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder. This is the fixed order 0 form of [bessel_in](#bessel_in) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_in](#bessel_in) for the limits.
+
+**Result:** The value of I. `I(n, -x) = (-1)^n I(n, x)` and `I(-n, x) = I(n, x)`.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input). The result is larger than the biggest number of the type, for `x` above about 713 (no value). Use the scaled form there.
 
 ### besselI1
 
 `double besselI1(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_i1`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder. This is the fixed order 1 form of [bessel_in](#bessel_in) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_in](#bessel_in) for the limits.
+
+**Result:** The value of I. `I(n, -x) = (-1)^n I(n, x)` and `I(-n, x) = I(n, x)`.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input). The result is larger than the biggest number of the type, for `x` above about 713 (no value). Use the scaled form there.
 
 ### besselI0e
 
 `double besselI0e(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_i0e`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`. This is the fixed order 0 form of [bessel_ine](#bessel_ine) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_ine](#bessel_ine) for the limits.
+
+**Result:** The scaled value of I.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
 
 ### besselI1e
 
 `double besselI1e(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_i1e`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`. This is the fixed order 1 form of [bessel_ine](#bessel_ine) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_ine](#bessel_ine) for the limits.
+
+**Result:** The scaled value of I.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
 
 ### besselK0
 
 `double besselK0(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_k0`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials. This is the fixed order 0 form of [bessel_kn](#bessel_kn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_kn](#bessel_kn) for the limits.
+
+**Result:** The value of K. `K(-n, x) = K(n, x)`. It is 0 when it falls below the smallest number of the type.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
 
 ### besselK1
 
 `double besselK1(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_k1`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials. This is the fixed order 1 form of [bessel_kn](#bessel_kn) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_kn](#bessel_kn) for the limits.
+
+**Result:** The value of K. `K(-n, x) = K(n, x)`. It is 0 when it falls below the smallest number of the type.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
 
 ### besselK0e
 
 `double besselK0e(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_k0e`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`. This is the fixed order 0 form of [bessel_kne](#bessel_kne) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_kne](#bessel_kne) for the limits.
+
+**Result:** The scaled value of K.
+
+**It fails when:** As [bessel_kn](#bessel_kn), but it does not fall to 0.
 
 ### besselK1e
 
 `double besselK1e(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_k1e`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`. This is the fixed order 1 form of [bessel_kne](#bessel_kne) (no `n` argument).
+
+**Inputs:**
+- `x`: a real number, no unit. See [bessel_kne](#bessel_kne) for the limits.
+
+**Result:** The scaled value of K.
+
+**It fails when:** As [bessel_kn](#bessel_kn), but it does not fall to 0.
 
 ### airyAi
 
 `double airyAi(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_ai`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the Airy function `Ai(x)`, the solution that goes to 0 for large positive `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Ai(x)`. It underflows to 0 above about `x = 105`; use [airy_aie](#airy_aie) there.
+
+**It fails when:** `x` is not finite (invalid input).
 
 ### airyAip
 
 `double airyAip(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_aip`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the derivative `Ai'(x)` of the Airy function `Ai`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Ai'(x)`.
+
+**It fails when:** `x` is not finite (invalid input).
 
 ### airyBi
 
 `double airyBi(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_bi`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the Airy function `Bi(x)`, the solution that grows for large positive `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Bi(x)`.
+
+**It fails when:** `x` is not finite (invalid input), or `Bi` does not fit in the type (above about `x = 104` for `f64`; no value).
 
 ### airyBip
 
 `double airyBip(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_bip`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the derivative `Bi'(x)` of the Airy function `Bi`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Bi'(x)`.
+
+**It fails when:** `x` is not finite (invalid input), or the result does not fit in the type (no value).
 
 ### airyAie
 
 `double airyAie(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_aie`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives `exp(2/3 x^(3/2)) Ai(x)`, the scaled `Ai`, so that it does not underflow.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** The scaled value; it is near `1 / (2 sqrt(pi) x^(1/4))` for large `x`.
+
+**It fails when:** `x` is negative or not finite (invalid input).
 
 ### airyAipe
 
 `double airyAipe(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_aipe`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives `exp(2/3 x^(3/2)) Ai'(x)`, the scaled derivative of `Ai`.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** The scaled value.
+
+**It fails when:** `x` is negative or not finite (invalid input).
 
 ### airyBie
 
 `double airyBie(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_bie`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives `exp(-2/3 x^(3/2)) Bi(x)`, the scaled `Bi`, so that it does not overflow.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** The scaled value; it is near `1 / (sqrt(pi) x^(1/4))` for large `x`.
+
+**It fails when:** `x` is negative or not finite (invalid input).
 
 ### airyBipe
 
 `double airyBipe(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_bipe`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives `exp(-2/3 x^(3/2)) Bi'(x)`, the scaled derivative of `Bi`.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** The scaled value.
+
+**It fails when:** `x` is negative or not finite (invalid input).
 
 ### besselJn
 
 `double besselJn(int n, double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_jn`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the Bessel function of the first kind J of integer order `n`. Use it for waves in a round drum, a round pipe or a round antenna.
+
+**Inputs:**
+- `n`: the order, a whole number with `-100000 <= n <= 100000`.
+- `x`: a real number, no unit, finite.
+
+**Result:** The value of J. It is even or odd by the order: `J(n, -x) = (-1)^n J(n, x)`. `J(0, 0) = 1`; for other orders it is 0 at 0.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
 
 ### besselYn
 
 `double besselYn(int n, double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_yn`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the Bessel function of the second kind Y of integer order `n`. It is the second solution of the Bessel equation, and it grows at 0.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, greater than 0.
+
+**Result:** The value of Y.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
 
 ### besselIn
 
 `double besselIn(int n, double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_in`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the modified Bessel function I of integer order `n`. Use it for heat flow and diffusion in a cylinder.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, finite.
+
+**Result:** The value of I. `I(n, -x) = (-1)^n I(n, x)` and `I(-n, x) = I(n, x)`.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input). The result is larger than the biggest number of the type, for `x` above about 713 (no value). Use the scaled form there.
 
 ### besselIne
 
 `double besselIne(int n, double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_ine`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives `exp(-|x|)` times [bessel_in](#bessel_in). It never overflows, so use it for large `x`.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, finite.
+
+**Result:** The scaled value of I.
+
+**It fails when:** `x` is not finite or `|n|` is above 100000 (invalid input).
 
 ### besselKn
 
 `double besselKn(int n, double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_kn`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the modified Bessel function K of integer order `n`. It falls fast; use it for the field near a wire and for screened potentials.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, greater than 0.
+
+**Result:** The value of K. `K(-n, x) = K(n, x)`. It is 0 when it falls below the smallest number of the type.
+
+**It fails when:** `x` is negative or not finite, or `|n|` is above 100000 (invalid input). `x` is 0, or the result is too large for the type (no value).
 
 ### besselKne
 
 `double besselKne(int n, double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_kne`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives `exp(x)` times [bessel_kn](#bessel_kn). It does not fall to 0 for large `x`.
+
+**Inputs:**
+- `n`: the order, a whole number.
+- `x`: a real number, no unit, greater than 0.
+
+**Result:** The scaled value of K.
+
+**It fails when:** As [bessel_kn](#bessel_kn), but it does not fall to 0.
 
 ### sphericalBesselJ
 
 `double sphericalBesselJ(long n, double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_spherical_bessel_j`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the spherical Bessel function j of integer order `n`. Use it for waves in three dimensions and for scattering.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100000.
+- `x`: a real number, no unit, finite.
+
+**Result:** The value of j. `j(n, -x) = (-1)^n j(n, x)`.
+
+**It fails when:** `x` is not finite or `n` is above 100000 (invalid input).
 
 ### sphericalBesselY
 
 `double sphericalBesselY(long n, double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_spherical_bessel_y`. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the spherical Bessel function y of integer order `n`; the second solution, which grows at 0.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100000.
+- `x`: a real number, no unit, greater than 0.
+
+**Result:** The value of y.
+
+**It fails when:** `x` is negative or not finite, or `n` is above 100000 (invalid input). `x` is 0 or the result is too large (no value).
 
 ### besselJFill
 
 `double[] besselJFill(double x, int count)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_j_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Fills a caller-owned slice `out` with J of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_jn](#bessel_jn) with `n = k`. The recurrence runs in the stable direction (stable direction: backward for large orders).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
 
 ### besselYFill
 
 `double[] besselYFill(double x, int count)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_y_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Fills a caller-owned slice `out` with Y of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_yn](#bessel_yn) with `n = k`. The recurrence runs in the stable direction (forward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
 
 ### besselIFill
 
 `double[] besselIFill(double x, int count)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_i_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Fills a caller-owned slice `out` with I of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_in](#bessel_in) with `n = k`. The recurrence runs in the stable direction (backward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
 
 ### besselIeFill
 
 `double[] besselIeFill(double x, int count)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_ie_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Fills a caller-owned slice `out` with the scaled I of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_ine](#bessel_ine) with `n = k`. The recurrence runs in the stable direction (backward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
 
 ### besselKFill
 
 `double[] besselKFill(double x, int count)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_k_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Fills a caller-owned slice `out` with K of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_kn](#bessel_kn) with `n = k`. The recurrence runs in the stable direction (forward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
 
 ### besselKeFill
 
 `double[] besselKeFill(double x, int count)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_bessel_ke_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Fills a caller-owned slice `out` with the scaled K of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
+
+**Inputs:**
+- `x`: a real number, no unit (for the K forms it must be greater than 0).
+- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
+
+**Result:** `out[k]` holds the value of order `k`, the same as [bessel_kne](#bessel_kne) with `n = k`. The recurrence runs in the stable direction (forward).
+
+**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
 
 ### airy
 
 `double[] airy(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives `Ai(x)`, `Ai'(x)`, `Bi(x)` and `Bi'(x)` in one call.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** A tuple `(Ai, Ai', Bi, Bi')`.
+
+**It fails when:** `x` is not finite (invalid input), or `Bi` or `Bi'` does not fit in the type (no value).
 
 ### airyScaled
 
 `double[] airyScaled(double x)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_scaled`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Gives the four scaled values `(exp(z) Ai, exp(z) Ai', exp(-z) Bi, exp(-z) Bi')`, `z = 2/3 x^(3/2)`, in one call.
+
+**Inputs:**
+- `x`: a real number, no unit, 0 or greater, finite.
+
+**Result:** A tuple of the four scaled values.
+
+**It fails when:** `x` is negative or not finite (invalid input).
 
 ### airyAiZeros
 
 `double[] airyAiZeros(double[] out)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_ai_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Fills a slice with the first zeros of `Ai`, from the nearest to 0 downward. All are negative.
+
+**Inputs:**
+- `out`: a slice that you give; its length is the number of zeros, at most 100000.
+
+**Result:** The slice holds the zeros in order.
+
+**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
 
 ### airyAipZeros
 
 `double[] airyAipZeros(double[] out)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_aip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Fills a slice with the first zeros of `Ai'`, from the nearest to 0 downward. All are negative.
+
+**Inputs:**
+- `out`: a slice that you give; its length is the number of zeros, at most 100000.
+
+**Result:** The slice holds the zeros in order.
+
+**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
 
 ### airyBiZeros
 
 `double[] airyBiZeros(double[] out)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_bi_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Fills a slice with the first zeros of `Bi`, from the nearest to 0 downward. All are negative.
+
+**Inputs:**
+- `out`: a slice that you give; its length is the number of zeros, at most 100000.
+
+**Result:** The slice holds the zeros in order.
+
+**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
 
 ### airyBipZeros
 
 `double[] airyBipZeros(double[] out)` and a `float` overload with float arguments.
 
-Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
+**In plain words:** Fills a slice with the first zeros of `Bi'`, from the nearest to 0 downward. All are negative.
+
+**Inputs:**
+- `out`: a slice that you give; its length is the number of zeros, at most 100000.
+
+**Result:** The slice holds the zeros in order.
+
+**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
 
 ### hyp1f1
 
 `double hyp1f1(double a, double b, double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Kummer function M(a, b, x).
+**In plain words:** Gives Kummer's function M(a, b, x), the sum of the series (a)(a+1)... x^s / ((b)(b+1)... s!).
 
 **Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
 
@@ -1023,7 +1317,7 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 `double hyp1f1Regularized(double a, double b, double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Kummer function divided by Gamma(b).
+**In plain words:** Gives M(a, b, x) divided by gamma(b). Unlike [hyp1f1](#hyp1f1) it has a finite value also when `b` is 0, -1, -2, ...
 
 **Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
 
@@ -1035,7 +1329,7 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 `double hyperu(double a, double b, double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Tricomi function U(a, b, x).
+**In plain words:** Gives Tricomi's function U(a, b, x), the second solution of Kummer's equation, which decays like x^(-a) for large x.
 
 **Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
 
@@ -1047,7 +1341,7 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 `double hyp2f1(double a, double b, double c, double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Gauss hypergeometric function F(a, b; c; x).
+**In plain words:** Gives the Gauss hypergeometric function `F(a, b; c; x)`.
 
 **Inputs:** a, b, c, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
 
@@ -1059,7 +1353,7 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 `double hyp2f1Regularized(double a, double b, double c, double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Gauss hypergeometric function divided by Gamma(c).
+**In plain words:** Gives the regularized Gauss hypergeometric function `F(a, b; c; x) / Gamma(c)`.
 
 **Inputs:** a, b, c, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
 
@@ -1071,7 +1365,7 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 `double polylog(double s, double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the polylogarithm Li_s(x).
+**In plain words:** Gives the polylogarithm `Li_s(x)` of real order `s` for real `x` up to 1.
 
 **Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
 
@@ -1083,7 +1377,7 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 `double fermiDirac(double s, double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Fermi-Dirac integral F_s(x).
+**In plain words:** Gives the Fermi-Dirac integral `F_s(x)` of order `s`: the integral of `t^s / (e^(t-x) + 1)` from 0 to infinity, divided by `Gamma(s+1)`.
 
 **Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
 
@@ -1095,7 +1389,7 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 `double fermiDiracMinusHalf(double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Fermi-Dirac integral of order -1/2.
+**In plain words:** Gives the Fermi-Dirac integral of order -1/2, with the factor `1/Gamma(1/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
 
 **Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
 
@@ -1107,7 +1401,7 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 `double fermiDiracHalf(double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Fermi-Dirac integral of order 1/2.
+**In plain words:** Gives the Fermi-Dirac integral of order 1/2, with the factor `1/Gamma(3/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
 
 **Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
 
@@ -1119,7 +1413,7 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 `double fermiDiracThreeHalves(double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Fermi-Dirac integral of order 3/2.
+**In plain words:** Gives the Fermi-Dirac integral of order 3/2, with the factor `1/Gamma(5/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
 
 **Inputs:** x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
 
@@ -1131,7 +1425,7 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 `double boseEinstein(double s, double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the Bose-Einstein integral G_s(x).
+**In plain words:** Gives the Bose-Einstein integral `G_s(x)` of order `s`: the integral of `t^s / (e^(t-x) - 1)` from 0 to infinity, divided by `Gamma(s+1)`.
 
 **Inputs:** s, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
 
@@ -1143,13 +1437,14 @@ Calls the C function `rm_special_airy_bip_zeros`. It returns an array that holds
 
 `double[] lnHyp1f1(double a, double b, double x)` and a `float` overload with float arguments.
 
-**In plain words:** Gives the pair ln|M(a, b, x)| and the sign of M.
+**In plain words:** Gives the natural logarithm of the absolute value of M(a, b, x), and the sign of M.
 
 **Inputs:** a, b, x: finite numbers with no unit. The region where the result is guaranteed is in the table of the Rust note `docs/expansion/` for this function; outside it the call fails.
 
 **Result:** An array of two values: ln|M| and the sign of M (1 or -1).
 
 **It fails when:** an input is outside its region (`SpecialException`, kind `INVALID_INPUT`), or the value cannot be given to the stated accuracy (kind `NO_VALUE`, reason "not supported"). The result is never a NaN without a message.
+
 ### log1pexp
 
 `double log1pexp(double x)` and a `float` overload with float arguments.
@@ -1710,7 +2005,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double lambertW0(double x)` and a `float` overload with float arguments.
 
-**In plain words:** The Lambert W function on the principal branch, W0(x).
+**In plain words:** Gives the Lambert W function of branch 0: the solution `w >= -1` of `w exp(w) = x`.
 
 **Inputs:** x is a finite real number, at least -1/e (about -0.3679). All values have no unit.
 
@@ -1722,7 +2017,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double lambertWm1(double x)` and a `float` overload with float arguments.
 
-**In plain words:** The Lambert W function on the lower branch, W-1(x).
+**In plain words:** Gives the Lambert W function of branch -1: the solution `w <= -1` of `w exp(w) = x`.
 
 **Inputs:** x is a finite real number from -1/e up to but not including 0. All values have no unit.
 
@@ -1734,7 +2029,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double wrightOmega(double x)` and a `float` overload with float arguments.
 
-**In plain words:** The Wright omega function, W0(exp(x)), without overflow of exp(x).
+**In plain words:** Gives the Wright omega function `omega(x) = W0(exp(x))`, with no overflow of `exp(x)`.
 
 **Inputs:** x is any finite real number. All values have no unit.
 
@@ -1746,7 +2041,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double lambertW0Prime(double x)` and a `float` overload with float arguments.
 
-**In plain words:** The derivative of W0.
+**In plain words:** Gives the slope `W0'(x) = 1 / (exp(W) (1 + W))` of branch 0.
 
 **Inputs:** x is a finite real number greater than -1/e. All values have no unit.
 
@@ -1758,7 +2053,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double lambertWm1Prime(double x)` and a `float` overload with float arguments.
 
-**In plain words:** The derivative of W-1.
+**In plain words:** Gives the slope `W-1'(x) = 1 / (exp(W) (1 + W))` of branch -1.
 
 **Inputs:** x is a finite real number greater than -1/e and below 0. All values have no unit.
 
@@ -1770,7 +2065,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double wrightOmegaPrime(double x)` and a `float` overload with float arguments.
 
-**In plain words:** The derivative of the Wright omega function.
+**In plain words:** Gives the slope `omega'(x) = omega / (1 + omega)` of the Wright omega function.
 
 **Inputs:** x is any finite real number. All values have no unit.
 
@@ -1782,7 +2077,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double lambertW0Branch(double p)` and a `float` overload with float arguments.
 
-**In plain words:** W0(p - 1/e), the principal branch measured from the branch point so that no digits are lost near -1/e.
+**In plain words:** Gives `W0(p - 1/e)` for the distance `p` from the branch point `-1/e`: all digits are kept for very small `p`.
 
 **Inputs:** p is a finite real number, at least 0 (the distance from -1/e). All values have no unit.
 
@@ -1794,7 +2089,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double lambertWm1Branch(double p)` and a `float` overload with float arguments.
 
-**In plain words:** W-1(p - 1/e), the lower branch measured from the branch point.
+**In plain words:** Gives `W-1(p - 1/e)` for the distance `p` from the branch point `-1/e`.
 
 **Inputs:** p is a finite real number from 0 up to 1/e (about 0.3679). All values have no unit.
 
@@ -1806,7 +2101,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double lambertW0PrimeBranch(double p)` and a `float` overload with float arguments.
 
-**In plain words:** The derivative of W0 at p - 1/e.
+**In plain words:** Gives the slope of branch 0 at `x = p - 1/e`.
 
 **Inputs:** p is a finite real number greater than 0. All values have no unit.
 
@@ -1818,7 +2113,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double lambertWm1PrimeBranch(double p)` and a `float` overload with float arguments.
 
-**In plain words:** The derivative of W-1 at p - 1/e.
+**In plain words:** Gives the slope of branch -1 at `x = p - 1/e`.
 
 **Inputs:** p is a finite real number greater than 0 and at most 1/e. All values have no unit.
 
@@ -1830,7 +2125,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double[] faddeevaW(double re, double im)` and a `float` overload with float arguments.
 
-**In plain words:** The Faddeeva function w(z) = exp(-z^2) erfc(-i z) of z = re + i im.
+**In plain words:** Gives the Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` for a complex `z = re + i im`.
 
 **Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
 
@@ -1842,7 +2137,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double[] erfComplex(double re, double im)` and a `float` overload with float arguments.
 
-**In plain words:** The error function erf(z) of z = re + i im.
+**In plain words:** Gives the error function `erf(z)` for a complex `z`.
 
 **Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
 
@@ -1854,7 +2149,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double[] erfcComplex(double re, double im)` and a `float` overload with float arguments.
 
-**In plain words:** The complementary error function erfc(z) of z = re + i im.
+**In plain words:** Gives the complementary error function `erfc(z) = 1 - erf(z)` for a complex `z`.
 
 **Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
 
@@ -1866,7 +2161,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double[] erfiComplex(double re, double im)` and a `float` overload with float arguments.
 
-**In plain words:** The imaginary error function erfi(z) = -i erf(i z) of z = re + i im.
+**In plain words:** Gives the imaginary error function `erfi(z) = -i erf(i z)` for a complex `z`.
 
 **Inputs:** re and im are finite real numbers (the real and the imaginary part of z). All values have no unit.
 
@@ -1878,7 +2173,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double voigtProfile(double x, double sigma, double gamma)` and a `float` overload with float arguments.
 
-**In plain words:** The Voigt line profile of unit area: a Gaussian of standard deviation sigma convolved with a Lorentzian of half width gamma.
+**In plain words:** Gives the Voigt line profile `V(x; sigma, gamma)`: a Gaussian of standard deviation `sigma` convolved with a Lorentz profile of half width `gamma`, with area 1.
 
 **Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
 
@@ -1890,7 +2185,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double voigtProfileDx(double x, double sigma, double gamma)` and a `float` overload with float arguments.
 
-**In plain words:** The derivative of the Voigt profile with respect to x.
+**In plain words:** Gives the derivative of the Voigt profile with respect to `x`.
 
 **Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
 
@@ -1902,7 +2197,7 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double voigtProfileDsigma(double x, double sigma, double gamma)` and a `float` overload with float arguments.
 
-**In plain words:** The derivative of the Voigt profile with respect to sigma.
+**In plain words:** Gives the derivative of the Voigt profile with respect to `sigma`.
 
 **Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
 
@@ -1914,18 +2209,26 @@ Plain calls do not change: a call with `double` or `float` arguments compiles wi
 
 `double voigtProfileDgamma(double x, double sigma, double gamma)` and a `float` overload with float arguments.
 
-**In plain words:** The derivative of the Voigt profile with respect to gamma.
+**In plain words:** Gives the derivative of the Voigt profile with respect to `gamma`.
 
 **Inputs:** x is a finite real number; sigma and gamma are finite and not negative, and not both 0. All values have no unit.
 
 **Result:** dV/dgamma.
 
 **It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
 ### fresnelC
 
 `double fresnelC(double x)` and a `float` overload with float arguments.
 
-Gives the Fresnel cosine integral C(x), the integral of cos(pi t^2 / 2) from 0 to x.
+**In plain words:** Gives the Fresnel cosine integral C(x), the integral of cos(pi t squared / 2) from 0 to x. Use it for diffraction, antenna work and transition curves (clothoids) of roads and rails.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** It is odd, and it goes to 1/2 for large `x`.
+
+**It fails when:** `x` is not finite (invalid input).
 
 Calls the C function `rm_special_fresnel_c`. An input that the library cannot use throws `SpecialException`.
 
@@ -1933,7 +2236,14 @@ Calls the C function `rm_special_fresnel_c`. An input that the library cannot us
 
 `double fresnelS(double x)` and a `float` overload with float arguments.
 
-Gives the Fresnel sine integral S(x), the integral of sin(pi t^2 / 2) from 0 to x.
+**In plain words:** Gives the Fresnel sine integral S(x), the integral of sin(pi t squared / 2) from 0 to x. Use it with `fresnel_c` for diffraction and clothoid curves.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** It is odd, and it goes to 1/2 for large `x`.
+
+**It fails when:** `x` is not finite (invalid input).
 
 Calls the C function `rm_special_fresnel_s`. An input that the library cannot use throws `SpecialException`.
 
@@ -1941,7 +2251,14 @@ Calls the C function `rm_special_fresnel_s`. An input that the library cannot us
 
 `double fresnelF(double x)` and a `float` overload with float arguments.
 
-Gives the Fresnel auxiliary function f(x) (DLMF 7.2.10) for the large-argument form of C and S.
+**In plain words:** Gives the Fresnel auxiliary function f(x). It is smooth, and `fresnel_c` and `fresnel_s` for large `x` are made from it.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and 0 or more.
+
+**Result:** f(x) for `x` of 0 or more. `f(0)` is 1/2, and `f(x)` goes to 1/(pi x) for large `x`.
+
+**It fails when:** `x` is negative or not finite (invalid input).
 
 Calls the C function `rm_special_fresnel_f`. An input that the library cannot use throws `SpecialException`.
 
@@ -1949,7 +2266,14 @@ Calls the C function `rm_special_fresnel_f`. An input that the library cannot us
 
 `double fresnelG(double x)` and a `float` overload with float arguments.
 
-Gives the Fresnel auxiliary function g(x) (DLMF 7.2.11) for the large-argument form of C and S.
+**In plain words:** Gives the Fresnel auxiliary function g(x), the companion of `fresnel_f`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and 0 or more.
+
+**Result:** g(x) for `x` of 0 or more. `g(0)` is 1/2, and `g(x)` goes to 1/(pi squared x cubed) for large `x`.
+
+**It fails when:** `x` is negative or not finite (invalid input).
 
 Calls the C function `rm_special_fresnel_g`. An input that the library cannot use throws `SpecialException`.
 
@@ -1957,7 +2281,14 @@ Calls the C function `rm_special_fresnel_g`. An input that the library cannot us
 
 `double sinIntegral(double x)` and a `float` overload with float arguments.
 
-Gives the sine integral Si(x), the integral of sin(t) / t from 0 to x.
+**In plain words:** Gives the sine integral Si(x), the integral of sin(t)/t from 0 to x. Use it in signal processing (the Gibbs effect) and in diffraction.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** Si(x). It is odd, and it goes to pi/2 for large `x`.
+
+**It fails when:** `x` is not finite (invalid input).
 
 Calls the C function `rm_special_sin_integral`. An input that the library cannot use throws `SpecialException`.
 
@@ -1965,7 +2296,14 @@ Calls the C function `rm_special_sin_integral`. An input that the library cannot
 
 `double sinIntegralSi(double x)` and a `float` overload with float arguments.
 
-Gives the shifted sine integral si(x) = Si(x) - pi/2.
+**In plain words:** Gives si(x), which is Si(x) minus pi/2, without the loss of digits that the subtraction has for large `x`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** si(x) = Si(x) - pi/2. For negative `x`, si(-x) = -si(x) - pi.
+
+**It fails when:** `x` is not finite (invalid input).
 
 Calls the C function `rm_special_sin_integral_si`. An input that the library cannot use throws `SpecialException`.
 
@@ -1973,7 +2311,14 @@ Calls the C function `rm_special_sin_integral_si`. An input that the library can
 
 `double cosIntegral(double x)` and a `float` overload with float arguments.
 
-Gives the cosine integral Ci(x), gamma + ln(x) plus the integral of (cos(t) - 1) / t from 0 to x.
+**In plain words:** Gives the cosine integral Ci(x) for positive `x`. Use it in signal processing and in the study of oscillating integrals.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** Ci(x), which goes to 0 for large `x` and is 0 near 0.6165. Near a zero the error is absolute, below 2e-16.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
 
 Calls the C function `rm_special_cos_integral`. An input that the library cannot use throws `SpecialException`.
 
@@ -1981,7 +2326,14 @@ Calls the C function `rm_special_cos_integral`. An input that the library cannot
 
 `double cosIntegralCin(double x)` and a `float` overload with float arguments.
 
-Gives the entire cosine integral Cin(x), the integral of (1 - cos(t)) / t from 0 to x.
+**In plain words:** Gives the entire cosine integral Cin(x), the integral of (1 - cos t)/t from 0 to x. It is defined for all `x`, also at 0 and below.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** Cin(x). It is even, and Cin(x) = ln|x| + gamma - Ci(|x|).
+
+**It fails when:** `x` is not finite (invalid input).
 
 Calls the C function `rm_special_cos_integral_cin`. An input that the library cannot use throws `SpecialException`.
 
@@ -1989,7 +2341,14 @@ Calls the C function `rm_special_cos_integral_cin`. An input that the library ca
 
 `double sinhIntegral(double x)` and a `float` overload with float arguments.
 
-Gives the hyperbolic sine integral Shi(x), the integral of sinh(t) / t from 0 to x.
+**In plain words:** Gives the hyperbolic sine integral Shi(x), the integral of sinh(t)/t from 0 to x.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** Shi(x). It is odd, and it grows like exp(x)/(2x).
+
+**It fails when:** `x` is not finite (invalid input), or the result is above the largest finite number (no value, for `|x|` above about 713).
 
 Calls the C function `rm_special_sinh_integral`. An input that the library cannot use throws `SpecialException`.
 
@@ -1997,7 +2356,14 @@ Calls the C function `rm_special_sinh_integral`. An input that the library canno
 
 `double coshIntegral(double x)` and a `float` overload with float arguments.
 
-Gives the hyperbolic cosine integral Chi(x), gamma + ln(x) plus the integral of (cosh(t) - 1) / t from 0 to x.
+**In plain words:** Gives the hyperbolic cosine integral Chi(x) for positive `x`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** Chi(x) = gamma + ln x + the integral of (cosh t - 1)/t from 0 to x. It is 0 near 0.5238, where the error is absolute, below 2e-16.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input), or the result is above the largest finite number (no value).
 
 Calls the C function `rm_special_cosh_integral`. An input that the library cannot use throws `SpecialException`.
 
@@ -2005,7 +2371,14 @@ Calls the C function `rm_special_cosh_integral`. An input that the library canno
 
 `double trigIntegralF(double x)` and a `float` overload with float arguments.
 
-Gives the auxiliary function f(x) (DLMF 6.2.17) of the sine and cosine integrals.
+**In plain words:** Gives the auxiliary function f(x) = Ci(x) sin x - si(x) cos x for positive `x`. It is smooth, and it is the base of the large-`x` values of Si and Ci.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** f(x), which goes to 1/x for large `x`.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
 
 Calls the C function `rm_special_trig_integral_f`. An input that the library cannot use throws `SpecialException`.
 
@@ -2013,7 +2386,14 @@ Calls the C function `rm_special_trig_integral_f`. An input that the library can
 
 `double trigIntegralG(double x)` and a `float` overload with float arguments.
 
-Gives the auxiliary function g(x) (DLMF 6.2.18) of the sine and cosine integrals.
+**In plain words:** Gives the auxiliary function g(x) = -Ci(x) cos x - si(x) sin x for positive `x`, the companion of `trig_integral_f`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** g(x), which goes to 1/x squared for large `x`.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
 
 Calls the C function `rm_special_trig_integral_g`. An input that the library cannot use throws `SpecialException`.
 
@@ -2021,7 +2401,14 @@ Calls the C function `rm_special_trig_integral_g`. An input that the library can
 
 `double expintEin(double x)` and a `float` overload with float arguments.
 
-Gives the entire exponential integral Ein(x), the integral of (1 - exp(-t)) / t from 0 to x.
+**In plain words:** Gives the entire function `Ein(x)`, the integral of `(1 - e^-t) / t` from 0 to `x`, for every real `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite.
+
+**Result:** The value `Ein(x)`, no unit. `Ein(0)` is 0.
+
+**It fails when:** `x` is not finite (invalid input). `x` is below about -710 and the result does not fit in the type (no value).
 
 Calls the C function `rm_special_expint_ein`. An input that the library cannot use throws `SpecialException`.
 
@@ -2029,7 +2416,14 @@ Calls the C function `rm_special_expint_ein`. An input that the library cannot u
 
 `double expintEi(double x)` and a `float` overload with float arguments.
 
-Gives the exponential integral Ei(x), the principal value of the integral of exp(t) / t from minus infinity to x.
+**In plain words:** Gives the exponential integral `Ei(x)` for a real `x`. For negative `x` it is minus the function `E1` of `-x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite. `x = 0` gives minus infinity.
+
+**Result:** The value `Ei(x)`, no unit. It is 0 at `x = 0.3725074107813666`.
+
+**It fails when:** `x` is not finite (invalid input). `x` is above about 709.7 and the result does not fit in the type (no value).
 
 Calls the C function `rm_special_expint_ei`. An input that the library cannot use throws `SpecialException`.
 
@@ -2037,7 +2431,14 @@ Calls the C function `rm_special_expint_ei`. An input that the library cannot us
 
 `double expintEiScaled(double x)` and a `float` overload with float arguments.
 
-Gives exp(-x) times Ei(x).
+**In plain words:** Gives `e^-x Ei(x)`. Use it for large `x`, where `Ei(x)` itself does not fit in the type.
+
+**Inputs:**
+- `x`: a real number, no unit, finite. `x = 0` gives minus infinity.
+
+**Result:** The value `e^-x Ei(x)`, no unit. For large `|x|` it is close to `1/x`.
+
+**It fails when:** `x` is not finite (invalid input).
 
 Calls the C function `rm_special_expint_ei_scaled`. An input that the library cannot use throws `SpecialException`.
 
@@ -2045,7 +2446,14 @@ Calls the C function `rm_special_expint_ei_scaled`. An input that the library ca
 
 `double logIntegral(double x)` and a `float` overload with float arguments.
 
-Gives the logarithmic integral li(x), the integral of 1 / ln(t) from 0 to x.
+**In plain words:** Gives the logarithmic integral `li(x)`, the integral of `1 / ln t` from 0 to `x`. It estimates the number of primes up to `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, at least 0. `x = 1` gives minus infinity.
+
+**Result:** The value `li(x) = Ei(ln x)`, no unit. `li(0)` is 0. The zero of `li` is at `1.4513692348833811`.
+
+**It fails when:** `x` is not finite or is negative (invalid input). The result does not fit in the type (no value).
 
 Calls the C function `rm_special_log_integral`. An input that the library cannot use throws `SpecialException`.
 
@@ -2053,7 +2461,14 @@ Calls the C function `rm_special_log_integral`. An input that the library cannot
 
 `double logIntegralOffset(double x)` and a `float` overload with float arguments.
 
-Gives the offset logarithmic integral Li(x) = li(x) - li(2).
+**In plain words:** Gives `li(x) - li(2)` for `x` of at least 2. Use it as the estimate of the number of primes up to `x`.
+
+**Inputs:**
+- `x`: a real number, no unit, finite, at least 2.
+
+**Result:** The value of the integral of `1 / ln t` from 2 to `x`, no unit. `x = 2` gives 0.
+
+**It fails when:** `x` is below 2 or not finite (invalid input).
 
 Calls the C function `rm_special_log_integral_offset`. An input that the library cannot use throws `SpecialException`.
 
@@ -2061,7 +2476,14 @@ Calls the C function `rm_special_log_integral_offset`. An input that the library
 
 `double[] fresnel(double x)` and a `float` overload with float arguments.
 
-Gives both Fresnel integrals, S(x) and C(x), as a pair in one call. It returns a two-element array: (S, C).
+**In plain words:** Gives the pair (S(x), C(x)) of the two Fresnel integrals in one call.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** The pair `(S, C)`, both odd in `x`.
+
+**It fails when:** `x` is not finite (invalid input).
 
 Calls the C function `rm_special_fresnel`. An input that the library cannot use throws `SpecialException`.
 
@@ -2069,7 +2491,14 @@ Calls the C function `rm_special_fresnel`. An input that the library cannot use 
 
 `double[] sinCosIntegral(double x)` and a `float` overload with float arguments.
 
-Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one call. It returns a two-element array: (Si, Ci).
+**In plain words:** Gives the pair (Si(x), Ci(x)) in one call, for positive `x`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite and greater than 0.
+
+**Result:** The pair `(Si, Ci)`.
+
+**It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
 
 Calls the C function `rm_special_sin_cos_integral`. An input that the library cannot use throws `SpecialException`.
 
@@ -2077,7 +2506,15 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 `double besselJNu(double nu, double x)` and a `float` overload with float arguments.
 
-Gives the Bessel function of real order nu. See the C function for the domain.
+**In plain words:** Gives the Bessel function J of real order `nu`. Use it for heat conduction in wedges and Airy-type solutions.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** J_nu(x). At `x = 0`: 1 for `nu = 0`, 0 for `nu > 0`.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported".
 
 Calls the C function `rm_special_bessel_j_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -2085,7 +2522,15 @@ Calls the C function `rm_special_bessel_j_nu`. An input that the library cannot 
 
 `double besselYNu(double nu, double x)` and a `float` overload with float arguments.
 
-Gives the Bessel function of real order nu. See the C function for the domain.
+**In plain words:** Gives the Bessel function Y of real order `nu`; it gives `-infinity` at `x = 0` for `nu >= 0`.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** Y_nu(x).
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". The result outside the range of `f64` (small `x`, large `nu`) is an error, as for `bessel_yn`.
 
 Calls the C function `rm_special_bessel_y_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -2093,7 +2538,15 @@ Calls the C function `rm_special_bessel_y_nu`. An input that the library cannot 
 
 `double besselINu(double nu, double x)` and a `float` overload with float arguments.
 
-Gives the Bessel function of real order nu. See the C function for the domain.
+**In plain words:** Gives the modified Bessel function I of real order `nu`. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** I_nu(x); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
 
 Calls the C function `rm_special_bessel_i_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -2101,7 +2554,15 @@ Calls the C function `rm_special_bessel_i_nu`. An input that the library cannot 
 
 `double besselKNu(double nu, double x)` and a `float` overload with float arguments.
 
-Gives the Bessel function of real order nu. See the C function for the domain.
+**In plain words:** Gives the modified Bessel function K of real order `nu`; it gives `+infinity` at `x = 0`. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** K_nu(x); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
 
 Calls the C function `rm_special_bessel_k_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -2109,7 +2570,15 @@ Calls the C function `rm_special_bessel_k_nu`. An input that the library cannot 
 
 `double besselINuScaled(double nu, double x)` and a `float` overload with float arguments.
 
-Gives the Bessel function of real order nu. See the C function for the domain.
+**In plain words:** Gives `exp(-x)` times [bessel_i_nu](#bessel_i_nu); it does not overflow for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** exp(-x) I_nu(x); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
 
 Calls the C function `rm_special_bessel_i_nu_scaled`. An input that the library cannot use throws `SpecialException`.
 
@@ -2117,7 +2586,15 @@ Calls the C function `rm_special_bessel_i_nu_scaled`. An input that the library 
 
 `double besselKNuScaled(double nu, double x)` and a `float` overload with float arguments.
 
-Gives the Bessel function of real order nu. See the C function for the domain.
+**In plain words:** Gives `exp(x)` times [bessel_k_nu](#bessel_k_nu); it does not fall to 0 for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** exp(x) K_nu(x); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
 
 Calls the C function `rm_special_bessel_k_nu_scaled`. An input that the library cannot use throws `SpecialException`.
 
@@ -2125,7 +2602,15 @@ Calls the C function `rm_special_bessel_k_nu_scaled`. An input that the library 
 
 `double[] besselJyNu(double nu, double x)` and a `float` overload with float arguments.
 
-Gives both functions of real order nu as a pair in one call. It returns a two-element array: (J_nu, Y_nu).
+**In plain words:** Gives J and Y of real order `nu` in one call.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** The pair `(J_nu(x), Y_nu(x))`.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported".
 
 Calls the C function `rm_special_bessel_jy_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -2133,7 +2618,15 @@ Calls the C function `rm_special_bessel_jy_nu`. An input that the library cannot
 
 `double[] besselIkNu(double nu, double x)` and a `float` overload with float arguments.
 
-Gives both functions of real order nu as a pair in one call. It returns a two-element array: (I_nu, K_nu).
+**In plain words:** Gives `I` and `K` of real order in one call. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Inputs:**
+- `nu`: the order, a real number, no unit, `|nu| <= 200`.
+- `x`: a real number, no unit, from 0 to 100000.
+
+**Result:** (I_nu(x), K_nu(x)); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
 
 Calls the C function `rm_special_bessel_ik_nu`. An input that the library cannot use throws `SpecialException`.
 
@@ -2141,7 +2634,15 @@ Calls the C function `rm_special_bessel_ik_nu`. An input that the library cannot
 
 `double besselJZero(long n, long k)` and `float besselJZeroF32(long n, long k)`, because the arguments do not show the precision.
 
-Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
+**In plain words:** Gives the k-th positive zero of the Bessel function J of order `n`. Use it for the vibration modes of a round membrane.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index of the zero, from 1 to 1000.
+
+**Result:** A real number, no unit (the zero, as the argument `x` of the Bessel function).
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
 
 Calls the C function `rm_special_bessel_j_zero`. An input that the library cannot use throws `SpecialException`.
 
@@ -2149,7 +2650,15 @@ Calls the C function `rm_special_bessel_j_zero`. An input that the library canno
 
 `double besselYZero(long n, long k)` and `float besselYZeroF32(long n, long k)`, because the arguments do not show the precision.
 
-Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
+**In plain words:** Gives the k-th positive zero of the Bessel function Y of order `n`.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index of the zero, from 1 to 1000.
+
+**Result:** A real number, no unit (the zero, as the argument `x` of the Bessel function).
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
 
 Calls the C function `rm_special_bessel_y_zero`. An input that the library cannot use throws `SpecialException`.
 
@@ -2157,7 +2666,15 @@ Calls the C function `rm_special_bessel_y_zero`. An input that the library canno
 
 `double besselJPrimeZero(long n, long k)` and `float besselJPrimeZeroF32(long n, long k)`, because the arguments do not show the precision.
 
-Gives the k-th positive zero of the Bessel function of integer order n. n up to 100 and k from 1 to 1000 are supported; other values throw `SpecialException`.
+**In plain words:** Gives the k-th positive zero of the derivative of J of order `n`. Use it for the cut-off of the TE modes of a round waveguide.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `k`: the index of the zero, from 1 to 1000.
+
+**Result:** A real number, no unit (the zero, as the argument `x` of the Bessel function).
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
 
 Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library cannot use throws `SpecialException`.
 
@@ -2165,7 +2682,15 @@ Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library
 
 `double[] besselJZeros(long n, double[] out)` and a `float` overload with float arguments.
 
-Fills out with the first zeros of J_n, nearest to 0 first. The length of out is the count.
+**In plain words:** Fills a slice with the first zeros of J of order `n`, in one pass.
+
+**Inputs:**
+- `n`: the order, a whole number from 0 to 100.
+- `out`: the slice to fill; its length (at most 1000) is the number of zeros.
+
+**Result:** Nothing; the slice `out` holds the first zeros in rising order.
+
+**It fails when:** `n` is above 100, `k` is 0 or above 1000, or `out` has more than 1000 places (not supported).
 
 Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
@@ -2173,7 +2698,7 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 
 `double[] zetaComplex(double re, double im)` and a `float` overload with float arguments.
 
-**In plain words:** The Riemann zeta function of s = re + i im.
+**In plain words:** Gives the Riemann zeta function `zeta(s)` for a complex `s = re + i im`.
 
 **Inputs:** re and im are finite real numbers. s = 1 has no value. All values have no unit.
 
@@ -2185,7 +2710,7 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 
 `double[] hurwitzZetaComplex(double re, double im, double a)` and a `float` overload with float arguments.
 
-**In plain words:** The Hurwitz zeta function of s = re + i im with shift a.
+**In plain words:** Gives the Hurwitz zeta function `zeta(s, a)` for a complex `s` and a real `a > 0`.
 
 **Inputs:** re and im are finite real numbers; a is finite and greater than 0. All values have no unit.
 
@@ -2197,7 +2722,7 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 
 `double riemannSiegelTheta(double t)` and a `float` overload with float arguments.
 
-**In plain words:** The Riemann-Siegel theta function of t.
+**In plain words:** Gives the phase `theta(t)` that turns `zeta(1/2 + i t)` into a real number.
 
 **Inputs:** t is a finite real number. The value is in radians.
 
@@ -2209,7 +2734,7 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 
 `double hardyZ(double t)` and a `float` overload with float arguments.
 
-**In plain words:** The Hardy Z function of t, a real function whose zeros are the zeros of zeta on the critical line.
+**In plain words:** Gives the real function `Z(t) = exp(i theta(t)) zeta(1/2 + i t)`, which is zero where zeta has a zero on the critical line.
 
 **Inputs:** t is a finite real number. All values have no unit.
 
@@ -2221,7 +2746,7 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 
 `double gramPoint(int n)` and `float` result: `gramPointFloat` with the same inputs.
 
-**In plain words:** The n-th Gram point, where theta(t) = n pi.
+**In plain words:** Gives the Gram point `g_n`, where `theta(t) = n pi`.
 
 **Inputs:** n is an integer from -1 upward, passed as a Java int.
 
@@ -2233,7 +2758,7 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 
 `double zetaZero(long n)` and `float` result: `zetaZeroFloat` with the same inputs.
 
-**In plain words:** The imaginary part of the n-th nontrivial zero of zeta.
+**In plain words:** Gives the height `t` of the `n`-th zero of zeta on the line `Re s = 1/2`.
 
 **Inputs:** n is an integer from 1, passed as a Java long.
 
@@ -2245,7 +2770,7 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 
 `double stieltjesGamma(long k)` and `float` result: `stieltjesGammaFloat` with the same inputs.
 
-**In plain words:** The Stieltjes constant of order k.
+**In plain words:** Gives the Stieltjes constant `gamma_k`, a coefficient of the series of zeta at its pole `s = 1`.
 
 **Inputs:** k is an integer from 0, passed as a Java long.
 
@@ -2257,7 +2782,7 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 
 `double[] dirichletL(double re, double im, long q, long n)` and a `float` overload with float arguments.
 
-**In plain words:** The Dirichlet L-function of s = re + i im for the character with the Conrey label q, n.
+**In plain words:** Gives the Dirichlet L-function `L(s, chi)` of a character `chi` for a complex `s`.
 
 **Inputs:** re and im are finite real numbers; q and n are integers passed as Java long values.
 
@@ -2288,6 +2813,8 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 **Result:** an array of four values: 1 if the character is principal, 1 if it is even, its order, its conductor. There is no `float` overload.
 
 **It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
+
+Not in this language: `hyp1f1_u`, `hyperu_u`, `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`, `lambert_w0_u`, `lambert_wm1_u`, `wright_omega_u`, `voigt_profile_u`.
 
 ## Release notes
 

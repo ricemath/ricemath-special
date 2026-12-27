@@ -217,6 +217,7 @@ Each function takes plain numbers and returns one number. Each function has a `f
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(beta);
 printf "%.10g\n", beta(2, 3);
 ```
 
@@ -246,6 +247,7 @@ printf "%.10g\n", beta(2, 3);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(ln_beta);
 printf "%.10g\n", ln_beta(2, 3);
 ```
 
@@ -277,6 +279,7 @@ printf "%.10g\n", ln_beta(2, 3);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(beta_inc_inv);
 printf "%.10g\n", beta_inc_inv(2, 3, 0.5248);
 ```
 
@@ -304,6 +307,7 @@ printf "%.10g\n", beta_inc_inv(2, 3, 0.5248);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(erf);
 printf "%.10g\n", erf(0.5);
 ```
 
@@ -331,6 +335,7 @@ printf "%.10g\n", erf(0.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(erfc);
 printf "%.10g\n", erfc(0.5);
 ```
 
@@ -359,6 +364,7 @@ printf "%.10g\n", erfc(0.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(erf_inv);
 printf "%.10g\n", erf_inv(0.5);
 ```
 
@@ -387,6 +393,7 @@ printf "%.10g\n", erf_inv(0.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(erfc_inv);
 printf "%.10g\n", erfc_inv(0.5);
 ```
 
@@ -416,6 +423,7 @@ printf "%.10g\n", erfc_inv(0.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(normal_quantile);
 printf "%.10g\n", normal_quantile(0.975);
 ```
 
@@ -445,6 +453,7 @@ printf "%.10g\n", normal_quantile(0.975);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(normal_quantile_upper);
 printf "%.10g\n", normal_quantile_upper(0.025);
 ```
 
@@ -474,6 +483,7 @@ printf "%.10g\n", normal_quantile_upper(0.025);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(ln_normal_quantile);
 printf "%.10g\n", ln_normal_quantile(-0.05);
 ```
 
@@ -503,6 +513,7 @@ printf "%.10g\n", ln_normal_quantile(-0.05);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(erfcx);
 printf "%.10g\n", erfcx(2);
 ```
 
@@ -530,6 +541,7 @@ printf "%.10g\n", erfcx(2);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(dawson);
 printf "%.10g\n", dawson(1);
 ```
 
@@ -558,6 +570,7 @@ printf "%.10g\n", dawson(1);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(erfi);
 printf "%.10g\n", erfi(1);
 ```
 
@@ -587,6 +600,7 @@ printf "%.10g\n", erfi(1);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(ln_erfc);
 printf "%.10g\n", ln_erfc(3);
 ```
 
@@ -615,6 +629,7 @@ printf "%.10g\n", ln_erfc(3);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(normal_cdf);
 printf "%.10g\n", normal_cdf(1.96);
 ```
 
@@ -644,6 +659,7 @@ printf "%.10g\n", normal_cdf(1.96);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(ln_normal_cdf);
 printf "%.10g\n", ln_normal_cdf(-10);
 ```
 
@@ -672,6 +688,7 @@ printf "%.10g\n", ln_normal_cdf(-10);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(gamma);
 printf "%.10g\n", gamma(5);
 ```
 
@@ -700,6 +717,7 @@ printf "%.10g\n", gamma(5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(ln_gamma);
 printf "%.10g\n", ln_gamma(1000);
 ```
 
@@ -728,6 +746,7 @@ printf "%.10g\n", ln_gamma(1000);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(gamma_sign);
 printf "%.10g\n", gamma_sign(-1.5);
 ```
 
@@ -757,6 +776,7 @@ printf "%.10g\n", gamma_sign(-1.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(gamma_p_inv);
 printf "%.10g\n", gamma_p_inv(2, 0.5);
 ```
 
@@ -786,6 +806,7 @@ printf "%.10g\n", gamma_p_inv(2, 0.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(gamma_q_inv);
 printf "%.10g\n", gamma_q_inv(2, 0.99);
 ```
 
@@ -815,6 +836,7 @@ printf "%.10g\n", gamma_q_inv(2, 0.99);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(gamma_ratio);
 printf "%.10g\n", gamma_ratio(10.5, 10);
 ```
 
@@ -845,6 +867,7 @@ printf "%.10g\n", gamma_ratio(10.5, 10);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(pochhammer);
 printf "%.10g\n", pochhammer(3, 4);
 ```
 
@@ -874,6 +897,7 @@ printf "%.10g\n", pochhammer(3, 4);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(binomial);
 printf "%.10g\n", binomial(5, 2);
 ```
 
@@ -903,6 +927,7 @@ printf "%.10g\n", binomial(5, 2);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(ln_binomial);
 printf "%.10g\n", ln_binomial(50, 25);
 ```
 
@@ -932,6 +957,7 @@ printf "%.10g\n", ln_binomial(50, 25);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(ln_pochhammer);
 printf "%.10g\n", ln_pochhammer(3, 4);
 ```
 
@@ -963,6 +989,7 @@ printf "%.10g\n", ln_pochhammer(3, 4);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(beta_inc);
 printf "%.10g\n", beta_inc(2, 3, 0.4);
 ```
 
@@ -994,6 +1021,7 @@ printf "%.10g\n", beta_inc(2, 3, 0.4);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(beta_inc_c);
 printf "%.10g\n", beta_inc_c(2, 3, 0.4);
 ```
 
@@ -1024,6 +1052,7 @@ printf "%.10g\n", beta_inc_c(2, 3, 0.4);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(student_t_cdf);
 printf "%.10g\n", student_t_cdf(10, 2.228);
 ```
 
@@ -1055,6 +1084,7 @@ printf "%.10g\n", student_t_cdf(10, 2.228);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(f_cdf);
 printf "%.10g\n", f_cdf(3, 10, 3.71);
 ```
 
@@ -1086,6 +1116,7 @@ printf "%.10g\n", f_cdf(3, 10, 3.71);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(f_sf);
 printf "%.10g\n", f_sf(3, 10, 3.71);
 ```
 
@@ -1117,6 +1148,7 @@ printf "%.10g\n", f_sf(3, 10, 3.71);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(binomial_cdf);
 printf "%.10g\n", binomial_cdf(3, 10, 0.5);
 ```
 
@@ -1147,6 +1179,7 @@ printf "%.10g\n", binomial_cdf(3, 10, 0.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(expint_en);
 printf "%.10g\n", expint_en(2, 1.5);
 ```
 
@@ -1176,6 +1209,7 @@ printf "%.10g\n", expint_en(2, 1.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(expint_e1);
 printf "%.10g\n", expint_e1(1);
 ```
 
@@ -1207,6 +1241,7 @@ printf "%.10g\n", expint_e1(1);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(gamma_p);
 printf "%.10g\n", gamma_p(2, 1.5);
 ```
 
@@ -1238,6 +1273,7 @@ printf "%.10g\n", gamma_p(2, 1.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(gamma_q);
 printf "%.10g\n", gamma_q(2, 1.5);
 ```
 
@@ -1266,6 +1302,7 @@ printf "%.10g\n", gamma_q(2, 1.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(digamma);
 printf "%.10g\n", digamma(1);
 ```
 
@@ -1294,6 +1331,7 @@ printf "%.10g\n", digamma(1);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(trigamma);
 printf "%.10g\n", trigamma(1);
 ```
 
@@ -1323,6 +1361,7 @@ printf "%.10g\n", trigamma(1);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(polygamma);
 printf "%.10g\n", polygamma(2, 1.5);
 ```
 
@@ -1352,6 +1391,7 @@ printf "%.10g\n", polygamma(2, 1.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(hurwitz_zeta);
 printf "%.10g\n", hurwitz_zeta(2, 1.5);
 ```
 
@@ -1380,6 +1420,7 @@ printf "%.10g\n", hurwitz_zeta(2, 1.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(zeta);
 printf "%.10g\n", zeta(2);
 ```
 
@@ -1408,6 +1449,7 @@ printf "%.10g\n", zeta(2);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(zetac);
 printf "%.10g\n", zetac(2);
 ```
 
@@ -1436,6 +1478,7 @@ printf "%.10g\n", zetac(2);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(dilog);
 printf "%.10g\n", dilog(0.5);
 ```
 
@@ -1464,6 +1507,7 @@ printf "%.10g\n", dilog(0.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(dirichlet_eta);
 printf "%.10g\n", dirichlet_eta(2);
 ```
 
@@ -1484,6 +1528,7 @@ printf "%.10g\n", dirichlet_eta(2);
   - `Math::RiceMath::Special::Error::NoValue`: L0 or L1 is larger than the biggest number of the type (`|x|` above about 713 for `f64`). Use a smaller `|x|`.
 
 ```perl
+use Math::RiceMath::Special qw(struve_h0);
 printf "%.10g\n", struve_h0(0);
 ```
 
@@ -1491,6 +1536,7 @@ printf "%.10g\n", struve_h0(0);
 0
 ```
 ```perl
+use Math::RiceMath::Special qw(struve_h1);
 printf "%.10g\n", struve_h1(0);
 ```
 
@@ -1498,6 +1544,7 @@ printf "%.10g\n", struve_h1(0);
 0
 ```
 ```perl
+use Math::RiceMath::Special qw(struve_l0);
 printf "%.10g\n", struve_l0(0);
 ```
 
@@ -1505,6 +1552,7 @@ printf "%.10g\n", struve_l0(0);
 0
 ```
 ```perl
+use Math::RiceMath::Special qw(struve_l1);
 printf "%.10g\n", struve_l1(0);
 ```
 
@@ -1523,6 +1571,7 @@ printf "%.10g\n", struve_l1(0);
   - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
 
 ```perl
+use Math::RiceMath::Special qw(airy_ai);
 printf "%.10g\n", airy_ai(1);
 ```
 
@@ -1530,6 +1579,7 @@ printf "%.10g\n", airy_ai(1);
 0.1352924163
 ```
 ```perl
+use Math::RiceMath::Special qw(airy_aip);
 printf "%.10g\n", airy_aip(1);
 ```
 
@@ -1537,6 +1587,7 @@ printf "%.10g\n", airy_aip(1);
 -0.1591474413
 ```
 ```perl
+use Math::RiceMath::Special qw(airy_bi);
 printf "%.10g\n", airy_bi(1);
 ```
 
@@ -1544,6 +1595,7 @@ printf "%.10g\n", airy_bi(1);
 1.207423595
 ```
 ```perl
+use Math::RiceMath::Special qw(airy_bip);
 printf "%.10g\n", airy_bip(1);
 ```
 
@@ -1551,6 +1603,7 @@ printf "%.10g\n", airy_bip(1);
 0.9324359334
 ```
 ```perl
+use Math::RiceMath::Special qw(airy_aie);
 printf "%.10g\n", airy_aie(1);
 ```
 
@@ -1558,6 +1611,7 @@ printf "%.10g\n", airy_aie(1);
 0.2635136447
 ```
 ```perl
+use Math::RiceMath::Special qw(airy_aipe);
 printf "%.10g\n", airy_aipe(1);
 ```
 
@@ -1565,6 +1619,7 @@ printf "%.10g\n", airy_aipe(1);
 -0.309976889
 ```
 ```perl
+use Math::RiceMath::Special qw(airy_bie);
 printf "%.10g\n", airy_bie(1);
 ```
 
@@ -1572,6 +1627,7 @@ printf "%.10g\n", airy_bie(1);
 0.6199119436
 ```
 ```perl
+use Math::RiceMath::Special qw(airy_bipe);
 printf "%.10g\n", airy_bipe(1);
 ```
 
@@ -1590,6 +1646,7 @@ printf "%.10g\n", airy_bipe(1);
   - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
 
 ```perl
+use Math::RiceMath::Special qw(airy);
 printf "%.10g\n", airy(1);
 ```
 
@@ -1597,6 +1654,7 @@ printf "%.10g\n", airy(1);
 0.1352924163
 ```
 ```perl
+use Math::RiceMath::Special qw(airy_scaled);
 printf "%.10g\n", airy_scaled(1);
 ```
 
@@ -1615,6 +1673,7 @@ printf "%.10g\n", airy_scaled(1);
   - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
 
 ```perl
+use Math::RiceMath::Special qw(airy_ai_zeros);
 printf "%.10g\n", airy_ai_zeros(3);
 ```
 
@@ -1622,6 +1681,7 @@ printf "%.10g\n", airy_ai_zeros(3);
 -2.33810741
 ```
 ```perl
+use Math::RiceMath::Special qw(airy_aip_zeros);
 printf "%.10g\n", airy_aip_zeros(3);
 ```
 
@@ -1629,6 +1689,7 @@ printf "%.10g\n", airy_aip_zeros(3);
 -1.018792972
 ```
 ```perl
+use Math::RiceMath::Special qw(airy_bi_zeros);
 printf "%.10g\n", airy_bi_zeros(3);
 ```
 
@@ -1636,6 +1697,7 @@ printf "%.10g\n", airy_bi_zeros(3);
 -1.173713223
 ```
 ```perl
+use Math::RiceMath::Special qw(airy_bip_zeros);
 printf "%.10g\n", airy_bip_zeros(3);
 ```
 
@@ -1654,6 +1716,7 @@ printf "%.10g\n", airy_bip_zeros(3);
   - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
 
 ```perl
+use Math::RiceMath::Special qw(bessel_j0);
 printf "%.10g\n", bessel_j0(1);
 ```
 
@@ -1661,6 +1724,7 @@ printf "%.10g\n", bessel_j0(1);
 0.7651976866
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_j1);
 printf "%.10g\n", bessel_j1(1);
 ```
 
@@ -1668,6 +1732,7 @@ printf "%.10g\n", bessel_j1(1);
 0.4400505857
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_y0);
 printf "%.10g\n", bessel_y0(1);
 ```
 
@@ -1675,6 +1740,7 @@ printf "%.10g\n", bessel_y0(1);
 0.08825696422
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_y1);
 printf "%.10g\n", bessel_y1(1);
 ```
 
@@ -1682,6 +1748,7 @@ printf "%.10g\n", bessel_y1(1);
 -0.7812128213
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_i0);
 printf "%.10g\n", bessel_i0(1);
 ```
 
@@ -1689,6 +1756,7 @@ printf "%.10g\n", bessel_i0(1);
 1.266065878
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_i1);
 printf "%.10g\n", bessel_i1(1);
 ```
 
@@ -1696,6 +1764,7 @@ printf "%.10g\n", bessel_i1(1);
 0.565159104
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_i0e);
 printf "%.10g\n", bessel_i0e(1);
 ```
 
@@ -1703,6 +1772,7 @@ printf "%.10g\n", bessel_i0e(1);
 0.4657596076
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_i1e);
 printf "%.10g\n", bessel_i1e(1);
 ```
 
@@ -1710,6 +1780,7 @@ printf "%.10g\n", bessel_i1e(1);
 0.2079104153
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_k0);
 printf "%.10g\n", bessel_k0(1);
 ```
 
@@ -1717,6 +1788,7 @@ printf "%.10g\n", bessel_k0(1);
 0.4210244382
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_k1);
 printf "%.10g\n", bessel_k1(1);
 ```
 
@@ -1724,6 +1796,7 @@ printf "%.10g\n", bessel_k1(1);
 0.6019072302
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_k0e);
 printf "%.10g\n", bessel_k0e(1);
 ```
 
@@ -1731,6 +1804,7 @@ printf "%.10g\n", bessel_k0e(1);
 1.14446308
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_k1e);
 printf "%.10g\n", bessel_k1e(1);
 ```
 
@@ -1749,6 +1823,7 @@ printf "%.10g\n", bessel_k1e(1);
   - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
 
 ```perl
+use Math::RiceMath::Special qw(bessel_j_fill);
 printf "%.10g\n", bessel_j_fill(0.5, 3);
 ```
 
@@ -1756,6 +1831,7 @@ printf "%.10g\n", bessel_j_fill(0.5, 3);
 0.9384698072
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_y_fill);
 printf "%.10g\n", bessel_y_fill(0.5, 3);
 ```
 
@@ -1763,6 +1839,7 @@ printf "%.10g\n", bessel_y_fill(0.5, 3);
 -0.4445187335
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_i_fill);
 printf "%.10g\n", bessel_i_fill(0.5, 3);
 ```
 
@@ -1770,6 +1847,7 @@ printf "%.10g\n", bessel_i_fill(0.5, 3);
 1.063483371
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_ie_fill);
 printf "%.10g\n", bessel_ie_fill(0.5, 3);
 ```
 
@@ -1777,6 +1855,7 @@ printf "%.10g\n", bessel_ie_fill(0.5, 3);
 0.6450352704
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_k_fill);
 printf "%.10g\n", bessel_k_fill(0.5, 3);
 ```
 
@@ -1784,6 +1863,7 @@ printf "%.10g\n", bessel_k_fill(0.5, 3);
 0.9244190712
 ```
 ```perl
+use Math::RiceMath::Special qw(bessel_ke_fill);
 printf "%.10g\n", bessel_ke_fill(0.5, 3);
 ```
 
@@ -1802,6 +1882,7 @@ printf "%.10g\n", bessel_ke_fill(0.5, 3);
   - `Math::RiceMath::Special::Error::NoValue`: the result is larger than the biggest number of the type.
 
 ```perl
+use Math::RiceMath::Special qw(spherical_bessel_j);
 printf "%.10g\n", spherical_bessel_j(1, 1);
 ```
 
@@ -1809,6 +1890,7 @@ printf "%.10g\n", spherical_bessel_j(1, 1);
 0.3011686789
 ```
 ```perl
+use Math::RiceMath::Special qw(spherical_bessel_y);
 printf "%.10g\n", spherical_bessel_y(1, 1);
 ```
 
@@ -1827,6 +1909,7 @@ printf "%.10g\n", spherical_bessel_y(1, 1);
   - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
 
 ```perl
+use Math::RiceMath::Special qw(hyp1f1);
 printf "%.10g\n", hyp1f1(1, 2, 1);
 ```
 
@@ -1845,6 +1928,7 @@ printf "%.10g\n", hyp1f1(1, 2, 1);
   - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
 
 ```perl
+use Math::RiceMath::Special qw(hyp1f1_regularized);
 printf "%.10g\n", hyp1f1_regularized(1, 2, 1);
 ```
 
@@ -1863,6 +1947,7 @@ printf "%.10g\n", hyp1f1_regularized(1, 2, 1);
   - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
 
 ```perl
+use Math::RiceMath::Special qw(hyperu);
 printf "%.10g\n", hyperu(1, 2, 1);
 ```
 
@@ -1881,6 +1966,7 @@ printf "%.10g\n", hyperu(1, 2, 1);
   - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
 
 ```perl
+use Math::RiceMath::Special qw(hyp2f1);
 printf "%.10g\n", hyp2f1(1, 1, 2, 0.5);
 ```
 
@@ -1899,6 +1985,7 @@ printf "%.10g\n", hyp2f1(1, 1, 2, 0.5);
   - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
 
 ```perl
+use Math::RiceMath::Special qw(hyp2f1_regularized);
 printf "%.10g\n", hyp2f1_regularized(1, 1, 2, 0.5);
 ```
 
@@ -1917,6 +2004,7 @@ printf "%.10g\n", hyp2f1_regularized(1, 1, 2, 0.5);
   - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
 
 ```perl
+use Math::RiceMath::Special qw(polylog);
 printf "%.10g\n", polylog(2, 0.5);
 ```
 
@@ -1935,6 +2023,7 @@ printf "%.10g\n", polylog(2, 0.5);
   - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
 
 ```perl
+use Math::RiceMath::Special qw(fermi_dirac);
 printf "%.10g\n", fermi_dirac(1, 0);
 ```
 
@@ -1953,6 +2042,7 @@ printf "%.10g\n", fermi_dirac(1, 0);
   - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
 
 ```perl
+use Math::RiceMath::Special qw(fermi_dirac_minus_half);
 printf "%.10g\n", fermi_dirac_minus_half(0);
 ```
 
@@ -1971,6 +2061,7 @@ printf "%.10g\n", fermi_dirac_minus_half(0);
   - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
 
 ```perl
+use Math::RiceMath::Special qw(fermi_dirac_half);
 printf "%.10g\n", fermi_dirac_half(0);
 ```
 
@@ -1989,6 +2080,7 @@ printf "%.10g\n", fermi_dirac_half(0);
   - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
 
 ```perl
+use Math::RiceMath::Special qw(fermi_dirac_three_halves);
 printf "%.10g\n", fermi_dirac_three_halves(0);
 ```
 
@@ -2007,6 +2099,7 @@ printf "%.10g\n", fermi_dirac_three_halves(0);
   - `Math::RiceMath::Special::Error::NoValue`: the library cannot reach the stated accuracy at this point (the reason is "not supported"), or the result overflows.
 
 ```perl
+use Math::RiceMath::Special qw(bose_einstein);
 printf "%.10g\n", bose_einstein(1, -1);
 ```
 
@@ -2033,6 +2126,7 @@ printf "%.10g\n", bose_einstein(1, -1);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(chi2_cdf);
 printf "%.10g\n", chi2_cdf(2.0, 2.0);
 ```
 
@@ -2061,6 +2155,7 @@ printf "%.10g\n", chi2_cdf(2.0, 2.0);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(chi2_sf);
 printf "%.10g\n", chi2_sf(100.0, 3.0);
 ```
 
@@ -2089,6 +2184,7 @@ printf "%.10g\n", chi2_sf(100.0, 3.0);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(chi_square_quantile);
 printf "%.10g\n", chi_square_quantile(0.95, 9.0);
 ```
 
@@ -2117,6 +2213,7 @@ printf "%.10g\n", chi_square_quantile(0.95, 9.0);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(chi_square_quantile_upper);
 printf "%.10g\n", chi_square_quantile_upper(0.05, 9.0);
 ```
 
@@ -2145,6 +2242,7 @@ printf "%.10g\n", chi_square_quantile_upper(0.05, 9.0);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(poisson_cdf);
 printf "%.10g\n", poisson_cdf(3.0, 2.5);
 ```
 
@@ -2173,6 +2271,7 @@ printf "%.10g\n", poisson_cdf(3.0, 2.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(poisson_sf);
 printf "%.10g\n", poisson_sf(3.0, 2.5);
 ```
 
@@ -2201,6 +2300,7 @@ printf "%.10g\n", poisson_sf(3.0, 2.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(student_t_sf);
 printf "%.10g\n", student_t_sf(0.0, 5.0);
 ```
 
@@ -2229,6 +2329,7 @@ printf "%.10g\n", student_t_sf(0.0, 5.0);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(student_t_ppf);
 printf "%.10g\n", student_t_ppf(0.975, 326.0);
 ```
 
@@ -2257,6 +2358,7 @@ printf "%.10g\n", student_t_ppf(0.975, 326.0);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(student_t_two_sided_quantile);
 printf "%.10g\n", student_t_two_sided_quantile(0.95, 326.0);
 ```
 
@@ -2286,6 +2388,7 @@ printf "%.10g\n", student_t_two_sided_quantile(0.95, 326.0);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(gamma_dist_cdf);
 printf "%.10g\n", gamma_dist_cdf(4.0, 2.0, 3.0);
 ```
 
@@ -2315,6 +2418,7 @@ printf "%.10g\n", gamma_dist_cdf(4.0, 2.0, 3.0);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(gamma_dist_sf);
 printf "%.10g\n", gamma_dist_sf(4.0, 2.0, 3.0);
 ```
 
@@ -2344,6 +2448,7 @@ printf "%.10g\n", gamma_dist_sf(4.0, 2.0, 3.0);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(gamma_dist_quantile);
 printf "%.10g\n", gamma_dist_quantile(0.3849400110633042, 2.0, 3.0);
 ```
 
@@ -2373,6 +2478,7 @@ printf "%.10g\n", gamma_dist_quantile(0.3849400110633042, 2.0, 3.0);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(f_quantile);
 printf "%.10g\n", f_quantile(0.95, 2.0, 12.0);
 ```
 
@@ -2402,6 +2508,7 @@ printf "%.10g\n", f_quantile(0.95, 2.0, 12.0);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(f_quantile_upper);
 printf "%.10g\n", f_quantile_upper(0.05, 2.0, 12.0);
 ```
 
@@ -2431,6 +2538,7 @@ printf "%.10g\n", f_quantile_upper(0.05, 2.0, 12.0);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(binomial_sf);
 printf "%.10g\n", binomial_sf(7.0, 10.0, 0.5);
 ```
 
@@ -2460,6 +2568,7 @@ printf "%.10g\n", binomial_sf(7.0, 10.0, 0.5);
 - **Example:**
 
 ```perl
+use Math::RiceMath::Special qw(neg_binomial_cdf);
 printf "%.10g\n", neg_binomial_cdf(2.0, 3.0, 0.5);
 ```
 
@@ -2489,6 +2598,7 @@ bits of the plain result. `gradient` is an array reference with the partial deri
 argument order. An argument that is a whole number or a count has the gradient 0, and its `std_dev` must be 0.
 
 ```perl
+use Math::RiceMath::Special qw(erf);
 my $r = erf( { value => 0.5, std_dev => 0.01 } );
 printf "%.10g %.10g\n", $r->{value}, $r->{std_dev};
 ```
@@ -2498,6 +2608,7 @@ For correlated inputs, use the gradient and combine it with your own covariance 
 deviation is the square root of `g' C g`, where `g` is `gradient` and `C` is the covariance of the inputs.
 
 ```perl
+use Math::RiceMath::Special qw(beta);
 my $r = beta( { value => 2, std_dev => 1 }, { value => 3, std_dev => 1 } );
 my @g = @{ $r->{gradient} };
 my @c = ( [ 0.01, 0.005 ], [ 0.005, 0.04 ] );    # your covariance matrix
@@ -2526,6 +2637,7 @@ The object has the methods `status`, `kind`, `kind_name`, `field`, `reason` and 
 Catch it with `eval`, and test the class with `->isa`:
 
 ```perl
+use Math::RiceMath::Special qw(erf_inv);
 my $ok = eval { erf_inv(2); 1 };
 if ( !$ok && ref $@ && $@->isa('Math::RiceMath::Special::Error::InvalidInput') ) {
     print 'bad input: ', $@->field, "\n";

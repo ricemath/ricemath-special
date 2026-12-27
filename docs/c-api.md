@@ -21,7 +21,7 @@ cd ricemath-special
 cargo build --release -p ricemath-special-capi
 ```
 
-This makes `target/release/libricemath_special_capi.a` (static) and the shared library in `target/release/`. The header needs C99 or later. The commands below are for Linux.
+This makes `target/release/libricemath_special_capi.a` (static) and the shared library in `target/release/`. The shared library records its own short name (`libricemath_special_capi.so` on Linux, `@rpath/libricemath_special_capi.dylib` on macOS), so a program finds it through an rpath or a standard folder, not the build folder. The header needs C99 or later. The commands below are for Linux.
 
 Static library:
 

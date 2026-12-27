@@ -39,7 +39,9 @@ BANNED = [
 ]
 REF = "docs/pages/functions.md"
 # These pages name every function of functions.md: a section or "Not in this language".
-STRICT_PAGES = ("python/README.md", "docs/c-api.md")
+STRICT_PAGES = (
+    "python/README.md", "docs/c-api.md", "r/README.md", "java/README.md", "csharp/README.md",
+)
 SKIP_NOTES = ("functions.md", "under-construction.md")
 NO_FUNCS = ("numbers-with-an-uncertainty.md",)
 NAME = r"[A-Za-z_][A-Za-z0-9_]*"
@@ -197,6 +199,7 @@ def self_test() -> None:
     assert all_functions("### `a`\n\n### b_c\n\ntext") == ["a", "b_c"]
     tech = good.replace(FOOTER, f"## Technical notes\n\nSee PLAN.md.\n\n{FOOTER}")
     assert not check_page("a.md", tech, funcs, ref)
+    assert {"r/README.md", "java/README.md", "csharp/README.md"} <= set(STRICT_PAGES)
     print("check_pages: self-test ok")
 
 
