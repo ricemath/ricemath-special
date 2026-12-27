@@ -16,12 +16,14 @@
 typedef XLOPER12 * (WINAPI *unary_udf)(double);
 typedef XLOPER12 * (WINAPI *binary_udf)(double, double);
 typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
+/* A zero index must be a whole number of 32 bits, as the UDF requires. */
+static int whole_number(double value) { return value >= 0.0 && value <= (double)UINT32_MAX && value == (double)(uint32_t)value; }
 #define CALL_unary(name, a, out) rm_special_##name((a)[0], (out), NULL)
 #define CALL_binary(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
 #define CALL_ternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (out), NULL)
 #define CALL_order(name, a, out) rm_special_##name((uint32_t)(a)[0], (a)[1], (out), NULL)
 #define CALL_nu_x(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
-#define CALL_zero(name, a, out) rm_special_##name((uint32_t)(a)[0], (uint32_t)(a)[1], (out), NULL)
+#define CALL_zero(name, a, out) (whole_number((a)[0]) == 0 || whole_number((a)[1]) == 0 ? RM_SPECIAL_INVALID_INPUT : rm_special_##name((uint32_t)(a)[0], (uint32_t)(a)[1], (out), NULL))
 #define UDF(name, id, shape, help) \
     static int32_t core_##name(const double *args, double *out) { return CALL_##shape(name, args, out); }
 #include "udf_list.h"
