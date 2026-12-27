@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 //! C Bessel bindings replay the Rust reference tables without copying reference values.
 use ricemath_special_capi::{self as c, RmSpecialErrorDetail};
 
@@ -41,58 +40,6 @@ type Measured = unsafe extern "C" fn(
 fn detail() -> RmSpecialErrorDetail {
     RmSpecialErrorDetail {
         code: 0,
-=======
-//! Bessel C boundary: reference replay, domain errors and caller-owned outputs.
-use core::ptr;
-use ricemath_special_capi::*;
-
-type TestResult = Result<(), Box<dyn core::error::Error>>;
-type Real = unsafe extern "C" fn(f64, f64, *mut f64, *mut RmSpecialErrorDetail) -> i32;
-
-#[test]
-fn given_real_reference_when_c_called_then_rust_tolerance_holds() -> TestResult {
-    let functions: [Real; 4] = [
-        rm_special_bessel_i_nu,
-        rm_special_bessel_k_nu,
-        rm_special_bessel_i_nu_scaled,
-        rm_special_bessel_k_nu_scaled,
-    ];
-    let mut count = 0;
-    for line in include_str!("../../tests/data/bessel_real/ik.tsv")
-        .lines()
-        .filter(|line| line.starts_with("bessel_"))
-    {
-        let mut fields = line.split('\t').skip(1);
-        let nu: f64 = fields.next().ok_or("nu")?.parse()?;
-        let x: f64 = fields.next().ok_or("x")?.parse()?;
-        let tolerance = if nu.abs() >= 1.0 && x >= 0.5 * nu.abs() && x <= 2.0 * nu.abs() {
-            1e-13
-        } else {
-            5e-15
-        };
-        for (function, field) in functions.iter().zip(fields) {
-            let Ok(expected) = field.parse::<f64>() else {
-                continue;
-            };
-            let mut output = 0.0;
-            // SAFETY: output is writable and detail may be null.
-            let status = unsafe { function(nu, x, &raw mut output, ptr::null_mut()) };
-            assert_eq!(status, 0, "{line}");
-            assert!(
-                (output - expected).abs() <= tolerance * expected.abs(),
-                "{line}"
-            );
-            count += 1;
-        }
-    }
-    assert!(count > 1000);
-    Ok(())
-}
-
-fn detail() -> RmSpecialErrorDetail {
-    RmSpecialErrorDetail {
-        code: -1,
->>>>>>> dd2c9aafb7695e1264d017c76a201d041cdb1482
         set: 0,
         expected: 0,
         found: 0,
@@ -104,7 +51,6 @@ fn detail() -> RmSpecialErrorDetail {
     }
 }
 
-<<<<<<< HEAD
 fn rows(table: &str) -> impl Iterator<Item = Vec<&str>> {
     table
         .lines()
@@ -467,7 +413,210 @@ fn given_float_forms_when_called_then_pairs_and_uncertainty_replay() {
                 unsafe {
                     scalar_functions()[index].1(0.5, 1.0, &raw mut expected, core::ptr::null_mut())
                 },
-=======
+                0
+            );
+            assert_eq!(value.to_bits(), expected.to_bits());
+        }
+        // SAFETY: the null output must be rejected before validating inputs.
+        assert_eq!(
+            // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
+            unsafe {
+                pair(
+                    f32::NAN,
+                    1.0,
+                    core::ptr::null_mut(),
+                    &raw mut b,
+                    core::ptr::null_mut(),
+                )
+            },
+            c::RM_SPECIAL_NULL_POINTER + 768
+        );
+    }
+    for (_, f) in scalar_functions() {
+        let mut output = 42.0;
+        let mut error = detail();
+        // SAFETY: output and error are writable and disjoint.
+        let code = unsafe { f(201.0, 1.0, &raw mut output, &raw mut error) };
+        assert_eq!(code, c::RM_SPECIAL_INVALID_INPUT + 256);
+        assert_eq!(output, 42.0);
+        assert_eq!(error.code, code);
+    }
+}
+
+#[test]
+fn given_float_uncertainty_when_called_then_reference_and_errors_hold() {
+    type Measured32 = unsafe extern "C" fn(
+        c::RmMeasured<f32>,
+        c::RmMeasured<f32>,
+        *mut c::RmMeasuredOut<f32>,
+        *mut RmSpecialErrorDetail,
+    ) -> i32;
+    let measured: [Measured32; 6] = [
+        c::rm_special_bessel_j_nu_u_f32,
+        c::rm_special_bessel_y_nu_u_f32,
+        c::rm_special_bessel_i_nu_u_f32,
+        c::rm_special_bessel_k_nu_u_f32,
+        c::rm_special_bessel_i_nu_scaled_u_f32,
+        c::rm_special_bessel_k_nu_scaled_u_f32,
+    ];
+    let mut answered = 0;
+    for row in rows(DU).filter(|r| r[2] == "1.0") {
+        let nu = c::RmMeasured {
+            value: row[1].parse().unwrap(),
+            std_dev: 0.0,
+        };
+        // Compare only orders held exactly by f32, as in the Rust f32 reference test.
+        let original: f64 = row[1].parse().unwrap();
+        if f64::from(nu.value).to_bits() != original.to_bits() {
+            continue;
+        }
+        let x = c::RmMeasured {
+            value: 1.0,
+            std_dev: 0.01,
+        };
+        for (i, f) in measured.iter().enumerate() {
+            let slope: f64 = row[3 + i].parse().unwrap();
+            let mut output = c::RmMeasuredOut {
+                value: 42.0,
+                std_dev: 43.0,
+                note: 44,
+            };
+            // SAFETY: output is writable and detail may be null.
+            let code = unsafe { f(nu, x, &raw mut output, core::ptr::null_mut()) };
+            if code == 0 {
+                let expected = slope.abs() * f64::from(x.std_dev);
+                assert!(
+                    (f64::from(output.std_dev) - expected).abs() <= 1e-6 * expected,
+                    "nu={} column={i} actual={} expected={expected}",
+                    nu.value,
+                    output.std_dev
+                );
+                answered += 1;
+            } else {
+                assert_eq!(code, c::RM_SPECIAL_NO_VALUE);
+            }
+        }
+    }
+    assert!(answered >= 50, "answered {answered}");
+    for f in measured {
+        let nu = c::RmMeasured {
+            value: 0.5,
+            std_dev: 0.0,
+        };
+        let x = c::RmMeasured {
+            value: 1.0,
+            std_dev: -0.1,
+        };
+        let mut output = c::RmMeasuredOut {
+            value: 42.0,
+            std_dev: 43.0,
+            note: 44,
+        };
+        // SAFETY: output is writable and detail may be null.
+        assert_eq!(
+            // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
+            unsafe { f(nu, x, &raw mut output, core::ptr::null_mut()) },
+            c::RM_SPECIAL_INVALID_INPUT + 512
+        );
+        assert_eq!(
+            (output.value, output.std_dev, output.note),
+            (42.0, 43.0, 44)
+        );
+    }
+}
+
+mod parent_reference_suite {
+// Parent suite: reference replay, domain errors and caller-owned outputs.
+use core::ptr;
+use ricemath_special_capi::*;
+// Adapt the parent's array-pair and exact-order test calls to the public ABI.
+macro_rules! pair_adapter {
+    ($name:ident, $ty:ty) => {
+        unsafe extern "C" fn $name(nu: $ty, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: callers supply two writable values, or null for rejection.
+            let second = if out.is_null() { out } else { unsafe { out.add(1) } };
+            // SAFETY: both pointers follow the caller's array contract.
+            unsafe { ricemath_special_capi::$name(nu, x, out, second, detail) }
+        }
+    };
+}
+pair_adapter!(rm_special_bessel_jy_nu, f64);
+pair_adapter!(rm_special_bessel_ik_nu, f64);
+pair_adapter!(rm_special_bessel_jy_nu_f32, f32);
+pair_adapter!(rm_special_bessel_ik_nu_f32, f32);
+macro_rules! measured_adapter {
+    ($name:ident) => {
+        unsafe extern "C" fn $name(nu: f64, x: RmMeasured<f64>, out: *mut RmMeasuredOut<f64>, detail: *mut RmSpecialErrorDetail) -> i32 {
+            // SAFETY: pointers retain the caller's contracts; order is exact.
+            unsafe { ricemath_special_capi::$name(RmMeasured { value: nu, std_dev: 0.0 }, x, out, detail) }
+        }
+    };
+}
+measured_adapter!(rm_special_bessel_j_nu_u);
+measured_adapter!(rm_special_bessel_y_nu_u);
+measured_adapter!(rm_special_bessel_i_nu_u);
+measured_adapter!(rm_special_bessel_k_nu_u);
+measured_adapter!(rm_special_bessel_i_nu_scaled_u);
+measured_adapter!(rm_special_bessel_k_nu_scaled_u);
+
+
+type TestResult = Result<(), Box<dyn core::error::Error>>;
+type Real = unsafe extern "C" fn(f64, f64, *mut f64, *mut RmSpecialErrorDetail) -> i32;
+
+#[test]
+fn given_real_reference_when_c_called_then_rust_tolerance_holds() -> TestResult {
+    let functions: [Real; 4] = [
+        rm_special_bessel_i_nu,
+        rm_special_bessel_k_nu,
+        rm_special_bessel_i_nu_scaled,
+        rm_special_bessel_k_nu_scaled,
+    ];
+    let mut count = 0;
+    for line in include_str!("../../tests/data/bessel_real/ik.tsv")
+        .lines()
+        .filter(|line| line.starts_with("bessel_"))
+    {
+        let mut fields = line.split('\t').skip(1);
+        let nu: f64 = fields.next().ok_or("nu")?.parse()?;
+        let x: f64 = fields.next().ok_or("x")?.parse()?;
+        let tolerance = if nu.abs() >= 1.0 && x >= 0.5 * nu.abs() && x <= 2.0 * nu.abs() {
+            1e-13
+        } else {
+            5e-15
+        };
+        for (function, field) in functions.iter().zip(fields) {
+            let Ok(expected) = field.parse::<f64>() else {
+                continue;
+            };
+            let mut output = 0.0;
+            // SAFETY: output is writable and detail may be null.
+            let status = unsafe { function(nu, x, &raw mut output, ptr::null_mut()) };
+            assert_eq!(status, 0, "{line}");
+            assert!(
+                (output - expected).abs() <= tolerance * expected.abs(),
+                "{line}"
+            );
+            count += 1;
+        }
+    }
+    assert!(count > 1000);
+    Ok(())
+}
+
+fn detail() -> RmSpecialErrorDetail {
+    RmSpecialErrorDetail {
+        code: -1,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+
 fn text(bytes: &[core::ffi::c_char]) -> String {
     bytes
         .iter()
@@ -614,120 +763,10 @@ fn given_pairs_and_buffers_when_called_then_match_reference_and_preserve_errors(
             assert_eq!(
                 // SAFETY: expected is writable and detail may be null.
                 unsafe { function(0.5, 1.0, &raw mut expected, ptr::null_mut()) },
->>>>>>> dd2c9aafb7695e1264d017c76a201d041cdb1482
                 0
             );
             assert_eq!(value.to_bits(), expected.to_bits());
         }
-<<<<<<< HEAD
-        // SAFETY: the null output must be rejected before validating inputs.
-        assert_eq!(
-            // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
-            unsafe {
-                pair(
-                    f32::NAN,
-                    1.0,
-                    core::ptr::null_mut(),
-                    &raw mut b,
-                    core::ptr::null_mut(),
-                )
-            },
-            c::RM_SPECIAL_NULL_POINTER + 768
-        );
-    }
-    for (_, f) in scalar_functions() {
-        let mut output = 42.0;
-        let mut error = detail();
-        // SAFETY: output and error are writable and disjoint.
-        let code = unsafe { f(201.0, 1.0, &raw mut output, &raw mut error) };
-        assert_eq!(code, c::RM_SPECIAL_INVALID_INPUT + 256);
-        assert_eq!(output, 42.0);
-        assert_eq!(error.code, code);
-    }
-}
-
-#[test]
-fn given_float_uncertainty_when_called_then_reference_and_errors_hold() {
-    type Measured32 = unsafe extern "C" fn(
-        c::RmMeasured<f32>,
-        c::RmMeasured<f32>,
-        *mut c::RmMeasuredOut<f32>,
-        *mut RmSpecialErrorDetail,
-    ) -> i32;
-    let measured: [Measured32; 6] = [
-        c::rm_special_bessel_j_nu_u_f32,
-        c::rm_special_bessel_y_nu_u_f32,
-        c::rm_special_bessel_i_nu_u_f32,
-        c::rm_special_bessel_k_nu_u_f32,
-        c::rm_special_bessel_i_nu_scaled_u_f32,
-        c::rm_special_bessel_k_nu_scaled_u_f32,
-    ];
-    let mut answered = 0;
-    for row in rows(DU).filter(|r| r[2] == "1.0") {
-        let nu = c::RmMeasured {
-            value: row[1].parse().unwrap(),
-            std_dev: 0.0,
-        };
-        // Compare only orders held exactly by f32, as in the Rust f32 reference test.
-        let original: f64 = row[1].parse().unwrap();
-        if f64::from(nu.value).to_bits() != original.to_bits() {
-            continue;
-        }
-        let x = c::RmMeasured {
-            value: 1.0,
-            std_dev: 0.01,
-        };
-        for (i, f) in measured.iter().enumerate() {
-            let slope: f64 = row[3 + i].parse().unwrap();
-            let mut output = c::RmMeasuredOut {
-                value: 42.0,
-                std_dev: 43.0,
-                note: 44,
-            };
-            // SAFETY: output is writable and detail may be null.
-            let code = unsafe { f(nu, x, &raw mut output, core::ptr::null_mut()) };
-            if code == 0 {
-                let expected = slope.abs() * f64::from(x.std_dev);
-                assert!(
-                    (f64::from(output.std_dev) - expected).abs() <= 1e-6 * expected,
-                    "nu={} column={i} actual={} expected={expected}",
-                    nu.value,
-                    output.std_dev
-                );
-                answered += 1;
-            } else {
-                assert_eq!(code, c::RM_SPECIAL_NO_VALUE);
-            }
-        }
-    }
-    assert!(answered >= 50, "answered {answered}");
-    for f in measured {
-        let nu = c::RmMeasured {
-            value: 0.5,
-            std_dev: 0.0,
-        };
-        let x = c::RmMeasured {
-            value: 1.0,
-            std_dev: -0.1,
-        };
-        let mut output = c::RmMeasuredOut {
-            value: 42.0,
-            std_dev: 43.0,
-            note: 44,
-        };
-        // SAFETY: output is writable and detail may be null.
-        assert_eq!(
-            // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
-            unsafe { f(nu, x, &raw mut output, core::ptr::null_mut()) },
-            c::RM_SPECIAL_INVALID_INPUT + 512
-        );
-        assert_eq!(
-            (output.value, output.std_dev, output.note),
-            (42.0, 43.0, 44)
-        );
-    }
-}
-=======
         let saved = actual;
         assert_ne!(
             // SAFETY: actual holds two writable values; detail may be null.
@@ -853,201 +892,7 @@ fn given_invalid_inputs_when_called_then_details_and_outputs_are_preserved() {
         rm_special_bessel_k_nu,
         rm_special_bessel_i_nu_scaled,
         rm_special_bessel_k_nu_scaled,
-        rm_special_bessel_jy_nu,
-        rm_special_bessel_ik_nu,
-    ];
-    for function in functions {
-        let mut out = [42.0; 2];
-        let mut error = detail();
-        // SAFETY: out is large enough for either result shape, and error is disjoint.
-        let status = unsafe { function(201.0, 1.0, out.as_mut_ptr(), &raw mut error) };
-        assert_eq!(status, 257);
-        assert_eq!(text(&error.field), "nu");
-        assert_eq!(error.code, status);
-        assert!(out.iter().all(|x| x.to_bits() == 42.0_f64.to_bits()));
-        assert_eq!(
-            // SAFETY: null output is explicitly accepted for rejection before the core call.
-            unsafe { function(f64::NAN, 1.0, ptr::null_mut(), &raw mut error) },
-            772
-        );
-    }
-    let zeros: [Zero; 3] = [
-        rm_special_bessel_j_zero,
-        rm_special_bessel_y_zero,
-        rm_special_bessel_j_prime_zero,
-    ];
-    for function in zeros {
-        let mut out = 42.0;
-        let mut error = detail();
-        // SAFETY: out and error are writable and disjoint.
-        assert_eq!(unsafe { function(0, 0, &raw mut out, &raw mut error) }, 513);
-        assert_eq!(out.to_bits(), 42.0_f64.to_bits());
-        assert!(text(&error.reason).contains("not supported"));
-    }
-    let measured: [Measured; 6] = [
-        rm_special_bessel_j_nu_u,
-        rm_special_bessel_y_nu_u,
-        rm_special_bessel_i_nu_u,
-        rm_special_bessel_k_nu_u,
-        rm_special_bessel_i_nu_scaled_u,
-        rm_special_bessel_k_nu_scaled_u,
-    ];
-    for function in measured {
-        let mut out = RmMeasuredOut {
-            value: 42.0,
-            std_dev: 42.0,
-            note: -1,
-        };
-        let mut error = detail();
-        assert_eq!(
-            // SAFETY: out and error are writable and disjoint.
-            unsafe {
-                function(
-                    0.5,
-                    RmMeasured {
-                        value: 1.0,
-                        std_dev: -1.0,
-                    },
-                    &raw mut out,
-                    &raw mut error,
-                )
-            },
-            513
-        );
-        assert_eq!(out.value.to_bits(), 42.0_f64.to_bits());
-        assert_eq!(out.std_dev.to_bits(), 42.0_f64.to_bits());
-        assert_eq!(out.note, -1);
-        assert_eq!(text(&error.field), "std_dev");
-    }
-}
+        rm_special
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 7036 bytes)
 
-type Real32 = unsafe extern "C" fn(f32, f32, *mut f32, *mut RmSpecialErrorDetail) -> i32;
-type Measured32 = unsafe extern "C" fn(
-    f32,
-    RmMeasured<f32>,
-    *mut RmMeasuredOut<f32>,
-    *mut RmSpecialErrorDetail,
-) -> i32;
-
-#[test]
-fn given_f32_exports_when_called_then_reference_and_error_contracts_hold() -> TestResult {
-    let functions: [(Real32, Measured32); 6] = [
-        (rm_special_bessel_j_nu_f32, rm_special_bessel_j_nu_u_f32),
-        (rm_special_bessel_y_nu_f32, rm_special_bessel_y_nu_u_f32),
-        (rm_special_bessel_i_nu_f32, rm_special_bessel_i_nu_u_f32),
-        (rm_special_bessel_k_nu_f32, rm_special_bessel_k_nu_u_f32),
-        (
-            rm_special_bessel_i_nu_scaled_f32,
-            rm_special_bessel_i_nu_scaled_u_f32,
-        ),
-        (
-            rm_special_bessel_k_nu_scaled_f32,
-            rm_special_bessel_k_nu_scaled_u_f32,
-        ),
-    ];
-    let mut nominal = [0.0; 6];
-    for ((plain, measured), value) in functions.into_iter().zip(&mut nominal) {
-        // SAFETY: value is writable; detail may be null.
-        assert_eq!(unsafe { plain(0.5, 1.0, value, ptr::null_mut()) }, 0);
-        let mut output = RmMeasuredOut {
-            value: 42.0,
-            std_dev: 42.0,
-            note: -1,
-        };
-        // SAFETY: output is writable; detail may be null.
-        let status = unsafe {
-            measured(
-                0.5,
-                RmMeasured {
-                    value: 1.0,
-                    std_dev: 0.0,
-                },
-                &raw mut output,
-                ptr::null_mut(),
-            )
-        };
-        assert_eq!(status, 0);
-        assert_eq!(output.value.to_bits(), value.to_bits());
-        assert_eq!(output.std_dev.to_bits(), 0.0_f32.to_bits());
-        let mut error = detail();
-        // SAFETY: value and error are writable and disjoint.
-        assert_eq!(unsafe { plain(201.0, 1.0, value, &raw mut error) }, 257);
-        // SAFETY: output and error are writable and disjoint.
-        let status = unsafe {
-            measured(
-                0.5,
-                RmMeasured {
-                    value: 1.0,
-                    std_dev: -1.0,
-                },
-                &raw mut output,
-                &raw mut error,
-            )
-        };
-        assert_eq!(status, 513);
-    }
-    let tables = [
-        (include_str!("../../tests/data/bessel_real/jy.tsv"), 0),
-        (include_str!("../../tests/data/bessel_real/ik.tsv"), 2),
-    ];
-    for (table, offset) in tables {
-        let row = table
-            .lines()
-            .find(|line| {
-                let mut fields = line.split('\t').skip(1);
-                fields.next().and_then(|v| v.parse::<f64>().ok()) == Some(0.5)
-                    && fields.next().and_then(|v| v.parse::<f64>().ok()) == Some(1.0)
-            })
-            .ok_or("missing reference point")?;
-        for (value, reference) in nominal.iter().skip(offset).zip(row.split('\t').skip(3)) {
-            let expected: f64 = reference.parse()?;
-            assert!((f64::from(*value) - expected).abs() <= 1e-6 * expected.abs());
-        }
-    }
-    check_f32_pairs_and_buffers(&nominal)
 }
-
-fn check_f32_pairs_and_buffers(nominal: &[f32]) -> TestResult {
-    let pairs: [Real32; 2] = [rm_special_bessel_jy_nu_f32, rm_special_bessel_ik_nu_f32];
-    for (pair, expected) in pairs.into_iter().zip(nominal.chunks_exact(2)) {
-        let mut output = [42.0; 2];
-        assert_eq!(
-            // SAFETY: output has two writable elements; detail may be null.
-            unsafe { pair(0.5, 1.0, output.as_mut_ptr(), ptr::null_mut()) },
-            0
-        );
-        assert!(
-            output
-                .iter()
-                .zip(expected)
-                .all(|(a, b)| a.to_bits() == b.to_bits())
-        );
-        assert_eq!(
-            // SAFETY: output has two writable elements; detail may be null.
-            unsafe { pair(201.0, 1.0, output.as_mut_ptr(), ptr::null_mut()) },
-            257
-        );
-    }
-    let mut zeros = [0.0; 8];
-    assert_eq!(
-        // SAFETY: zeros has eight writable elements; detail may be null.
-        unsafe { rm_special_bessel_j_zeros_f32(2, zeros.as_mut_ptr(), 8, ptr::null_mut()) },
-        0
-    );
-    for (index, value) in zeros.into_iter().enumerate() {
-        let mut expected = 0.0;
-        // SAFETY: expected is writable; detail may be null.
-        let status = unsafe {
-            rm_special_bessel_j_zero_f32(
-                2,
-                u32::try_from(index)? + 1,
-                &raw mut expected,
-                ptr::null_mut(),
-            )
-        };
-        assert_eq!(status, 0);
-        assert_eq!(value.to_bits(), expected.to_bits());
-    }
-    Ok(())
-}
->>>>>>> dd2c9aafb7695e1264d017c76a201d041cdb1482

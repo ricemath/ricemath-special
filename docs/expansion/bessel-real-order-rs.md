@@ -158,35 +158,22 @@ test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 
 `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu` and
 `bessel_ik_nu` all exist in `src/bessel_real.rs` with the signatures and the measured accuracy above.
 
-<<<<<<< HEAD
 ## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-C-BINDINGS)
 
 The eight functions above and the four of `docs/expansion/bessel-zeros-rs.md` are now in the C library
 (`rm_special_<name>` and `_f32`; header made by `tools/gen_capi.py`), in C# (`csharp/`, generated), in Java (`java/`, `Special.java`), in Python (`python/pyrmathspecial/_bessel.py`, the C-library layer only), in R (`r/`, generated)
 in MATLAB and Octave (`matlab/generated/`), in Perl (`perl/lib/Math/RiceMath/Special/Bessel.pm`) and in the Excel XLL (`excel-xll/`, 9 functions). MATLAB does not offer the pair calls and `bessel_j_zeros`; R does not offer the pairs and the four zero functions (their
 generators read one result pointer; the R shapes do not cover two whole-number arguments). the compiled pyo3 module of Python does not have
-them yet (its wrappers are written by hand and are not part of this step); the XLL does not have the two pairs and `bessel_j_zeros` (a cell holds one value). The six `_u` forms are not exported to C:
-the generators of C#, R and MATLAB pair every `_u` function with a `_propagate` function, and this module has none.
+them yet (its wrappers are written by hand and are not part of this step); the XLL does not have the two pairs and `bessel_j_zeros` (a cell holds one value). The six `_u` forms are exported to C with measured order of zero deviation.
+The other language generators require `_propagate` partners and do not expose these forms.
 The reference tables are replayed in place by `capi/tests/bessel_real_zeros.rs`, `python/tests/test_bessel_real.py` `r/tests/testthat/test-bessel-real.R`. Fortran and COBOL do not have them yet.
 
 ## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-NATIVE-PORTS)
 
 Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zeros.go`). WebAssembly and JavaScript have them (`wasm/src/real_order.rs`, `wasm/js/special.js`); the Excel add-in has them (`excel/src/airy_bessel.ts`). Ada does not have them yet (see `docs/pages/functions.md`).
-## C binding availability
+## C extension header
 
-C now exports every function listed in this note in double and float precision.
-The scalar uncertainty calls take measured nu with zero deviation and measured x.
-See docs/c-api.md for domains, errors and checked examples.
-C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL wrappers
-for these functions remain to be added; their current wrappers cover earlier families.
-=======
-## C binding status
+`capi/include/ricemath_special_bessel.h` exposes the canonical C declarations in
+both precisions, including measured forms with zero deviation in the order.
+The C tests replay shared references and check details, null pointers and unchanged outputs.
 
-The C extension `capi/include/ricemath_special_bessel.h` exposes every function
-in this note in both precisions, including the real-order measured forms.
-`capi/tests/bessel_real_zeros.rs` replays the common reference tables and checks
-error details, null pointers and unchanged outputs on errors.
-C#, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and
-Excel XLL wrappers remain to be added. The assigned checkout did not contain
-the earlier language-binding work mentioned in the work packet.
->>>>>>> dd2c9aafb7695e1264d017c76a201d041cdb1482
