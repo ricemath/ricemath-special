@@ -3,3 +3,4 @@ I will inspect the Python public API and stub mismatch and add a regression chec
 I will run focused gate steps for the changed files; the full gate is reserved for the factory.
 No git metadata writes, external sources, fixtures, or live services will be used.
 Resolved six textual conflicts by preserving both additions; keep.rs will be regenerated. Found the wheel API check omits the new shared ctypes Bessel namespace.
+Regenerated keep.rs from merged exports; shell syntax passes. Updated API regression to verify shared Bessel exports and stub parameter names; compiling C library and running XLL coverage.

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pyrmathspecial as special
 import pytest
-from pyrmathspecial import _errors, _functions, _stable
+from pyrmathspecial import _bessel, _errors, _functions, _stable
 from test_replay import backend
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -105,9 +105,23 @@ def test_public_api_and_stubs_match() -> None:
         _equal([base.__name__ for base in ours.__mro__], [base.__name__ for base in theirs.__mro__])
     stub = ast.parse((Path(_functions.__file__).parent / "__init__.pyi").read_text("utf-8"))
     stubbed = {node.name for node in stub.body if isinstance(node, ast.FunctionDef)}
-    _equal(stubbed, set(_functions.NAMES) | set(_stable.NAMES))
-    # The stable helpers come from the ctypes layer in both backends, so pyo3 need not hold them.
-    _equal({name for name in stubbed - set(_stable.NAMES) if not hasattr(native, name)}, set())
+    shared = set(_stable.NAMES) | set(_bessel.NAMES)
+    _equal(stubbed, set(_functions.NAMES) | shared)
+    # These helpers come from the ctypes layer in both backends.
+    _equal({name for name in stubbed - shared if not hasattr(native, name)}, set())
+    for module in (_stable, _bessel):
+        for name in module.NAMES:
+            _equal(getattr(special, name), getattr(module, name))
+            declaration = next(
+                node
+                for node in stub.body
+                if isinstance(node, ast.FunctionDef) and node.name == name
+            )
+            parameters = [argument.arg for argument in declaration.args.args]
+            _equal(
+                (name, parameters),
+                (name, list(inspect.signature(getattr(module, name)).parameters)),
+            )
 
 
 def test_workflow_builds_the_same_platforms_and_publishes_by_trusted_publishing() -> None:

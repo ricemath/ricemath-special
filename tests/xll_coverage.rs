@@ -36,6 +36,18 @@ const STABLE: &[&str] = &[
 /// Functions with no XLL row, each with its reason.
 const EXCEPTIONS: &[(&str, &str)] = &[
     (
+        "bessel_jy_nu",
+        "returns a pair; use the separate bessel_j_nu and bessel_y_nu scalar rows",
+    ),
+    (
+        "bessel_ik_nu",
+        "returns a pair; use the separate bessel_i_nu and bessel_k_nu scalar rows",
+    ),
+    (
+        "bessel_j_zeros",
+        "fills a caller-sized vector of zeros for one order; use bessel_j_zero for each requested index",
+    ),
+    (
         "logsumexp",
         "takes a vector of values (a pointer and a length); every XLL row takes scalar numbers, and logaddexp gives the pair form",
     ),
