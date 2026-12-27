@@ -203,7 +203,7 @@ begin
      (not B64.Bessel_I_Nu_Scaled (0.5, Num ("inf")).Ok, "is inf");
    AUnit.Assertions.Assert
      (not B64.Bessel_K_Nu_Scaled (-201.0, 1.0).Ok, "ks nu");
-   AUnit.Assertions.Assert (not B32.Bessel_K_Nu (0.5, 1.0e-30).Ok, "k f32");
+   AUnit.Assertions.Assert (not B32.Bessel_K_Nu (150.5, 1.0e-10).Ok, "k f32");
    declare
       Jy : B64.JY_Pair;
       Ik : B64.IK_Pair;
