@@ -532,7 +532,8 @@ mkdir -p target/wheel-run
 (cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_SPECIAL_REQUIRE_PYO3=1 \
   RICEMATH_SPECIAL_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
   "$WHEEL_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
-  "$WHEEL_ROOT/python/tests/test_replay.py" "$WHEEL_ROOT/python/tests/test_pyo3_wheel.py")
+  "$WHEEL_ROOT/python/tests/test_replay.py" "$WHEEL_ROOT/python/tests/test_pyo3_wheel.py" \
+  "$WHEEL_ROOT/python/tests/test_bessel_real.py")
 
 step "Python: pyo3 module pyrmathspecial._native_pyo3 (python/pyo3): fmt, clippy, build, import, error classes"
 # Its own Cargo.lock; the root workspace excludes python/pyo3. Build output stays under target/.

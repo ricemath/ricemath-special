@@ -2,9 +2,11 @@
 """Bessel functions of real order and Bessel zeros over the C library (the ctypes layer)."""
 
 import ctypes
+import sys
 from collections.abc import Callable
 
-from ._errors import check
+from . import _errors
+from ._errors import check as _check_ctypes
 from ._native import LIB, ErrorDetail
 
 _MAX_U32 = 2**32 - 1
@@ -20,6 +22,24 @@ PAIRS = ("bessel_jy_nu", "bessel_ik_nu")
 ZEROS = ("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero")
 FILL = "bessel_j_zeros"
 NAMES = tuple(name + suffix for name in (*SCALAR, *PAIRS, *ZEROS, FILL) for suffix in ("", "_f32"))
+
+
+def check(code: int, detail: ErrorDetail) -> None:
+    """Raise the public backend's error while preserving the C status and detail.
+
+    Raises:
+        SpecialError: The C function reported a failure.
+
+    """
+    try:
+        _check_ctypes(code, detail)
+    except _errors.SpecialError as error:
+        error_type = getattr(sys.modules[__package__], type(error).__name__)
+        if error_type is type(error):
+            raise
+        translated = error_type(str(error))
+        vars(translated).update(vars(error))
+        raise translated from None
 
 
 def _declare() -> None:
