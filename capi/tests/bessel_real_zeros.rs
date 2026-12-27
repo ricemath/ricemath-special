@@ -465,6 +465,11 @@ fn given_float_uncertainty_when_called_then_reference_and_errors_hold() {
             value: row[1].parse().unwrap(),
             std_dev: 0.0,
         };
+        // Compare only orders held exactly by f32, as in the Rust f32 reference test.
+        let original: f64 = row[1].parse().unwrap();
+        if f64::from(nu.value).to_bits() != original.to_bits() {
+            continue;
+        }
         let x = c::RmMeasured {
             value: 1.0,
             std_dev: 0.01,
@@ -480,14 +485,19 @@ fn given_float_uncertainty_when_called_then_reference_and_errors_hold() {
             let code = unsafe { f(nu, x, &raw mut output, core::ptr::null_mut()) };
             if code == 0 {
                 let expected = slope.abs() * f64::from(x.std_dev);
-                assert!((f64::from(output.std_dev) - expected).abs() <= 1e-6 * expected, "nu={} column={i} actual={} expected={expected}", nu.value, output.std_dev);
+                assert!(
+                    (f64::from(output.std_dev) - expected).abs() <= 1e-6 * expected,
+                    "nu={} column={i} actual={} expected={expected}",
+                    nu.value,
+                    output.std_dev
+                );
                 answered += 1;
             } else {
                 assert_eq!(code, c::RM_SPECIAL_NO_VALUE);
             }
         }
     }
-    assert!(answered >= 50);
+    assert!(answered >= 50, "answered {answered}");
     for f in measured {
         let nu = c::RmMeasured {
             value: 0.5,
