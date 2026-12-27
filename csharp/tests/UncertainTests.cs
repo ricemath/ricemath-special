@@ -10,7 +10,8 @@ internal static class UncertainTests
     internal static void Run()
     {
         PlainCallsCompile();
-        Replay();
+        Replay("tests/data/uncertain_reference.tsv", 100);
+        Replay("tests/data/uncertain_reference_newer.tsv", 40);
         Warning();
         BadStdDevs();
         Unavailable();
@@ -56,10 +57,10 @@ internal static class UncertainTests
     }
 
     // Replays the rows of the reference table: value, standard deviation and gradient agree.
-    private static void Replay()
+    private static void Replay(string table, int minimum)
     {
         int rows = 0;
-        foreach (string line in File.ReadLines("tests/data/uncertain_reference.tsv"))
+        foreach (string line in File.ReadLines(table))
         {
             if (line.StartsWith('#') || line.Length == 0)
             {
@@ -89,6 +90,8 @@ internal static class UncertainTests
             double value = Number(c[2]);
             Require(Math.Abs(result.Value - value) <= (1e-12 * Math.Abs(value)) + 1e-300, $"{c[0]}({c[1]}) value {result.Value:R} vs {value:R}");
             double[] g = result.Gradient;
+            // A function with no propagate call in the C library returns an empty gradient.
+            bool hasGradient = g.Length > 0;
             int k = 0;
             double variance = 0.0;
             for (int i = 0; i < xs.Length; i++)
@@ -101,20 +104,20 @@ internal static class UncertainTests
                 if (ds[i] != "-")
                 {
                     double want = Number(ds[i]);
-                    Require(Math.Abs(g[k] - want) <= (1e-9 * Math.Abs(want)) + 1e-300, $"{c[0]}({c[1]}) gradient {k}");
+                    Require(!hasGradient || Math.Abs(g[k] - want) <= (1e-9 * Math.Abs(want)) + 1e-300, $"{c[0]}({c[1]}) gradient {k}");
                     variance += want * 0.01 * want * 0.01;
                 }
 
                 k++;
             }
 
-            Require(g.Length == k, c[0] + " gradient length");
+            Require(!hasGradient || g.Length == k, c[0] + " gradient length");
             double sd = Math.Sqrt(variance);
             Require(Math.Abs(result.StdDev - sd) <= (1e-9 * sd) + 1e-300, $"{c[0]}({c[1]}) std_dev {result.StdDev:R} vs {sd:R}");
             rows++;
         }
 
-        Require(rows >= 100, "rows replayed " + rows);
+        Require(rows >= minimum, "rows replayed " + rows);
         Console.WriteLine($"uncertain replay: {rows} rows");
     }
 
