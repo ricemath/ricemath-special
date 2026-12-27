@@ -16,6 +16,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 rows_for = importlib.import_module("uncertain_reference_part2").rows_for
 mp.dps = 60
 
+# Functions whose C library has the _u call but no _propagate call.
+U_ONLY = frozenset(
+    {
+        "bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu",
+        "bessel_i_nu_scaled", "bessel_k_nu_scaled", "hyp1f1", "hyperu",
+        "lambert_w0", "lambert_wm1", "wright_omega", "voigt_profile",
+    }
+)
+
 Spec = tuple[Callable[..., mpf], list[tuple[float, ...]], tuple[int, ...]]
 
 
@@ -98,7 +107,7 @@ def main() -> None:
             f"mpmath {mpmath.__version__}; 60 digits"
         ),
         "# function\tx\tvalue\tderivative",
-        *rows_for(specs),
+        *rows_for(specs, U_ONLY),
     ]
     out = (
         Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference_newer.tsv"
