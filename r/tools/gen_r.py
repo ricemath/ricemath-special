@@ -109,7 +109,7 @@ C_INVOKE = r"""static int32_t invoke_@S@(const struct entry *e, const double *a,
     }
     }
     for (size_t i = 0; i < n; i++) {
-        vals[i] = (@T@)out[i];
+        vals[i] = (double)out[i];
     }
     return code;
 }
@@ -1038,7 +1038,8 @@ def main() -> None:
         return f".{label} <- c({', '.join(chr(34) + n + chr(34) for n in wanted)})\n"
 
     kinds_text = (
-        vec("uint_names", [n for n, t, _ in functions if t[0] == "uint32_t"])
+        vec("uint_names", [n for n, t, _ in functions if t[0] == "uint32_t" and n != "dirichlet_character_value"])
+        + "# The positions of the unsigned 32-bit arguments of the Dirichlet functions.\n"
         + ".uint_args <- list(dirichlet_l = 3:4, dirichlet_character_value = 1:3)\n"
         + vec("int_names", [n for n, t, _ in functions if t[0] == "int32_t"])
         + vec("len_names", [n for n, t, _ in functions if t[-1] == "uint64_t"])

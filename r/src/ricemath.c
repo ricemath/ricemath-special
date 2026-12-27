@@ -356,7 +356,7 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
     }
     }
     for (size_t i = 0; i < n; i++) {
-        vals[i] = (float)out[i];
+        vals[i] = (double)out[i];
     }
     return code;
 }

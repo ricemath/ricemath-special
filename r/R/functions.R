@@ -189,7 +189,8 @@
   bessel_k_nu_scaled = c("nu", "x")
 )
 
-.uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y", "zeta_zero", "stieltjes_gamma", "dirichlet_character_value")
+.uint_names <- c("expint_en", "polygamma", "spherical_bessel_j", "spherical_bessel_y", "zeta_zero", "stieltjes_gamma")
+# The positions of the unsigned 32-bit arguments of the Dirichlet functions.
 .uint_args <- list(dirichlet_l = 3:4, dirichlet_character_value = 1:3)
 .int_names <- c("bessel_jn", "bessel_yn", "bessel_in", "bessel_ine", "bessel_kn", "bessel_kne", "gram_point")
 .len_names <- c("bessel_j_fill", "bessel_y_fill", "bessel_i_fill", "bessel_ie_fill", "bessel_k_fill", "bessel_ke_fill", "airy_ai_zeros", "airy_aip_zeros", "airy_bi_zeros", "airy_bip_zeros")
