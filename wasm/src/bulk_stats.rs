@@ -21,6 +21,19 @@ struct Bundle {
     groups: Vec<RunningSummary>,
 }
 
+impl Bundle {
+    fn empty(limits: &[f64], bins: usize, edges: [f64; 2], groups: usize) -> Self {
+        Self {
+            summary: RunningSummary::new(),
+            limits: limits.iter().map(|l| LimitCount::new(*l)).collect(),
+            bins: vec![0; bins],
+            edges,
+            outside: [0, 0],
+            groups: vec![RunningSummary::new(); groups],
+        }
+    }
+}
+
 std::thread_local! {
     static BUNDLES: RefCell<Vec<Option<Bundle>>> = const { RefCell::new(Vec::new()) };
 }
@@ -110,14 +123,7 @@ fn run(
         let Some(inputs) = columns.get(..arity) else {
             return bad_detail(detail, "wrong argument count");
         };
-        let mut bundle = Bundle {
-            summary: RunningSummary::new(),
-            limits: limit_values.iter().map(|l| LimitCount::new(*l)).collect(),
-            bins: vec![0; nb],
-            edges,
-            outside: [0, 0],
-            groups: vec![RunningSummary::new(); ng],
-        };
+        let mut bundle = Bundle::empty(limit_values, nb, edges, ng);
         results.clear();
         results.resize(2 * n, 0.0);
         let mut status = vec![0_i32; n];
