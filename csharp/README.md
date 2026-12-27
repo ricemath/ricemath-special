@@ -100,6 +100,12 @@ so no method needs a span, a delegate or a record struct.
 For `ExpintEn` and `Polygamma`, the order `n` is a C# `uint`.
 The library may reject orders within that range if the mathematical method does not support them.
 
+
+## Scalar Bessel functions of real order
+
+`SpecialFunctions.BesselJNu(0.0, 0.0)` gives `1`. The overloads accept double or float.
+
+Use `BesselJNu`, `BesselYNu`, `BesselINu`, `BesselKNu`, `BesselINuScaled` and `BesselKNuScaled` for J, Y, I, K, `exp(-x) I` and `exp(x) K`. The dimensionless order `nu` must satisfy `|nu| <= 200`; the dimensionless argument must satisfy `0 <= x <= 100000`. Nonfinite or out-of-domain inputs raise `SpecialException`. Regions with no supported evaluation also raise that exception, with the explanation "not supported".
 ### Gamma
 
 `double Gamma(double x)` and an overload with `float` arguments and a `float` result.
