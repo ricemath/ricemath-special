@@ -25,7 +25,7 @@ fn given_expansion_notes_when_native_apis_checked_then_each_function_or_exclusio
         ("bessel_j_zeros", "BesselJZeros"),
     ] {
         assert!(go.contains(&format!("func {native}[")), "Go: {rust}");
-        let mut camel = native.to_owned();
+        let mut camel = native.replace("JY", "Jy").replace("IK", "Ik");
         camel.replace_range(..1, "b");
         assert!(js.contains(&camel), "JavaScript: {rust}");
         assert!(

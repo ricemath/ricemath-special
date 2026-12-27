@@ -428,6 +428,23 @@ test_that("Given the header, when the package is loaded, then each function is c
   not_offered <- c("ln_hyp1f1", "ln_hyp1f1_f32", "hyp2f1", "hyp2f1_f32", "hyp2f1_regularized", "hyp2f1_regularized_f32")
   not_offered <- c(not_offered, paste0(rep(c("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros"), each = 2L), c("", "_f32")))
   expect_setequal(exported, paste0("rm_", setdiff(declared, not_offered)))
+  # Replay each real-order scalar here too: testthat isolates the files' environments.
+  real_bessel_seen <- character(0)
+  for (spec in list(c("jy.tsv", "bessel_j_nu", "bessel_y_nu"),
+                    c("ik.tsv", "bessel_i_nu", "bessel_k_nu", "bessel_i_nu_scaled", "bessel_k_nu_scaled"))) {
+    lines <- readLines(file.path(need("RICEMATH_SPECIAL_DATA"), "bessel_real", spec[[1]]))
+    rows <- strsplit(lines[startsWith(lines, "bessel_")], "\t", fixed = TRUE)
+    reference <- Filter(function(row) as.numeric(row[[2]]) == 0.5 && as.numeric(row[[3]]) == 1, rows)[[1]]
+    for (i in seq_along(spec[-1])) {
+      expected <- as.numeric(reference[[3 + i]])
+      for (single in c(FALSE, TRUE)) {
+        name <- paste0("rm_", spec[[i + 1]], if (single) "_f32" else "")
+        value <- getExportedValue("ricemathspecial", name)(0.5, 1)
+        expect_true(abs(value - expected) <= (if (single) 1e-6 else 5e-15) * abs(expected), info = name)
+        real_bessel_seen <- c(real_bessel_seen, name)
+      }
+    }
+  }
   seen <- c(
     vapply(replayed, function(row) paste0("rm_", row[[3]], if (row[[2]] == "f32") "_f32" else ""), ""),
     paste0("rm_", struve$function., ifelse(struve$single, "_f32", "")),
