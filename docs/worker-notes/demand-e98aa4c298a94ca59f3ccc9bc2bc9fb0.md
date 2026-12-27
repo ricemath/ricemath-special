@@ -7,3 +7,4 @@ Resolved the changelog conflict by retaining both Bessel binding announcements a
 R gate step is building from scratch. Running C Bessel/zero replay and generator checks independently; no numerical changes are justified without a failing assertion.
 R Bessel tests pass (476 expectations). Actual R replay failures concern complex function routing and export coverage; the optional R generator invocation also exposed unsupported header parsing (i1). Investigating only the R integration touched by the bindings.
 Confirmed regression: regenerated C table changed complex C2 entries to scalar D2, risking a two-value write into one allocation. Restoring the existing dispatch shapes in the generator and extending R header coverage for the Bessel bindings.
+R generator now handles existing complex and integer signatures and regenerates successfully. Added R reference replay for I/K and both single-precision families so coverage is backed by calls, rather than names alone.

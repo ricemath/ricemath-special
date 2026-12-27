@@ -42,3 +42,49 @@ test_that("Given a function that is not supported, when called, then an R error 
   expect_match(conditionMessage(e), "not supported")
   expect_s3_class(raised(rm_bessel_i_nu(NaN, 1)), "ricemath_invalid_input")
 })
+
+test_that("Given the I and K table, when called, then each R function matches the reference", {
+  answered <- 0L
+  single_checked <- character(0)
+  for (row in table_rows(data_file("bessel_real", "ik.tsv"))) {
+    name <- row[[1]]
+    if (name == "bessel_ik_nu") next
+    column <- 4L + as.integer(grepl("bessel_k", name, fixed = TRUE)) +
+      2L * as.integer(endsWith(name, "scaled"))
+    if (row[[column]] == "-") next
+    nu <- as.numeric(row[[2]])
+    x <- as.numeric(row[[3]])
+    want <- as.numeric(row[[column]])
+    f <- getExportedValue("ricemathspecial", paste0("rm_", name))
+    expect_true(abs(f(nu, x) - want) <= 1e-13 * abs(want) + 1e-15,
+                info = paste(row, collapse = " "))
+    answered <- answered + 1L
+    if (abs(nu) <= 2 && x >= 0.5 && x <= 10) {
+      f32 <- getExportedValue("ricemathspecial", paste0("rm_", name, "_f32"))
+      expect_true(abs(f32(nu, x) - want) <= 1e-5 * abs(want) + 1e-7)
+      single_checked <- union(single_checked, name)
+    }
+  }
+  expect_gte(answered, 800L)
+  expect_setequal(single_checked, c("bessel_i_nu", "bessel_k_nu",
+                                   "bessel_i_nu_scaled", "bessel_k_nu_scaled"))
+})
+
+test_that("Given the J and Y table, when called in single precision, then values agree", {
+  checked <- character(0)
+  for (row in table_rows(data_file("bessel_real", "jy.tsv"))) {
+    name <- row[[1]]
+    if (name == "bessel_jy_nu") next
+    nu <- as.numeric(row[[2]])
+    x <- as.numeric(row[[3]])
+    if (abs(nu) > 2 || x < 0.5 || x > 2) next
+    want <- suppressWarnings(as.numeric(row[[if (name == "bessel_j_nu") 4 else 5]]))
+    if (is.na(want)) next
+    f <- getExportedValue("ricemathspecial", paste0("rm_", name, "_f32"))
+    got <- tryCatch(f(nu, x), ricemath_no_value = function(e) NULL)
+    if (is.null(got)) next
+    expect_true(abs(got - want) <= 1e-5 * abs(want) + 1e-7)
+    checked <- union(checked, name)
+  }
+  expect_setequal(checked, c("bessel_j_nu", "bessel_y_nu"))
+})
