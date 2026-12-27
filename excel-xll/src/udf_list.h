@@ -5,18 +5,22 @@
 #define PARAMS_binary double a, double b
 #define PARAMS_ternary double a, double b, double c
 #define PARAMS_order PARAMS_binary
+#define PARAMS_zero PARAMS_binary
 #define PASS_unary a
 #define PASS_binary a, b
 #define PASS_ternary a, b, c
 #define PASS_order PASS_binary
+#define PASS_zero PASS_binary
 #define TYPE_unary "QB$"
 #define TYPE_binary "QBB$"
 #define TYPE_ternary "QBBB$"
 #define TYPE_order TYPE_binary
+#define TYPE_zero TYPE_binary
 #define NAMES_unary "x"
 #define NAMES_binary "a,b"
 #define NAMES_ternary "a,b,c"
 #define NAMES_order "n,x"
+#define NAMES_zero "n,k"
 #undef UDF
 #define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PARAMS_##shape);
 #endif
@@ -126,3 +130,12 @@ UDF(sinc_pi, SINC_PI, unary, "Normalized sinc sin(pi x) / (pi x). Dimensionless 
 UDF(sqrt1pm1, SQRT1PM1, unary, "sqrt(1 + x) - 1 without cancellation. Dimensionless arguments and result.")
 UDF(xlog1py, XLOG1PY, binary, "x ln(1 + y), with 0 when x is 0. Dimensionless arguments and result.")
 UDF(xlogy, XLOGY, binary, "x ln(y), with 0 when x is 0. Dimensionless arguments and result.")
+UDF(bessel_j_nu, BESSEL_J_NU, binary, "Bessel J of real order nu at x. Dimensionless arguments and result.")
+UDF(bessel_y_nu, BESSEL_Y_NU, binary, "Bessel Y of real order nu at x. Dimensionless arguments and result.")
+UDF(bessel_i_nu, BESSEL_I_NU, binary, "Modified Bessel I of real order nu at x. Dimensionless arguments and result.")
+UDF(bessel_k_nu, BESSEL_K_NU, binary, "Modified Bessel K of real order nu at x. Dimensionless arguments and result.")
+UDF(bessel_i_nu_scaled, BESSEL_I_NU_SCALED, binary, "Exponentially scaled modified Bessel I of real order nu at x. Dimensionless arguments and result.")
+UDF(bessel_k_nu_scaled, BESSEL_K_NU_SCALED, binary, "Exponentially scaled modified Bessel K of real order nu at x. Dimensionless arguments and result.")
+UDF(bessel_j_zero, BESSEL_J_ZERO, zero, "Positive zero k of J of unsigned integer order n; k starts at 1. Dimensionless arguments and result.")
+UDF(bessel_y_zero, BESSEL_Y_ZERO, zero, "Positive zero k of Y of unsigned integer order n; k starts at 1. Dimensionless arguments and result.")
+UDF(bessel_j_prime_zero, BESSEL_J_PRIME_ZERO, zero, "Positive zero k of the derivative of J of unsigned integer order n; k starts at 1. Dimensionless arguments and result.")

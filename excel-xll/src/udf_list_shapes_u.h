@@ -22,6 +22,11 @@
 #define INPUTS_binary_u 2
 #define INPUTS_ternary_u 3
 #define INPUTS_order_u 2
+#define PARAMS_real_order_u PARAMS_order_u
+#define PASS_real_order_u PASS_order_u
+#define TYPE_real_order_u TYPE_order_u
+#define NAMES_real_order_u "nu,x,nu_sd,x_sd"
+#define INPUTS_real_order_u 2
 #define SD_HELP "Standard deviation of the input of the same position, in its unit; an empty cell counts as 0."
 #define U_HELP_TAIL " Takes one standard deviation for each input; returns one row: value, std_dev, note."
 #endif

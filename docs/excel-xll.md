@@ -174,10 +174,28 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.BESSEL_IE_FILL` | `x`, `len` | `rm_special_bessel_ie_fill` |
 | `SPECIAL.BESSEL_K_FILL` | `x`, `len` | `rm_special_bessel_k_fill` |
 | `SPECIAL.BESSEL_KE_FILL` | `x`, `len` | `rm_special_bessel_ke_fill` |
+| `SPECIAL.BESSEL_J_NU` | `nu, x` | `rm_special_bessel_j_nu` |
+| `SPECIAL.BESSEL_Y_NU` | `nu, x` | `rm_special_bessel_y_nu` |
+| `SPECIAL.BESSEL_I_NU` | `nu, x` | `rm_special_bessel_i_nu` |
+| `SPECIAL.BESSEL_K_NU` | `nu, x` | `rm_special_bessel_k_nu` |
+| `SPECIAL.BESSEL_I_NU_SCALED` | `nu, x` | `rm_special_bessel_i_nu_scaled` |
+| `SPECIAL.BESSEL_K_NU_SCALED` | `nu, x` | `rm_special_bessel_k_nu_scaled` |
+| `SPECIAL.BESSEL_JY_NU` | `nu, x` | `rm_special_bessel_jy_nu` |
+| `SPECIAL.BESSEL_IK_NU` | `nu, x` | `rm_special_bessel_ik_nu` |
+| `SPECIAL.BESSEL_J_ZERO` | `n, k` | `rm_special_bessel_j_zero` |
+| `SPECIAL.BESSEL_Y_ZERO` | `n, k` | `rm_special_bessel_y_zero` |
+| `SPECIAL.BESSEL_J_PRIME_ZERO` | `n, k` | `rm_special_bessel_j_prime_zero` |
+| `SPECIAL.BESSEL_J_ZEROS` | `n, len` | `rm_special_bessel_j_zeros` |
 
 The Airy, Bessel and stable helper functions follow the same rules. `SPECIAL.LOGIT` takes a
-probability `p` in [0, 1]; `SPECIAL.LOG1MEXP` takes `x` below 0. These functions have no `_U`
-form, because the C library has none for them.
+probability `p` in [0, 1]; `SPECIAL.LOG1MEXP` takes `x` below 0. The six real-order scalar Bessel functions also have `_U` forms: pass
+`nu, x, nu_sd, x_sd`, with `nu_sd = 0` because only uncertainty in `x` is supported.
+The paired forms `BESSEL_JY_NU` and `BESSEL_IK_NU` return one row of two cells,
+in J/Y and I/K order. `BESSEL_J_ZEROS(n, len)` returns one column of positive zeros.
+The scalar zero functions take unsigned whole orders `n` and positive whole indices `k`;
+invalid, fractional or out-of-range counts give `#NUM!`. The real-order functions
+use the C library domain; unsupported arguments give `#NUM!`. Other Airy, Bessel
+and stable helper functions have no `_U` form because the C library has none for them.
 
 Eight more stable helper functions have a row: `SPECIAL.LOGSUBEXP`, `SPECIAL.POWM1`,
 `SPECIAL.REL_ENTR`, `SPECIAL.SINC`, `SPECIAL.SINC_PI`, `SPECIAL.SQRT1PM1`, `SPECIAL.XLOG1PY` and

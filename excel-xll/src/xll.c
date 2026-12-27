@@ -50,6 +50,17 @@ static XLOPER12 *order(int32_t (*function)(uint32_t, double, double *, rm_specia
     int32_t code = function((uint32_t)n, x, &value, NULL);
     return finish(code, value);
 }
+static int whole_order(double n) {
+    return n >= 0.0 && n <= (double)UINT32_MAX && n == (double)(uint32_t)n;
+}
+static XLOPER12 *zero(int32_t (*function)(uint32_t, uint32_t, double *, rm_special_error_detail *), double n, double k) {
+    if (whole_order(n) == 0 || whole_order(k) == 0 || k == 0.0) {
+        return finish(RM_SPECIAL_INVALID_INPUT, 0.0);
+    }
+    double value = 0.0;
+    int32_t code = function((uint32_t)n, (uint32_t)k, &value, NULL);
+    return finish(code, value);
+}
 #include "xll_u.h"
 static XLOPER12 *unary_u(int32_t (*function)(rm_measured, rm_measured_out *, rm_special_error_detail *),
                          const char *names, double a, double sa) {
@@ -86,6 +97,14 @@ static XLOPER12 *order_u(int32_t (*function)(uint32_t, rm_measured, rm_measured_
     return finish_u(code, &out, &detail, names);
 }
 /* List functions: the array lives in thread-local storage until Excel has copied it. */
+static XLOPER12 *real_order_u(int32_t (*function)(double, rm_measured, rm_measured_out *, rm_special_error_detail *),
+                              const char *names, double nu, double x, double snu, double sx) {
+    if (!(snu == 0.0)) { return error_row(xlerrNum, "nu_sd: must be 0 for this input", ""); }
+    rm_measured_out out = {0};
+    rm_special_error_detail detail = {0};
+    int32_t code = function(nu, (rm_measured){x, sx}, &out, &detail);
+    return finish_u(code, &out, &detail, names);
+}
 static _Thread_local XLOPER12 list_cells[LIST_CAPACITY];
 static _Thread_local double list_values[LIST_CAPACITY];
 static _Thread_local XLOPER12 list_result;
@@ -119,6 +138,14 @@ static XLOPER12 *fill(int32_t (*function)(double, double *, uint64_t, rm_special
     uint32_t count = 0;
     if (list_length(b, &count) == 0) { return finish(RM_SPECIAL_INVALID_INPUT, 0.0); }
     return finish_list(function(a, list_values, count, NULL), count, (int32_t)count, 1);
+}
+static XLOPER12 *pair(int32_t (*function)(double, double, double *, rm_special_error_detail *), double nu, double x) {
+    return finish_list(function(nu, x, list_values, NULL), 2U, 1, 2);
+}
+static XLOPER12 *order_zeros(int32_t (*function)(uint32_t, double *, uint64_t, rm_special_error_detail *), double n, double len) {
+    uint32_t count = 0;
+    if (whole_order(n) == 0 || list_length(len, &count) == 0) { return finish(RM_SPECIAL_INVALID_INPUT, 0.0); }
+    return finish_list(function((uint32_t)n, list_values, count, NULL), count, (int32_t)count, 1);
 }
 #define UDFU(name, id, shape, help) \
     xll_result WINAPI xll_##name##_u(PARAMS_##shape##_u) { \
