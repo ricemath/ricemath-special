@@ -50,6 +50,8 @@ FIXED = {
         "rm_special_error_detail *detail);"),
 }
 GROUPS = {
+    "bessel_j_nu": "Bessel functions of real order; nu and x are dimensionless",
+    "bessel_j_zero": "zeros of J_n, Y_n and J_n' (n <= 100, 1 <= k <= 1000, else not supported)",
     "gamma": "gamma",
     "digamma": "polygamma",
     "beta": "beta",

@@ -44,3 +44,22 @@ fn given_expansion_notes_when_native_apis_checked_then_each_function_or_exclusio
         }
     }
 }
+
+/// Given the Bessel C declarations, when MATLAB wrappers are checked, then their groups stay current.
+#[test]
+fn given_bessel_header_when_matlab_generated_then_groups_match_checked_wrappers() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for generator in ["tools/gen_capi.py", "tools/matlab/gen_mex.py"] {
+        let output = std::process::Command::new("python3")
+            .args(["-I", generator, "--check"])
+            .current_dir(root)
+            .output()
+            .expect("run the standard-library generator check");
+        assert!(
+            output.status.success(),
+            "{generator}: {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
