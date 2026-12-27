@@ -26,12 +26,18 @@ procedure Bessel_Tests with SPARK_Mode => Off is
          V  : B.Real_Array (0 .. N);
          St : B.R.Result;
       begin
-         if Name = "bessel_j_fill" then B.Bessel_J_Fill (X, V, St);
-         elsif Name = "bessel_y_fill" then B.Bessel_Y_Fill (X, V, St);
-         elsif Name = "bessel_i_fill" then B.Bessel_I_Fill (X, V, St);
-         elsif Name = "bessel_ie_fill" then B.Bessel_Ie_Fill (X, V, St);
-         elsif Name = "bessel_k_fill" then B.Bessel_K_Fill (X, V, St);
-         else B.Bessel_Ke_Fill (X, V, St);
+         if Name = "bessel_j_fill" then
+            B.Bessel_J_Fill (X, V, St);
+         elsif Name = "bessel_y_fill" then
+            B.Bessel_Y_Fill (X, V, St);
+         elsif Name = "bessel_i_fill" then
+            B.Bessel_I_Fill (X, V, St);
+         elsif Name = "bessel_ie_fill" then
+            B.Bessel_Ie_Fill (X, V, St);
+         elsif Name = "bessel_k_fill" then
+            B.Bessel_K_Fill (X, V, St);
+         else
+            B.Bessel_Ke_Fill (X, V, St);
          end if;
          return (if St.Ok then B.R.Success (V (N)) else St);
       end Fill;
@@ -47,31 +53,43 @@ procedure Bessel_Tests with SPARK_Mode => Off is
          then
             return Fill (Name, N, X);
          end if;
-         if Name = "bessel_j0" then return B.Bessel_J0 (X);
-         elsif Name = "bessel_j1" then return B.Bessel_J1 (X);
-         elsif Name = "bessel_y0" then return B.Bessel_Y0 (X);
-         elsif Name = "bessel_y1" then return B.Bessel_Y1 (X);
-         elsif Name = "bessel_i0" then return B.Bessel_I0 (X);
-         elsif Name = "bessel_i1" then return B.Bessel_I1 (X);
-         elsif Name = "bessel_i0e" then return B.Bessel_I0e (X);
-         elsif Name = "bessel_i1e" then return B.Bessel_I1e (X);
-         elsif Name = "bessel_k0" then return B.Bessel_K0 (X);
-         elsif Name = "bessel_k1" then return B.Bessel_K1 (X);
-         elsif Name = "bessel_k0e" then return B.Bessel_K0e (X);
-         elsif Name = "bessel_k1e" then return B.Bessel_K1e (X);
+         if Name = "bessel_j0" then
+            return B.Bessel_J0 (X);
+         elsif Name = "bessel_j1" then
+            return B.Bessel_J1 (X);
+         elsif Name = "bessel_y0" then
+            return B.Bessel_Y0 (X);
+         elsif Name = "bessel_y1" then
+            return B.Bessel_Y1 (X);
+         elsif Name = "bessel_i0" then
+            return B.Bessel_I0 (X);
+         elsif Name = "bessel_i1" then
+            return B.Bessel_I1 (X);
+         elsif Name = "bessel_i0e" then
+            return B.Bessel_I0e (X);
+         elsif Name = "bessel_i1e" then
+            return B.Bessel_I1e (X);
+         elsif Name = "bessel_k0" then
+            return B.Bessel_K0 (X);
+         elsif Name = "bessel_k1" then
+            return B.Bessel_K1 (X);
+         elsif Name = "bessel_k0e" then
+            return B.Bessel_K0e (X);
+         elsif Name = "bessel_k1e" then
+            return B.Bessel_K1e (X);
          end if;
          return B.R.Fail (Ricemath_Special.No_Value_Error ("unknown"));
       end Call;
 
-      CF : Natural;
-      CN : Natural;
-      CX : Natural;
-      CE : Natural;
-      CO : Natural;
-      CS : Natural;
-      CK : Natural;
+      CF        : Natural;
+      CN        : Natural;
+      CX        : Natural;
+      CE        : Natural;
+      CO        : Natural;
+      CS        : Natural;
+      CK        : Natural;
       Rows, Bad : Natural := 0;
-      First : Unbounded_String;
+      First     : Unbounded_String;
    begin
       AUnit.Assertions.Assert (Data.Ok, Path & " is readable");
       CF := Col (Data.Data, "function");
@@ -83,20 +101,36 @@ procedure Bessel_Tests with SPARK_Mode => Off is
       CK := Col (Data.Data, "k");
       for Row of Data.Data.Rows loop
          declare
-            Name : constant String := To_String (Row (CF));
+            Name  : constant String := To_String (Row (CF));
             Known : constant Boolean :=
-              Name in "bessel_j0" | "bessel_j1" | "bessel_y0" | "bessel_y1"
-                | "bessel_i0" | "bessel_i1" | "bessel_i0e" | "bessel_i1e"
-                | "bessel_k0" | "bessel_k1" | "bessel_k0e" | "bessel_k1e"
-                | "spherical_bessel_j" | "spherical_bessel_y"
-                | "bessel_j_fill" | "bessel_y_fill" | "bessel_i_fill"
-                | "bessel_ie_fill" | "bessel_k_fill" | "bessel_ke_fill";
+              Name
+              in "bessel_j0"
+               | "bessel_j1"
+               | "bessel_y0"
+               | "bessel_y1"
+               | "bessel_i0"
+               | "bessel_i1"
+               | "bessel_i0e"
+               | "bessel_i1e"
+               | "bessel_k0"
+               | "bessel_k1"
+               | "bessel_k0e"
+               | "bessel_k1e"
+               | "spherical_bessel_j"
+               | "spherical_bessel_y"
+               | "bessel_j_fill"
+               | "bessel_y_fill"
+               | "bessel_i_fill"
+               | "bessel_ie_fill"
+               | "bessel_k_fill"
+               | "bessel_ke_fill";
          begin
             if Known then
                declare
                   Res : constant B.R.Result :=
                     Call
-                      (Name, Natural (Num (To_String (Row (CN)))),
+                      (Name,
+                       Natural (Num (To_String (Row (CN)))),
                        Real (Num (To_String (Row (CX)))));
                   Err : constant String := To_String (Row (CE));
                   Os  : constant String := To_String (Row (CO));
@@ -111,7 +145,8 @@ procedure Bessel_Tests with SPARK_Mode => Off is
                      Bad := Bad + 1;
                      Append (First, Name & ": unexpected error; ");
                   elsif not (abs (Long_Float (Res.Value) - Num (Os))
-                             <= Num (To_String (Row (CK))) * Unit
+                             <= Num (To_String (Row (CK)))
+                                * Unit
                                 * Num (To_String (Row (CS))))
                   then
                      Bad := Bad + 1;

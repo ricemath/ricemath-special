@@ -49,8 +49,14 @@ procedure Gamma_Tests with SPARK_Mode => Off is
       end Call;
 
       function Wanted (Name : String) return Boolean
-      is (Name in "gamma" | "ln_gamma" | "gamma_sign" | "beta" | "ln_beta"
-                  | "gamma_ratio" | "pochhammer");
+      is (Name
+          in "gamma"
+           | "ln_gamma"
+           | "gamma_sign"
+           | "beta"
+           | "ln_beta"
+           | "gamma_ratio"
+           | "pochhammer");
 
       function Close (X, Y : Real; Ulps : Long_Float) return Boolean
       is (abs (Long_Float (X) - Long_Float (Y))
@@ -87,9 +93,9 @@ procedure Gamma_Tests with SPARK_Mode => Off is
                      else
                         Check
                           (Got.Failure.Kind = Invalid_Input
-                           and then
-                             "InvalidInput:"
-                             & To_String (Got.Failure.Name) = Err,
+                           and then "InvalidInput:"
+                                    & To_String (Got.Failure.Name)
+                                    = Err,
                            Name & Err);
                      end if;
                   else
@@ -128,12 +134,14 @@ procedure Gamma_Tests with SPARK_Mode => Off is
       Check (Close (G.Sin_Pi (-2.5), -1.0, 1.0), "sin_pi -2.5");
       Check (Close (G.Cos_Pi (2.0), 1.0, 1.0), "cos_pi 2");
       Check (G.Ln_Gamma_1p (0.0) = 0.0, "ln_gamma_1p zero");
-      Check
-        (Close (G.Ln_Gamma_1p (1.0) + 1.0, 1.0, 2.0), "ln Gamma(2) is 0");
+      Check (Close (G.Ln_Gamma_1p (1.0) + 1.0, 1.0, 2.0), "ln Gamma(2) is 0");
       --  Gamma(11) / Gamma(10) = 10, and the factorials are near exact.
       Check
-        (Close (G.Ln_Gamma_Difference (10.0, 1.0), G.Ln_Gamma_Core (11.0)
-                - G.Ln_Gamma_Core (10.0), 64.0), "ln_gamma_difference");
+        (Close
+           (G.Ln_Gamma_Difference (10.0, 1.0),
+            G.Ln_Gamma_Core (11.0) - G.Ln_Gamma_Core (10.0),
+            64.0),
+         "ln_gamma_difference");
       declare
          F : Real := 1.0;
       begin

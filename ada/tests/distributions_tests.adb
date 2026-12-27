@@ -10,8 +10,7 @@ procedure Distributions_Tests with SPARK_Mode => Off is
 
    package D is new Ricemath_Special.Distributions (Long_Float);
 
-   function Call
-     (Name : String; A, B, C : Long_Float) return D.R.Result is
+   function Call (Name : String; A, B, C : Long_Float) return D.R.Result is
    begin
       if Name = "chi2_cdf" then
          return D.Chi2_Cdf (A, B);
@@ -50,8 +49,8 @@ procedure Distributions_Tests with SPARK_Mode => Off is
       return D.R.Success (0.0);
    end Call;
 
-   function Field (Row : Fixture_Reader.Field_Vectors.Vector; I : Positive)
-      return String
+   function Field
+     (Row : Fixture_Reader.Field_Vectors.Vector; I : Positive) return String
    is (To_String (Row (I)));
 
    function Number (S : String) return Long_Float
@@ -77,12 +76,16 @@ begin
       declare
          Name : constant String := Field (Row, 1);
          Got  : constant D.R.Result :=
-           Call (Name, Number (Field (Row, 2)), Number (Field (Row, 3)),
-                 Number (Field (Row, 4)));
+           Call
+             (Name,
+              Number (Field (Row, 2)),
+              Number (Field (Row, 3)),
+              Number (Field (Row, 4)));
          Bad  : Boolean := False;
       begin
          if Field (Row, 8) /= "-" then
-            Bad := Got.Ok
+            Bad :=
+              Got.Ok
               or else Got.Failure.Kind /= Invalid_Input
               or else "InvalidInput_" & To_String (Got.Failure.Name)
                       /= Field (Row, 8);
@@ -95,7 +98,8 @@ begin
                Tol  : constant Long_Float :=
                  Fixture_Reader.Num (Field (Row, 7));
                Err  : constant Long_Float :=
-                 (if Want = 0.0 then abs Got.Value
+                 (if Want = 0.0
+                  then abs Got.Value
                   else abs ((Got.Value - Want) / Want));
             begin
                Bad := Err > Tol;
@@ -105,8 +109,9 @@ begin
          if Bad then
             Failures := Failures + 1;
             if Failures = 1 then
-               First := To_Unbounded_String (Name & " " & Field (Row, 2)
-                                             & " " & Field (Row, 3));
+               First :=
+                 To_Unbounded_String
+                   (Name & " " & Field (Row, 2) & " " & Field (Row, 3));
             end if;
          end if;
       end;
@@ -121,10 +126,12 @@ begin
       B : constant D.R.Result := D.Poisson_Cdf (1.5, 2.0);
       C : constant D.R.Result := D.Student_T_Ppf (1.0, 5.0);
    begin
-      Check (not A.Ok and then A.Failure.Kind = Invalid_Input
-             and then To_String (A.Failure.Name) = "k", "chi2 k");
-      Check (not B.Ok and then To_String (B.Failure.Name) = "k",
-             "poisson k");
+      Check
+        (not A.Ok
+         and then A.Failure.Kind = Invalid_Input
+         and then To_String (A.Failure.Name) = "k",
+         "chi2 k");
+      Check (not B.Ok and then To_String (B.Failure.Name) = "k", "poisson k");
       Check (not C.Ok and then C.Failure.Kind = No_Value, "t at p = 1");
    end;
 
@@ -132,6 +139,8 @@ begin
    Check (D.Student_T_Ppf (0.5, 7.0).Value = 0.0, "t median");
    Check (D.Binomial_Sf (10.0, 10.0, 0.5).Value = 0.0, "binomial top");
    Check (D.Binomial_Sf (-1.0, 10.0, 0.5).Value = 1.0, "binomial below");
-   Check (D.Student_T_Two_Sided_Quantile (0.95, 9.0).Value
-          = D.Student_T_Ppf (0.975, 9.0).Value, "two sided");
+   Check
+     (D.Student_T_Two_Sided_Quantile (0.95, 9.0).Value
+      = D.Student_T_Ppf (0.975, 9.0).Value,
+      "two sided");
 end Distributions_Tests;

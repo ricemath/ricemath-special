@@ -58,17 +58,28 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
    end Close;
 
    function Single (Name : String; X : Long_Float) return F64.R.Result
-   is (if Name = "fresnel_c" then F64.Fresnel_C (X)
-       elsif Name = "fresnel_s" then F64.Fresnel_S (X)
-       elsif Name = "fresnel_f" then F64.Fresnel_F (X)
-       elsif Name = "fresnel_g" then F64.Fresnel_G (X)
-       elsif Name = "sin_integral" then F64.Sin_Integral (X)
-       elsif Name = "sin_integral_si" then F64.Sin_Integral_Si (X)
-       elsif Name = "cos_integral" then F64.Cos_Integral (X)
-       elsif Name = "cos_integral_cin" then F64.Cos_Integral_Cin (X)
-       elsif Name = "sinh_integral" then F64.Sinh_Integral (X)
-       elsif Name = "cosh_integral" then F64.Cosh_Integral (X)
-       elsif Name = "trig_integral_f" then F64.Trig_Integral_F (X)
+   is (if Name = "fresnel_c"
+       then F64.Fresnel_C (X)
+       elsif Name = "fresnel_s"
+       then F64.Fresnel_S (X)
+       elsif Name = "fresnel_f"
+       then F64.Fresnel_F (X)
+       elsif Name = "fresnel_g"
+       then F64.Fresnel_G (X)
+       elsif Name = "sin_integral"
+       then F64.Sin_Integral (X)
+       elsif Name = "sin_integral_si"
+       then F64.Sin_Integral_Si (X)
+       elsif Name = "cos_integral"
+       then F64.Cos_Integral (X)
+       elsif Name = "cos_integral_cin"
+       then F64.Cos_Integral_Cin (X)
+       elsif Name = "sinh_integral"
+       then F64.Sinh_Integral (X)
+       elsif Name = "cosh_integral"
+       then F64.Cosh_Integral (X)
+       elsif Name = "trig_integral_f"
+       then F64.Trig_Integral_F (X)
        else F64.Trig_Integral_G (X));
 
    procedure Replay_Fresnel_Trig is
@@ -128,8 +139,7 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
                      R : constant F64.R.Result := Single (Name, X);
                   begin
                      Check (R.Ok, Line);
-                     Check
-                       (Close (R.Value, Num (Value), Slack), Line);
+                     Check (Close (R.Value, Num (Value), Slack), Line);
                   end;
                end if;
                Count := Count + 1;
@@ -141,10 +151,14 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
    end Replay_Fresnel_Trig;
 
    function Ei_Call (Name : String; X : Long_Float) return E64.R.Result
-   is (if Name = "expint_ei" then E64.Expint_Ei (X)
-       elsif Name = "expint_ein" then E64.Expint_Ein (X)
-       elsif Name = "expint_ei_scaled" then E64.Expint_Ei_Scaled (X)
-       elsif Name = "log_integral" then E64.Log_Integral (X)
+   is (if Name = "expint_ei"
+       then E64.Expint_Ei (X)
+       elsif Name = "expint_ein"
+       then E64.Expint_Ein (X)
+       elsif Name = "expint_ei_scaled"
+       then E64.Expint_Ei_Scaled (X)
+       elsif Name = "log_integral"
+       then E64.Log_Integral (X)
        else E64.Log_Integral_Offset (X));
 
    procedure Replay_Ei is
@@ -174,11 +188,9 @@ procedure Fresnel_Trig_Tests with SPARK_Mode => Off is
                         Line);
                      Count := Count + 1;
                   elsif Kind = "-inf" then
-                     Check
-                       (R.Ok and then R.Value < -Long_Float'Last, Line);
+                     Check (R.Ok and then R.Value < -Long_Float'Last, Line);
                   elsif Kind = "NoValue" then
-                     Check
-                       (not R.Ok and then R.Failure.Kind = No_Value, Line);
+                     Check (not R.Ok and then R.Failure.Kind = No_Value, Line);
                   else
                      Check
                        (not R.Ok
@@ -226,8 +238,7 @@ begin
      (not F64.Sinh_Integral (800.5).Ok
       and then F64.Sinh_Integral (800.5).Failure.Kind = No_Value,
       "Shi past the range");
-   Check
-     (not E64.Log_Integral (-1.0).Ok, "li of a negative x");
+   Check (not E64.Log_Integral (-1.0).Ok, "li of a negative x");
 
    --  Given a Float instance, when C(1) is computed, then it is rounded.
    declare

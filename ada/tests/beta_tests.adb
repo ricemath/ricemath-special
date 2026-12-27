@@ -49,7 +49,8 @@ procedure Beta_Tests with SPARK_Mode => Off is
                   B   : constant Real := Real (Num (To_String (Row (3))));
                   X   : constant Real := Real (Num (To_String (Row (4))));
                   Got : constant G.R.Result :=
-                    (if Name = "beta_inc" then Ib.Beta_Inc (A, B, X)
+                    (if Name = "beta_inc"
+                     then Ib.Beta_Inc (A, B, X)
                      else Inv.Beta_Inc_Inv (A, B, X));
                   Err : constant String := Field ("error");
                begin
@@ -57,8 +58,8 @@ procedure Beta_Tests with SPARK_Mode => Off is
                      Check
                        (not Got.Ok
                         and then Got.Failure.Kind = Invalid_Input
-                        and then "InvalidInput:"
-                                 & To_String (Got.Failure.Name) = Err,
+                        and then "InvalidInput:" & To_String (Got.Failure.Name)
+                                 = Err,
                         Name & " expected " & Err);
                   else
                      Check (Got.Ok, Name & " unexpected error");
@@ -87,8 +88,9 @@ procedure Beta_Tests with SPARK_Mode => Off is
          P   : constant Real := 1.0 - Real'Epsilon;
          Sol : constant Inv.Solved := Inv.Solve (1.0, 1.0, P);
       begin
-         Check (Sol.Ok and then Sol.X = P and then Sol.Y = Real'Epsilon,
-                "uniform upper boundary");
+         Check
+           (Sol.Ok and then Sol.X = P and then Sol.Y = Real'Epsilon,
+            "uniform upper boundary");
       end;
       for K of Inputs'[1.0, 5.0, 9.0, 13.0, 20.0, 27.0, 31.0] loop
          for Reflected in Boolean loop
@@ -116,23 +118,30 @@ procedure Beta_Tests with SPARK_Mode => Off is
          T : constant Real := Real'Succ (0.0);
          U : constant Ib.Coordinate := Ib.F_Coordinate (T, T, 0.25);
       begin
-         Check (K.Ok and then K.Swap and then K.A = 1.0 and then K.B = 1.0
-                and then abs (K.Z - 1.0 / 3.0) <= Real'Epsilon,
-                "swap boundary");
-         Check (U.Ok and then not U.Swap and then abs (U.Z - 0.2) < 1.0e-5,
-                "intermediate underflow");
+         Check
+           (K.Ok
+            and then K.Swap
+            and then K.A = 1.0
+            and then K.B = 1.0
+            and then abs (K.Z - 1.0 / 3.0) <= Real'Epsilon,
+            "swap boundary");
+         Check
+           (U.Ok and then not U.Swap and then abs (U.Z - 0.2) < 1.0e-5,
+            "intermediate underflow");
       end;
-      Check (Ib.Beta_Inc (2.0, 3.0, 0.0).Value = 0.0
-             and then Ib.Beta_Inc (2.0, 3.0, 1.0).Value = 1.0
-             and then Ib.Beta_Inc_C (2.0, 3.0, 0.0).Value = 1.0
-             and then Ib.Beta_Inc_C (2.0, 3.0, 1.0).Value = 0.0,
-             "endpoints");
-      Check (Ib.Student_T_Cdf (2.0, 0.0).Value = 0.5
-             and then Ib.F_Cdf (2.0, 3.0, 0.0).Value = 0.0
-             and then Ib.F_Sf (2.0, 3.0, 0.0).Value = 1.0
-             and then Ib.Binomial_Cdf (10.0, 10.0, 0.5).Value = 1.0
-             and then not Ib.Binomial_Cdf (1.5, 10.0, 0.5).Ok,
-             "distribution documents");
+      Check
+        (Ib.Beta_Inc (2.0, 3.0, 0.0).Value = 0.0
+         and then Ib.Beta_Inc (2.0, 3.0, 1.0).Value = 1.0
+         and then Ib.Beta_Inc_C (2.0, 3.0, 0.0).Value = 1.0
+         and then Ib.Beta_Inc_C (2.0, 3.0, 1.0).Value = 0.0,
+         "endpoints");
+      Check
+        (Ib.Student_T_Cdf (2.0, 0.0).Value = 0.5
+         and then Ib.F_Cdf (2.0, 3.0, 0.0).Value = 0.0
+         and then Ib.F_Sf (2.0, 3.0, 0.0).Value = 1.0
+         and then Ib.Binomial_Cdf (10.0, 10.0, 0.5).Value = 1.0
+         and then not Ib.Binomial_Cdf (1.5, 10.0, 0.5).Ok,
+         "distribution documents");
    end Run;
 
    procedure Run64 is new Run (Long_Float);

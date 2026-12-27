@@ -13,8 +13,10 @@ package Fixture_Reader is
      Ada.Containers.Vectors (Positive, Unbounded_String);
 
    package Row_Vectors is new
-     Ada.Containers.Indefinite_Vectors (Positive, Field_Vectors.Vector,
-                                        Field_Vectors."=");
+     Ada.Containers.Indefinite_Vectors
+       (Positive,
+        Field_Vectors.Vector,
+        Field_Vectors."=");
 
    type Table is record
       Columns : Field_Vectors.Vector;
@@ -23,9 +25,12 @@ package Fixture_Reader is
 
    type Read_Result (Ok : Boolean := False) is record
       case Ok is
-         when True  => Data : Table;
-         when False => Line : Natural := 0;
-                       Message : Unbounded_String;
+         when True =>
+            Data : Table;
+
+         when False =>
+            Line    : Natural := 0;
+            Message : Unbounded_String;
       end case;
    end record;
    --  An error is a value. Message names the line (text "line N").
@@ -40,7 +45,8 @@ package Fixture_Reader is
    function Num (Field : String) return Long_Float;
    --  A number field: nan, inf, -inf or decimal text.
 
-   function Is_Absent (Field : String) return Boolean is (Field = "-");
+   function Is_Absent (Field : String) return Boolean
+   is (Field = "-");
 
    type Args is array (Positive range <>) of Long_Float;
 
@@ -58,8 +64,10 @@ package Fixture_Reader is
    end record;
 
    function Replay
-     (T    : Table; Name : String; F : Fixture_Function;
-      Unit : Long_Float := 2.0 ** (-52)) return Report;
+     (T    : Table;
+      Name : String;
+      F    : Fixture_Function;
+      Unit : Long_Float := 2.0**(-52)) return Report;
    --  Runs F on every row of function Name. A value row needs
    --  |y - o| <= k * eps * scale (exact when scale is 0) and the route X
    --  check; an error row needs Ok = False. Eps is Unit: 2 ** (-52) for

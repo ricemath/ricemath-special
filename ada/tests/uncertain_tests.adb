@@ -120,8 +120,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
      & "student_t_cdf,f_cdf,f_sf,expint_e1,expint_en,polygamma,binomial_cdf";
    --  The functions added later; the reference table replays them too.
 
-   function Call_New
-     (Name : String; V : Vec; Sd : Long_Float) return U.Result
+   function Call_New (Name : String; V : Vec; Sd : Long_Float) return U.Result
    is
       M : constant array (1 .. 3) of U.Measured :=
         [(V (1), Sd), (V (2), Sd), (V (3), Sd)];
@@ -355,8 +354,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
 
    procedure Check_Reference is
       --  Scenario "reference table".
-      File : Ada.Text_IO.File_Type;
-      Rows : Natural := 0;
+      File   : Ada.Text_IO.File_Type;
+      Rows   : Natural := 0;
       Suffix : constant String := "_propagate";
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
@@ -388,24 +387,23 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
                   if Full'Length > Suffix'Length
                     and then Full (Full'Last - Suffix'Length + 1 .. Full'Last)
                              = Suffix
-                    and then
-                      (Known (Full (Full'First .. Full'Last - 10))
-                       or else Known_New (Full (Full'First .. Full'Last - 10)))
+                    and then (Known (Full (Full'First .. Full'Last - 10))
+                              or else Known_New
+                                        (Full (Full'First .. Full'Last - 10)))
                   then
                      declare
                         Name  : constant String :=
                           Full (Full'First .. Full'Last - 10);
                         Skip  : constant Natural :=
                           Lead (Full (Full'First .. Full'Last - 10));
-                        Count : constant Positive :=
-                          Count_Parts (Args) - Skip;
+                        Count : constant Positive := Count_Parts (Args) - Skip;
                         V     : Vec := [others => 0.0];
                      begin
                         for K in 1 .. Count + Skip loop
                            V (K) := Part (Args, K);
                         end loop;
                         declare
-                           Got : constant U.Result :=
+                           Got   : constant U.Result :=
                              (if Known (Name)
                               then Call (Name, V, 0.01)
                               else Call_New (Name, V, 0.01));
@@ -452,17 +450,16 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          for V of Points loop
             declare
                Name : constant String := Name_At (Number);
-               P : constant Plain_Result := Plain (Name, V);
-               R : constant U.Result := Call (Name, V, 0.0);
+               P    : constant Plain_Result := Plain (Name, V);
+               R    : constant U.Result := Call (Name, V, 0.0);
             begin
                if P.Ok then
                   Check (R.Ok, Name & " exact call runs");
                   Check (U.Std_Dev (R.Item) = 0.0, Name & " std_dev 0");
                   Check
                     (U.Value (R.Item) = P.Item
-                     and then
-                       Long_Float'Copy_Sign (1.0, U.Value (R.Item))
-                       = Long_Float'Copy_Sign (1.0, P.Item),
+                     and then Long_Float'Copy_Sign (1.0, U.Value (R.Item))
+                              = Long_Float'Copy_Sign (1.0, P.Item),
                      Name & " value has the plain bits");
                end if;
             end;
@@ -470,7 +467,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       end loop;
    end Check_Exact;
 
-   function Divide (A, B : Long_Float) return Long_Float is (A / B);
+   function Divide (A, B : Long_Float) return Long_Float
+   is (A / B);
    pragma Inline_Always (Divide);
 
    procedure Check_Bad_Std_Dev is
@@ -505,8 +503,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
    procedure Check_New_Warnings is
       --  Scenario "near_limit and unavailable of the added forms": same
       --  notes as the Rust core.
-      Near : constant U.Result := U.Erf_Inv ((0.995, 0.01));
-      Pole : constant U.Result := U.Zeta ((1.01, 0.01));
+      Near  : constant U.Result := U.Erf_Inv ((0.995, 0.01));
+      Pole  : constant U.Result := U.Zeta ((1.01, 0.01));
       Pole2 : constant U.Result := U.Dilog ((1.0, 0.01));
    begin
       Check (Near.Ok, "Erf_Inv near the limit is not a failure");
@@ -522,9 +520,9 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
 
    procedure Check_Unavailable is
       --  Scenario "jump unavailable": a pole within 2 std_dev.
-      R : constant U.Result := U.Gamma ((-0.02, 0.01));
+      R      : constant U.Result := U.Gamma ((-0.02, 0.01));
       Raised : Boolean := False;
-      Hand : U.Measured_Result;
+      Hand   : U.Measured_Result;
    begin
       Check (not R.Ok, "a function with no output left is an error");
       Check
@@ -569,8 +567,8 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
    procedure Check_Page is
       --  Scenario "user page": the plain call comes first, the measured
       --  section is later and has its own heading.
-      File    : Ada.Text_IO.File_Type;
-      Seen    : Boolean := False;
+      File           : Ada.Text_IO.File_Type;
+      Seen           : Boolean := False;
       Plain_Sentence : Boolean := False;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "docs/ada.md");
@@ -607,44 +605,46 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          Why & ": same bits as the plain call");
       Check
         (Measured.Item.Count = 1
-         and then
-           abs (Measured.Item.Gradient (1) * Sd)
-           = U.Std_Dev (Measured.Item),
+         and then abs (Measured.Item.Gradient (1) * Sd)
+                  = U.Std_Dev (Measured.Item),
          Why & ": one input, deviation is |gradient| * sd");
    end Check_One;
 
    procedure Check_New_Overloads is
       --  Scenario "added overloads": value bits equal the plain call; the
       --  deviation follows the gradient (one input, no correlation).
-      Sd : constant Long_Float := 0.01;
-      P_Erf_Inv : constant Ei.R.Result := Ei.Erf_Inv (0.3);
-      M_Erf_Inv : constant U.Result := U.Erf_Inv ((0.3, Sd));
-      P_Erfc_Inv : constant Ei.R.Result := Ei.Erfc_Inv (0.3);
-      M_Erfc_Inv : constant U.Result := U.Erfc_Inv ((0.3, Sd));
+      Sd                : constant Long_Float := 0.01;
+      P_Erf_Inv         : constant Ei.R.Result := Ei.Erf_Inv (0.3);
+      M_Erf_Inv         : constant U.Result := U.Erf_Inv ((0.3, Sd));
+      P_Erfc_Inv        : constant Ei.R.Result := Ei.Erfc_Inv (0.3);
+      M_Erfc_Inv        : constant U.Result := U.Erfc_Inv ((0.3, Sd));
       P_Normal_Quantile : constant Ei.R.Result := Ei.Normal_Quantile (0.3);
       M_Normal_Quantile : constant U.Result := U.Normal_Quantile ((0.3, Sd));
-      P_Nq_Upper : constant Ei.R.Result := Ei.Normal_Quantile_Upper (0.3);
-      M_Nq_Upper : constant U.Result := U.Normal_Quantile_Upper ((0.3, Sd));
-      P_Ln_Nq : constant Ei.R.Result := Ei.Ln_Normal_Quantile (-1.0);
-      M_Ln_Nq : constant U.Result := U.Ln_Normal_Quantile ((-1.0, Sd));
-      P_Zeta : constant Pg.R.Result := Pg.Zeta (3.0);
-      M_Zeta : constant U.Result := U.Zeta ((3.0, Sd));
-      P_Zetac : constant Pg.R.Result := Pg.Zetac (3.0);
-      M_Zetac : constant U.Result := U.Zetac ((3.0, Sd));
-      P_Dilog : constant Pg.R.Result := Pg.Dilog (0.5);
-      M_Dilog : constant U.Result := U.Dilog ((0.5, Sd));
-      P_Dirichlet_Eta : constant Pg.R.Result := Pg.Dirichlet_Eta (2.0);
-      M_Dirichlet_Eta : constant U.Result := U.Dirichlet_Eta ((2.0, Sd));
-      P_Struve_H0 : constant Sv.R.Result := Sv.Struve_H0 (1.5);
-      M_Struve_H0 : constant U.Result := U.Struve_H0 ((1.5, Sd));
-      P_Struve_H1 : constant Sv.R.Result := Sv.Struve_H1 (1.5);
-      M_Struve_H1 : constant U.Result := U.Struve_H1 ((1.5, Sd));
-      P_Struve_L0 : constant Sv.R.Result := Sv.Struve_L0 (1.5);
-      M_Struve_L0 : constant U.Result := U.Struve_L0 ((1.5, Sd));
-      P_Struve_L1 : constant Sv.R.Result := Sv.Struve_L1 (1.5);
-      M_Struve_L1 : constant U.Result := U.Struve_L1 ((1.5, Sd));
-      P_Hurwitz_Zeta : constant Pg.R.Result := Pg.Hurwitz_Zeta (2.5, 1.5);
-      M_Hurwitz_Zeta : constant U.Result :=
+      P_Nq_Upper        : constant Ei.R.Result :=
+        Ei.Normal_Quantile_Upper (0.3);
+      M_Nq_Upper        : constant U.Result :=
+        U.Normal_Quantile_Upper ((0.3, Sd));
+      P_Ln_Nq           : constant Ei.R.Result := Ei.Ln_Normal_Quantile (-1.0);
+      M_Ln_Nq           : constant U.Result :=
+        U.Ln_Normal_Quantile ((-1.0, Sd));
+      P_Zeta            : constant Pg.R.Result := Pg.Zeta (3.0);
+      M_Zeta            : constant U.Result := U.Zeta ((3.0, Sd));
+      P_Zetac           : constant Pg.R.Result := Pg.Zetac (3.0);
+      M_Zetac           : constant U.Result := U.Zetac ((3.0, Sd));
+      P_Dilog           : constant Pg.R.Result := Pg.Dilog (0.5);
+      M_Dilog           : constant U.Result := U.Dilog ((0.5, Sd));
+      P_Dirichlet_Eta   : constant Pg.R.Result := Pg.Dirichlet_Eta (2.0);
+      M_Dirichlet_Eta   : constant U.Result := U.Dirichlet_Eta ((2.0, Sd));
+      P_Struve_H0       : constant Sv.R.Result := Sv.Struve_H0 (1.5);
+      M_Struve_H0       : constant U.Result := U.Struve_H0 ((1.5, Sd));
+      P_Struve_H1       : constant Sv.R.Result := Sv.Struve_H1 (1.5);
+      M_Struve_H1       : constant U.Result := U.Struve_H1 ((1.5, Sd));
+      P_Struve_L0       : constant Sv.R.Result := Sv.Struve_L0 (1.5);
+      M_Struve_L0       : constant U.Result := U.Struve_L0 ((1.5, Sd));
+      P_Struve_L1       : constant Sv.R.Result := Sv.Struve_L1 (1.5);
+      M_Struve_L1       : constant U.Result := U.Struve_L1 ((1.5, Sd));
+      P_Hurwitz_Zeta    : constant Pg.R.Result := Pg.Hurwitz_Zeta (2.5, 1.5);
+      M_Hurwitz_Zeta    : constant U.Result :=
         U.Hurwitz_Zeta ((2.5, Sd), (1.5, Sd));
    begin
       Check_One
@@ -745,43 +745,54 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
       package M is new Ricemath_Special.Uncertain (Real);
       type Operation is access function (Nu, X : M.Measured) return M.Result;
       Operations : constant array (1 .. 6) of Operation :=
-        [M.Bessel_J_Nu'Access, M.Bessel_Y_Nu'Access,
-         M.Bessel_I_Nu'Access, M.Bessel_K_Nu'Access,
-         M.Bessel_I_Nu_Scaled'Access, M.Bessel_K_Nu_Scaled'Access];
-      Nu : constant M.Measured := (0.5, 0.0);
-      H : constant Real := 0.01;
+        [M.Bessel_J_Nu'Access,
+         M.Bessel_Y_Nu'Access,
+         M.Bessel_I_Nu'Access,
+         M.Bessel_K_Nu'Access,
+         M.Bessel_I_Nu_Scaled'Access,
+         M.Bessel_K_Nu_Scaled'Access];
+      Nu         : constant M.Measured := (0.5, 0.0);
+      H          : constant Real := 0.01;
    begin
       --  Given exact order and measured x, when each binding is called,
       --  then spread follows the numerical slope and exact inputs stay exact.
       for Op of Operations loop
          declare
-            Y : constant M.Result := Op (Nu, (1.0, H));
-            Exact : constant M.Result := Op (Nu, (1.0, 0.0));
-            Left : constant M.Result := Op (Nu, (1.0 - H, 0.0));
-            Right : constant M.Result := Op (Nu, (1.0 + H, 0.0));
-            Bad_Order : constant M.Result := Op ((0.5, H), (1.0, H));
+            Y          : constant M.Result := Op (Nu, (1.0, H));
+            Exact      : constant M.Result := Op (Nu, (1.0, 0.0));
+            Left       : constant M.Result := Op (Nu, (1.0 - H, 0.0));
+            Right      : constant M.Result := Op (Nu, (1.0 + H, 0.0));
+            Bad_Order  : constant M.Result := Op ((0.5, H), (1.0, H));
             Bad_Spread : constant M.Result := Op (Nu, (1.0, -H));
-            Bad_X : constant M.Result := Op (Nu, (-1.0, H));
-            Bad_Nu : constant M.Result := Op ((201.0, 0.0), (1.0, H));
-            Slope : Real;
+            Bad_X      : constant M.Result := Op (Nu, (-1.0, H));
+            Bad_Nu     : constant M.Result := Op ((201.0, 0.0), (1.0, H));
+            Slope      : Real;
          begin
-            Check (Y.Ok and Exact.Ok and Left.Ok and Right.Ok,
-                   "Bessel: supported inputs succeed");
+            Check
+              (Y.Ok and Exact.Ok and Left.Ok and Right.Ok,
+               "Bessel: supported inputs succeed");
             Check (Y.Item.Count = 0, "Bessel: no gradient from C _u");
-            Check (M.Value (Y.Item) = M.Value (Exact.Item),
-                   "Bessel: deviation preserves nominal value");
-            Check (M.Std_Dev (Exact.Item) = 0.0,
-                   "Bessel: exact x has zero spread");
-            Slope := abs ((M.Value (Right.Item) - M.Value (Left.Item))
-                          / (2.0 * H));
-            Check (abs (M.Std_Dev (Y.Item) - Slope * H)
-                   <= 0.001 * Slope * H,
-                   "Bessel: spread follows numerical slope");
-            Check (not Bad_Order.Ok and not Bad_Spread.Ok
-                   and not Bad_X.Ok and not Bad_Nu.Ok,
-                   "Bessel: invalid order, x, or deviation fails");
-            Check (Ricemath_Special.To_String (Bad_Spread.Failure.Name)
-                   = "std_dev", "Bessel: error field is preserved");
+            Check
+              (M.Value (Y.Item) = M.Value (Exact.Item),
+               "Bessel: deviation preserves nominal value");
+            Check
+              (M.Std_Dev (Exact.Item) = 0.0,
+               "Bessel: exact x has zero spread");
+            Slope :=
+              abs ((M.Value (Right.Item) - M.Value (Left.Item)) / (2.0 * H));
+            Check
+              (abs (M.Std_Dev (Y.Item) - Slope * H) <= 0.001 * Slope * H,
+               "Bessel: spread follows numerical slope");
+            Check
+              (not Bad_Order.Ok
+               and not Bad_Spread.Ok
+               and not Bad_X.Ok
+               and not Bad_Nu.Ok,
+               "Bessel: invalid order, x, or deviation fails");
+            Check
+              (Ricemath_Special.To_String (Bad_Spread.Failure.Name)
+               = "std_dev",
+               "Bessel: error field is preserved");
          end;
       end loop;
       --  Given the derivative boundary x = 0, when J is called,

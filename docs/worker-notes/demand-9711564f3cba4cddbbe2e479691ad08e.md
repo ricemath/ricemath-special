@@ -9,3 +9,5 @@ These measured-only C exports provide no gradient; Ada returns Count=0 and docum
 Ada library builds cleanly after wrapping an overlong comment; C release library builds successfully.
 Runtime tests now cover all six forms at Float and Long_Float, numerical slopes, exact inputs, invalid inputs, and derivative boundaries.
 AUnit project is not on the default search path; locate the installed project and run the existing harness.
+Ada format check and gnatcheck passed; SPARK proof is running. C header generator checks passed.
+The installed AUnit project is under /usr/share/gpr; retry the harness with that explicit project search path.

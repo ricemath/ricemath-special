@@ -26,8 +26,7 @@ procedure Gamma_Inv_Tests with SPARK_Mode => Off is
          AUnit.Assertions.Assert (Good, Path & ": " & Why);
       end Check;
 
-      function Outcome
-        (Got : Gi.R.Result) return Fixture_Reader.Outcome is
+      function Outcome (Got : Gi.R.Result) return Fixture_Reader.Outcome is
       begin
          if not Got.Ok then
             Check
@@ -55,8 +54,7 @@ procedure Gamma_Inv_Tests with SPARK_Mode => Off is
          Check (Rep.Rows > 0, Name & " rows found");
          Check
            (Rep.Failures = 0,
-            Name & ": "
-            & Ada.Strings.Unbounded.To_String (Rep.First_Failure));
+            Name & ": " & Ada.Strings.Unbounded.To_String (Rep.First_Failure));
       end Replay;
    begin
       --  Given the fixture rows of gamma_p_inv and gamma_q_inv, when
@@ -70,25 +68,26 @@ procedure Gamma_Inv_Tests with SPARK_Mode => Off is
       --  Given the Rust tests of gamma_inv, then the endpoints, the input
       --  order and the exponential identity hold.
       for A of Inputs'[0.5, 1.0, 300.0] loop
-         Check (Gi.Gamma_P_Inv (A, 0.0).Value = 0.0
-                and then Gi.Gamma_Q_Inv (A, 1.0).Value = 0.0
-                and then Gi.Gamma_P_Inv (A, 1.0).Failure.Kind = No_Value
-                and then Gi.Gamma_Q_Inv (A, 0.0).Failure.Kind = No_Value,
-                "endpoints");
+         Check
+           (Gi.Gamma_P_Inv (A, 0.0).Value = 0.0
+            and then Gi.Gamma_Q_Inv (A, 1.0).Value = 0.0
+            and then Gi.Gamma_P_Inv (A, 1.0).Failure.Kind = No_Value
+            and then Gi.Gamma_Q_Inv (A, 0.0).Failure.Kind = No_Value,
+            "endpoints");
       end loop;
-      Check (To_String (Gi.Gamma_P_Inv (0.0, Real'Last).Failure.Name) = "a"
-             and then To_String (Gi.Gamma_P_Inv (1.0, 1.5).Failure.Name) = "p"
-             and then To_String (Gi.Gamma_Q_Inv (1.0, -0.1).Failure.Name)
-                      = "q",
-             "input checks in signature order");
+      Check
+        (To_String (Gi.Gamma_P_Inv (0.0, Real'Last).Failure.Name) = "a"
+         and then To_String (Gi.Gamma_P_Inv (1.0, 1.5).Failure.Name) = "p"
+         and then To_String (Gi.Gamma_Q_Inv (1.0, -0.1).Failure.Name) = "q",
+         "input checks in signature order");
       for X of Inputs'[0.1, 0.3, 0.9] loop
          declare
             Got : constant Gi.R.Result := Gi.Gamma_P_Inv (1.0, X);
          begin
-            Check (Got.Ok
-                   and then abs (Got.Value + G.Ln_1p (-X))
-                            <= 256.0 * Real'Epsilon,
-                   "exponential identity");
+            Check
+              (Got.Ok
+               and then abs (Got.Value + G.Ln_1p (-X)) <= 256.0 * Real'Epsilon,
+               "exponential identity");
          end;
       end loop;
       for A of Inputs'[0.5, 4.0, 30.0] loop
@@ -96,10 +95,11 @@ procedure Gamma_Inv_Tests with SPARK_Mode => Off is
             declare
                Root : constant Gi.R.Result := Gi.Gamma_P_Inv (A, X);
             begin
-               Check (Root.Ok
-                      and then abs (Ig.Gamma_P (A, Root.Value).Value - X)
-                               <= 1.0e3 * Real'Epsilon,
-                      "round trip");
+               Check
+                 (Root.Ok
+                  and then abs (Ig.Gamma_P (A, Root.Value).Value - X)
+                           <= 1.0e3 * Real'Epsilon,
+                  "round trip");
             end;
          end loop;
       end loop;
