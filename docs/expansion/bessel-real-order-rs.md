@@ -176,4 +176,3 @@ Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zero
 `capi/include/ricemath_special_bessel.h` exposes the canonical C declarations in
 both precisions, including measured forms with zero deviation in the order.
 The C tests replay shared references and check details, null pointers and unchanged outputs.
-
