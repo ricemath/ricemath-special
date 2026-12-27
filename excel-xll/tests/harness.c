@@ -166,9 +166,10 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     result->val.num = 1.0;
     return xlretSuccess;
 }
-static void check_error(const XLOPER12 *actual) {
-    check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum);
+static void check_error_at(const XLOPER12 *actual, unsigned line) {
+    check_at(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, line);
 }
+#define check_error(actual) check_error_at((actual), __LINE__)
 static const XLOPER12 *invoke(HMODULE library, unsigned index, const double *args) {
     FARPROC address = GetProcAddress(library, entries[index].procedure);
     if (address == NULL) { return NULL; }
