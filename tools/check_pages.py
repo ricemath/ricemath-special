@@ -200,7 +200,14 @@ def self_test() -> None:
     assert all_functions("### `a`\n\n### b_c\n\ntext") == ["a", "b_c"]
     tech = good.replace(FOOTER, f"## Technical notes\n\nSee PLAN.md.\n\n{FOOTER}")
     assert not check_page("a.md", tech, funcs, ref)
-    assert {"r/README.md", "java/README.md", "csharp/README.md", "docs/matlab.md", "cobol/README.md"} <= set(STRICT_PAGES)
+    wanted = {
+        "r/README.md",
+        "java/README.md",
+        "csharp/README.md",
+        "docs/matlab.md",
+        "cobol/README.md",
+    }
+    assert wanted <= set(STRICT_PAGES)
     print("check_pages: self-test ok")
 
 
