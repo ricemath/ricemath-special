@@ -42,3 +42,13 @@ The McMahon and Olver expansions were not written (no copy of DLMF 10.21 in `doc
 - Order above 100 or index above 1000: not supported (the guaranteed region of the task).
 - Real (non-whole) order: not in this task.
 - `capi/` and the language folders: the next tasks.
+
+## C binding status
+
+The C extension `capi/include/ricemath_special_bessel.h` exposes every function
+in this note in both precisions, including the real-order measured forms.
+`capi/tests/bessel_real_zeros.rs` replays the common reference tables and checks
+error details, null pointers and unchanged outputs on errors.
+C#, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and
+Excel XLL wrappers remain to be added. The assigned checkout did not contain
+the earlier language-binding work mentioned in the work packet.

@@ -157,3 +157,13 @@ test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 
 
 `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu` and
 `bessel_ik_nu` all exist in `src/bessel_real.rs` with the signatures and the measured accuracy above.
+
+## C binding status
+
+The C extension `capi/include/ricemath_special_bessel.h` exposes every function
+in this note in both precisions, including the real-order measured forms.
+`capi/tests/bessel_real_zeros.rs` replays the common reference tables and checks
+error details, null pointers and unchanged outputs on errors.
+C#, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and
+Excel XLL wrappers remain to be added. The assigned checkout did not contain
+the earlier language-binding work mentioned in the work packet.

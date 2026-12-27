@@ -14,10 +14,16 @@ Each file has one `env` block at the top. Change only these values for another l
 | `LIB_CAPI_PACKAGE` | `ricemath-special-capi` | all three |
 | `LIB_CAPI_FILE` | `ricemath_special_capi` | `release-ci.yml`, `c-release.yml` |
 | `LIB_HEADER` | `ricemath_special.h` | `c-release.yml` |
+| `LIB_HEADER_UNCERTAIN` | `ricemath_special_uncertain.h` | `c-release.yml` |
+| `LIB_HEADER_BESSEL` | `ricemath_special_bessel.h` | `c-release.yml` |
 | `LIB_WASM_PACKAGE` | `ricemath-special-wasm` | `release-ci.yml`, `wheels.yml` |
 | `LIB_PYTHON_PACKAGE` | `pyrmathspecial` | `release-ci.yml`, `wheels.yml` |
 | `LIB_REPLAY_EXAMPLE` | `fixture_results` | `release-ci.yml`, `wheels.yml` |
 | `LIB_CORE_PATCH` | `patch.crates-io.ricemath-core.path="vendor/generated/num-core"` | `release-ci.yml` |
+
+This library adds the uncertainty and Bessel extension headers to the shared C archive template.
+The archive job copies both headers and checks that each is present in the archive.
+The prerequisite test checks their environment names and the Bessel copy and archive checks.
 
 `release-ci.yml` tests the main crate from its unpacked package (`cargo package`, then `cargo test` or
 `cross test` in the unpacked folder), so a user who downloads the crate sees green tests. Cargo does not

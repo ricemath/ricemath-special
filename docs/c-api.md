@@ -2800,3 +2800,51 @@ The test `capi/tests/page_examples.rs` compiles each C example block of this pag
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Bessel functions of real order and zeros
+
+Call `rm_special_bessel_j_nu(nu, x, &value, &detail)` for `J_nu(x)`.
+Include `ricemath_special_bessel.h` for this extension. The functions use the same
+library, status codes and caller-owned error detail as the other C calls.
+All arguments and results are dimensionless. Add `_f32` to a name for `float`.
+
+The single-result calls are `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`,
+`bessel_k_nu`, `bessel_i_nu_scaled` and `bessel_k_nu_scaled`, each with the
+`rm_special_` prefix. The scaled results are `exp(-x) I_nu(x)` and
+`exp(x) K_nu(x)`. They take real order `nu` and argument `x`.
+`bessel_jy_nu` and `bessel_ik_nu` write two values to `out`, in the order of
+the letters in their names.
+
+The real-order calls accept `|nu| <= 200` and `0 <= x <= 100000`.
+Some J and Y points are not supported. A nonzero status and the text in
+`detail.reason` explain a refusal. Outputs stay unchanged on an error.
+At zero, supported limits can be infinite. A finite result outside the
+floating-point range is an error.
+
+`bessel_j_zero(n, k, out, detail)`, `bessel_y_zero` and
+`bessel_j_prime_zero` give the k-th positive zero of J, Y and the derivative
+of J. Order `n` and index `k` are unsigned 32-bit integers: `n <= 100` and
+`1 <= k <= 1000`. The zero at the origin is excluded.
+`bessel_j_zeros(n, out, len, detail)` fills the first `len` zeros of J, with
+`len <= 1000`. A zero-length buffer still needs a nonnull pointer.
+
+The six single-result real-order calls also have `_u` and `_u_f32` forms.
+Order `nu` stays exact; `x` is an `rm_measured` or `rm_measured_f32` value.
+The output is an `rm_measured_out` of the same precision. These calls propagate
+only the deviation of x. Negative or nonfinite deviations are errors.
+The slope needs `-199 <= nu <= 200`, positive x, and supported adjacent orders.
+Check status before using the result, then inspect its `note` field.
+
+The complete example is `capi/examples/bessel.c`:
+
+```c
+#include "ricemath_special_bessel.h"
+double value;
+rm_special_error_detail detail;
+int32_t status = rm_special_bessel_j_nu(0.0, 0.0, &value, &detail);
+```
+
+<!-- expected output of capi/examples/bessel.c -->
+```text
+J0(0) = 1
+```
