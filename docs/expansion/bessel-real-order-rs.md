@@ -158,6 +158,7 @@ test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 
 `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu` and
 `bessel_ik_nu` all exist in `src/bessel_real.rs` with the signatures and the measured accuracy above.
 
+<<<<<<< HEAD
 ## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-C-BINDINGS)
 
 The eight functions above and the four of `docs/expansion/bessel-zeros-rs.md` are now in the C library
@@ -173,3 +174,14 @@ C now exports every function listed in this note in double and float precision.
 The scalar uncertainty calls take measured nu with zero deviation and measured x.
 See docs/c-api.md for domains, errors and checked examples.
 Language coverage and shape limitations are listed above.
+=======
+## C binding status
+
+The C extension `capi/include/ricemath_special_bessel.h` exposes every function
+in this note in both precisions, including the real-order measured forms.
+`capi/tests/bessel_real_zeros.rs` replays the common reference tables and checks
+error details, null pointers and unchanged outputs on errors.
+C#, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and
+Excel XLL wrappers remain to be added. The assigned checkout did not contain
+the earlier language-binding work mentioned in the work packet.
+>>>>>>> dd2c9aafb7695e1264d017c76a201d041cdb1482

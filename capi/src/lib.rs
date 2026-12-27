@@ -5,6 +5,8 @@
 use core::ffi::c_char;
 use ricemath_special::Error;
 
+mod bessel;
+pub use bessel::*;
 mod bulk;
 pub use bulk::*;
 mod uncertain;
