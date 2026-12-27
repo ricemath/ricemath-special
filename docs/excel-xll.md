@@ -141,6 +141,12 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.BESSEL_K1` | `x` | `rm_special_bessel_k1` |
 | `SPECIAL.BESSEL_K0E` | `x` | `rm_special_bessel_k0e` |
 | `SPECIAL.BESSEL_K1E` | `x` | `rm_special_bessel_k1e` |
+| `SPECIAL.BESSEL_J_NU` | `nu, x` | `rm_special_bessel_j_nu` |
+| `SPECIAL.BESSEL_Y_NU` | `nu, x` | `rm_special_bessel_y_nu` |
+| `SPECIAL.BESSEL_I_NU` | `nu, x` | `rm_special_bessel_i_nu` |
+| `SPECIAL.BESSEL_K_NU` | `nu, x` | `rm_special_bessel_k_nu` |
+| `SPECIAL.BESSEL_I_NU_SCALED` | `nu, x` | `rm_special_bessel_i_nu_scaled` |
+| `SPECIAL.BESSEL_K_NU_SCALED` | `nu, x` | `rm_special_bessel_k_nu_scaled` |
 | `SPECIAL.COSM1` | `x` | `rm_special_cosm1` |
 | `SPECIAL.ENTR` | `x` | `rm_special_entr` |
 | `SPECIAL.EXPIT` | `x` | `rm_special_expit` |
@@ -177,7 +183,17 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 
 The Airy, Bessel and stable helper functions follow the same rules. `SPECIAL.LOGIT` takes a
 probability `p` in [0, 1]; `SPECIAL.LOG1MEXP` takes `x` below 0. These functions have no `_U`
-form, because the C library has none for them.
+form unless the C library supplies one. The six real-order Bessel functions above also
+have `_U` forms with arguments `nu, x, std_dev_nu, std_dev_x`; `std_dev_nu` must be zero.
+The C library checks the real-order domains and reports unsupported accuracy regions.
+The scaled forms return `exp(-x) I_nu(x)` and `exp(x) K_nu(x)`.
+
+The C pair functions `bessel_jy_nu` and `bessel_ik_nu` use two output pointers;
+use the separate scalar XLL functions for each component. The zero functions
+`bessel_j_zero`, `bessel_y_zero` and `bessel_j_prime_zero` take two unsigned
+integer inputs, while the XLL order shape takes one unsigned order and one real
+argument. The list function `bessel_j_zeros` takes an unsigned order, while the
+XLL fill shape takes a real argument. Use the C library for these four zero functions.
 
 Eight more stable helper functions have a row: `SPECIAL.LOGSUBEXP`, `SPECIAL.POWM1`,
 `SPECIAL.REL_ENTR`, `SPECIAL.SINC`, `SPECIAL.SINC_PI`, `SPECIAL.SQRT1PM1`, `SPECIAL.XLOG1PY` and
@@ -271,6 +287,12 @@ Each function of the C header with a `_u` or `_propagate` form has a `_U` functi
 | Excel name | Arguments | C function |
 |---|---|---|
 | `SPECIAL.ERF_U` | `x, x_sd` | `rm_special_erf_u` |
+| `SPECIAL.BESSEL_J_NU_U` | `nu, x, nu_sd, x_sd` | `rm_special_bessel_j_nu_u` |
+| `SPECIAL.BESSEL_Y_NU_U` | `nu, x, nu_sd, x_sd` | `rm_special_bessel_y_nu_u` |
+| `SPECIAL.BESSEL_I_NU_U` | `nu, x, nu_sd, x_sd` | `rm_special_bessel_i_nu_u` |
+| `SPECIAL.BESSEL_K_NU_U` | `nu, x, nu_sd, x_sd` | `rm_special_bessel_k_nu_u` |
+| `SPECIAL.BESSEL_I_NU_SCALED_U` | `nu, x, nu_sd, x_sd` | `rm_special_bessel_i_nu_scaled_u` |
+| `SPECIAL.BESSEL_K_NU_SCALED_U` | `nu, x, nu_sd, x_sd` | `rm_special_bessel_k_nu_scaled_u` |
 | `SPECIAL.ERFC_U` | `x, x_sd` | `rm_special_erfc_u` |
 | `SPECIAL.ERFCX_U` | `x, x_sd` | `rm_special_erfcx_u` |
 | `SPECIAL.DAWSON_U` | `x, x_sd` | `rm_special_dawson_u` |
