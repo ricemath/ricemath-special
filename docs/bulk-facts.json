@@ -9,7 +9,9 @@
   },
   "statistics": {
     "parts": ["summary", "limits", "histogram", "groups"],
-    "languages": ["c", "python", "rust"],
+    "languages": ["c", "csharp", "fortran", "go", "java", "javascript", "matlab", "python", "r", "rust"],
+    "second_function": {"go": "specialcgo.CallArrayStats", "java": "Special.callArrayStats"},
+    "missing": ["ada", "cobol", "excel", "perl"],
     "python_parameters": ["summary", "limits", "histogram", "groups", "values", "first_row", "stats"]
   },
   "measurements": [
