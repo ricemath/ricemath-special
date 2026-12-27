@@ -991,16 +991,20 @@ def shape(name: str, types: list[str]) -> str:
         return "VEC"
     if types == ["const*", "const*"]:
         return "WEIGHTED"
-    if name in ("faddeeva_w", "erf_complex", "erfc_complex", "erfi_complex", "zeta_complex"):
-        return "C2"
-    if name == "hurwitz_zeta_complex":
-        return "C3"
-    if name == "dirichlet_l":
-        return "CL"
-    if name == "dirichlet_character_value":
-        return "U3"
-    if name in ("airy", "airy_scaled"):
-        return "V4"
+    special = {
+        "faddeeva_w": "C2",
+        "erf_complex": "C2",
+        "erfc_complex": "C2",
+        "erfi_complex": "C2",
+        "zeta_complex": "C2",
+        "hurwitz_zeta_complex": "C3",
+        "dirichlet_l": "CL",
+        "dirichlet_character_value": "U3",
+        "airy": "V4",
+        "airy_scaled": "V4",
+    }
+    if name in special:
+        return special[name]
     if types[-1:] == ["uint64_t"]:
         return "FILL" if len(types) == 2 else "ZEROS"
     prefix = {"uint32_t": "u", "int32_t": "i"}.get(types[0], "")
