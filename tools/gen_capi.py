@@ -66,7 +66,10 @@ GROUPS = {
     "sin_integral": "sine and cosine integrals",
     "expint_ein": "exponential integral Ei and logarithmic integral",
 }
-PAIRS = {"fresnel": "S, C", "sin_cos_integral": "Si, Ci", "bessel_jy_nu": "J, Y", "bessel_ik_nu": "I, K"}
+PAIRS = {
+    "fresnel": "S, C", "sin_cos_integral": "Si, Ci",
+    "bessel_jy_nu": "J, Y", "bessel_ik_nu": "I, K",
+}
 ORDER_TYPES = {"_order": "uint32_t", "_int": "int32_t"}
 REAL_BESSEL = ["j_nu", "y_nu", "i_nu", "k_nu", "i_nu_scaled", "k_nu_scaled", "jy_nu", "ik_nu"]
 
@@ -85,9 +88,11 @@ STABLE = [
 ]
 EXTRA_MODULES = (
     dict.fromkeys(["bessel_" + n for n in REAL_BESSEL], "bessel_real")
-    | dict.fromkeys(["bessel_" + n for n in ("j_zero", "y_zero", "j_prime_zero", "j_zeros")], "bessel_zeros")
-    |
-    dict.fromkeys(
+    | dict.fromkeys(
+        ["bessel_" + n for n in ("j_zero", "y_zero", "j_prime_zero", "j_zeros")],
+        "bessel_zeros",
+    )
+    | dict.fromkeys(
         ["bessel_" + n for n in BESSEL]
         + ["spherical_bessel_j", "spherical_bessel_y"]
         + ["bessel_" + n + "_fill" for n in ("j", "y", "i", "ie", "k", "ke")],
@@ -334,7 +339,8 @@ def export(line: str, number: int) -> str:
     if signature in extra:
         return ""
     if signature == (
-        "$name($($arg: $ty,)+ out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
+        "$name($($arg: $ty,)+ out_a: *mut $ty, out_b: *mut $ty, "
+        "detail: *mut RmSpecialErrorDetail) -> i32"
     ):
         return ""
     ordered = "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
@@ -451,13 +457,15 @@ def declare(form: str, symbol: str, kind: str, args: list[str],
     if form == "_zero":
         return [head + "uint32_t n, uint32_t k, " + tail]
     if form == "_order_zeros":
-        return [head + "uint32_t n, " + kind + " *out, uint64_t len, rm_special_error_detail *detail);"]
+        return [head + "uint32_t n, " + kind + " *out, uint64_t len, "
+                "rm_special_error_detail *detail);"]
     if form == "_idx":
         ctype = {"i32": "int32_t", "u32": "uint32_t"}[index_type]
         return [head + ctype + " " + args[0] + ", " + tail]
     if form == "_pair":
         return ["/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-                head + ", ".join(kind + " " + arg for arg in args) + ", " + kind + " *out_a, " + kind
+                head + ", ".join(kind + " " + arg for arg in args)
+                + ", " + kind + " *out_a, " + kind
                 + " *out_b, rm_special_error_detail *detail);"]
     inputs = ", ".join(
         (ORDER_TYPES.get(form, kind) if arg == "n" else kind) + " " + arg for arg in args)
