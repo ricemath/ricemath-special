@@ -95,9 +95,13 @@ def main() -> None:
         [(0.5,), (1.5,)],
         (0,),
     )
+    def voigt(x: mpf, s: mpf, g: mpf) -> mpf:
+        """Return the Voigt profile as Re w(z) / (s sqrt(2 pi)), z = (x + i g) / (s sqrt 2)."""
+        z = mp.mpc(x, g) / (s * mp.sqrt(2))
+        return mp.re(mp.exp(-(z * z)) * mp.erfc(-1j * z)) / (s * mp.sqrt(2 * mp.pi))
+
     specs["voigt_profile"] = (
-        lambda x, s, g: mp.re(mp.exp(-((x + 1j * g) ** 2) / (2 * s * s)) * mp.erfc(-1j * (x + 1j * g) / (s * mp.sqrt(2))))
-        / (s * mp.sqrt(2 * mp.pi)),
+        voigt,
         [(0.5, 1.0, 0.5), (1.5, 0.75, 1.25)],
         (0, 1, 2),
     )
