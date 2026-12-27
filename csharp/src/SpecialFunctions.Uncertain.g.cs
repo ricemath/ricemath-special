@@ -13,12 +13,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult GammaPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.GammaPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, GammaNames);
+        return Propagation.Run(Native.GammaPropagate, values, stdDevs, correlation, GammaNames);
     }
 
     /// <summary>Calculates <c>Gamma</c> with measured inputs. The plain overloads do not change.</summary>
@@ -40,12 +35,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult LnGammaPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.LnGammaPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, LnGammaNames);
+        return Propagation.Run(Native.LnGammaPropagate, values, stdDevs, correlation, LnGammaNames);
     }
 
     /// <summary>Calculates <c>LnGamma</c> with measured inputs. The plain overloads do not change.</summary>
@@ -67,12 +57,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult DigammaPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.DigammaPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, DigammaNames);
+        return Propagation.Run(Native.DigammaPropagate, values, stdDevs, correlation, DigammaNames);
     }
 
     /// <summary>Calculates <c>Digamma</c> with measured inputs. The plain overloads do not change.</summary>
@@ -94,12 +79,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult TrigammaPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.TrigammaPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, TrigammaNames);
+        return Propagation.Run(Native.TrigammaPropagate, values, stdDevs, correlation, TrigammaNames);
     }
 
     /// <summary>Calculates <c>Trigamma</c> with measured inputs. The plain overloads do not change.</summary>
@@ -121,12 +101,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ErfPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ErfPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ErfNames);
+        return Propagation.Run(Native.ErfPropagate, values, stdDevs, correlation, ErfNames);
     }
 
     /// <summary>Calculates <c>Erf</c> with measured inputs. The plain overloads do not change.</summary>
@@ -148,12 +123,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ErfcPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ErfcPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ErfcNames);
+        return Propagation.Run(Native.ErfcPropagate, values, stdDevs, correlation, ErfcNames);
     }
 
     /// <summary>Calculates <c>Erfc</c> with measured inputs. The plain overloads do not change.</summary>
@@ -175,12 +145,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ErfcxPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ErfcxPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ErfcxNames);
+        return Propagation.Run(Native.ErfcxPropagate, values, stdDevs, correlation, ErfcxNames);
     }
 
     /// <summary>Calculates <c>Erfcx</c> with measured inputs. The plain overloads do not change.</summary>
@@ -202,12 +167,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult DawsonPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.DawsonPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, DawsonNames);
+        return Propagation.Run(Native.DawsonPropagate, values, stdDevs, correlation, DawsonNames);
     }
 
     /// <summary>Calculates <c>Dawson</c> with measured inputs. The plain overloads do not change.</summary>
@@ -229,12 +189,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ErfInvPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ErfInvPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ErfInvNames);
+        return Propagation.Run(Native.ErfInvPropagate, values, stdDevs, correlation, ErfInvNames);
     }
 
     /// <summary>Calculates <c>ErfInv</c> with measured inputs. The plain overloads do not change.</summary>
@@ -256,12 +211,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ErfcInvPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ErfcInvPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ErfcInvNames);
+        return Propagation.Run(Native.ErfcInvPropagate, values, stdDevs, correlation, ErfcInvNames);
     }
 
     /// <summary>Calculates <c>ErfcInv</c> with measured inputs. The plain overloads do not change.</summary>
@@ -283,12 +233,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult BetaPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.BetaPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, BetaNames);
+        return Propagation.Run(Native.BetaPropagate, values, stdDevs, correlation, BetaNames);
     }
 
     /// <summary>Calculates <c>Beta</c> with measured inputs. The plain overloads do not change.</summary>
@@ -311,12 +256,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult LnBetaPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.LnBetaPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, LnBetaNames);
+        return Propagation.Run(Native.LnBetaPropagate, values, stdDevs, correlation, LnBetaNames);
     }
 
     /// <summary>Calculates <c>LnBeta</c> with measured inputs. The plain overloads do not change.</summary>
@@ -339,12 +279,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult GammaRatioPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.GammaRatioPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, GammaRatioNames);
+        return Propagation.Run(Native.GammaRatioPropagate, values, stdDevs, correlation, GammaRatioNames);
     }
 
     /// <summary>Calculates <c>GammaRatio</c> with measured inputs. The plain overloads do not change.</summary>
@@ -367,12 +302,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult PochhammerPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.PochhammerPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, PochhammerNames);
+        return Propagation.Run(Native.PochhammerPropagate, values, stdDevs, correlation, PochhammerNames);
     }
 
     /// <summary>Calculates <c>Pochhammer</c> with measured inputs. The plain overloads do not change.</summary>
@@ -395,12 +325,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult GammaPPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.GammaPPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, GammaPNames);
+        return Propagation.Run(Native.GammaPPropagate, values, stdDevs, correlation, GammaPNames);
     }
 
     /// <summary>Calculates <c>GammaP</c> with measured inputs. The plain overloads do not change.</summary>
@@ -423,12 +348,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult GammaQPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.GammaQPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, GammaQNames);
+        return Propagation.Run(Native.GammaQPropagate, values, stdDevs, correlation, GammaQNames);
     }
 
     /// <summary>Calculates <c>GammaQ</c> with measured inputs. The plain overloads do not change.</summary>
@@ -451,12 +371,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult GammaPInvPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.GammaPInvPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, GammaPInvNames);
+        return Propagation.Run(Native.GammaPInvPropagate, values, stdDevs, correlation, GammaPInvNames);
     }
 
     /// <summary>Calculates <c>GammaPInv</c> with measured inputs. The plain overloads do not change.</summary>
@@ -479,12 +394,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult GammaQInvPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.GammaQInvPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, GammaQInvNames);
+        return Propagation.Run(Native.GammaQInvPropagate, values, stdDevs, correlation, GammaQInvNames);
     }
 
     /// <summary>Calculates <c>GammaQInv</c> with measured inputs. The plain overloads do not change.</summary>
@@ -507,12 +417,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult BetaIncPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 3);
-        double[] gradient = new double[3];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.BetaIncPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, BetaIncNames);
+        return Propagation.Run(Native.BetaIncPropagate, values, stdDevs, correlation, BetaIncNames);
     }
 
     /// <summary>Calculates <c>BetaInc</c> with measured inputs. The plain overloads do not change.</summary>
@@ -536,12 +441,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult BetaIncInvPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 3);
-        double[] gradient = new double[3];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.BetaIncInvPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, BetaIncInvNames);
+        return Propagation.Run(Native.BetaIncInvPropagate, values, stdDevs, correlation, BetaIncInvNames);
     }
 
     /// <summary>Calculates <c>BetaIncInv</c> with measured inputs. The plain overloads do not change.</summary>
@@ -565,12 +465,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ErfiPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ErfiPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ErfiNames);
+        return Propagation.Run(Native.ErfiPropagate, values, stdDevs, correlation, ErfiNames);
     }
 
     /// <summary>Calculates <c>Erfi</c> with measured inputs. The plain overloads do not change.</summary>
@@ -592,12 +487,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult LnErfcPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.LnErfcPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, LnErfcNames);
+        return Propagation.Run(Native.LnErfcPropagate, values, stdDevs, correlation, LnErfcNames);
     }
 
     /// <summary>Calculates <c>LnErfc</c> with measured inputs. The plain overloads do not change.</summary>
@@ -619,12 +509,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult NormalCdfPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.NormalCdfPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, NormalCdfNames);
+        return Propagation.Run(Native.NormalCdfPropagate, values, stdDevs, correlation, NormalCdfNames);
     }
 
     /// <summary>Calculates <c>NormalCdf</c> with measured inputs. The plain overloads do not change.</summary>
@@ -646,12 +531,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult LnNormalCdfPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.LnNormalCdfPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, LnNormalCdfNames);
+        return Propagation.Run(Native.LnNormalCdfPropagate, values, stdDevs, correlation, LnNormalCdfNames);
     }
 
     /// <summary>Calculates <c>LnNormalCdf</c> with measured inputs. The plain overloads do not change.</summary>
@@ -673,12 +553,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult NormalQuantilePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.NormalQuantilePropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, NormalQuantileNames);
+        return Propagation.Run(Native.NormalQuantilePropagate, values, stdDevs, correlation, NormalQuantileNames);
     }
 
     /// <summary>Calculates <c>NormalQuantile</c> with measured inputs. The plain overloads do not change.</summary>
@@ -700,12 +575,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult NormalQuantileUpperPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.NormalQuantileUpperPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, NormalQuantileUpperNames);
+        return Propagation.Run(Native.NormalQuantileUpperPropagate, values, stdDevs, correlation, NormalQuantileUpperNames);
     }
 
     /// <summary>Calculates <c>NormalQuantileUpper</c> with measured inputs. The plain overloads do not change.</summary>
@@ -727,12 +597,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult LnNormalQuantilePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.LnNormalQuantilePropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, LnNormalQuantileNames);
+        return Propagation.Run(Native.LnNormalQuantilePropagate, values, stdDevs, correlation, LnNormalQuantileNames);
     }
 
     /// <summary>Calculates <c>LnNormalQuantile</c> with measured inputs. The plain overloads do not change.</summary>
@@ -754,12 +619,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult BinomialPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.BinomialPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, BinomialNames);
+        return Propagation.Run(Native.BinomialPropagate, values, stdDevs, correlation, BinomialNames);
     }
 
     /// <summary>Calculates <c>Binomial</c> with measured inputs. The plain overloads do not change.</summary>
@@ -782,12 +642,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult LnBinomialPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.LnBinomialPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, LnBinomialNames);
+        return Propagation.Run(Native.LnBinomialPropagate, values, stdDevs, correlation, LnBinomialNames);
     }
 
     /// <summary>Calculates <c>LnBinomial</c> with measured inputs. The plain overloads do not change.</summary>
@@ -810,12 +665,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult LnPochhammerPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.LnPochhammerPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, LnPochhammerNames);
+        return Propagation.Run(Native.LnPochhammerPropagate, values, stdDevs, correlation, LnPochhammerNames);
     }
 
     /// <summary>Calculates <c>LnPochhammer</c> with measured inputs. The plain overloads do not change.</summary>
@@ -838,12 +688,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult BetaIncCPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 3);
-        double[] gradient = new double[3];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.BetaIncCPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, BetaIncCNames);
+        return Propagation.Run(Native.BetaIncCPropagate, values, stdDevs, correlation, BetaIncCNames);
     }
 
     /// <summary>Calculates <c>BetaIncC</c> with measured inputs. The plain overloads do not change.</summary>
@@ -867,12 +712,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult StudentTCdfPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.StudentTCdfPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, StudentTCdfNames);
+        return Propagation.Run(Native.StudentTCdfPropagate, values, stdDevs, correlation, StudentTCdfNames);
     }
 
     /// <summary>Calculates <c>StudentTCdf</c> with measured inputs. The plain overloads do not change.</summary>
@@ -895,12 +735,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult FCdfPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 3);
-        double[] gradient = new double[3];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.FCdfPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, FCdfNames);
+        return Propagation.Run(Native.FCdfPropagate, values, stdDevs, correlation, FCdfNames);
     }
 
     /// <summary>Calculates <c>FCdf</c> with measured inputs. The plain overloads do not change.</summary>
@@ -924,12 +759,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult FSfPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 3);
-        double[] gradient = new double[3];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.FSfPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, FSfNames);
+        return Propagation.Run(Native.FSfPropagate, values, stdDevs, correlation, FSfNames);
     }
 
     /// <summary>Calculates <c>FSf</c> with measured inputs. The plain overloads do not change.</summary>
@@ -953,12 +783,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ExpintE1Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ExpintE1Propagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ExpintE1Names);
+        return Propagation.Run(Native.ExpintE1Propagate, values, stdDevs, correlation, ExpintE1Names);
     }
 
     /// <summary>Calculates <c>ExpintE1</c> with measured inputs. The plain overloads do not change.</summary>
@@ -980,12 +805,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult HurwitzZetaPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.HurwitzZetaPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, HurwitzZetaNames);
+        return Propagation.Run(Native.HurwitzZetaPropagate, values, stdDevs, correlation, HurwitzZetaNames);
     }
 
     /// <summary>Calculates <c>HurwitzZeta</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1008,12 +828,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ZetaPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ZetaPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ZetaNames);
+        return Propagation.Run(Native.ZetaPropagate, values, stdDevs, correlation, ZetaNames);
     }
 
     /// <summary>Calculates <c>Zeta</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1035,12 +850,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ZetacPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ZetacPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ZetacNames);
+        return Propagation.Run(Native.ZetacPropagate, values, stdDevs, correlation, ZetacNames);
     }
 
     /// <summary>Calculates <c>Zetac</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1062,12 +872,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult DilogPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.DilogPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, DilogNames);
+        return Propagation.Run(Native.DilogPropagate, values, stdDevs, correlation, DilogNames);
     }
 
     /// <summary>Calculates <c>Dilog</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1089,12 +894,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult DirichletEtaPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.DirichletEtaPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, DirichletEtaNames);
+        return Propagation.Run(Native.DirichletEtaPropagate, values, stdDevs, correlation, DirichletEtaNames);
     }
 
     /// <summary>Calculates <c>DirichletEta</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1116,12 +916,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult StruveH0Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.StruveH0Propagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, StruveH0Names);
+        return Propagation.Run(Native.StruveH0Propagate, values, stdDevs, correlation, StruveH0Names);
     }
 
     /// <summary>Calculates <c>StruveH0</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1143,12 +938,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult StruveH1Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.StruveH1Propagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, StruveH1Names);
+        return Propagation.Run(Native.StruveH1Propagate, values, stdDevs, correlation, StruveH1Names);
     }
 
     /// <summary>Calculates <c>StruveH1</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1170,12 +960,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult StruveL0Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.StruveL0Propagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, StruveL0Names);
+        return Propagation.Run(Native.StruveL0Propagate, values, stdDevs, correlation, StruveL0Names);
     }
 
     /// <summary>Calculates <c>StruveL0</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1197,12 +982,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult StruveL1Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.StruveL1Propagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, StruveL1Names);
+        return Propagation.Run(Native.StruveL1Propagate, values, stdDevs, correlation, StruveL1Names);
     }
 
     /// <summary>Calculates <c>StruveL1</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1224,12 +1004,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult SinIntegralPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.SinIntegralPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, SinIntegralNames);
+        return Propagation.Run(Native.SinIntegralPropagate, values, stdDevs, correlation, SinIntegralNames);
     }
 
     /// <summary>Calculates <c>SinIntegral</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1251,12 +1026,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult CosIntegralPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.CosIntegralPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, CosIntegralNames);
+        return Propagation.Run(Native.CosIntegralPropagate, values, stdDevs, correlation, CosIntegralNames);
     }
 
     /// <summary>Calculates <c>CosIntegral</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1278,12 +1048,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult SinhIntegralPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.SinhIntegralPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, SinhIntegralNames);
+        return Propagation.Run(Native.SinhIntegralPropagate, values, stdDevs, correlation, SinhIntegralNames);
     }
 
     /// <summary>Calculates <c>SinhIntegral</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1305,12 +1070,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult CoshIntegralPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.CoshIntegralPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, CoshIntegralNames);
+        return Propagation.Run(Native.CoshIntegralPropagate, values, stdDevs, correlation, CoshIntegralNames);
     }
 
     /// <summary>Calculates <c>CoshIntegral</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1332,12 +1092,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ExpintEinPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ExpintEinPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ExpintEinNames);
+        return Propagation.Run(Native.ExpintEinPropagate, values, stdDevs, correlation, ExpintEinNames);
     }
 
     /// <summary>Calculates <c>ExpintEin</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1359,12 +1114,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ExpintEiPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ExpintEiPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ExpintEiNames);
+        return Propagation.Run(Native.ExpintEiPropagate, values, stdDevs, correlation, ExpintEiNames);
     }
 
     /// <summary>Calculates <c>ExpintEi</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1386,12 +1136,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ExpintEiScaledPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ExpintEiScaledPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ExpintEiScaledNames);
+        return Propagation.Run(Native.ExpintEiScaledPropagate, values, stdDevs, correlation, ExpintEiScaledNames);
     }
 
     /// <summary>Calculates <c>ExpintEiScaled</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1413,12 +1158,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult LogIntegralPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.LogIntegralPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, LogIntegralNames);
+        return Propagation.Run(Native.LogIntegralPropagate, values, stdDevs, correlation, LogIntegralNames);
     }
 
     /// <summary>Calculates <c>LogIntegral</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1440,12 +1180,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult LogIntegralOffsetPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.LogIntegralOffsetPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, LogIntegralOffsetNames);
+        return Propagation.Run(Native.LogIntegralOffsetPropagate, values, stdDevs, correlation, LogIntegralOffsetNames);
     }
 
     /// <summary>Calculates <c>LogIntegralOffset</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1467,12 +1202,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult FresnelCPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.FresnelCPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, FresnelCNames);
+        return Propagation.Run(Native.FresnelCPropagate, values, stdDevs, correlation, FresnelCNames);
     }
 
     /// <summary>Calculates <c>FresnelC</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1494,12 +1224,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult FresnelSPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.FresnelSPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, FresnelSNames);
+        return Propagation.Run(Native.FresnelSPropagate, values, stdDevs, correlation, FresnelSNames);
     }
 
     /// <summary>Calculates <c>FresnelS</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1521,12 +1246,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult Log1pexpPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.Log1pexpPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, Log1pexpNames);
+        return Propagation.Run(Native.Log1pexpPropagate, values, stdDevs, correlation, Log1pexpNames);
     }
 
     /// <summary>Calculates <c>Log1pexp</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1548,12 +1268,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult LogitPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.LogitPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, LogitNames);
+        return Propagation.Run(Native.LogitPropagate, values, stdDevs, correlation, LogitNames);
     }
 
     /// <summary>Calculates <c>Logit</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1575,12 +1290,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ExpitPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ExpitPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ExpitNames);
+        return Propagation.Run(Native.ExpitPropagate, values, stdDevs, correlation, ExpitNames);
     }
 
     /// <summary>Calculates <c>Expit</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1602,12 +1312,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult SincPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.SincPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, SincNames);
+        return Propagation.Run(Native.SincPropagate, values, stdDevs, correlation, SincNames);
     }
 
     /// <summary>Calculates <c>Sinc</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1629,12 +1334,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult ExprelPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 1);
-        double[] gradient = new double[1];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.ExprelPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, ExprelNames);
+        return Propagation.Run(Native.ExprelPropagate, values, stdDevs, correlation, ExprelNames);
     }
 
     /// <summary>Calculates <c>Exprel</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1656,12 +1356,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult XlogyPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.XlogyPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, XlogyNames);
+        return Propagation.Run(Native.XlogyPropagate, values, stdDevs, correlation, XlogyNames);
     }
 
     /// <summary>Calculates <c>Xlogy</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1684,12 +1379,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult PolylogPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.PolylogPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, PolylogNames);
+        return Propagation.Run(Native.PolylogPropagate, values, stdDevs, correlation, PolylogNames);
     }
 
     /// <summary>Calculates <c>Polylog</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1712,12 +1402,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult FermiDiracPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.FermiDiracPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, FermiDiracNames);
+        return Propagation.Run(Native.FermiDiracPropagate, values, stdDevs, correlation, FermiDiracNames);
     }
 
     /// <summary>Calculates <c>FermiDirac</c> with measured inputs. The plain overloads do not change.</summary>
@@ -1740,12 +1425,7 @@ public static partial class SpecialFunctions
     /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
     public static MeasuredResult BoseEinsteinPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, 2);
-        double[] gradient = new double[2];
-        RmMeasuredOut output = default;
-        ErrorDetail detail = default;
-        int code = Native.BoseEinsteinPropagate(input, correlation, ref output, gradient, ref detail);
-        return Propagation.Finish(code, in detail, in output, gradient, BoseEinsteinNames);
+        return Propagation.Run(Native.BoseEinsteinPropagate, values, stdDevs, correlation, BoseEinsteinNames);
     }
 
     /// <summary>Calculates <c>BoseEinstein</c> with measured inputs. The plain overloads do not change.</summary>

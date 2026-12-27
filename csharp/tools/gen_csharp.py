@@ -348,6 +348,15 @@ def uncertain_file(decls: list) -> str:
             f'    /// <param name="{n}">An exact count or order of the plain method.</param>\n'
             for _, n in params[:lead]
         )
+        body = (
+            f"        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, {count});\n"
+            f"        double[] gradient = new double[{count}];\n"
+            "        RmMeasuredOut output = default;\n        ErrorDetail detail = default;\n"
+            f"        int code = Native.{name}Propagate({lead_call}input, correlation, ref output, gradient, ref detail);\n"
+            f"        return Propagation.Finish(code, in detail, in output, gradient, {name}Names);\n"
+        ) if lead else (
+            f"        return Propagation.Run(Native.{name}Propagate, values, stdDevs, correlation, {name}Names);\n"
+        )
         out.append(
             '    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>\n'
             '    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>\n'
@@ -355,11 +364,7 @@ def uncertain_file(decls: list) -> str:
             "    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>\n"
             '    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>\n'
             f"    public static MeasuredResult {name}Propagate({lead_params}ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)\n    {{\n"
-            f"        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, {count});\n"
-            f"        double[] gradient = new double[{count}];\n"
-            "        RmMeasuredOut output = default;\n        ErrorDetail detail = default;\n"
-            f"        int code = Native.{name}Propagate({lead_call}input, correlation, ref output, gradient, ref detail);\n"
-            f"        return Propagation.Finish(code, in detail, in output, gradient, {name}Names);\n    }}\n\n"
+            + body + "    }\n\n"
         )
         sig = ", ".join(
             f"{'uint' if k == 'uint32_t' else 'Measured'} {n}" for k, n in params
