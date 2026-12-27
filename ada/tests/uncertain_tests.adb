@@ -742,6 +742,7 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
    procedure Check_Bessel;
 
    procedure Check_Bessel is
+      use Ricemath_Special;
       package Bu is new Ricemath_Special.Uncertain (Real);
       type Results is array (1 .. 6) of Bu.Result;
       function Calls (Nu : Real; X : Bu.Measured) return Results is
