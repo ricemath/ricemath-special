@@ -269,6 +269,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "NOTICE holds the licence texts of the crates in the compiled packages (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+
 step "bulk table: every fitting function is in it, every entry has a citation or a listed gap (standard-library check)"
 python3 -I tools/check_bulk.py
 python3 -I tools/check_bulk.py --self-test
@@ -531,7 +534,9 @@ rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathspecial/_l
 cargo build --offline --locked $J --quiet --release -p ricemath-special-capi
 mkdir -p python/pyrmathspecial/_lib
 cp target/release/libricemath_special_capi.so python/pyrmathspecial/_lib/
+cp NOTICE python/NOTICE
 (cd python && maturin build --quiet --release --offline --locked $J --target-dir "$WHEEL_ROOT/target/pyo3" --out "$WHEEL_ROOT/target/wheels")
+rm -f python/NOTICE
 rm -rf python/pyrmathspecial/_lib
 WHEELS=$(find target/wheels -name 'pyrmathspecial-0.1.2-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathspecial abi3 wheel, found: $WHEELS"
