@@ -1012,8 +1012,7 @@ The code is written new, from the mathematical definitions. No code of another l
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
 
 - **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
-- **0.1.1 (2026-12-08):** release on crates.io. The Rust API is the same as in 0.1.0.
-- **0.1.0 (2026-12-08):** first release, with 21 functions for `f32` and `f64`.
+- The crate has 21 functions for `f32` and `f64`.
   - Gamma family: `gamma`, `ln_gamma`, `gamma_sign`, `digamma`, `trigamma`.
   - Beta function and ratios: `beta`, `ln_beta`, `gamma_ratio`, `pochhammer`.
   - Error functions: `erf`, `erfc`, `erfcx`, `dawson`, `erf_inv`, `erfc_inv`.

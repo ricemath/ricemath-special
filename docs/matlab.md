@@ -4137,7 +4137,7 @@ The MATLAB and Octave results have the same bits as the Rust results, in `double
 Newest first.
 
 - **Unreleased:** this page has a plain section for each function. The MATLAB and Octave binding is in the repository only, not in a registry.
-- **0.1.1 (2026-12-08):** the C library that the gateway calls has every function in `double` and `single`, with error details.
+- The C library that the gateway calls has every function in `double` and `single`, with error details.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
 

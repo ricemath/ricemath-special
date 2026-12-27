@@ -20,6 +20,7 @@ PAGES = (
 
 
 def violations(text: str) -> list[tuple[int, str]]:
+    """Return install lines that pin a three-part registry version."""
     return [
         (number, line.strip())
         for number, line in enumerate(text.splitlines(), 1)
@@ -28,6 +29,7 @@ def violations(text: str) -> list[tuple[int, str]]:
 
 
 def check(paths: tuple[str, ...] = PAGES) -> int:
+    """Print stale install pins in the user-facing package pages."""
     failed = False
     for name in paths:
         path = Path(name)
@@ -40,6 +42,7 @@ def check(paths: tuple[str, ...] = PAGES) -> int:
 
 
 def self_test() -> int:
+    """Check that pinned pip/npm installs fail and unpinned installs pass."""
     pinned = "pip install pyrmathspecial==0.1.0"
     pinned_npm = "npm install @ricemath/special@0.1.0"
     plain = "npm install @ricemath/special"
@@ -56,5 +59,5 @@ if __name__ == "__main__":
     if len(sys.argv) == 2 and sys.argv[1] == "--self-test":
         raise SystemExit(self_test())
     if len(sys.argv) != 1:
-        raise SystemExit("usage: check_install_lines.py [--self-test]")
+        raise SystemExit(2)
     raise SystemExit(check())
