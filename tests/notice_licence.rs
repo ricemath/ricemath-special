@@ -52,11 +52,15 @@ fn go_copy_of_notice_equals_root() {
 /// the copy of NOTICE in python/ is not tracked (python/.gitignore lists it).
 #[test]
 fn python_wheel_ships_notice_and_ignores_the_copy() {
-    assert!(read("python/pyproject.toml")
-        .contains(r#"license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]"#));
-    assert!(read("python/.gitignore")
-        .lines()
-        .any(|line| line.trim() == "/NOTICE"));
+    assert!(
+        read("python/pyproject.toml")
+            .contains(r#"license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]"#)
+    );
+    assert!(
+        read("python/.gitignore")
+            .lines()
+            .any(|line| line.trim() == "/NOTICE")
+    );
 }
 
 /// Given the npm package and the C archive, when their build files are read, then each ships NOTICE
