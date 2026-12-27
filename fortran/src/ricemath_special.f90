@@ -66,9 +66,66 @@ module ricemath_special
     integer(c_int32_t) :: note
   end type c_measured_out
 
+  !> The state of one running summary. The layout is that of rm_special_summary.
+  type, bind(c), public :: rm_summary
+    integer(c_int64_t) :: state(10)
+  end type rm_summary
+
+  !> The numbers of one summary (named fields). mean is NaN when count is 0, std_dev when count is below 2.
+  type, bind(c), public :: rm_summary_values
+    integer(c_int64_t) :: count
+    integer(c_int64_t) :: failed
+    real(c_double) :: mean
+    real(c_double) :: std_dev
+    integer(c_int64_t) :: min_row
+    real(c_double) :: min
+    integer(c_int64_t) :: max_row
+    real(c_double) :: max
+  end type rm_summary_values
+
+  !> The counts on each side of one limit.
+  type, bind(c), public :: rm_limit_count
+    real(c_double) :: limit
+    integer(c_int64_t) :: below
+    integer(c_int64_t) :: at_or_above
+  end type rm_limit_count
+
+  !> The statistics of bulk calls. Set it with rm_bulk_stats_init, give it to rm_call_array, read the
+  !> summaries with rm_summary_get. The numbers are made in the C library.
+  type, public :: rm_bulk_stats
+    type(rm_summary) :: summary
+    type(rm_limit_count), allocatable :: limits(:)
+    integer(c_int64_t), allocatable :: bin_counts(:)
+    real(c_double) :: hist_low = 0
+    real(c_double) :: hist_high = 0
+    integer(c_int64_t) :: hist_below = 0
+    integer(c_int64_t) :: hist_above = 0
+    type(rm_summary), allocatable :: groups(:)
+  end type rm_bulk_stats
+
+  ! The layout of rm_special_bulk_stats.
+  type, bind(c) :: c_bulk_stats
+    integer(c_size_t) :: size
+    type(c_ptr) :: summary
+    integer(c_size_t) :: n_limits
+    type(c_ptr) :: limits
+    integer(c_size_t) :: n_bins
+    real(c_double) :: hist_low
+    real(c_double) :: hist_high
+    type(c_ptr) :: bin_counts
+    integer(c_int64_t) :: hist_below
+    integer(c_int64_t) :: hist_above
+    integer(c_size_t) :: n_groups
+    type(c_ptr) :: groups
+    integer(c_size_t) :: n_group_ids
+    type(c_ptr) :: group_ids
+  end type c_bulk_stats
+
   public :: rm_note_text
   ! Bulk call: one call into the C library for a whole column.
   public :: rm_call_array
+  ! Bulk statistics: set, read and join.
+  public :: rm_bulk_stats_init, rm_bulk_stats_merge, rm_summary_get
 
   interface
     function c_error_kind(code) bind(c, name='rm_special_error_kind') result(kind)
@@ -2138,6 +2195,36 @@ module ricemath_special
       integer(c_int32_t), intent(out) :: row_status(*)
       integer(c_int32_t) :: code
     end function c_call_batch
+    function c_call_batch_stats(id, rows, first_row, n_inputs, inputs, output, row_status, stats) &
+        bind(c, name='rm_special_call_batch_stats') result(code)
+      import :: c_int32_t, c_int64_t, c_size_t, c_ptr, c_bulk_stats
+      integer(c_int32_t), value :: id
+      integer(c_size_t), value :: rows, n_inputs
+      integer(c_int64_t), value :: first_row
+      type(c_ptr), intent(in) :: inputs(*)
+      type(c_ptr), value :: output
+      integer(c_int32_t), intent(out) :: row_status(*)
+      type(c_bulk_stats), intent(inout) :: stats
+      integer(c_int32_t) :: code
+    end function c_call_batch_stats
+    function c_summary_init(summaries, n) bind(c, name='rm_special_summary_init') result(code)
+      import :: c_int32_t, c_size_t, c_ptr
+      type(c_ptr), value :: summaries
+      integer(c_size_t), value :: n
+      integer(c_int32_t) :: code
+    end function c_summary_init
+    function c_summary_values_get(summary, values) bind(c, name='rm_special_summary_values_get') result(code)
+      import :: c_int32_t, rm_summary, rm_summary_values
+      type(rm_summary), intent(in) :: summary
+      type(rm_summary_values), intent(out) :: values
+      integer(c_int32_t) :: code
+    end function c_summary_values_get
+    function c_bulk_stats_merge(into, other) bind(c, name='rm_special_bulk_stats_merge') result(code)
+      import :: c_int32_t, c_bulk_stats
+      type(c_bulk_stats), intent(inout) :: into
+      type(c_bulk_stats), intent(in) :: other
+      integer(c_int32_t) :: code
+    end function c_bulk_stats_merge
   end interface
 
   interface rm_gamma
