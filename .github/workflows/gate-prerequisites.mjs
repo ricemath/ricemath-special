@@ -99,7 +99,7 @@ exit 73
       assert.match(line, /^(?:set -euo pipefail|cd "\$\(dirname "\$0"\)\/\.\.\/\.\."|for lock in \$\(git ls-files '\*Cargo\.lock'\); do|folder=\$\(dirname "\$lock"\)|cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"|done|do|#!\/usr\/bin\/env bash)$/, line);
     }
     const commands = setup.split('\n').filter((line) => !line.startsWith('#')).join('\n');
-    assert.doesNotMatch(commands, /apt-get|apt |npm |pip|python3 -m|go install|rustup|sudo|cargo install|curl |wget /);
+    assert.doesNotMatch(commands, /apt-get|apt |npm |pip install|python3 -m pip|go install|rustup|sudo|cargo install|curl |wget /);
     assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
   });
   test('the gate job uses the gate image by its sha256 digest', () => {
