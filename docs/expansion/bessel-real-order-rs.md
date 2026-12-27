@@ -157,3 +157,11 @@ test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 
 
 `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu` and
 `bessel_ik_nu` all exist in `src/bessel_real.rs` with the signatures and the measured accuracy above.
+
+## C bindings
+
+The C library exports these functions in double and single precision, with
+caller-owned error details. See `docs/c-api.md`. C reference replay and invalid
+input checks are in `capi/tests/bessel_real_zeros.rs`.
+The C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL
+wrappers for this expansion remain to be implemented.

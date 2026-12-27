@@ -2800,3 +2800,44 @@ The test `capi/tests/page_examples.rs` compiles each C example block of this pag
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Real-order Bessel functions and positive zeros
+
+`rm_special_bessel_j_nu`, `rm_special_bessel_y_nu`, `rm_special_bessel_i_nu`,
+`rm_special_bessel_k_nu`, `rm_special_bessel_i_nu_scaled` and
+`rm_special_bessel_k_nu_scaled` take dimensionless `nu` and `x` and write one value.
+The scaled results are `exp(-x) I_nu(x)` and `exp(x) K_nu(x)`.
+The supported input domain is `|nu| <= 200` and `0 <= x <= 100000`.
+Some non-whole J and Y orders return `no_value` with a reason starting with
+"not supported". The caller must check the status before using the output.
+`rm_special_bessel_jy_nu` and `rm_special_bessel_ik_nu` write two values,
+in the order in their names, to a caller buffer of length two.
+
+`rm_special_bessel_j_zero`, `rm_special_bessel_y_zero` and
+`rm_special_bessel_j_prime_zero` take `uint32_t n, uint32_t k` and write the
+k-th positive zero. Inputs satisfy `n <= 100` and `1 <= k <= 1000`.
+The derivative zero at the origin for order zero is excluded.
+`rm_special_bessel_j_zeros(n, out, len, detail)` fills the first `len` positive
+J zeros, with `len <= 1000`. An empty buffer still needs a nonnull pointer.
+All results are dimensionless. Invalid inputs return `invalid_input`; the
+reason states the unsupported limit. Errors leave the result buffer unchanged.
+Every function above also has an `_f32` export using `float` values and outputs.
+
+```c
+double zeros[3];
+rm_special_error_detail detail;
+int32_t code = rm_special_bessel_j_zeros(0, zeros, 3, &detail);
+printf("status=%d, increasing=%d\n", (int)code,
+       code == 0 && zeros[0] < zeros[1] && zeros[1] < zeros[2]);
+```
+
+```text
+status=0, increasing=1
+```
+
+For measured inputs, include `ricemath_special_uncertain.h`. Each of the six
+scalar real-order functions has `_u` and `_u_f32` forms. The order `nu` stays
+an exact plain number; `x` is `rm_measured` or `rm_measured_f32`. The result
+contains the value and its standard deviation. Negative or nonfinite deviations
+are errors. A missing slope returns an error with its reason. There is no
+measured pair or zero function in the Rust API.

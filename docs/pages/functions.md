@@ -2337,6 +2337,8 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 
 ### bessel_j_zero
 
+The C library offers this family in double and single precision; see [the C guide](../c-api.md#real-order-bessel-functions-and-positive-zeros).
+
 **In plain words:** Gives the k-th positive zero of the Bessel function J of order `n`. Use it for the vibration modes of a round membrane.
 
 **Inputs:**
@@ -2447,6 +2449,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 
 ### bessel_j_nu
+
+The C library offers this family in double and single precision; see [the C guide](../c-api.md#real-order-bessel-functions-and-positive-zeros).
 
 **In plain words:** Gives the Bessel function J of real order `nu`. Use it for heat conduction in wedges and Airy-type solutions.
 

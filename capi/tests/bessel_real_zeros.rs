@@ -1,11 +1,24 @@
 //! C Bessel bindings preserve reference accuracy and caller-owned errors.
 use ricemath_special_capi::*;
 
+macro_rules! c_call {
+    ($function:expr, $($argument:expr),* $(,)?) => {{
+        // SAFETY: these tests supply aligned, disjoint outputs of the required size or null.
+        unsafe { $function($($argument),*) }
+    }};
+}
+
 #[test]
 fn given_invalid_order_when_called_then_output_is_unchanged() {
     let mut out = 123.0;
     // SAFETY: out is writable and detail is optional.
-    let code = unsafe { rm_special_bessel_j_nu(201.0, 1.0, &raw mut out, core::ptr::null_mut()) };
+    let code = c_call!(
+        rm_special_bessel_j_nu,
+        201.0,
+        1.0,
+        &raw mut out,
+        core::ptr::null_mut()
+    );
     assert_eq!(code, RM_SPECIAL_INVALID_INPUT + 256);
     assert_eq!(out, 123.0);
 }
@@ -86,7 +99,7 @@ fn given_real_reference_when_c_called_then_accuracy_and_errors_match() {
                 let mut out = 123.0;
                 let mut d = detail();
                 // SAFETY: both caller-owned outputs are writable and disjoint.
-                let code = unsafe { double(nu, x, &raw mut out, &raw mut d) };
+                let code = c_call!(double, nu, x, &raw mut out, &raw mut d);
                 if code != 0 {
                     let supported = whole
                         || ((nu - nu.round()).abs() >= 0.25 && x <= 1.5 * (nu.abs() + 1.0).sqrt());
@@ -103,12 +116,12 @@ fn given_real_reference_when_c_called_then_accuracy_and_errors_match() {
                     "{nu} {x} column {column}: {out} != {want}"
                 );
                 assert_eq!(d.code, 0);
-                assert!(reason(&d).is_empty());
+                assert_eq!(reason(&d), "");
                 let nu32: f32 = row[1].parse().unwrap();
                 let x32: f32 = row[2].parse().unwrap();
                 if (offset != 0 && !(1e-30..=1e37).contains(&want.abs()))
-                    || f64::from(nu32) != nu
-                    || f64::from(x32) != x
+                    || f64::from(nu32).to_bits() != nu.to_bits()
+                    || f64::from(x32).to_bits() != x.to_bits()
                     || want.abs() > f64::from(f32::MAX)
                     || want.abs() < f64::from(f32::MIN_POSITIVE)
                 {
@@ -117,7 +130,7 @@ fn given_real_reference_when_c_called_then_accuracy_and_errors_match() {
                 let mut out32 = 123.0_f32;
                 // SAFETY: out32 is writable; detail is optional.
                 assert_eq!(
-                    unsafe { single(nu32, x32, &raw mut out32, core::ptr::null_mut()) },
+                    c_call!(single, nu32, x32, &raw mut out32, core::ptr::null_mut()),
                     0
                 );
                 assert!(
@@ -139,19 +152,25 @@ fn given_bad_inputs_when_scalar_called_then_detail_and_sentinel_are_preserved() 
         let mut out = 123.0;
         let mut out32 = 123.0_f32;
         // SAFETY: all nonnull pointers are disjoint writable values.
-        unsafe {
-            assert_eq!(double(201.0, 1.0, &raw mut out, &raw mut d), 257);
-            assert_eq!(single(201.0, 1.0, &raw mut out32, &raw mut d), 257);
-            assert_eq!(double(0.5, -1.0, &raw mut out, &raw mut d), 513);
-            assert_eq!(single(0.5, f32::NAN, &raw mut out32, &raw mut d), 513);
-            assert_eq!(double(201.0, -1.0, core::ptr::null_mut(), &raw mut d), 772);
-        }
+
+        assert_eq!(c_call!(double, 201.0, 1.0, &raw mut out, &raw mut d), 257);
+        assert_eq!(c_call!(single, 201.0, 1.0, &raw mut out32, &raw mut d), 257);
+        assert_eq!(c_call!(double, 0.5, -1.0, &raw mut out, &raw mut d), 513);
+        assert_eq!(
+            c_call!(single, 0.5, f32::NAN, &raw mut out32, &raw mut d),
+            513
+        );
+        assert_eq!(
+            c_call!(double, 201.0, -1.0, core::ptr::null_mut(), &raw mut d),
+            772
+        );
+
         assert_eq!(out, 123.0);
         assert_eq!(out32, 123.0);
         assert_eq!(d.code, 772);
         assert_eq!(d.set, 0);
         assert_eq!(d.expected, 0);
-        assert!(!reason(&d).is_empty());
+        assert_ne!(reason(&d), "");
     }
 }
 
@@ -175,16 +194,15 @@ fn given_pairs_when_called_then_results_are_atomic() {
         let mut out = [123.0; 2];
         let mut d = detail();
         // SAFETY: out holds two writable values; scalar outputs and detail are disjoint.
-        unsafe {
-            assert_eq!(pair(0.5, 1.0, out.as_mut_ptr(), &raw mut d), 0);
-            assert_eq!(a(0.5, 1.0, &raw mut first, &raw mut d), 0);
-            assert_eq!(b(0.5, 1.0, &raw mut second, &raw mut d), 0);
-            assert_eq!(out, [first, second]);
-            out = [123.0; 2];
-            assert_eq!(pair(-0.5, 0.0, out.as_mut_ptr(), &raw mut d), 2);
-            assert_eq!(out, [123.0; 2]);
-            assert!(reason(&d).starts_with("not supported"));
-        }
+
+        assert_eq!(c_call!(pair, 0.5, 1.0, out.as_mut_ptr(), &raw mut d), 0);
+        assert_eq!(c_call!(a, 0.5, 1.0, &raw mut first, &raw mut d), 0);
+        assert_eq!(c_call!(b, 0.5, 1.0, &raw mut second, &raw mut d), 0);
+        assert_eq!(out, [first, second]);
+        out = [123.0; 2];
+        assert_eq!(c_call!(pair, -0.5, 0.0, out.as_mut_ptr(), &raw mut d), 2);
+        assert_eq!(out, [123.0; 2]);
+        assert!(reason(&d).starts_with("not supported"));
     }
 }
 
@@ -213,10 +231,16 @@ fn given_zero_reference_when_c_called_then_four_ulp() {
         let mut out = 0.0;
         let mut out32 = 0.0_f32;
         // SAFETY: outputs are writable; detail is optional.
-        unsafe {
-            assert_eq!(double(n, k, &raw mut out, core::ptr::null_mut()), 0);
-            assert_eq!(single(n, k, &raw mut out32, core::ptr::null_mut()), 0);
-        }
+
+        assert_eq!(
+            c_call!(double, n, k, &raw mut out, core::ptr::null_mut()),
+            0
+        );
+        assert_eq!(
+            c_call!(single, n, k, &raw mut out32, core::ptr::null_mut()),
+            0
+        );
+
         let ulp = f64::from_bits(want.to_bits() + 1) - want;
         assert!((out - want).abs() <= 4.0 * ulp);
         assert!((f64::from(out32) - want).abs() <= f64::from(f32::EPSILON) * want);
@@ -231,52 +255,82 @@ fn given_zero_buffers_when_called_then_bounds_and_atomicity_hold() {
     let mut out = [123.0; 1001];
     let mut d = detail();
     // SAFETY: out has capacity for every requested length and detail is disjoint.
-    unsafe {
+
+    assert_eq!(
+        c_call!(
+            rm_special_bessel_j_zeros,
+            0,
+            out.as_mut_ptr(),
+            0,
+            &raw mut d
+        ),
+        0
+    );
+    assert_eq!(
+        c_call!(
+            rm_special_bessel_j_zeros,
+            0,
+            out.as_mut_ptr(),
+            1001,
+            &raw mut d
+        ),
+        513
+    );
+    assert_eq!(
+        c_call!(
+            rm_special_bessel_j_zeros,
+            101,
+            out.as_mut_ptr(),
+            3,
+            &raw mut d
+        ),
+        257
+    );
+    assert_eq!(out, [123.0; 1001]);
+    assert_eq!(
+        c_call!(
+            rm_special_bessel_j_zeros,
+            0,
+            core::ptr::null_mut(),
+            0,
+            &raw mut d
+        ),
+        516
+    );
+    assert_eq!(
+        c_call!(
+            rm_special_bessel_j_zeros,
+            3,
+            out.as_mut_ptr(),
+            12,
+            &raw mut d
+        ),
+        0
+    );
+    for (k, value) in out[..12].iter().enumerate() {
+        let mut scalar = 0.0;
         assert_eq!(
-            rm_special_bessel_j_zeros(0, out.as_mut_ptr(), 0, &raw mut d),
+            c_call!(
+                rm_special_bessel_j_zero,
+                3,
+                u32::try_from(k).unwrap() + 1,
+                &raw mut scalar,
+                &raw mut d
+            ),
             0
         );
-        assert_eq!(
-            rm_special_bessel_j_zeros(0, out.as_mut_ptr(), 1001, &raw mut d),
-            513
-        );
-        assert_eq!(
-            rm_special_bessel_j_zeros(101, out.as_mut_ptr(), 3, &raw mut d),
-            257
-        );
-        assert_eq!(out, [123.0; 1001]);
-        assert_eq!(
-            rm_special_bessel_j_zeros(0, core::ptr::null_mut(), 0, &raw mut d),
-            516
-        );
-        assert_eq!(
-            rm_special_bessel_j_zeros(3, out.as_mut_ptr(), 12, &raw mut d),
-            0
-        );
-        for (k, value) in out[..12].iter().enumerate() {
-            let mut scalar = 0.0;
-            assert_eq!(
-                rm_special_bessel_j_zero(
-                    3,
-                    u32::try_from(k).unwrap() + 1,
-                    &raw mut scalar,
-                    &raw mut d
-                ),
-                0
-            );
-            assert_eq!(*value, scalar);
-        }
-        let functions: [Zero<f64>; 3] = [
-            rm_special_bessel_j_zero,
-            rm_special_bessel_y_zero,
-            rm_special_bessel_j_prime_zero,
-        ];
-        for function in functions {
-            let mut value = 123.0;
-            assert_eq!(function(0, 0, &raw mut value, &raw mut d), 513);
-            assert!(reason(&d).starts_with("not supported"));
-            assert_eq!(value, 123.0);
-        }
+        assert_eq!(*value, scalar);
+    }
+    let functions: [Zero<f64>; 3] = [
+        rm_special_bessel_j_zero,
+        rm_special_bessel_y_zero,
+        rm_special_bessel_j_prime_zero,
+    ];
+    for function in functions {
+        let mut value = 123.0;
+        assert_eq!(c_call!(function, 0, 0, &raw mut value, &raw mut d), 513);
+        assert!(reason(&d).starts_with("not supported"));
+        assert_eq!(value, 123.0);
     }
 }
 
@@ -306,17 +360,16 @@ fn given_derivatives_when_measured_called_then_reference_bound_holds() {
             };
             let mut d = detail();
             // SAFETY: output and detail are disjoint and writable.
-            let code = unsafe {
-                function(
-                    nu,
-                    RmMeasured {
-                        value: x,
-                        std_dev: 0.01,
-                    },
-                    &raw mut out,
-                    &raw mut d,
-                )
-            };
+            let code = c_call!(
+                function,
+                nu,
+                RmMeasured {
+                    value: x,
+                    std_dev: 0.01,
+                },
+                &raw mut out,
+                &raw mut d,
+            );
             if code != 0 {
                 assert_eq!(code, RM_SPECIAL_NO_VALUE);
                 assert!(reason(&d).starts_with("not supported"));
@@ -330,17 +383,16 @@ fn given_derivatives_when_measured_called_then_reference_bound_holds() {
             checked += 1;
             // SAFETY: output and detail remain disjoint and writable.
             assert_eq!(
-                unsafe {
-                    function(
-                        nu,
-                        RmMeasured {
-                            value: x,
-                            std_dev: -0.01,
-                        },
-                        &raw mut out,
-                        &raw mut d,
-                    )
-                },
+                c_call!(
+                    function,
+                    nu,
+                    RmMeasured {
+                        value: x,
+                        std_dev: -0.01,
+                    },
+                    &raw mut out,
+                    &raw mut d,
+                ),
                 513
             );
         }
