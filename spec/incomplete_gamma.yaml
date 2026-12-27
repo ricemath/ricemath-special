@@ -21,6 +21,10 @@ citations:
   - source: "scipy.special (BSD-3-Clause), scipy 1.16.3; its xsf code was not read or ported"
     locator: "route X values only; source not read"
     read: none
+  - source: "NIST Digital Library of Mathematical Functions, section 8.2 (https://dlmf.nist.gov/8.2), read in the saved page: definitions of P(a, z) and Q(a, z) and their sum"
+    work: dlmf
+    locator: "8.2.4, 8.2.5"
+    read: direct
 validation:
   - route: O
     what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"

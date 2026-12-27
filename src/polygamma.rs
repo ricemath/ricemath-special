@@ -96,10 +96,8 @@ use crate::generated::consts as k;
 /// Method: `docs/methods/polygamma.md#digamma`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 5.2.2; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn digamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -501,10 +499,8 @@ pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
 /// Method: `docs/methods/polygamma.md#dilog`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 25.12.1, 25.12.2; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn dilog<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x > T::ONE {
