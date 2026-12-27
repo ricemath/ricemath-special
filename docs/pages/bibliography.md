@@ -78,16 +78,16 @@ NIST (2026), NIST Digital Library of Mathematical Functions. Kind: web. Checked:
 - `cos_integral`: read through another work, locator 6.2.9-6.2.18
 - `cos_integral_cin`: read through another work, locator 6.2.9-6.2.18
 - `cosh_integral`: read through another work, locator 6.2.9-6.2.18
-- `dawson`: not read, locator missing
-- `digamma`: not read, locator missing
-- `dilog`: not read, locator missing
+- `dawson`: read directly, locator 7.2.5
+- `digamma`: read directly, locator 5.2.2
+- `dilog`: read directly, locator 25.12.1, 25.12.2
 - `dirichlet_eta`: not read, locator missing
-- `erf`: not read, locator missing
+- `erf`: read directly, locator 7.2.1
 - `erf_inv`: not read, locator missing
-- `erfc`: not read, locator missing
+- `erfc`: read directly, locator 7.2.2
 - `erfc_inv`: not read, locator missing
-- `erfcx`: not read, locator missing
-- `erfi`: not read, locator missing
+- `erfcx`: read directly, locator 7.2.3
+- `erfi`: read directly, locator 7.2.1
 - `expint_ei`: read through another work, locator 6.2.3 to 6.2.8
 - `expint_ei_scaled`: read through another work, locator 6.2.3 to 6.2.8
 - `expint_ein`: read through another work, locator 6.2.3 to 6.2.8
@@ -99,35 +99,35 @@ NIST (2026), NIST Digital Library of Mathematical Functions. Kind: web. Checked:
 - `fresnel_f`: read through another work, locator 7.2.7-7.2.11
 - `fresnel_g`: read through another work, locator 7.2.7-7.2.11
 - `fresnel_s`: read through another work, locator 7.2.7-7.2.11
-- `gamma`: not read, locator missing
-- `gamma_p`: not read, locator missing
+- `gamma`: read directly, locator 5.2.1, 5.11.1
+- `gamma_p`: read directly, locator 8.2.4
 - `gamma_p_inv`: not read, locator missing
-- `gamma_q`: not read, locator missing
+- `gamma_q`: read directly, locator 8.2.4, 8.2.5
 - `gamma_q_inv`: not read, locator missing
-- `gamma_ratio`: not read, locator missing
-- `gamma_sign`: not read, locator missing
+- `gamma_ratio`: read directly, locator 5.2.1
+- `gamma_sign`: read directly, locator 5.2.1
 - `hurwitz_zeta`: not read, locator missing
 - `hyp1f1`: read through another work, locator 13.2.2, 13.2.39
 - `hyp1f1_regularized`: read through another work, locator 13.2.2, 13.2.39
 - `hyp2f1`: read through another work, locator 15.2.1, 15.2.2
-- `hyp2f1`: not read, locator missing
+- `hyp2f1`: read directly, locator 15.2.1
 - `hyp2f1_regularized`: read through another work, locator 15.2.1, 15.2.2
-- `hyp2f1_regularized`: not read, locator missing
+- `hyp2f1_regularized`: read directly, locator 15.2.2
 - `hyperu`: read through another work, locator 13.2.6, 13.2.7, 13.2.40, 13.2.42
 - `ln_beta`: not read, locator missing
 - `ln_binomial`: not read, locator missing
-- `ln_erfc`: not read, locator missing
-- `ln_gamma`: not read, locator missing
+- `ln_erfc`: read directly, locator 7.2.2
+- `ln_gamma`: read directly, locator 5.2.1, 5.11.1
 - `ln_hyp1f1`: read through another work, locator 13.2.2, 13.2.39
-- `ln_normal_cdf`: not read, locator missing
+- `ln_normal_cdf`: read directly, locator 7.2.2
 - `ln_normal_quantile`: not read, locator missing
 - `ln_pochhammer`: not read, locator missing
 - `log_integral`: read through another work, locator 6.2.3 to 6.2.8
 - `log_integral_offset`: read through another work, locator 6.2.3 to 6.2.8
-- `normal_cdf`: not read, locator missing
+- `normal_cdf`: read directly, locator 7.2.2
 - `normal_quantile`: not read, locator missing
 - `normal_quantile_upper`: not read, locator missing
-- `pochhammer`: not read, locator missing
+- `pochhammer`: read directly, locator 5.2.4, 5.2.5
 - `polygamma`: not read, locator missing
 - `polylog`: read through another work, locator 25.12.10
 - `sin_cos_integral`: read through another work, locator 6.2.9-6.2.18
@@ -390,40 +390,19 @@ Welford, B. P. (1962), Note on a Method for Calculating Corrected Sums of Square
 - `chi2_sf`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `chi_square_quantile`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `chi_square_quantile_upper`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `dawson`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `dawson_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `dawson_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `digamma`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `digamma_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `digamma_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `dilog`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `dilog_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `dilog_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `dirichlet_eta`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `dirichlet_eta_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `dirichlet_eta_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `dirichlet_l`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erf`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `erf_complex`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
 - `erf_inv`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `erf_inv_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `erf_inv_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erf_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erf_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erfc`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `erfc_complex`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
 - `erfc_inv`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `erfc_inv_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `erfc_inv_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erfc_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erfc_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erfcx`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erfcx_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erfcx_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erfi`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `erfi_complex`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
-- `erfi_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `erfi_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `expint_e1`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `expint_e1_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `expint_e1_u`: no source was read for this method (read: none or no locator); only the handbook family is named
@@ -441,28 +420,15 @@ Welford, B. P. (1962), Note on a Method for Calculating Corrected Sums of Square
 - `faddeeva_w`: no source was read for this method (read: none or no locator); the method is derived from the definition and was not checked against a text
 - `function_id`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `function_info`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gamma_dist_cdf`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gamma_dist_quantile`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gamma_dist_sf`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_p`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gamma_p_inv`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gamma_p_inv_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gamma_p_inv_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_p_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_p_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_q`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gamma_q_inv`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gamma_q_inv_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gamma_q_inv_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_q_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_q_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_ratio`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_ratio_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_ratio_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_sign`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `gamma_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `gram_point`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `hardy_z`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `hardy_z_u`: no source was read for this method (read: none or no locator); only the handbook family is named
@@ -486,15 +452,6 @@ Welford, B. P. (1962), Note on a Method for Calculating Corrected Sums of Square
 - `ln_binomial`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `ln_binomial_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `ln_binomial_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `ln_erfc`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `ln_erfc_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `ln_erfc_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `ln_gamma`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `ln_gamma_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `ln_gamma_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `ln_normal_cdf`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `ln_normal_cdf_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `ln_normal_cdf_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `ln_normal_quantile`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `ln_normal_quantile_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `ln_normal_quantile_u`: no source was read for this method (read: none or no locator); only the handbook family is named
@@ -502,18 +459,12 @@ Welford, B. P. (1962), Note on a Method for Calculating Corrected Sums of Square
 - `ln_pochhammer_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `ln_pochhammer_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `neg_binomial_cdf`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `normal_cdf`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `normal_cdf_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `normal_cdf_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `normal_quantile`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `normal_quantile_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `normal_quantile_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `normal_quantile_upper`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `normal_quantile_upper_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `normal_quantile_upper_u`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `pochhammer`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `pochhammer_propagate`: no source was read for this method (read: none or no locator); only the handbook family is named
-- `pochhammer_u`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `poisson_cdf`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `poisson_sf`: no source was read for this method (read: none or no locator); only the handbook family is named
 - `polygamma`: no source was read for this method (read: none or no locator); only the handbook family is named

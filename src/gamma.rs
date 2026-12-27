@@ -214,10 +214,8 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
 /// Method: `docs/methods/gamma.md#gamma`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 5.2.1, 5.11.1; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
@@ -273,10 +271,8 @@ pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
 /// Method: `docs/methods/gamma.md#ln_gamma`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 5.2.1, 5.11.1; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
@@ -328,10 +324,8 @@ pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
 /// Method: `docs/methods/gamma.md#gamma_sign`. Sources (a locator is written only if it was read):
 ///
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
-/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 5.2.1; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn gamma_sign<T: Float>(x: T) -> Result<T, Error> {
