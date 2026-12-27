@@ -22,7 +22,8 @@ PROPAGATE = re.compile(
     r"^int32_t rm_special_(\w+?)(_f32)?\(((?:\w+ \w+, )*)const rm_measured(?:_f32)? \*in, "
 )
 MEASURED_ONLY = re.compile(
-    r"^int32_t rm_special_(\w+?)_u(_f32)?\(((?:rm_measured(?:_f32)? \w+, )+)rm_measured_out(?:_f32)? \*out, "
+    r"^int32_t rm_special_(\w+?)_u(_f32)?\(((?:rm_measured(?:_f32)? \w+, )+)"
+    r"rm_measured_out(?:_f32)? \*out, "
 )
 GROUP = re.compile(r"^/\* (.+) \*/$")
 
@@ -174,9 +175,19 @@ def parse_measured_only(funcs: list[dict], with_propagate: set[str]) -> list[dic
         found.setdefault(match.group(1), {})[form] = match.group(3).count(",")
     rows = []
     for name, forms in found.items():
-        if name in plain and name not in with_propagate and len(set(forms.values())) == 1 and len(forms) == 2:
+        only_u = name in plain and name not in with_propagate
+        if only_u and len(set(forms.values())) == 1 and len(forms) == 2:
             names = [n for _, n in next(f["args"] for f in funcs if f["name"] == name)]
-            rows.append({"name": name, "lead": [], "lead32": [], "count": forms["f64"], "names": names, "u_only": True})
+            rows.append(
+                {
+                    "name": name,
+                    "lead": [],
+                    "lead32": [],
+                    "count": forms["f64"],
+                    "names": names,
+                    "u_only": True,
+                }
+            )
     return rows
 
 

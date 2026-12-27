@@ -95,7 +95,7 @@ SPECS: dict[str, Spec] = {
 
 
 def rows_for(specs: dict[str, Spec], no_propagate: frozenset[str] = frozenset()) -> list[str]:
-    """Return the tsv rows of the given specs; a name in no_propagate has no _propagate call in C."""
+    """Return the tsv rows of the given specs; no_propagate names lack a _propagate call."""
     out = []
     for name, (f, points, live) in specs.items():
         for pt in points:
@@ -110,7 +110,9 @@ def rows_for(specs: dict[str, Spec], no_propagate: frozenset[str] = frozenset())
                 derivs.append(mp.nstr(mp.diff(f, tuple(args), order), 40))
             x = "|".join(repr(v) for v in pt)
             d = "|".join(derivs)
-            forms = (name, name + "_u") if name in no_propagate else (name, name + "_u", name + "_propagate")
+            forms = (name, name + "_u", name + "_propagate")
+            if name in no_propagate:
+                forms = forms[:2]
             out.extend(f"{form}\t{x}\t{value}\t{d}" for form in forms)
     return out
 
