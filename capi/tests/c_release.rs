@@ -46,7 +46,11 @@ fn extracted_archive(name: &str) -> Result<PathBuf, Box<dyn core::error::Error>>
     let stage = dir.join("stage/package");
     fs::create_dir_all(stage.join("include"))?;
     fs::create_dir_all(stage.join("lib"))?;
-    for header in ["ricemath_special.h", "ricemath_special_uncertain.h", "ricemath_special_bessel.h"] {
+    for header in [
+        "ricemath_special.h",
+        "ricemath_special_uncertain.h",
+        "ricemath_special_bessel.h",
+    ] {
         fs::copy(
             root().join("capi/include").join(header),
             stage.join("include").join(header),
@@ -105,7 +109,11 @@ fn archive_holds_both_headers_and_both_consumers_build() -> TestResult {
         return Ok(());
     }
     let package = extracted_archive("consumers")?;
-    for header in ["ricemath_special.h", "ricemath_special_uncertain.h", "ricemath_special_bessel.h"] {
+    for header in [
+        "ricemath_special.h",
+        "ricemath_special_uncertain.h",
+        "ricemath_special_bessel.h",
+    ] {
         assert!(package.join("include").join(header).is_file(), "{header}");
     }
     let plain_header = fs::read_to_string(package.join("include/ricemath_special.h"))?;
@@ -240,11 +248,16 @@ fn workflow_packs_and_lists_both_headers() {
 #[test]
 #[cfg(unix)]
 fn bessel_header_and_example_work_from_extracted_archive() -> TestResult {
+    assert!(WORKFLOW.contains("LIB_HEADER_BESSEL: ricemath_special_bessel.h"));
+    assert!(WORKFLOW.contains("cp capi/include/\"$LIB_HEADER_BESSEL\""));
+    assert!(WORKFLOW.contains("grep -q \"include/$LIB_HEADER_BESSEL\""));
     let package = extracted_archive("bessel")?;
     assert!(package.join("include/ricemath_special_bessel.h").is_file());
     let source = root().join("capi/examples/bessel.c");
-    for (compiler, standard, name) in [("cc", "-std=c99", "bessel-c"),
-        ("c++", "-std=c++11", "bessel-cpp")] {
+    for (compiler, standard, name) in [
+        ("cc", "-std=c99", "bessel-c"),
+        ("c++", "-std=c++11", "bessel-cpp"),
+    ] {
         let exe = package.join(name);
         assert!(compile(compiler, standard, &package, &source, &exe)?);
         let result = Command::new(&exe).output()?;
