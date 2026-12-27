@@ -132,11 +132,11 @@ fn headers_are_generated_and_plain_header_has_no_propagation() -> TestResult {
     let header = fs::read_to_string(root.join("capi/include/ricemath_special_uncertain.h"))?;
     let source = fs::read_to_string(root.join("capi/src/uncertain.rs"))?;
     let exports = source.matches("prop!(\"").count() + source.matches("propx!(\"").count();
-    assert_eq!(exports, 47);
+    assert_eq!(exports, 67);
     let measured = fs::read_to_string(root.join("capi/src/measured.rs"))?
         .matches("meas!(rm_special_")
         .count();
-    assert_eq!(measured, 47);
+    assert_eq!(measured, 79);
     assert_eq!(
         header
             .lines()

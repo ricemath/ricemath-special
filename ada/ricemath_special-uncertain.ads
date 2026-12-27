@@ -3,7 +3,7 @@
 --  this package only when an input carries an uncertainty.
 --
 --  The value of a result has the same bits as the plain result. The
---  standard deviation and the gradient come from the C functions with the
+--  standard deviation and, where available, the gradient come from C with the
 --  ending _propagate, linked from the library ricemath_special_capi.
 
 generic
@@ -45,7 +45,9 @@ is
       Number   : Real := 0.0;
       Spread   : Real := 0.0;
    end record;
-   --  Count is the number of inputs; Gradient (1 .. Count) holds the partial
+   --  Bessel calls use the C _u forms and return Count = 0 (no gradient).
+   --  Otherwise Count is the number of inputs; Gradient (1 .. Count) holds
+   --  the partial
    --  derivatives of the value in input order. Read the value and the
    --  deviation with Value and Std_Dev, not through Number and Spread.
 
@@ -211,5 +213,69 @@ is
 
    function Binomial_Cdf (K, N : Real; P : Measured) return Result;
    --  Measured form of the plain Binomial_Cdf.
+
+   function Sin_Integral (X : Measured) return Result;
+   --  Measured form of the plain Sin_Integral.
+
+   function Cos_Integral (X : Measured) return Result;
+   --  Measured form of the plain Cos_Integral.
+
+   function Sinh_Integral (X : Measured) return Result;
+   --  Measured form of the plain Sinh_Integral.
+
+   function Cosh_Integral (X : Measured) return Result;
+   --  Measured form of the plain Cosh_Integral.
+
+   function Fresnel_C (X : Measured) return Result;
+   --  Measured form of the plain Fresnel_C.
+
+   function Fresnel_S (X : Measured) return Result;
+   --  Measured form of the plain Fresnel_S.
+
+   function Expint_Ei (X : Measured) return Result;
+   --  Measured form of the plain Expint_Ei.
+
+   function Expint_Ei_Scaled (X : Measured) return Result;
+   --  Measured form of the plain Expint_Ei_Scaled.
+
+   function Expint_Ein (X : Measured) return Result;
+   --  Measured form of the plain Expint_Ein.
+
+   function Log_Integral (X : Measured) return Result;
+   --  Measured form of the plain Log_Integral.
+
+   function Log_Integral_Offset (X : Measured) return Result;
+   --  Measured form of the plain Log_Integral_Offset.
+
+   function Logit (P : Measured) return Result;
+   --  Measured form of the plain Logit.
+
+   function Expit (X : Measured) return Result;
+   --  Measured form of the plain Expit.
+
+   function Exprel (X : Measured) return Result;
+   --  Measured form of the plain Exprel.
+
+   function Log1pexp (X : Measured) return Result;
+   --  Measured form of the plain Log1p_Exp.
+
+   function Sinc (X : Measured) return Result;
+   --  Measured form of the plain Sinc.
+
+   function Xlogy (X, Y : Measured) return Result;
+   --  Measured form of the plain Xlogy.
+   --  Real-order Bessel forms: Nu must have zero deviation. Only X carries
+   --  uncertainty. Count is zero because these C calls return no gradient.
+   function Bessel_J_Nu (Nu, X : Measured) return Result;
+
+   function Bessel_Y_Nu (Nu, X : Measured) return Result;
+
+   function Bessel_I_Nu (Nu, X : Measured) return Result;
+
+   function Bessel_K_Nu (Nu, X : Measured) return Result;
+
+   function Bessel_I_Nu_Scaled (Nu, X : Measured) return Result;
+
+   function Bessel_K_Nu_Scaled (Nu, X : Measured) return Result;
 
 end Ricemath_Special.Uncertain;

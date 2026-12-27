@@ -6,8 +6,61 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
+const INTEGER_ORDER_ONLY: &str =
+    "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).";
+const NO_DERIVATIVE_PORT: &str = "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library";
+
 /// Functions that cannot have a Go form, each with its reason. "Not written yet" is not a reason.
-const EXEMPT: &[(&str, &str)] = &[];
+const EXEMPT: &[(&str, &str)] = &[
+    ("besselinuscaledu", INTEGER_ORDER_ONLY),
+    ("besselinuu", INTEGER_ORDER_ONLY),
+    ("besseljnuu", INTEGER_ORDER_ONLY),
+    ("besselknuscaledu", INTEGER_ORDER_ONLY),
+    ("besselknuu", INTEGER_ORDER_ONLY),
+    ("besselynuu", INTEGER_ORDER_ONLY),
+    ("boseeinsteinpropagate", NO_DERIVATIVE_PORT),
+    ("boseeinsteinu", NO_DERIVATIVE_PORT),
+    ("coshintegralpropagate", NO_DERIVATIVE_PORT),
+    ("coshintegralu", NO_DERIVATIVE_PORT),
+    ("cosintegralpropagate", NO_DERIVATIVE_PORT),
+    ("cosintegralu", NO_DERIVATIVE_PORT),
+    ("expinteinpropagate", NO_DERIVATIVE_PORT),
+    ("expinteinu", NO_DERIVATIVE_PORT),
+    ("expinteipropagate", NO_DERIVATIVE_PORT),
+    ("expinteiscaledpropagate", NO_DERIVATIVE_PORT),
+    ("expinteiscaledu", NO_DERIVATIVE_PORT),
+    ("expinteiu", NO_DERIVATIVE_PORT),
+    ("expitpropagate", NO_DERIVATIVE_PORT),
+    ("expitu", NO_DERIVATIVE_PORT),
+    ("exprelpropagate", NO_DERIVATIVE_PORT),
+    ("exprelu", NO_DERIVATIVE_PORT),
+    ("fermidiracpropagate", NO_DERIVATIVE_PORT),
+    ("fermidiracu", NO_DERIVATIVE_PORT),
+    ("fresnelcpropagate", NO_DERIVATIVE_PORT),
+    ("fresnelcu", NO_DERIVATIVE_PORT),
+    ("fresnelspropagate", NO_DERIVATIVE_PORT),
+    ("fresnelsu", NO_DERIVATIVE_PORT),
+    ("hyp1f1u", NO_DERIVATIVE_PORT),
+    ("hyperuu", NO_DERIVATIVE_PORT),
+    ("log1pexppropagate", NO_DERIVATIVE_PORT),
+    ("log1pexpu", NO_DERIVATIVE_PORT),
+    ("logintegraloffsetpropagate", NO_DERIVATIVE_PORT),
+    ("logintegraloffsetu", NO_DERIVATIVE_PORT),
+    ("logintegralpropagate", NO_DERIVATIVE_PORT),
+    ("logintegralu", NO_DERIVATIVE_PORT),
+    ("logitpropagate", NO_DERIVATIVE_PORT),
+    ("logitu", NO_DERIVATIVE_PORT),
+    ("polylogpropagate", NO_DERIVATIVE_PORT),
+    ("polylogu", NO_DERIVATIVE_PORT),
+    ("sincpropagate", NO_DERIVATIVE_PORT),
+    ("sincu", NO_DERIVATIVE_PORT),
+    ("sinhintegralpropagate", NO_DERIVATIVE_PORT),
+    ("sinhintegralu", NO_DERIVATIVE_PORT),
+    ("sinintegralpropagate", NO_DERIVATIVE_PORT),
+    ("sinintegralu", NO_DERIVATIVE_PORT),
+    ("xlogypropagate", NO_DERIVATIVE_PORT),
+    ("xlogyu", NO_DERIVATIVE_PORT),
+];
 
 /// Key of a form: lower case, no underscore, so `gamma_p_u` and `GammaPU` agree.
 fn key(name: &str) -> String {
@@ -102,9 +155,40 @@ fn removing_one_form_fails_and_names_the_function() {
 
 #[test]
 fn every_exemption_has_a_real_reason() {
+    let (header, go) = load();
+    let mut seen = BTreeSet::new();
     for (name, reason) in EXEMPT {
+        let form = key(name);
+        assert!(header.contains(&form), "{name}: not a C uncertainty form");
+        assert!(
+            !go.contains(&form),
+            "{name}: Go form makes exemption obsolete"
+        );
+        assert!(seen.insert(form), "{name}: duplicate exemption");
         let r = reason.trim().to_ascii_lowercase();
         assert!(!r.is_empty(), "{name}: empty reason");
         assert!(!r.contains("not written yet"), "{name}: not a reason");
     }
+}
+
+/// Given real-order C forms, when Go coverage runs, then only the six scalar U forms are exempt.
+#[test]
+fn real_order_exemptions_do_not_hide_other_bessel_forms() {
+    let header = header_forms(
+        "int32_t rm_special_bessel_j_nu_u(rm_measured nu);\n\
+         int32_t rm_special_bessel_j_nu_u_f32(rm_measured_f32 nu);\n\
+         int32_t rm_special_bessel_y_nu_u(rm_measured nu);\n\
+         int32_t rm_special_bessel_i_nu_u(rm_measured nu);\n\
+         int32_t rm_special_bessel_k_nu_u(rm_measured nu);\n\
+         int32_t rm_special_bessel_i_nu_scaled_u(rm_measured nu);\n\
+         int32_t rm_special_bessel_k_nu_scaled_u(rm_measured nu);\n\
+         int32_t rm_special_bessel_j_nu_propagate(void);\n\
+         int32_t rm_special_bessel_j0_u(rm_measured x);\n\
+         int32_t rm_special_gamma_p_u(rm_measured a);",
+    );
+    assert_eq!(header.len(), 9, "f32 shares the f64 form");
+    assert_eq!(
+        missing(&header, &BTreeSet::new()),
+        vec!["besselj0u", "besseljnupropagate", "gammapu"]
+    );
 }

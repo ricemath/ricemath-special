@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pyrmathspecial as special
 import pytest
-from test_one_argument import _equal
+
+from .test_one_argument import _equal
 
 _INPUTS = {
     "beta": ((2.5, 1.5), (0.5, 4.0)),

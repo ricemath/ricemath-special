@@ -7,8 +7,9 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from test_replay import read_fixture_rows
-from test_threads import _outcome
+
+from .test_replay import read_fixture_rows
+from .test_threads import _outcome
 
 _THREADS = 4
 

@@ -9,7 +9,8 @@ from time import monotonic
 
 import pyrmathspecial as special
 import pytest
-from test_replay import FUNCTIONS, FixtureRow, compare_row, read_fixture_rows
+
+from .test_replay import FUNCTIONS, FixtureRow, compare_row, read_fixture_rows
 
 _MAX_SECONDS = 20
 

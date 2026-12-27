@@ -147,7 +147,7 @@ fn quick_start_programs_print_the_page_output() -> TestResult {
         .into_iter()
         .filter(|e| e.code.contains("int main"))
         .collect();
-    assert_eq!(programs.len(), 2, "result program and error program");
+    assert_eq!(programs.len(), 3, "result, error, and Bessel programs");
     for (i, p) in programs.iter().enumerate() {
         let out = run_program(&format!("quick{i}"), &p.code)?;
         assert_eq!(out.trim_end(), p.expected, "program {i}");

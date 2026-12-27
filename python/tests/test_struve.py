@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pyrmathspecial as special
 import pytest
-from test_replay import FixtureRow, backend, compare_row
+
+from .test_replay import FixtureRow, backend, compare_row
 
 _NAMES = ("struve_h0", "struve_h1", "struve_l0", "struve_l1")
 _ROWS_PER_FUNCTION = 38

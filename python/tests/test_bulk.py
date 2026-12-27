@@ -17,7 +17,8 @@ from pathlib import Path
 import pyrmathspecial
 import pytest
 from pyrmathspecial import _bulk, _functions
-from test_replay import backend
+
+from .test_replay import backend
 
 _SPECIAL = (0.0, -0.0, 1.0, -1.0, 0.5, math.nan, math.inf, -1e300, 1e-300, 2.5)
 _ROOT = Path(__file__).resolve().parents[1]

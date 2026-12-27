@@ -2794,6 +2794,111 @@ The struct has size 208. The offsets are: `code` 0, `set` 4, `expected` 8, `foun
 
 The test `capi/tests/page_examples.rs` compiles each C example block of this page and compares its output with the text block after it.
 
+## Bessel functions of real order and positive zeros
+
+Call `rm_special_bessel_j_nu(nu, x, &value, &detail)` for J of real order.
+Use `bessel_y_nu`, `bessel_i_nu` or `bessel_k_nu` after the same `rm_special_` prefix
+for Y, I or K. Inputs and results have no units. The real order `nu` is between
+-200 and 200; `x` is between 0 and 100000. J and Y can refuse a point outside
+their supported accuracy region. The error detail then says `not supported`.
+The scaled calls `rm_special_bessel_i_nu_scaled` and `rm_special_bessel_k_nu_scaled`
+return `exp(-x) I_nu(x)` and `exp(x) K_nu(x)` to help avoid overflow.
+`rm_special_bessel_jy_nu` and `rm_special_bessel_ik_nu` write both values to separate
+output pointers. Both outputs remain unchanged on an error.
+
+Call `rm_special_bessel_j_zero(n, k, &value, &detail)` for the k-th positive zero
+of J of whole-number order n. `rm_special_bessel_y_zero` gives a Y zero and
+`rm_special_bessel_j_prime_zero` gives a zero of the derivative of J.
+The unsigned order is at most 100; the unsigned index is from 1 through 1000.
+The zero of J_0' at x = 0 is excluded. `rm_special_bessel_j_zeros(n, out, len, &detail)`
+fills a caller-owned array with the first `len` positive zeros of J; at most 1000
+values are allowed. A non-null empty buffer is allowed. Zeros have no unit.
+
+Each call also has a `_f32` form with float inputs and outputs; integer inputs
+keep their types. Invalid inputs return a nonzero status. Unsupported zero indices
+return invalid input with `not supported` in the detail. A null output returns a
+null-pointer status before other checks. A null detail pointer is allowed.
+
+For uncertainty in x, the six scalar real-order functions also have `_u` and
+`_u_f32` forms in `ricemath_special_uncertain.h`. Pass `rm_measured` values for
+nu and x, or `rm_measured_f32` for single precision. The deviation of nu must
+be zero: uncertainty in order is not supported. The result has the plain value,
+its standard deviation and a note. Negative or non-finite deviations are errors.
+An unavailable slope is an error with a message. There are no pair, zero or
+`_propagate` uncertainty calls for this family.
+
+This example prints plain values first, then values with their deviations.
+
+```c
+#include "ricemath_special.h"
+#include "ricemath_special_uncertain.h"
+#include <stdio.h>
+int main(void) {
+    rm_special_error_detail detail;
+    double value, second, zeros[2];
+    if (rm_special_bessel_j_nu(0.0, 1.0, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_y_nu(0.0, 1.0, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_i_nu(0.0, 1.0, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_k_nu(0.0, 1.0, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_i_nu_scaled(0.0, 1.0, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_k_nu_scaled(0.0, 1.0, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_jy_nu(0.0, 1.0, &value, &second, &detail)) return 1;
+    printf("%.10g %.10g\n", value, second);
+    if (rm_special_bessel_ik_nu(0.0, 1.0, &value, &second, &detail)) return 1;
+    printf("%.10g %.10g\n", value, second);
+    if (rm_special_bessel_j_zero(0, 1, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_y_zero(0, 1, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_j_prime_zero(0, 1, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_j_zeros(0, zeros, 2, &detail)) return 1;
+    printf("%.10g %.10g\n", zeros[0], zeros[1]);
+    rm_measured nu = {0.0, 0.0}, x = {1.0, 0.01};
+    rm_measured_out measured;
+    if (rm_special_bessel_j_nu_u(nu, x, &measured, &detail)) return 1;
+    printf("%.10g %.10g\n", measured.value, measured.std_dev);
+    if (rm_special_bessel_y_nu_u(nu, x, &measured, &detail)) return 1;
+    printf("%.10g %.10g\n", measured.value, measured.std_dev);
+    if (rm_special_bessel_i_nu_u(nu, x, &measured, &detail)) return 1;
+    printf("%.10g %.10g\n", measured.value, measured.std_dev);
+    if (rm_special_bessel_k_nu_u(nu, x, &measured, &detail)) return 1;
+    printf("%.10g %.10g\n", measured.value, measured.std_dev);
+    if (rm_special_bessel_i_nu_scaled_u(nu, x, &measured, &detail)) return 1;
+    printf("%.10g %.10g\n", measured.value, measured.std_dev);
+    if (rm_special_bessel_k_nu_scaled_u(nu, x, &measured, &detail)) return 1;
+    printf("%.10g %.10g\n", measured.value, measured.std_dev);
+    return 0;
+}
+```
+
+```text
+0.7651976866
+0.08825696422
+1.266065878
+0.4210244382
+0.4657596076
+1.14446308
+0.7651976866 0.08825696422
+1.266065878 0.4210244382
+2.404825558
+0.8935769663
+3.83170597
+2.404825558 5.52007811
+0.7651976866 0.004400505857
+0.08825696422 0.007812128213
+1.266065878 0.00565159104
+0.4210244382 0.006019072302
+0.4657596076 0.002578491922
+1.14446308 0.004916904065
+```
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
@@ -2801,44 +2906,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-## Bessel functions of real order and zeros
-
-Call `rm_special_bessel_j_nu(nu, x, &value, &detail)` for `J_nu(x)`.
-Include `ricemath_special_bessel.h` for this extension. The functions use the same
-library, status codes and caller-owned error detail as the other C calls.
-All arguments and results are dimensionless. Add `_f32` to a name for `float`.
-
-The single-result calls are `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`,
-`bessel_k_nu`, `bessel_i_nu_scaled` and `bessel_k_nu_scaled`, each with the
-`rm_special_` prefix. The scaled results are `exp(-x) I_nu(x)` and
-`exp(x) K_nu(x)`. They take real order `nu` and argument `x`.
-`bessel_jy_nu` and `bessel_ik_nu` write two values to `out`, in the order of
-the letters in their names.
-
-The real-order calls accept `|nu| <= 200` and `0 <= x <= 100000`.
-Some J and Y points are not supported. A nonzero status and the text in
-`detail.reason` explain a refusal. Outputs stay unchanged on an error.
-At zero, supported limits can be infinite. A finite result outside the
-floating-point range is an error.
-
-`bessel_j_zero(n, k, out, detail)`, `bessel_y_zero` and
-`bessel_j_prime_zero` give the k-th positive zero of J, Y and the derivative
-of J. Order `n` and index `k` are unsigned 32-bit integers: `n <= 100` and
-`1 <= k <= 1000`. The zero at the origin is excluded.
-`bessel_j_zeros(n, out, len, detail)` fills the first `len` zeros of J, with
-`len <= 1000`. A zero-length buffer still needs a nonnull pointer.
-
-The six single-result real-order calls also have `_u` and `_u_f32` forms.
-Order `nu` stays exact; `x` is an `rm_measured` or `rm_measured_f32` value.
-The output is an `rm_measured_out` of the same precision. These calls propagate
-only the deviation of x. Negative or nonfinite deviations are errors.
-The slope needs `-199 <= nu <= 200`, positive x, and supported adjacent orders.
-Check status before using the result, then inspect its `note` field.
-
 The complete example is `capi/examples/bessel.c`:
 
 ```c
-#include "ricemath_special_bessel.h"
+#include "ricemath_special.h"
 double value;
 rm_special_error_detail detail;
 int32_t status = rm_special_bessel_j_nu(0.0, 0.0, &value, &detail);
