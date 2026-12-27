@@ -737,7 +737,85 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          "Hurwitz_Zeta: two inputs");
    end Check_New_Overloads;
 
+   generic
+      type Real is digits <>;
+   procedure Check_Bessel;
+
+   procedure Check_Bessel is
+      package Bu is new Ricemath_Special.Uncertain (Real);
+      type Results is array (1 .. 6) of Bu.Result;
+      function Calls (Nu : Real; X : Bu.Measured) return Results is
+        ([Bu.Bessel_J_Nu (Nu, X), Bu.Bessel_Y_Nu (Nu, X),
+          Bu.Bessel_I_Nu (Nu, X), Bu.Bessel_K_Nu (Nu, X),
+          Bu.Bessel_I_Nu_Scaled (Nu, X),
+          Bu.Bessel_K_Nu_Scaled (Nu, X)]);
+      Sd : constant Real := 0.01;
+      Step : constant Real := 0.001;
+      Exact : constant Results := Calls (0.5, (1.0, 0.0));
+      Spread : constant Results := Calls (0.5, (1.0, Sd));
+      Left : constant Results := Calls (0.5, (1.0 - Step, 0.0));
+      Right : constant Results := Calls (0.5, (1.0 + Step, 0.0));
+      Bad_Sd : constant Results := Calls (0.5, (1.0, -Sd));
+      Bad_Order : constant Results := Calls (201.0, (1.0, Sd));
+      Bad_X : constant Results := Calls (0.5, (-1.0, Sd));
+      No_Slope : constant Results := Calls (0.0, (0.0, Sd));
+      Low_Order : constant Results := Calls (-200.0, (1.0, Sd));
+   begin
+      --  Given exact order and measured X, when all six forms run, then
+      --  values, signed gradients and deviations agree for both precisions.
+      for Index in Results'Range loop
+         Check (Exact (Index).Ok and then Spread (Index).Ok,
+                "Bessel measured calls succeed");
+         Check (Left (Index).Ok and then Right (Index).Ok,
+                "Bessel finite difference calls succeed");
+         Check (Bu.Value (Exact (Index).Item)
+                = Bu.Value (Spread (Index).Item),
+                "Bessel nominal bits do not depend on deviation");
+         Check (Bu.Std_Dev (Exact (Index).Item) = 0.0,
+                "Bessel exact input gives zero deviation");
+         Check (Spread (Index).Item.Count = 1,
+                "Bessel order stays exact; only X has a gradient");
+         declare
+            Slope : constant Real := Spread (Index).Item.Gradient (1);
+            Difference : constant Real :=
+              (Bu.Value (Right (Index).Item)
+               - Bu.Value (Left (Index).Item)) / (2.0 * Step);
+         begin
+            Check (abs (Slope - Difference) < 0.001 * abs Slope,
+                   "Bessel signed gradient agrees with finite difference");
+            Check (abs (Bu.Std_Dev (Spread (Index).Item) - abs Slope * Sd)
+                   <= 4.0 * Real'Model_Epsilon * abs Slope * Sd,
+                   "Bessel deviation is absolute gradient times input sd");
+         end;
+         --  Given invalid inputs or unavailable slopes, when called, then
+         --  C failures stay errors with the original argument names.
+         Check (not Bad_Sd (Index).Ok
+                and then Bad_Sd (Index).Failure.Kind = Invalid_Input
+                and then To_String (Bad_Sd (Index).Failure.Name) = "std_dev",
+                "Bessel rejects negative deviation");
+         Check (not Bad_Order (Index).Ok
+                and then Bad_Order (Index).Failure.Kind = Invalid_Input
+                and then To_String (Bad_Order (Index).Failure.Name) = "nu",
+                "Bessel rejects invalid exact order");
+         Check (not Bad_X (Index).Ok
+                and then Bad_X (Index).Failure.Kind = Invalid_Input
+                and then To_String (Bad_X (Index).Failure.Name) = "x",
+                "Bessel rejects invalid X");
+         Check (not No_Slope (Index).Ok
+                and then No_Slope (Index).Failure.Kind = No_Value,
+                "Bessel rejects unavailable slope at zero");
+         Check (not Low_Order (Index).Ok
+                and then Low_Order (Index).Failure.Kind = No_Value,
+                "Bessel rejects slope outside supported order range");
+      end loop;
+   end Check_Bessel;
+
+   procedure Check_Bessel_Float is new Check_Bessel (Float);
+   procedure Check_Bessel_Long_Float is new Check_Bessel (Long_Float);
+
 begin
+   Check_Bessel_Float;
+   Check_Bessel_Long_Float;
    Check_New_Overloads;
    Check_Plain_Literals;
    Check_Float;
