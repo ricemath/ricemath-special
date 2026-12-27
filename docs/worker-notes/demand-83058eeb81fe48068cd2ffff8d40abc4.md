@@ -6,3 +6,4 @@ Inspected the Rust API notes and located the wheel gate step; checking whether t
 The supplied base lacks all reported Bessel binding files. Implementing the C boundary first; the stale wheel finding cannot be applied until Python exports exist.
 Added a failing C boundary test before implementation; next add exports using existing panic-catching helpers.
 Plain C exports now compile and the missing-export regression passes. Adding reference replay and checking generated binding compatibility before selecting a safe stopping boundary.
+Added common-table replay for plain C functions, both precisions, pair outputs, and zero buffers. Running focused C tests, strict clippy, and page/header checks.
