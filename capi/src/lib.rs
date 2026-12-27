@@ -2024,7 +2024,8 @@ macro_rules! f_bzeros {
             let result = unsafe {
                 call_buffer(out, len, &["n", "out", "len"], 1, |slice| {
                     // Validate the order first, as in the core input order.
-                    $core(n, &mut [])?;
+                    let empty: &mut [$ty] = &mut [];
+                    $core(n, empty)?;
                     // Stage the bounded result so a core error never changes the caller's buffer.
                     let mut values = [0.0; 1000];
                     let staged = values.get_mut(..slice.len()).ok_or(Error::InvalidInput {
