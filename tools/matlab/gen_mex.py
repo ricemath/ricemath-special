@@ -427,8 +427,7 @@ def table(funcs: list[dict]) -> str:
     out.append(f"enum {{ RM_TABLE_SIZE = {len(funcs)} }};\n")
     measured = parse_propagate(funcs)
     measured += parse_measured_only(funcs, {r["name"] for r in measured})
-    out.append(measured_table(measured))
-    out.append("#endif\n")
+    out.extend((measured_table(measured), "#endif\n"))
     return "\n".join(out)
 
 

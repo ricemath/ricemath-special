@@ -380,8 +380,7 @@ def uncertain_native(decls: list) -> str:
             f"    internal static partial int {pascal(base)}Propagate({lead_args}ReadOnlySpan<RmMeasured> input, "
             "ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);\n"
         )
-    out.append(measured_only_native(measured_only_decls()))
-    out.append("}\n")
+    out.extend((measured_only_native(measured_only_decls()), "}\n"))
     return "".join(out)
 
 
@@ -453,8 +452,7 @@ def uncertain_file(decls: list) -> str:
         out.append(f"    public static MeasuredResult {name}({sig})\n    {{\n")
         out.extend(body)
         out.append(f"        return {name}Propagate({call}){tail};\n    }}\n")
-    out.append(measured_only_file(measured_only_decls()))
-    out.append("}\n")
+    out.extend((measured_only_file(measured_only_decls()), "}\n"))
     return "".join(out)
 
 
