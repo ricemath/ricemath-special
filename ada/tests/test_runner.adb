@@ -15,6 +15,7 @@ with Fresnel_Trig_Tests;
 with Zeta_Complex_Tests;
 with Airy_Tests;
 with Bessel_Tests;
+with Bessel_Real_Tests;
 with Gamma_Tests;
 with Beta_Tests;
 with Incomplete_Gamma_Tests;
@@ -380,6 +381,12 @@ is
       Bessel_Tests;
    end Check_Bessel;
 
+   procedure Check_Bessel_Real (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Bessel_Real_Tests;
+   end Check_Bessel_Real;
+
    procedure Check_Airy (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -477,6 +484,9 @@ is
          "complex zeta and L-functions");
       Register_Routine
         (T, Check_Bessel'Unrestricted_Access, "Bessel functions");
+      Register_Routine
+        (T, Check_Bessel_Real'Unrestricted_Access,
+         "Bessel real order and zeros");
       Register_Routine
         (T, Check_Airy'Unrestricted_Access, "Airy functions");
       Register_Routine

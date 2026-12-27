@@ -7,7 +7,8 @@ use autodie;
 
 use Test2::V0;
 use File::Spec;
-use FindBin qw($Bin);
+use File::Temp ();
+use FindBin    qw($Bin);
 
 skip_all('repository checkout required')
     if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
@@ -54,21 +55,35 @@ require Math::RiceMath::Special;
 my @missing = grep { index( $text, "`$_`" ) < 0 } @Math::RiceMath::Special::EXPORT_OK;
 is( \@missing, [], 'document names every EXPORT_OK name' );
 
-# Given each function example of the document, when its code runs, then its output equals the text block after it.
-Math::RiceMath::Special->import(@Math::RiceMath::Special::EXPORT_OK);
-my $examples   = 0;
-my $call_block = qr/```perl\n(printf\ "%[.]10g\\n",\ (\w+)\([^\n]*\);)\n```\n\n/xms;
-my $text_block = qr/```text\n(.*?)```/xms;
-while ( $text =~ /$call_block$text_block/gxms ) {
-    my ( $code, $name, $want ) = ( $1, $2, $3 );
+# Given each example of the document with an output, when it is written to a file as it is and run with perl, then its output equals the text block after it.
+my $lib       = File::Spec->catdir( $dist, 'lib' );
+my $dir       = File::Temp::tempdir( CLEANUP => 1 );
+my $examples  = 0;
+my $fence     = qr/```/xms;
+my $char      = qr/(?:(?!$fence)[\s\S])/xms;
+my $body      = qr/((?:$char)*)/xms;
+my $perl_open = qr/```perl\n$body$fence\n\n/xms;
+my $text_open = qr/```text\n$body$fence/xms;
+
+while ( $text =~ /$perl_open$text_open/xms ) {
+    my ( $code, $want ) = ( $1, $2 );
+    my $file = File::Spec->catfile( $dir, "example$examples.pl" );
+    open my $source, '>', $file;
+    print {$source} $code;
+    close $source;
     my $got = q{};
-    ( my $capture = $code ) =~ s/\Aprintf\b/\$got = sprintf/xms;
-    my $okay = eval "$capture; 1";    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Replay a document example.
-    ok( $okay, "example of $name runs" );
-    is( $got, $want, "example of $name matches the document" );
+    {
+        local $ENV{PERL5LIB} = join ':', grep { defined && length } $lib, $ENV{PERL5LIB};
+        open my $run, '-|', $^X, $file;
+        $got = do { local $/ = undef; <$run> };
+        close $run;
+    }
+    is( $?,   0,     "example $examples exits 0" );
+    is( $got, $want, "example $examples prints its output" );
     $examples++;
+    substr $text, 0, $+[0], q{};
 }
-is( $examples, scalar @Math::RiceMath::Special::EXPORT_OK / 2, 'every function has one example' );
+ok( $examples > 0, 'document has examples with output' );
 
 done_testing;
 

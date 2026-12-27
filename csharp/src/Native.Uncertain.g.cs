@@ -208,4 +208,40 @@ internal static partial class Native
 
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_polygamma_propagate")]
     internal static partial int PolygammaPropagate(uint n, ReadOnlySpan<RmMeasured> input, ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_nu_u")]
+    internal static partial int BesselJNuU(RmMeasured nu, RmMeasured x, ref RmMeasuredOut output, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_y_nu_u")]
+    internal static partial int BesselYNuU(RmMeasured nu, RmMeasured x, ref RmMeasuredOut output, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i_nu_u")]
+    internal static partial int BesselINuU(RmMeasured nu, RmMeasured x, ref RmMeasuredOut output, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k_nu_u")]
+    internal static partial int BesselKNuU(RmMeasured nu, RmMeasured x, ref RmMeasuredOut output, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i_nu_scaled_u")]
+    internal static partial int BesselINuScaledU(RmMeasured nu, RmMeasured x, ref RmMeasuredOut output, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k_nu_scaled_u")]
+    internal static partial int BesselKNuScaledU(RmMeasured nu, RmMeasured x, ref RmMeasuredOut output, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_hyp1f1_u")]
+    internal static partial int Hyp1f1U(RmMeasured a, RmMeasured b, RmMeasured x, ref RmMeasuredOut output, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_hyperu_u")]
+    internal static partial int HyperuU(RmMeasured a, RmMeasured b, RmMeasured x, ref RmMeasuredOut output, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_lambert_w0_u")]
+    internal static partial int LambertW0U(RmMeasured x, ref RmMeasuredOut output, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_lambert_wm1_u")]
+    internal static partial int LambertWm1U(RmMeasured x, ref RmMeasuredOut output, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_wright_omega_u")]
+    internal static partial int WrightOmegaU(RmMeasured x, ref RmMeasuredOut output, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_voigt_profile_u")]
+    internal static partial int VoigtProfileU(RmMeasured x, RmMeasured sigma, RmMeasured gamma, ref RmMeasuredOut output, ref ErrorDetail detail);
 }

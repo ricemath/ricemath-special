@@ -44,7 +44,7 @@ public final class UncertaintyReferenceTest {
     }
 
     // Scenario 'Replay reference table': value, stdDev and gradient agree with the table.
-    private static void replay(Path table) throws Exception {
+    private static void replay(Path table, int minimum) throws Exception {
         List<String> lines = Files.readAllLines(table);
         int rows = 0;
         for (String line : lines) {
@@ -106,7 +106,7 @@ public final class UncertaintyReferenceTest {
                     c[0] + "(" + c[1] + ") stdDev " + r.stdDev() + " vs " + sd);
             rows++;
         }
-        require(rows >= 100, "rows replayed " + rows);
+        require(rows >= minimum, "rows replayed " + rows);
         System.out.println("replayed " + rows + " rows");
     }
 
@@ -126,11 +126,13 @@ public final class UncertaintyReferenceTest {
     /**
      * Runs the tests.
      *
-     * @param args the path of the reference table
+     * @param args the path of the reference table and, optionally, of the table of the newer functions
      * @throws Exception when a test fails
      */
     public static void main(String[] args) throws Exception {
-        replay(Path.of(args[0]));
+        replay(Path.of(args[0]), 100);
+        // The newer functions have their own table: args[1].
+        if (args.length > 1) replay(Path.of(args[1]), 40);
         errorNamed();
         System.out.println("UncertaintyReferenceTest ok");
     }

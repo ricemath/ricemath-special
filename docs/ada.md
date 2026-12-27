@@ -1204,11 +1204,8 @@ The generic package `Ricemath_Special.Distributions` (instantiate it with `Float
 
 ## Bessel real order and whole-order zeros
 
-Ada does not offer `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`,
-`bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu`, `bessel_ik_nu`,
-`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero` or `bessel_j_zeros`.
-Its native Bessel package implements integer-order recurrences, not the real-order
-series, quadrature and zero-bracketing methods. It has no measured real-order
-forms (`bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`,
-`bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`) for the same reason.
-Use the Rust or C API for these functions.
+The generic package `Ricemath_Special.Bessel_Real` (generic in `Real`) has `Bessel_J_Nu`, `Bessel_Y_Nu`, `Bessel_I_Nu`, `Bessel_K_Nu`, `Bessel_I_Nu_Scaled` and `Bessel_K_Nu_Scaled`. They are the Ada forms of `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled` and `bessel_k_nu_scaled`. Each takes `Nu, X : Real` (`|Nu|` at most 200, `X` from 0 to 100000) and returns `R.Result`. The procedures `Bessel_JY_Nu` and `Bessel_IK_Nu` are the forms of `bessel_jy_nu` and `bessel_ik_nu`: they fill a `JY_Pair` or an `IK_Pair` record and set `Status`. An input outside the range is Invalid_Input `nu` or `x`. A region that the Rust code does not answer (for example `J` at `X = 0` with a negative non-whole order) is No_Value with the text "not supported".
+
+The generic package `Ricemath_Special.Bessel_Zeros` has `Bessel_J_Zero`, `Bessel_Y_Zero` and `Bessel_J_Prime_Zero` (the Ada forms of `bessel_j_zero`, `bessel_y_zero` and `bessel_j_prime_zero`), each with `N` up to 100 and `K` from 1 to 1000. The procedure `Bessel_J_Zeros` is the form of `bessel_j_zeros`: it fills `Values` with the first zeros of `J_n` (at most 1000). The first zeros come from `Ricemath_Special.Bessel_Zeros_Table`, which `tools/bessel_zeros_ports/gen_tables.py` writes from `src/bessel_zeros_table.rs`. Both packages work in `Long_Float` inside and use `Ricemath_Special.Bessel` for the whole orders.
+
+Ada has no measured forms of the six real-order functions (`bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`): the other language pages list them in the same way. `ada/tests/bessel_real_tests.adb` replays `tests/data/bessel_real/jy.tsv`, `tests/data/bessel_real/ik.tsv` and `tests/data/bessel_zeros/zeros.tsv` with the tolerances of the Rust tests, and tests invalid input for each function.
