@@ -17,7 +17,7 @@ This package gives these functions to JavaScript and TypeScript, for `f64` and `
 npm install @ricemath/special
 ```
 
-The package `@ricemath/special` is on npm, version 0.1.1. Use Node 22 or later, or a current browser with WebAssembly. The package is an ES module only. It has no dependencies.
+The package `@ricemath/special` is on npm. Use Node 22 or later, or a current browser with WebAssembly. The package is an ES module only. It has no dependencies.
 
 Import it with this line:
 

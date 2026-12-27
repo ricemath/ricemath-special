@@ -15,12 +15,12 @@ The library needs no other package. It allocates no memory and it works without 
 
 ## Install
 
-Install the Go module with `go get ricemath.com/special@v0.1.2`. To build it from a checkout of the repository instead:
+Install the Go module with `go get ricemath.com/special`. To build it from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-special.git
 cd your-project
-go mod edit -require=ricemath.com/special@v0.1.2 -replace=ricemath.com/special=../ricemath-special/go
+go mod edit -require=ricemath.com/special -replace=ricemath.com/special=../ricemath-special/go
 ```
 
 - Go 1.24 or later is needed.
@@ -1461,7 +1461,7 @@ The Go results are not bit-identical to the Rust results. The last bits can diff
 Newest first. Only changes that a Go user can see are here.
 
 - **Unreleased:** plain-language descriptions for the library and for each function, in this page.
-- **0.1.1 (2026-12-08):** the first Go version. It has all 44 functions of the Rust crate. It uses only the Go standard library. Its version is v0.1.2, which is on proxy.golang.org.
+- **0.1.1 (2026-12-08):** the first Go version. It has all 44 functions of the Rust crate. It uses only the Go standard library.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
 

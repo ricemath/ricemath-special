@@ -15,7 +15,7 @@ The package needs no other package. You do not need to know Rust: the compiled c
 pip install pyrmathspecial
 ```
 
-The package is on PyPI, and the newest version is 0.1.1. It supports CPython 3.11 and later versions.
+The package is on PyPI. It supports CPython 3.11 and later versions.
 One wheel (`cp311-abi3`) works for all these Python versions.
 Wheels are built for these platforms:
 
