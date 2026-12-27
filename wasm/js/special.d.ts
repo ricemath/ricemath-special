@@ -42,6 +42,25 @@ export interface MeasuredResult {
   unavailable: string[];
 }
 
+/** The options of a bulk call with statistics. Every part is optional. */
+export interface BulkStatisticsOptions {
+  limits?: number[];
+  histogram?: { low: number; high: number; bins: number };
+  groups?: { ids: ArrayLike<number>; count: number };
+  firstRow?: number;
+}
+/** The numbers of one summary of the results; a value that is not finite is counted in `failed`. */
+export interface BulkSummary {
+  count: number; failed: number; mean: number; stdDev: number;
+  minRow: number; min: number; maxRow: number; max: number;
+}
+/** The statistics of a bulk call. */
+export interface BulkStatistics {
+  summary: BulkSummary;
+  limits: { limit: number; below: number; atOrAbove: number }[];
+  histogram?: { low: number; high: number; below: number; above: number; counts: number[] };
+  groups: BulkSummary[];
+}
 export interface Functions {
   betaIncC(a: number, b: number, x: number): number;
   betaIncC(a: number | Measured, b: number | Measured, x: number | Measured): MeasuredResult;
