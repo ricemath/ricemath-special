@@ -19,7 +19,9 @@ SCALAR = (
 PAIRS = ("bessel_jy_nu", "bessel_ik_nu")
 ZEROS = ("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero")
 FILL = "bessel_j_zeros"
-NAMES = tuple(name + suffix for name in (*SCALAR, *PAIRS, *ZEROS, FILL) for suffix in ("", "_f32"))
+NAMES = tuple(
+    name + suffix for name in (*SCALAR, *PAIRS, *ZEROS, FILL) for suffix in ("", "_f32")
+)
 
 
 def _declare() -> None:
@@ -31,11 +33,22 @@ def _declare() -> None:
             function.restype = ctypes.c_int32
         for name in PAIRS:
             function = getattr(LIB, f"rm_special_{name}{suffix}")
-            function.argtypes = [scalar, scalar, pointer(scalar), pointer(scalar), detail]
+            function.argtypes = [
+                scalar,
+                scalar,
+                pointer(scalar),
+                pointer(scalar),
+                detail,
+            ]
             function.restype = ctypes.c_int32
         for name in ZEROS:
             function = getattr(LIB, f"rm_special_{name}{suffix}")
-            function.argtypes = [ctypes.c_uint32, ctypes.c_uint32, pointer(scalar), detail]
+            function.argtypes = [
+                ctypes.c_uint32,
+                ctypes.c_uint32,
+                pointer(scalar),
+                detail,
+            ]
             function.restype = ctypes.c_int32
         function = getattr(LIB, f"rm_special_{FILL}{suffix}")
         function.argtypes = [ctypes.c_uint32, pointer(scalar), ctypes.c_uint64, detail]
@@ -68,7 +81,9 @@ def _pair(name: str, suffix: str) -> Callable[[float, float], tuple[float, float
 
     def function(nu: float, x: float) -> tuple[float, float]:
         first, second, detail = scalar(), scalar(), ErrorDetail()
-        code = native(nu, x, ctypes.byref(first), ctypes.byref(second), ctypes.byref(detail))
+        code = native(
+            nu, x, ctypes.byref(first), ctypes.byref(second), ctypes.byref(detail)
+        )
         check(code, detail)
         return first.value, second.value
 
@@ -117,7 +132,11 @@ for _suffix in ("", "_f32"):
     globals()[FILL + _suffix] = _fill(_suffix)
 for _name in NAMES:
     _function = globals()[_name]
-    for _attribute in ("__name__", "__qualname__"):
-        setattr(_function, _attribute, _name)
     _precision = "f32" if _name.endswith("_f32") else "f64"
-    _function.__doc__ = f"Call the Rust function `{_name.removesuffix('_f32')}` in {_precision}."
+    _text = f"Call the Rust function `{_name.removesuffix('_f32')}` in {_precision}."
+    for _attribute, _value in (
+        ("__name__", _name),
+        ("__qualname__", _name),
+        ("__doc__", _text),
+    ):
+        setattr(_function, _attribute, _value)
