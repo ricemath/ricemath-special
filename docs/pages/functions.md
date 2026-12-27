@@ -42,6 +42,8 @@ let p_value = gamma_q(2.5_f64, 4.0)?; // 0.15623562757772244
 
 Each function checks its inputs. When an input is not valid, the function returns an error and not a wrong number. The library works on real numbers, for `f32` and `f64`. It needs no other package. It allocates no memory and it works without the standard library (<abbr title="Rust code that runs without the standard library, for example on a small chip">no_std</abbr>).
 
+**Uncertain forms of the newer functions.** The C header `ricemath_special_uncertain.h` has `rm_special_<name>_u` for these functions: the cosine, sine, hyperbolic cosine and hyperbolic sine integrals, `expint_ei`, `expint_ei_scaled`, `expint_ein`, `log_integral`, `log_integral_offset`, `fresnel_c`, `fresnel_s`, `expit`, `logit`, `exprel`, `log1pexp`, `sinc`, `xlogy`, `bose_einstein`, `fermi_dirac`, `polylog`, `hyp1f1`, `hyperu`, `lambert_w0`, `lambert_wm1`, `wright_omega`, `voigt_profile` and the six real-order Bessel functions `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled` and `bessel_k_nu_scaled`. All of them also have `_propagate` except the last 12 (`hyp1f1`, `hyperu`, `lambert_w0`, `lambert_wm1`, `wright_omega`, `voigt_profile` and the six Bessel functions), which take uncertainty in `x` only. A language shows the uncertain form of a function only when its own page lists it; a function that a language does not have stays in that page's list of missing functions.
+
 ## Words to know
 
 - **[Gamma function](https://en.wikipedia.org/wiki/Gamma_function):** the smooth version of the factorial. Gamma(n + 1) is n factorial for whole numbers n.
