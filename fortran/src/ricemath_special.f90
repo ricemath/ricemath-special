@@ -3118,7 +3118,11 @@ contains
   !> in value and a status that is not 0 (1 invalid input, 2 no value, 3 no convergence).
   !> call_status is 0, or 1 when the call itself is wrong (unknown name, wrong number of columns,
   !> columns or results of other lengths); then nothing is written.
-  subroutine rm_call_array(name, value, status, call_status, x1, x2)
+  !> Bulk call. With the optional stats (set by rm_bulk_stats_init) the statistics of the results are
+  !> added to it by the C library; first_row is the row number of x1(1) in the whole file (default 0)
+  !> and group_ids has one group number (0 up to the number of groups minus 1) for each row of the
+  !> whole file. A call without these arguments is the plain call.
+  subroutine rm_call_array(name, value, status, call_status, x1, x2, stats, first_row, group_ids)
     use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
     character(len=*), intent(in) :: name
     real(c_double), intent(out), target :: value(:)
@@ -3126,9 +3130,14 @@ contains
     integer, intent(out) :: call_status
     real(c_double), intent(in) :: x1(:)
     real(c_double), intent(in), optional :: x2(:)
+    type(rm_bulk_stats), intent(inout), target, optional :: stats
+    integer(c_int64_t), intent(in), optional :: first_row
+    integer(c_int32_t), intent(in), target, optional :: group_ids(:)
     real(c_double), allocatable, target :: wide1(:), wide2(:)
     type(c_ptr) :: inputs(2), outputs(1)
+    type(c_bulk_stats) :: cstats
     integer(c_int32_t) :: id
+    integer(c_int64_t) :: first
     integer :: rows, n_inputs, i
 
     call_status = 1
@@ -3160,7 +3169,17 @@ contains
     inputs(1) = c_loc(wide1)
     inputs(2) = c_loc(wide2)
     outputs(1) = c_loc(value)
-    if (c_call_batch(id, int(rows, c_size_t), int(n_inputs, c_size_t), inputs, 1_c_size_t, outputs, status) /= 0) return
+    if (present(stats)) then
+      first = 0_c_int64_t
+      if (present(first_row)) first = first_row
+      call stats_to_c(stats, group_ids, cstats)
+      if (c_call_batch_stats(id, int(rows, c_size_t), first, &
+                             int(n_inputs, c_size_t), inputs, outputs(1), status, cstats) /= 0) return
+      stats%hist_below = cstats%hist_below
+      stats%hist_above = cstats%hist_above
+    else if (c_call_batch(id, int(rows, c_size_t), int(n_inputs, c_size_t), inputs, 1_c_size_t, outputs, status) /= 0) then
+      return
+    end if
     do i = 1, rows
       if (status(i) /= 0) value(i) = ieee_value(1.0_c_double, ieee_quiet_nan)
     end do
