@@ -154,3 +154,30 @@ fn quick_start_programs_print_the_page_output() -> TestResult {
     }
     Ok(())
 }
+
+// Given the header and docs/pages/functions.md, when a plain function has a section there, then docs/c-api.md has one too.
+#[test]
+fn every_function_of_the_reference_page_has_a_c_section() -> TestResult {
+    let header = include_str!("../include/ricemath_special.h");
+    let reference = include_str!("../../docs/pages/functions.md");
+    let mut missing = Vec::new();
+    for line in header.lines() {
+        let Some(rest) = line.strip_prefix("int32_t rm_special_") else {
+            continue;
+        };
+        let Some((name, _)) = rest.split_once('(') else {
+            continue;
+        };
+        if name.ends_with("_f32") || name.ends_with("_propagate") {
+            continue;
+        }
+        if !reference.contains(&format!("\n### {name}\n")) {
+            continue;
+        }
+        if !PAGE.contains(&format!("\n### `{name}`\n")) {
+            missing.push(name.to_string());
+        }
+    }
+    assert!(missing.is_empty(), "no section for: {missing:?}");
+    Ok(())
+}
