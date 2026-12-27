@@ -8,7 +8,7 @@ use autodie;
 use Test2::V0;
 use File::Spec;
 use File::Temp ();
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 
 skip_all('repository checkout required')
     if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
@@ -56,12 +56,15 @@ my @missing = grep { index( $text, "`$_`" ) < 0 } @Math::RiceMath::Special::EXPO
 is( \@missing, [], 'document names every EXPORT_OK name' );
 
 # Given each example of the document with an output, when it is written to a file as it is and run with perl, then its output equals the text block after it.
-my $lib      = File::Spec->catdir( $dist, 'lib' );
-my $dir      = File::Temp::tempdir( CLEANUP => 1 );
-my $examples = 0;
-my $body     = qr/((?:(?!```)[\s\S])*)/xms;
-my $perl_open = qr/```perl\n$body```\n\n/xms;
-my $text_open = qr/```text\n$body```/xms;
+my $lib       = File::Spec->catdir( $dist, 'lib' );
+my $dir       = File::Temp::tempdir( CLEANUP => 1 );
+my $examples  = 0;
+my $fence     = qr/```/xms;
+my $char      = qr/(?:(?!$fence)[\s\S])/xms;
+my $body      = qr/((?:$char)*)/xms;
+my $perl_open = qr/```perl\n$body$fence\n\n/xms;
+my $text_open = qr/```text\n$body$fence/xms;
+
 while ( $text =~ /$perl_open$text_open/xms ) {
     my ( $code, $want ) = ( $1, $2 );
     my $file = File::Spec->catfile( $dir, "example$examples.pl" );
@@ -75,7 +78,7 @@ while ( $text =~ /$perl_open$text_open/xms ) {
         $got = do { local $/ = undef; <$run> };
         close $run;
     }
-    is( $?, 0, "example $examples exits 0" );
+    is( $?,   0,     "example $examples exits 0" );
     is( $got, $want, "example $examples prints its output" );
     $examples++;
     substr $text, 0, $+[0], q{};
