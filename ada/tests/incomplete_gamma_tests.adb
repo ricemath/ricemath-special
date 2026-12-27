@@ -24,7 +24,8 @@ procedure Incomplete_Gamma_Tests with SPARK_Mode => Off is
          AUnit.Assertions.Assert (Good, Path & ": " & Why);
       end Check;
 
-      function Outcome (Got : G.R.Result) return Fixture_Reader.Outcome is
+      function Outcome
+        (Got : G.R.Result) return Fixture_Reader.Outcome is
       begin
          if not Got.Ok then
             Check
@@ -50,7 +51,8 @@ procedure Incomplete_Gamma_Tests with SPARK_Mode => Off is
          Check (Rep.Rows > 0, Name & " rows found");
          Check
            (Rep.Failures = 0,
-            Name & ": " & Ada.Strings.Unbounded.To_String (Rep.First_Failure));
+            Name & ": "
+            & Ada.Strings.Unbounded.To_String (Rep.First_Failure));
       end Replay;
    begin
       --  Given the fixture rows of gamma_p and gamma_q, when replayed, then
@@ -68,48 +70,40 @@ procedure Incomplete_Gamma_Tests with SPARK_Mode => Off is
                T : constant Ig.Tails := Ig.Gamma_Pq (A, X);
             begin
                Check
-                 (T.Ok and then abs (T.P + T.Q - 1.0) <= 32.0 * Real'Epsilon,
+                 (T.Ok
+                  and then abs (T.P + T.Q - 1.0) <= 32.0 * Real'Epsilon,
                   "tails sum to one");
             end;
          end loop;
       end loop;
-      Check
-        (Ig.Gamma_P (2.0, 0.0).Value = 0.0
-         and then Ig.Gamma_Q (2.0, 0.0).Value = 1.0,
-         "zero argument");
-      Check
-        (Ig.Gamma_P (0.0, 1.0).Failure.Kind = Invalid_Input
-         and then To_String (Ig.Gamma_P (0.0, 1.0).Failure.Name) = "a"
-         and then To_String (Ig.Gamma_P (1.0, -1.0).Failure.Name) = "x"
-         and then To_String
-                    (Ig.Gamma_P (1.0, Real'Copy_Sign (0.0, -1.0)).Failure.Name)
-                  = "x",
-         "input checks in signature order");
-      Check
-        (abs (Ig.Gamma_P (1.0, 1.0).Value - (1.0 - 0.36787944117144233))
-         <= 64.0 * Real'Epsilon,
-         "a = 1 is the exponential tail");
-      Check
-        (abs (Ig.Gamma_P (1.0, 1.0e-5).Value + Ig.Exp_M1 (-1.0e-5))
-         <= 64.0 * Real'Epsilon * 1.0e-5,
-         "exp_m1 route");
+      Check (Ig.Gamma_P (2.0, 0.0).Value = 0.0
+             and then Ig.Gamma_Q (2.0, 0.0).Value = 1.0, "zero argument");
+      Check (Ig.Gamma_P (0.0, 1.0).Failure.Kind = Invalid_Input
+             and then To_String (Ig.Gamma_P (0.0, 1.0).Failure.Name) = "a"
+             and then To_String (Ig.Gamma_P (1.0, -1.0).Failure.Name) = "x"
+             and then To_String
+                        (Ig.Gamma_P (1.0, Real'Copy_Sign (0.0, -1.0))
+                           .Failure.Name) = "x",
+             "input checks in signature order");
+      Check (abs (Ig.Gamma_P (1.0, 1.0).Value - (1.0 - 0.36787944117144233))
+             <= 64.0 * Real'Epsilon, "a = 1 is the exponential tail");
+      Check (abs (Ig.Gamma_P (1.0, 1.0e-5).Value + Ig.Exp_M1 (-1.0e-5))
+             <= 64.0 * Real'Epsilon * 1.0e-5, "exp_m1 route");
 
       --  Given the exponential integrals, then the identities of E_n hold.
-      Check
-        (Ig.Expint_En (3, 0.0).Value = 0.5
-         and then not Ig.Expint_En (1, 0.0).Ok
-         and then not Ig.Expint_En (1001, 1.0).Ok
-         and then Ig.Expint_E1 (2.0).Value = Ig.Expint_En (1, 2.0).Value,
-         "expint domain");
+      Check (Ig.Expint_En (3, 0.0).Value = 0.5
+             and then not Ig.Expint_En (1, 0.0).Ok
+             and then not Ig.Expint_En (1001, 1.0).Ok
+             and then Ig.Expint_E1 (2.0).Value = Ig.Expint_En (1, 2.0).Value,
+             "expint domain");
       for X of Inputs'[0.3, 1.0, 2.5] loop
          declare
             E1 : constant Real := Ig.Expint_En (1, X).Value;
             E2 : constant Real := Ig.Expint_En (2, X).Value;
             Ex : constant Real := 1.0 + Ig.Exp_M1 (-X);
          begin
-            Check
-              (abs (E2 - (Ex - X * E1)) <= 256.0 * Real'Epsilon,
-               "E_2 recurrence");
+            Check (abs (E2 - (Ex - X * E1)) <= 256.0 * Real'Epsilon,
+                   "E_2 recurrence");
          end;
       end loop;
    end Run;

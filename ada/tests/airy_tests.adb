@@ -24,22 +24,14 @@ procedure Airy_Tests with SPARK_Mode => Off is
          Q  : A.Quad;
          St : A.R.Result;
       begin
-         if Name = "airy_ai" then
-            return A.Airy_Ai (X);
-         elsif Name = "airy_aip" then
-            return A.Airy_Aip (X);
-         elsif Name = "airy_bi" then
-            return A.Airy_Bi (X);
-         elsif Name = "airy_bip" then
-            return A.Airy_Bip (X);
-         elsif Name = "airy_aie" then
-            return A.Airy_Aie (X);
-         elsif Name = "airy_aipe" then
-            return A.Airy_Aipe (X);
-         elsif Name = "airy_bie" then
-            return A.Airy_Bie (X);
-         elsif Name = "airy_bipe" then
-            return A.Airy_Bipe (X);
+         if Name = "airy_ai" then return A.Airy_Ai (X);
+         elsif Name = "airy_aip" then return A.Airy_Aip (X);
+         elsif Name = "airy_bi" then return A.Airy_Bi (X);
+         elsif Name = "airy_bip" then return A.Airy_Bip (X);
+         elsif Name = "airy_aie" then return A.Airy_Aie (X);
+         elsif Name = "airy_aipe" then return A.Airy_Aipe (X);
+         elsif Name = "airy_bie" then return A.Airy_Bie (X);
+         elsif Name = "airy_bipe" then return A.Airy_Bipe (X);
          elsif Name = "airy" then
             A.Airy (X, Q, St);
             return (if St.Ok then A.R.Success (Q.Ai) else St);
@@ -50,22 +42,18 @@ procedure Airy_Tests with SPARK_Mode => Off is
          declare
             V : A.Real_Array (1 .. Natural (Long_Float (X)));
          begin
-            if Name = "airy_ai_zeros" then
-               A.Airy_Ai_Zeros (V, St);
-            elsif Name = "airy_aip_zeros" then
-               A.Airy_Aip_Zeros (V, St);
-            elsif Name = "airy_bi_zeros" then
-               A.Airy_Bi_Zeros (V, St);
-            else
-               A.Airy_Bip_Zeros (V, St);
+            if Name = "airy_ai_zeros" then A.Airy_Ai_Zeros (V, St);
+            elsif Name = "airy_aip_zeros" then A.Airy_Aip_Zeros (V, St);
+            elsif Name = "airy_bi_zeros" then A.Airy_Bi_Zeros (V, St);
+            else A.Airy_Bip_Zeros (V, St);
             end if;
             return (if St.Ok then A.R.Success (V (V'Last)) else St);
          end;
       end Call;
 
       CF, CX, CE, CO, CS, CK : Natural;
-      Rows, Bad              : Natural := 0;
-      First                  : Unbounded_String;
+      Rows, Bad : Natural := 0;
+      First : Unbounded_String;
    begin
       AUnit.Assertions.Assert (Data.Ok, Path & " is readable");
       CF := Col (Data.Data, "function");
@@ -92,8 +80,7 @@ procedure Airy_Tests with SPARK_Mode => Off is
                Bad := Bad + 1;
                Append (First, Name & ": unexpected error; ");
             elsif not (abs (Long_Float (Res.Value) - Num (Os))
-                       <= Num (To_String (Row (CK)))
-                          * Unit
+                       <= Num (To_String (Row (CK))) * Unit
                           * Num (To_String (Row (CS))))
             then
                Bad := Bad + 1;

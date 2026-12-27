@@ -11,3 +11,6 @@ Runtime tests now cover all six forms at Float and Long_Float, numerical slopes,
 AUnit project is not on the default search path; locate the installed project and run the existing harness.
 Ada format check and gnatcheck passed; SPARK proof is running. C header generator checks passed.
 The installed AUnit project is under /usr/share/gpr; retry the harness with that explicit project search path.
+Ada lint and SPARK proof passed (all 30 checks); C Bessel integration suite passed (8 tests).
+Companion Go and XLL coverage checks fail on the same six new C names; these are additional binding gaps beyond the reported Ada failure.
+AUnit initially exceeded the default stack; rerunning with an unlimited stack. Removed unrelated test formatting changes.

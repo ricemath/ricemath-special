@@ -78,19 +78,19 @@ procedure Stable_Tests is
       end Call;
 
       procedure Row (Line : String) is
-         T1    : constant Natural :=
+         T1 : constant Natural :=
            Ada.Strings.Fixed.Index (Line, "" & ASCII.HT);
-         T2    : constant Natural :=
+         T2 : constant Natural :=
            Ada.Strings.Fixed.Index (Line, "" & ASCII.HT, T1 + 1);
-         Name  : constant String := Line (Line'First .. T1 - 1);
-         Text  : constant String := Line (T1 + 1 .. T2 - 1);
-         Want  : constant String := Line (T2 + 1 .. Line'Last);
-         A     : S.Real_Array (1 .. 3) := [others => 0.0];
-         N     : Natural := 0;
-         From  : Positive := Text'First;
+         Name : constant String := Line (Line'First .. T1 - 1);
+         Text : constant String := Line (T1 + 1 .. T2 - 1);
+         Want : constant String := Line (T2 + 1 .. Line'Last);
+         A    : S.Real_Array (1 .. 3) := [others => 0.0];
+         N    : Natural := 0;
+         From : Positive := Text'First;
          Scale : Long_Float := 0.0;
-         Ok    : Boolean;
-         Got   : Real;
+         Ok   : Boolean;
+         Got  : Real;
       begin
          for I in Text'First .. Text'Last + 1 loop
             if I > Text'Last or else Text (I) = ',' then
@@ -100,8 +100,7 @@ procedure Stable_Tests is
                From := I + 1;
             end if;
          end loop;
-         if Name /= "logsumexp"
-           and then Name /= "logaddexp"
+         if Name /= "logsumexp" and then Name /= "logaddexp"
            and then Name /= "logsubexp"
          then
             Scale := 0.0;
@@ -121,14 +120,15 @@ procedure Stable_Tests is
             begin
                if W /= W then
                   Bad := Bad + (if Y /= Y then 0 else 1);
-               elsif abs W > Long_Float'Last or else abs Y > Long_Float'Last
+               elsif abs W > Long_Float'Last
+                 or else abs Y > Long_Float'Last
                then
                   Bad := Bad + (if Y = W then 0 else 1);
                elsif abs (Y - W) > 2.0 * Unit * abs W + Floor + Unit * Scale
                then
                   Bad := Bad + 1;
-                  Ada.Text_IO.Put_Line
-                    ("out of tolerance: " & Line & " got" & Y'Image);
+                  Ada.Text_IO.Put_Line ("out of tolerance: " & Line
+                                        & " got" & Y'Image);
                end if;
             end;
          end if;
@@ -139,8 +139,7 @@ procedure Stable_Tests is
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
-            if Line'Length > 8
-              and then Line (Line'First) /= '#'
+            if Line'Length > 8 and then Line (Line'First) /= '#'
               and then Line (Line'First .. Line'First + 7) /= "function"
             then
                Row (Line);
@@ -148,8 +147,8 @@ procedure Stable_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      AUnit.Assertions.Assert
-        (Bad = 0, Path & " rows out of tolerance:" & Bad'Image);
+      AUnit.Assertions.Assert (Bad = 0, Path & " rows out of tolerance:"
+                               & Bad'Image);
       return Count;
    end Rows;
 
@@ -169,8 +168,7 @@ begin
       Got : constant S64.R.Result := S64.Logit (2.0);
    begin
       AUnit.Assertions.Assert
-        (not Got.Ok
-         and then Got.Failure.Kind = Invalid_Input
+        (not Got.Ok and then Got.Failure.Kind = Invalid_Input
          and then To_String (Got.Failure.Name) = "p",
          "logit(2) is an error");
    end;
@@ -183,7 +181,6 @@ begin
       AUnit.Assertions.Assert
         (Got.Ok
          and then abs (Got.Value.Log - 0.693_147_180_559_945_3) < 1.0e-15
-         and then Got.Value.Sign = -1.0,
-         "weighted sum");
+         and then Got.Value.Sign = -1.0, "weighted sum");
    end;
 end Stable_Tests;

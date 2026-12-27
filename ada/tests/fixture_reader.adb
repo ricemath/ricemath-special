@@ -32,10 +32,8 @@ package body Fixture_Reader is
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       exception
          when Ada.Text_IO.Name_Error | Ada.Text_IO.Use_Error =>
-            return
-              (Ok      => False,
-               Line    => 0,
-               Message => To_Unbounded_String ("cannot open " & Path));
+            return (Ok => False, Line => 0,
+                    Message => To_Unbounded_String ("cannot open " & Path));
       end;
       while not Ada.Text_IO.End_Of_File (File) loop
          Number := Number + 1;
@@ -55,16 +53,11 @@ package body Fixture_Reader is
                   then
                      Ada.Text_IO.Close (File);
                      return
-                       (Ok      => False,
-                        Line    => Number,
-                        Message =>
-                          To_Unbounded_String
-                            ("fixture line "
-                             & Image (Number)
-                             & ": got "
-                             & Image (Natural (Fields.Length))
-                             & " fields, want "
-                             & Image (Natural (Data.Columns.Length))));
+                       (Ok => False, Line => Number,
+                        Message => To_Unbounded_String
+                          ("fixture line " & Image (Number) & ": got "
+                           & Image (Natural (Fields.Length)) & " fields, want "
+                           & Image (Natural (Data.Columns.Length))));
                   end if;
                   Data.Rows.Append (Fields);
                end;
@@ -73,10 +66,8 @@ package body Fixture_Reader is
       end loop;
       Ada.Text_IO.Close (File);
       if not Header then
-         return
-           (Ok      => False,
-            Line    => 0,
-            Message => To_Unbounded_String ("fixture has no header"));
+         return (Ok => False, Line => 0,
+                 Message => To_Unbounded_String ("fixture has no header"));
       end if;
       return (Ok => True, Data => Data);
    end Read;
@@ -94,8 +85,8 @@ package body Fixture_Reader is
    function Num (Field : String) return Long_Float is
       function From_Bits is new
         Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-      Inf : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
-      NaN : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
+      Inf  : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
+      NaN  : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
    begin
       if Field = "nan" then
          return NaN;
@@ -108,29 +99,25 @@ package body Fixture_Reader is
          Mark : constant Natural := Ada.Strings.Fixed.Index (Field, "e");
       begin
          if Mark > 0 and then Ada.Strings.Fixed.Index (Field, ".") = 0 then
-            return
-              Long_Float'Value
-                (Field (Field'First .. Mark - 1)
-                 & ".0"
-                 & Field (Mark .. Field'Last));
+            return Long_Float'Value
+              (Field (Field'First .. Mark - 1) & ".0"
+               & Field (Mark .. Field'Last));
          end if;
          return Long_Float'Value (Field);
       end;
    end Num;
 
    function Replay
-     (T    : Table;
-      Name : String;
-      F    : Fixture_Function;
-      Unit : Long_Float := 2.0**(-52)) return Report
+     (T    : Table; Name : String; F : Fixture_Function;
+      Unit : Long_Float := 2.0 ** (-52)) return Report
    is
-      Eps    : constant Long_Float := Unit;
-      CF     : constant Natural := Col (T, "function");
-      CE     : constant Natural := Col (T, "error");
-      CO     : constant Natural := Col (T, "o");
-      CS     : constant Natural := Col (T, "scale");
-      CK     : constant Natural := Col (T, "k");
-      CX     : constant Natural := Col (T, "x");
+      Eps : constant Long_Float := Unit;
+      CF  : constant Natural := Col (T, "function");
+      CE  : constant Natural := Col (T, "error");
+      CO  : constant Natural := Col (T, "o");
+      CS  : constant Natural := Col (T, "scale");
+      CK  : constant Natural := Col (T, "k");
+      CX  : constant Natural := Col (T, "x");
       Result : Report;
 
       procedure Fail (Text : String) is
@@ -175,8 +162,7 @@ package body Fixture_Reader is
                         O     : constant Long_Float :=
                           Num (To_String (Row (CO)));
                         Bound : constant Long_Float :=
-                          Num (To_String (Row (CK)))
-                          * Eps
+                          Num (To_String (Row (CK))) * Eps
                           * Num (To_String (Row (CS)));
                         Xs    : constant String := To_String (Row (CX));
                      begin

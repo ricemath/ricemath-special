@@ -58,9 +58,8 @@ procedure Erf_Inv_Tests with SPARK_Mode => Off is
       is (Outcome (Ei.Ln_Normal_Quantile (Real (A (1)))));
 
       procedure Replay
-        (T    : Fixture_Reader.Table;
-         Name : String;
-         F    : Fixture_Reader.Fixture_Function)
+        (T : Fixture_Reader.Table; Name : String;
+         F : Fixture_Reader.Fixture_Function)
       is
          Rep : constant Fixture_Reader.Report :=
            Fixture_Reader.Replay (T, Name, F, Unit);
@@ -68,7 +67,8 @@ procedure Erf_Inv_Tests with SPARK_Mode => Off is
          Check (Rep.Rows > 0, Name & " rows found");
          Check
            (Rep.Failures = 0,
-            Name & ": " & Ada.Strings.Unbounded.To_String (Rep.First_Failure));
+            Name & ": "
+            & Ada.Strings.Unbounded.To_String (Rep.First_Failure));
       end Replay;
    begin
       --  Given the fixture rows of erf_inv, erfc_inv, normal_quantile,
@@ -88,15 +88,15 @@ procedure Erf_Inv_Tests with SPARK_Mode => Off is
         (To_String (Ei.Normal_Quantile (1.5).Failure.Name) = "p"
          and then To_String (Ei.Normal_Quantile_Upper (-0.5).Failure.Name)
                   = "q"
-         and then To_String (Ei.Ln_Normal_Quantile (0.5).Failure.Name) = "ln_p"
+         and then To_String (Ei.Ln_Normal_Quantile (0.5).Failure.Name)
+                  = "ln_p"
          and then To_String (Ei.Erf_Inv (2.0).Failure.Name) = "p"
          and then To_String (Ei.Erfc_Inv (-1.0).Failure.Name) = "q",
          "input names");
 
       --  Given the ends of each domain, then the value is exact or No_Value.
       Check
-        (Ei.Erf_Inv (0.0).Value = 0.0
-         and then Ei.Erfc_Inv (1.0).Value = 0.0
+        (Ei.Erf_Inv (0.0).Value = 0.0 and then Ei.Erfc_Inv (1.0).Value = 0.0
          and then Ei.Normal_Quantile (0.5).Value = 0.0
          and then Ei.Erf_Inv (1.0).Failure.Kind = No_Value
          and then Ei.Erfc_Inv (0.0).Failure.Kind = No_Value
@@ -114,7 +114,8 @@ procedure Erf_Inv_Tests with SPARK_Mode => Off is
                and then abs (Ex.E.Erf (Root.Value).Value - P)
                         <= 64.0 * Real'Epsilon,
                "erf round trip");
-            Check (Ei.Erf_Inv (-P).Value = -Root.Value, "erf_inv odd");
+            Check
+              (Ei.Erf_Inv (-P).Value = -Root.Value, "erf_inv odd");
          end;
       end loop;
    end Run;

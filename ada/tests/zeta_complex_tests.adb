@@ -25,8 +25,8 @@ procedure Zeta_Complex_Tests with SPARK_Mode => Off is
    --  The message names the reference row that failed.
 
    type Row is record
-      F                : Unbounded_String;
-      A, B, C, D       : Long_Float;
+      F              : Unbounded_String;
+      A, B, C, D     : Long_Float;
       Want_Re, Want_Im : Long_Float;
    end record;
 
@@ -35,8 +35,8 @@ procedure Zeta_Complex_Tests with SPARK_Mode => Off is
    is (To_String (L (N)));
 
    function Rel (Re, Im : Long_Float; R : Row) return Long_Float
-   is (Sqrt ((Re - R.Want_Re)**2 + (Im - R.Want_Im)**2)
-       / Long_Float'Max (1.0, Sqrt (R.Want_Re**2 + R.Want_Im**2)));
+   is (Sqrt ((Re - R.Want_Re) ** 2 + (Im - R.Want_Im) ** 2)
+       / Long_Float'Max (1.0, Sqrt (R.Want_Re ** 2 + R.Want_Im ** 2)));
 
    --  Run Each on every row of function Name in the table of Path.
    generic
@@ -138,7 +138,7 @@ procedure Zeta_Complex_Tests with SPARK_Mode => Off is
       begin
          Check (V.Ok, Label);
          Check
-           (Sqrt ((V.Re - R.Want_Re)**2 + (V.Im - R.Want_Im)**2) < 1.0e-14,
+           (Sqrt ((V.Re - R.Want_Re) ** 2 + (V.Im - R.Want_Im) ** 2) < 1.0e-14,
             Label);
       end;
    end Value_Row;
@@ -187,11 +187,13 @@ procedure Zeta_Complex_Tests with SPARK_Mode => Off is
       Nan := Nan * 2.0;
       Check
         (Z64.Zeta_Complex (1.0, 0.0).Failure.Kind = No_Value, "pole of zeta");
-      Check (Z64.Zeta_Complex (300.0, 0.0).Failure.Kind = Invalid_Input, "re");
+      Check
+        (Z64.Zeta_Complex (300.0, 0.0).Failure.Kind = Invalid_Input, "re");
       Check
         (Z64.Zeta_Complex (0.5, 10_001.0).Failure.Kind = Invalid_Input, "im");
       Check (not Z64.Zeta_Complex (Nan, 0.0).Ok, "infinite re");
-      Check (not Z64.Hurwitz_Zeta_Complex (2.0, 0.0, 0.0).Ok, "hurwitz a = 0");
+      Check
+        (not Z64.Hurwitz_Zeta_Complex (2.0, 0.0, 0.0).Ok, "hurwitz a = 0");
       Check
         (not Z64.Hurwitz_Zeta_Complex (-1.0, 0.0, 1.0).Ok, "hurwitz re < 0");
       Check (not Z64.Riemann_Siegel_Theta (1.0e6 + 1.0).Ok, "theta range");
