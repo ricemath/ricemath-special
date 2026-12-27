@@ -1,0 +1,3 @@
+- Plan: add capi/build.rs SONAME/install_name; add capi/tests SONAME test (readelf); add release workflow checks; CHANGELOG line.
+- Scope: s size, no migration, run only capi test + workflow yaml check.
+- wrote build.rs, capi/tests/soname.rs; running soname test
