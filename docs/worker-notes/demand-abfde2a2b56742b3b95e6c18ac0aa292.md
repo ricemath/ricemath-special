@@ -8,3 +8,4 @@ Python lint/format, page checker, user-text checker, keep generator and shell sy
 Focused Rust checks now pass: gate_checkers (8), XLL family coverage (3), uncertainty coverage (3). C ABI replay is passing so far; wheel build and ctypes suite are running.
 C/Python builds continue with two-job limits; checking both merged Fortran/COBOL test paths next. No remaining conflict markers were found.
 Fortran/COBOL focused gate steps are running. Reviewing XLL merged declarations before the Windows harness; the launcher snapshots explain why the unstaged diff is small.
+ctypes suite passed (208 passed, 5 optional pyo3 skips); C Bessel ABI suite passed all 8 tests. Built the abi3 wheel; now running installed-wheel API, replay, Bessel and pyo3 tests, plus strict XLL compilation and analysis.
