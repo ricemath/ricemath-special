@@ -102,7 +102,12 @@ fn run(
     };
     let arity = bulk::function_info(id).map_or(0, |i| i.inputs.len());
     let (la, lb, nl) = (len_a as usize, len_b as usize, n_limits as usize);
-    let (nb, ng, ni, n) = (n_bins as usize, n_groups as usize, n_ids as usize, rows as usize);
+    let (nb, ng, ni, n) = (
+        n_bins as usize,
+        n_groups as usize,
+        n_ids as usize,
+        rows as usize,
+    );
     STATE.with(|s| {
         let State {
             args,
@@ -116,7 +121,11 @@ fn run(
         let (b, rest) = rest.split_at(lb.min(rest.len()));
         let (limit_values, rest) = rest.split_at(nl.min(rest.len()));
         let ids = group_ids(rest, ni);
-        if a.len() != la || (arity == 2 && b.len() != lb) || limit_values.len() != nl || ids.len() != ni {
+        if a.len() != la
+            || (arity == 2 && b.len() != lb)
+            || limit_values.len() != nl
+            || ids.len() != ni
+        {
             return bad_detail(detail, "argument list is too short");
         }
         let columns = [a, b];
@@ -156,7 +165,10 @@ fn run(
         );
         if done.is_err() {
             results.clear();
-            return bad_detail(detail, "column lengths differ or a group number is too large");
+            return bad_detail(
+                detail,
+                "column lengths differ or a group number is too large",
+            );
         }
         if let Some(h) = hist.as_ref() {
             bundle.outside = [h.below(), h.above()];
@@ -176,7 +188,8 @@ fn read(handle: u32) -> i32 {
     BUNDLES.with(|all| {
         let all = all.borrow();
         let Some(Some(b)) = all.get(handle as usize) else {
-            return STATE.with(|s| bad_detail(&mut s.borrow_mut().detail, "unknown statistics handle"));
+            return STATE
+                .with(|s| bad_detail(&mut s.borrow_mut().detail, "unknown statistics handle"));
         };
         STATE.with(|s| {
             let State {
@@ -211,7 +224,10 @@ fn merge(a: u32, b: u32) -> i32 {
             && x.groups.len() == y.groups.len()
             && x.edges[0].to_bits() == y.edges[0].to_bits()
             && x.edges[1].to_bits() == y.edges[1].to_bits()
-            && x.limits.iter().zip(&y.limits).all(|(p, q)| p.limit.to_bits() == q.limit.to_bits());
+            && x.limits
+                .iter()
+                .zip(&y.limits)
+                .all(|(p, q)| p.limit.to_bits() == q.limit.to_bits());
         if !same {
             return Err("the two results have different options");
         }

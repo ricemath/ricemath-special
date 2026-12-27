@@ -26,10 +26,18 @@ fn each_language_calls_the_library_for_statistics_and_has_merge() {
             assert!(core.contains(name), "wasm/src/bulk_stats.rs: {name}");
         }
         let js = read("wasm/js/special.js").expect("special.js");
-        for name in ["rm_special_wasm_call_bulk_stats", "rm_special_wasm_stats_merge", "mergeStats"] {
+        for name in [
+            "rm_special_wasm_call_bulk_stats",
+            "rm_special_wasm_stats_merge",
+            "mergeStats",
+        ] {
             assert!(js.contains(name), "special.js: {name}");
         }
-        assert!(read("wasm/js/special.d.ts").expect("d.ts").contains("mergeStats("));
+        assert!(
+            read("wasm/js/special.d.ts")
+                .expect("d.ts")
+                .contains("mergeStats(")
+        );
     } else {
         assert!(read("wasm/js/special.js").is_none_or(|j| !j.contains("callArrayStats")));
     }
@@ -44,7 +52,11 @@ fn each_language_calls_the_library_for_statistics_and_has_merge() {
             assert!(f.contains(name), "fortran: {name}");
         }
     } else {
-        assert!(!PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fortran").exists());
+        assert!(
+            !PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("fortran")
+                .exists()
+        );
     }
 }
 
@@ -53,7 +65,11 @@ fn each_language_calls_the_library_for_statistics_and_has_merge() {
 #[test]
 fn the_wrappers_do_not_calculate_the_statistics() {
     if let Some(js) = read("wasm/js/special.js") {
-        let part = between(&js, "const statsState", "const result = /** @type {Functions}");
+        let part = between(
+            &js,
+            "const statsState",
+            "const result = /** @type {Functions}",
+        );
         for word in ["Math.sqrt", "Math.pow", "** 2", "reduce("] {
             assert!(!part.contains(word), "special.js statistics part: {word}");
         }
@@ -78,7 +94,11 @@ fn each_language_test_replays_the_bulk_4_parts() {
         }
     }
     if read("wasm/tests/bulk-stats.mjs").is_some() {
-        assert!(read("tools/gate.sh").expect("gate").contains("wasm/tests/bulk-stats.mjs"));
+        assert!(
+            read("tools/gate.sh")
+                .expect("gate")
+                .contains("wasm/tests/bulk-stats.mjs")
+        );
     }
 }
 
@@ -92,7 +112,11 @@ fn the_plain_call_is_kept() {
         assert!(js.contains("last instanceof Float64Array"));
     }
     if let Some(f) = read("fortran/src/ricemath_special.f90") {
-        assert_eq!(f.matches("c_call_batch(").count(), 2, "one interface and one call");
+        assert_eq!(
+            f.matches("c_call_batch(").count(),
+            2,
+            "one interface and one call"
+        );
         // The new arguments are optional and come after x2.
         assert!(f.contains("subroutine rm_call_array(name, value, status, call_status, x1, x2, stats, first_row, group_ids)"));
         assert!(f.contains("type(rm_bulk_stats), intent(inout), target, optional :: stats"));
