@@ -971,6 +971,121 @@ Calls the C function `rm_special_bessel_k_fill`. It returns an array that holds 
 
 Calls the C function `rm_special_bessel_ke_fill`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
+### besselJNu
+
+`double besselJNu(double nu, double x)` and a `float` overload with float arguments.
+
+Gives J_nu(x). Inputs have no unit. The order must be finite with |nu| <= 200;
+x must be finite with 0 <= x <= 100000. Y and K require x > 0.
+The supported accuracy region is described in `docs/expansion/bessel-real-order-rs.md`.
+Invalid inputs raise `SpecialException` with kind `INVALID_INPUT`; unavailable results,
+including unsupported accuracy regions, raise a native error with its reason.
+
+### besselYNu
+
+`double besselYNu(double nu, double x)` and a `float` overload with float arguments.
+
+Gives Y_nu(x). Inputs have no unit. The order must be finite with |nu| <= 200;
+x must be finite with 0 <= x <= 100000. Y and K require x > 0.
+The supported accuracy region is described in `docs/expansion/bessel-real-order-rs.md`.
+Invalid inputs raise `SpecialException` with kind `INVALID_INPUT`; unavailable results,
+including unsupported accuracy regions, raise a native error with its reason.
+
+### besselINu
+
+`double besselINu(double nu, double x)` and a `float` overload with float arguments.
+
+Gives I_nu(x). Inputs have no unit. The order must be finite with |nu| <= 200;
+x must be finite with 0 <= x <= 100000. Y and K require x > 0.
+The supported accuracy region is described in `docs/expansion/bessel-real-order-rs.md`.
+Invalid inputs raise `SpecialException` with kind `INVALID_INPUT`; unavailable results,
+including unsupported accuracy regions, raise a native error with its reason.
+
+### besselKNu
+
+`double besselKNu(double nu, double x)` and a `float` overload with float arguments.
+
+Gives K_nu(x). Inputs have no unit. The order must be finite with |nu| <= 200;
+x must be finite with 0 <= x <= 100000. Y and K require x > 0.
+The supported accuracy region is described in `docs/expansion/bessel-real-order-rs.md`.
+Invalid inputs raise `SpecialException` with kind `INVALID_INPUT`; unavailable results,
+including unsupported accuracy regions, raise a native error with its reason.
+
+### besselINuScaled
+
+`double besselINuScaled(double nu, double x)` and a `float` overload with float arguments.
+
+Gives exp(-x) I_nu(x). Inputs have no unit. The order must be finite with |nu| <= 200;
+x must be finite with 0 <= x <= 100000. Y and K require x > 0.
+The supported accuracy region is described in `docs/expansion/bessel-real-order-rs.md`.
+Invalid inputs raise `SpecialException` with kind `INVALID_INPUT`; unavailable results,
+including unsupported accuracy regions, raise a native error with its reason.
+
+### besselKNuScaled
+
+`double besselKNuScaled(double nu, double x)` and a `float` overload with float arguments.
+
+Gives exp(x) K_nu(x). Inputs have no unit. The order must be finite with |nu| <= 200;
+x must be finite with 0 <= x <= 100000. Y and K require x > 0.
+The supported accuracy region is described in `docs/expansion/bessel-real-order-rs.md`.
+Invalid inputs raise `SpecialException` with kind `INVALID_INPUT`; unavailable results,
+including unsupported accuracy regions, raise a native error with its reason.
+
+### besselJyNu
+
+`double[] besselJyNu(double nu, double x)` and a `float[]` overload with float arguments.
+
+Gives the pair [J_nu(x), Y_nu(x)]. Inputs have no unit. The order must be finite with |nu| <= 200;
+x must be finite with 0 <= x <= 100000. Y and K require x > 0.
+The supported accuracy region is described in `docs/expansion/bessel-real-order-rs.md`.
+Invalid inputs raise `SpecialException` with kind `INVALID_INPUT`; unavailable results,
+including unsupported accuracy regions, raise a native error with its reason.
+
+### besselIkNu
+
+`double[] besselIkNu(double nu, double x)` and a `float[]` overload with float arguments.
+
+Gives the pair [I_nu(x), K_nu(x)]. Inputs have no unit. The order must be finite with |nu| <= 200;
+x must be finite with 0 <= x <= 100000. Y and K require x > 0.
+The supported accuracy region is described in `docs/expansion/bessel-real-order-rs.md`.
+Invalid inputs raise `SpecialException` with kind `INVALID_INPUT`; unavailable results,
+including unsupported accuracy regions, raise a native error with its reason.
+
+### besselJZero
+
+`double besselJZero(long n, long k)` and `float besselJZeroFloat(long n, long k)`.
+
+Gives positive zero k of J_n, counted from 1. Order n is from 0 to 100;
+k is from 1 to 1000. Both use unsigned 32-bit C arguments represented as Java longs.
+The origin is excluded, including for the derivative of J_0.
+Invalid inputs raise `SpecialException`; native error details preserve the argument field and reason.
+
+### besselYZero
+
+`double besselYZero(long n, long k)` and `float besselYZeroFloat(long n, long k)`.
+
+Gives positive zero k of Y_n, counted from 1. Order n is from 0 to 100;
+k is from 1 to 1000. Both use unsigned 32-bit C arguments represented as Java longs.
+The origin is excluded, including for the derivative of J_0.
+Invalid inputs raise `SpecialException`; native error details preserve the argument field and reason.
+
+### besselJPrimeZero
+
+`double besselJPrimeZero(long n, long k)` and `float besselJPrimeZeroFloat(long n, long k)`.
+
+Gives positive zero k of J_n derivative, counted from 1. Order n is from 0 to 100;
+k is from 1 to 1000. Both use unsigned 32-bit C arguments represented as Java longs.
+The origin is excluded, including for the derivative of J_0.
+Invalid inputs raise `SpecialException`; native error details preserve the argument field and reason.
+
+### besselJZeros
+
+`double[] besselJZeros(long n, double[] out)` and `float[] besselJZeros(long n, float[] out)`.
+
+Fills and returns the supplied array with successive positive zeros of J_n, in increasing order.
+Order n is from 0 to 100; the array has at most 1000 elements and can be empty.
+Invalid inputs raise `SpecialException`. On failure the supplied array is unchanged.
+
 ### airy
 
 `double[] airy(double x)` and a `float` overload with float arguments.
