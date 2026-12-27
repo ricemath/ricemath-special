@@ -993,22 +993,13 @@ def read_propagated() -> list[tuple[str, int]]:
 
 def shape(name: str, types: list[str]) -> str:
     """Return the C shape name of a function."""
-    if name == "zeta_complex":
-        return "C2"
-    if name == "hurwitz_zeta_complex":
-        return "C3"
-    if name == "dirichlet_l":
-        return "CL"
-    if name == "dirichlet_character_value":
-        return "U3"
-    if types == ["int32_t"]:
-        return "I1"
-    if types == ["uint32_t"]:
-        return "U1"
-    if types == ["const*"]:
-        return "VEC"
-    if types == ["const*", "const*"]:
-        return "WEIGHTED"
+    named = {"zeta_complex": "C2", "hurwitz_zeta_complex": "C3",
+             "dirichlet_l": "CL", "dirichlet_character_value": "U3"}
+    typed = {("int32_t",): "I1", ("uint32_t",): "U1",
+             ("const*",): "VEC", ("const*", "const*"): "WEIGHTED"}
+    fixed = named.get(name) or typed.get(tuple(types))
+    if fixed:
+        return fixed
     if name in (
         "faddeeva_w",
         "erf_complex",
