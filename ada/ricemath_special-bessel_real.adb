@@ -508,14 +508,16 @@ is
        else R.Success (Real (V)));
 
    function Real_Value (V : Long_Float) return R.Result
-   is (if Fits (V) or else not Finite (V)
+   is (if Fits (V)
        then Out_Value (V)
        else R.Fail (No_Value_Error (Overflow_Text)));
 
    function Pick (P : Pair; Pick_A : Boolean) return R.Result
    is (if not P.Ok
        then R.Fail (P.Err)
-       else Real_Value (if Pick_A then P.A else P.B));
+       elsif Finite (if Pick_A then P.A else P.B)
+       then Real_Value (if Pick_A then P.A else P.B)
+       else Out_Value (if Pick_A then P.A else P.B));
 
    function I_Common (Nu, X : Real; Scaled : Boolean) return R.Result;
 
