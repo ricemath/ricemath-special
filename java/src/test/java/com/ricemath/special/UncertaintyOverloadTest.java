@@ -16,6 +16,8 @@ public final class UncertaintyOverloadTest {
     private static final Map<String, double[]> ARGS = Map.ofEntries(
             Map.entry("lnNormalQuantile", new double[] {-0.5}),
             Map.entry("boseEinstein", new double[] {1.5, -0.5}),
+            Map.entry("lambertWm1", new double[] {-0.2}),
+            Map.entry("logIntegralOffset", new double[] {3.0}),
             Map.entry("gammaPInv", new double[] {2.0, 0.5}),
             Map.entry("gammaQInv", new double[] {2.0, 0.5}),
             Map.entry("binomialCdf", new double[] {2.0, 5.0, 0.5}),
@@ -59,7 +61,7 @@ public final class UncertaintyOverloadTest {
             require(r.stdDev() == 0.0, m.getName() + " stdDev");
             count++;
         }
-        require(count == 47, "overload count " + count);
+        require(count == 79, "overload count " + count);
     }
 
     // Scenario 'Near limit warns': the full result comes back with a warning that names the input.
