@@ -89,7 +89,11 @@ def measured_lines(source: str) -> list[str]:
         shape = match[3]
         for name, suffix in ((match[1], ""), (match[2], "_f32")):
             mtype, otype = f"rm_measured{suffix}", f"rm_measured_out{suffix}"
-            if shape.startswith("u32"):
+            if shape.startswith("scalar"):
+                names = re.findall(r"\w+", shape[6:])
+                kind = "float" if suffix else "double"
+                params = [f"{kind} {names[0]}", f"{mtype} {names[1]}"]
+            elif shape.startswith("u32"):
                 names = re.findall(r"\w+", shape[3:])
                 params = [f"uint32_t {names[0]}"] + [f"{mtype} {n}" for n in names[1:]]
             else:

@@ -147,7 +147,8 @@ EXTRA_MODULES = (
         "expint_ei",
     )
     | dict.fromkeys(["bessel_" + n for n in ("j_nu", "y_nu", "i_nu", "k_nu",
-                                                 "i_nu_scaled", "k_nu_scaled")], "bessel_real")
+                                                 "i_nu_scaled", "k_nu_scaled", "jy_nu", "ik_nu")], "bessel_real")
+    | dict.fromkeys(["bessel_" + n for n in ("j_zero", "y_zero", "j_prime_zero", "j_zeros")], "bessel_zeros")
     | dict.fromkeys(STABLE, "stable")
     | dict.fromkeys(["struve_h0", "struve_h1", "struve_l0", "struve_l1"], "struve")
     | dict.fromkeys(
@@ -316,6 +317,9 @@ def export(line: str, number: int) -> str:
         if signature == expected:
             return ""
     extra = (
+        "$name(nu: $ty, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name(n: u32, k: u32, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
+        "$name(n: u32, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(n: i32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(x: $ty, out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name(out: *mut $ty, len: u64, detail: *mut RmSpecialErrorDetail) -> i32",
@@ -376,7 +380,7 @@ def functions(line: str, number: int) -> list[str]:
     if split is not None:
         return split
     pattern = (
-        r'f([1234]|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok[123])'
+        r'f([1234]|_bpair|_bzero|_bzeros|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok[123])'
         r'!\("(?:[^"\\]|\\.)*", '
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
     )
@@ -395,6 +399,9 @@ def functions(line: str, number: int) -> list[str]:
     if match[1] == "_idx":
         index_type, args = args[0], [args[1]]
     counts = {
+        "_bpair": 2,
+        "_bzero": 2,
+        "_bzeros": 1,
         "_cpair": 2,
         "_cpair_a": 3,
         "_idx": 1,
@@ -431,6 +438,11 @@ def declare(form: str, symbol: str, kind: str, args: list[str],
     head = "int32_t " + symbol + "("
     cpair = "/* out points to two values: the real and the imaginary part */"
     fixed = {
+        "_bpair": ["/* out points to two values in the order named by the function */",
+                   head + kind + " nu, " + kind + " x, " + tail],
+        "_bzero": [head + "uint32_t n, uint32_t k, " + tail],
+        "_bzeros": [head + "uint32_t n, " + kind + " *out, uint64_t len, "
+                    "rm_special_error_detail *detail);"],
         "_cpair": [cpair, head + kind + " re, " + kind + " im, " + tail],
         "_cpair_a": [cpair, head + kind + " re, " + kind + " im, " + kind + " a, " + tail],
         "_quad": ["/* out points to four values: Ai, Ai', Bi, Bi' */",
@@ -499,7 +511,7 @@ def generate(source: str) -> str:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
         elif re.match(
-            r"fs?(?:\d+(?:_pair)?|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok\d)!\((?!@)",
+            r"fs?(?:\d+(?:_pair)?|_bpair|_bzero|_bzeros|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok\d)!\((?!@)",
             line,
         ):
             output.extend(functions(line, number))
