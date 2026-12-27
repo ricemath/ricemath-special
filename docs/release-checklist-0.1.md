@@ -50,6 +50,8 @@ Extra paths in `include` (the tuple `EXTRA` of the gate step): none.
 Left out of the package (owner answer 2026-12-07: the package holds the crate and the tests of its
 functions, not the tests of the repository), each by an entry `"!/<file>"` at the end of `include`:
 
+- `tests/bessel_native_coverage.rs`: reads native binding sources and language pages under
+  `go/`, `wasm/`, `excel/` and `docs/`. The repository gate still runs this coverage test.
 - `examples/validation_report.rs`: `include_str!` of `docs/validation-report.json`.
 - `tests/doc_examples.rs`: reads `docs/metadata.toml` and `docs/guide/`.
 - `tests/sverif.rs`: reads `docs/sverif/`, `spec/`, `go/`, `capi/include/` and `wasm/js/` (`capi/` and

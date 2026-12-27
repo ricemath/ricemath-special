@@ -50,3 +50,7 @@ The scalar uncertainty calls take measured nu with zero deviation and measured x
 See docs/c-api.md for domains, errors and checked examples.
 C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL wrappers
 for these functions remain to be added; their current wrappers cover earlier families.
+
+## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-NATIVE-PORTS)
+
+Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zeros.go`). WebAssembly and JavaScript have them (`wasm/src/real_order.rs`, `wasm/js/special.js`); the Excel add-in has them (`excel/src/airy_bessel.ts`). Ada does not have them yet (see `docs/pages/functions.md`).

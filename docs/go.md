@@ -269,6 +269,24 @@ fmt.Printf("Ai(0) = %.10g, Bi(0) = %.10g\n", v.Ai, v.Bi) // Ai(0) = 0.3550280539
 
 Both examples are run by `go test` (`ExampleBesselJN`, `ExampleAiry`).
 
+## Bessel functions of real order and Bessel zeros
+
+These functions are a Go translation of the Rust modules `bessel_real` and `bessel_zeros`. They are pure Go.
+The plain call comes first: `special.BesselJZero[float64](0, 1)` gives 2.404825557695773, and
+`special.BesselJNu(0.5, 1.0)` gives 0.671396707142. The checked examples are `ExampleBesselJZero` and `ExampleBesselJNu` in `go/bessel_real_test.go`.
+
+| Go function | What it computes | Valid input |
+|---|---|---|
+| `BesselJNu`, `BesselYNu` | J and Y of real order `nu` | `abs(nu)` at most 200, `x` from 0 to 100000 |
+| `BesselINu`, `BesselKNu` | modified I and K of real order | same |
+| `BesselINuScaled`, `BesselKNuScaled` | exp(-x) I and exp(x) K | same |
+| `BesselJYNu`, `BesselIKNu` | `JYPair{J, Y}` and `IKPair{I, K}` | same |
+| `BesselJZero`, `BesselYZero`, `BesselJPrimeZero` | k-th positive zero of J, Y and J' of whole order `n` | `n` 0 to 100, `k` 1 to 1000 |
+| `BesselJZeros` | fills a slice with the first zeros of J | `n` 0 to 100, at most 1000 values |
+
+A value out of range gives `*InvalidInputError`. A point that the module does not answer gives `*NoValueError`.
+The tests replay `tests/data/bessel_real/` and `tests/data/bessel_zeros/` in place with the tolerance of the Rust tests.
+
 ## Distribution functions
 
 Tail and quantile functions of named distributions. Each takes plain numbers (no unit; `x`, `scale` and the
@@ -494,3 +512,8 @@ Arguments use each function's first good fixture row; loading is outside the tim
 ## Stable helper functions
 
 The package has the 20 stable helper functions of the Rust module `stable`: `Log1pExp`, `Log1mExp`, `LogAddExp`, `LogSubExp`, `LogSumExp`, `LogSumExpWeighted`, `Logit`, `Expit`, `LogExpit`, `Xlogy`, `Xlog1py`, `Entr`, `RelEntr`, `Sinc`, `SincPi`, `Cosm1`, `Exprel`, `Powm1`, `Sqrt1pm1`, `Log1pmx` and `Hypot3`. Each is generic over `float32` and `float64`. Inputs are dimensionless numbers. A function with a limited input returns `(value, error)`; a bad input gives an `*InvalidInputError`. `LogSumExp` takes one slice. `LogSumExpWeighted` returns a struct with `Log` (ln of the absolute sum) and `Sign`. Example: `special.Log1pExp(0.0)` is 0.693147 (checked by `go/example_test.go`). The test is `go/stable_test.go`. It replays `tests/data/stable.dat` and `stable_f32.dat` in place and tests `Logit(2)`.
+
+The measured real-order forms `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`,
+`bessel_i_nu_scaled_u` and `bessel_k_nu_scaled_u`
+are not offered in Go. Its wrapper accepts plain numeric arguments for this family;
+it has no adapter for an exact order and a measured x. Use the Rust or C measured API.
