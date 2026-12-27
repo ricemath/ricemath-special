@@ -59,7 +59,10 @@ is( \@missing, [], 'document names every EXPORT_OK name' );
 my $lib      = File::Spec->catdir( $dist, 'lib' );
 my $dir      = File::Temp::tempdir( CLEANUP => 1 );
 my $examples = 0;
-while ( $text =~ /```perl\n((?:(?!```)[\s\S])*)```\n\n```text\n((?:(?!```)[\s\S])*)```/xms ) {
+my $body     = qr/((?:(?!```)[\s\S])*)/xms;
+my $perl_open = qr/```perl\n$body```\n\n/xms;
+my $text_open = qr/```text\n$body```/xms;
+while ( $text =~ /$perl_open$text_open/xms ) {
     my ( $code, $want ) = ( $1, $2 );
     my $file = File::Spec->catfile( $dir, "example$examples.pl" );
     open my $source, '>', $file;
