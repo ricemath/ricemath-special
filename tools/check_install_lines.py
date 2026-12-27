@@ -20,11 +20,11 @@ PAGES = (
 
 
 def violations(text: str) -> list[tuple[int, str]]:
-    found = []
-    for number, line in enumerate(text.splitlines(), 1):
-        if COMMAND.search(line) and VERSION.search(line):
-            found.append((number, line.strip()))
-    return found
+    return [
+        (number, line.strip())
+        for number, line in enumerate(text.splitlines(), 1)
+        if COMMAND.search(line) and VERSION.search(line)
+    ]
 
 
 def check(paths: tuple[str, ...] = PAGES) -> int:
