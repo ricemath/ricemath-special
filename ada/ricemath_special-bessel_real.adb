@@ -22,6 +22,8 @@ is
       Hi, Lo : Long_Float;
    end record;
 
+   function Two_Sum (A, B : Long_Float) return Dd;
+
    function Two_Sum (A, B : Long_Float) return Dd is
       S  : constant Long_Float := A + B;
       BB : constant Long_Float := S - A;
@@ -31,6 +33,8 @@ is
 
    function Hi_Part (X : Long_Float) return Long_Float
    is (134_217_729.0 * X - (134_217_729.0 * X - X));
+
+   function Two_Prod (A, B : Long_Float) return Dd;
 
    function Two_Prod (A, B : Long_Float) return Dd is
       P  : constant Long_Float := A * B;
@@ -43,6 +47,8 @@ is
    --  The exact product error replaces the fused multiply-add of the Rust
    --  code, which Ada does not have.
 
+   function Dd_Mul (A, B : Dd) return Dd;
+
    function Dd_Mul (A, B : Dd) return Dd is
       P : constant Dd := Two_Prod (A.Hi, B.Hi);
       E : constant Long_Float := P.Lo + (A.Hi * B.Lo + A.Lo * B.Hi);
@@ -50,6 +56,8 @@ is
    begin
       return (S, E - (S - P.Hi));
    end Dd_Mul;
+
+   function Dd_Inv (A : Dd) return Dd;
 
    function Dd_Inv (A : Dd) return Dd is
       Q : constant Long_Float := 1.0 / A.Hi;
@@ -85,6 +93,8 @@ is
      "not supported: the series loses digits here "
      & "(x large, or nu near a whole number)";
 
+   function Check (Nu, X : Long_Float) return Pair;
+
    function Check (Nu, X : Long_Float) return Pair is
    begin
       if not Finite (Nu) or else abs Nu > Max_Nu then
@@ -99,6 +109,7 @@ is
    end Check;
 
    function Infinity return Long_Float;
+
    function Infinity return Long_Float is
       Big : Long_Float := Long_Float'Last;
    begin
@@ -107,6 +118,8 @@ is
    end Infinity;
 
    --  e^x K_v(x) for v >= 0, x > 0 by the trapezoid rule.
+   function K_Base (V, X : Long_Float) return Long_Float;
+
    function K_Base (V, X : Long_Float) return Long_Float is
       H   : constant Long_Float := Long_Float'Min (0.45 / Sqrt (X), 0.2);
       Sum : Long_Float := 0.5;
@@ -127,6 +140,8 @@ is
       end loop;
       return H * Sum;
    end K_Base;
+
+   procedure K_Pair (Nu, X : Long_Float; Ks, Ks1 : out Long_Float);
 
    procedure K_Pair (Nu, X : Long_Float; Ks, Ks1 : out Long_Float) is
       N  : constant Long_Float := Long_Float'Rounding (Nu);
@@ -153,6 +168,8 @@ is
       Ks := A;
       Ks1 := B;
    end K_Pair;
+
+   function I_Ratio (V, X : Long_Float) return Pair;
 
    function I_Ratio (V, X : Long_Float) return Pair is
       F : Long_Float := Tiny;
@@ -183,6 +200,8 @@ is
       return Fail
         (No_Convergence_Error ("the continued fraction of the Bessel ratio"));
    end I_Ratio;
+
+   function I_Series (Nu, X : Long_Float) return Long_Float;
 
    function I_Series (Nu, X : Long_Float) return Long_Float is
       Half : constant Long_Float := 0.5 * X;
@@ -221,6 +240,8 @@ is
    end I_Series;
 
    --  e^-x I_nu(x) (A) and e^x K_|nu|(x) (B). Want_I False leaves A at 0.
+   function IK_Scaled (Nu, X : Long_Float; Want_I : Boolean) return Pair;
+
    function IK_Scaled (Nu, X : Long_Float; Want_I : Boolean) return Pair is
       Abs_Nu : constant Long_Float := abs Nu;
    begin
@@ -273,17 +294,23 @@ is
       end;
    end IK_Scaled;
 
+   function Up (V, X : Long_Float) return Long_Float;
+
    function Up (V, X : Long_Float) return Long_Float is
       H : constant Long_Float := Exp (0.5 * X);
    begin
       return V * H * H;
    end Up;
 
+   function Down (V, X : Long_Float) return Long_Float;
+
    function Down (V, X : Long_Float) return Long_Float is
       H : constant Long_Float := Exp (-0.5 * X);
    begin
       return V * H * H;
    end Down;
+
+   function I_At_Zero (Nu : Long_Float) return Pair;
 
    function I_At_Zero (Nu : Long_Float) return Pair is
    begin
@@ -297,6 +324,8 @@ is
 
    --  Series of J_o(x) (A) and the largest term (B), o not a negative
    --  whole number, x > 0.
+   function Gamma_1p (A : Long_Float) return Long_Float;
+
    function Gamma_1p (A : Long_Float) return Long_Float is
       R : Dd := (1.0, 0.0);
       J : Long_Float := 1.0;
@@ -311,6 +340,8 @@ is
       end loop;
       return (R.Hi + R.Lo) * Exp (G.Ln_Gamma_Difference (20.0, A));
    end Gamma_1p;
+
+   function J_Series (O, X : Long_Float) return Pair;
 
    function J_Series (O, X : Long_Float) return Pair is
       H  : constant Long_Float := 0.5 * X;
@@ -375,6 +406,8 @@ is
    end J_Series;
 
    --  J (A) and Y (B) for x > 0. Y stays 0 when Want_Y is False.
+   function JY_Core (Nu, X : Long_Float; Want_Y : Boolean) return Pair;
+
    function JY_Core (Nu, X : Long_Float; Want_Y : Boolean) return Pair is
    begin
       if Whole_Order (Nu) then
@@ -432,6 +465,8 @@ is
       end;
    end JY_Core;
 
+   function Y_At_Zero (Nu : Long_Float) return Pair;
+
    function Y_At_Zero (Nu : Long_Float) return Pair is
    begin
       if Whole_Order (Nu) then
@@ -465,6 +500,8 @@ is
    is (if not P.Ok then R.Fail (P.Err)
        else Real_Value (if Pick_A then P.A else P.B));
 
+   function I_Common (Nu, X : Real; Scaled : Boolean) return R.Result;
+
    function I_Common (Nu, X : Real; Scaled : Boolean) return R.Result is
       N  : constant Long_Float := Long_Float (Nu);
       Xf : constant Long_Float := Long_Float (X);
@@ -484,6 +521,8 @@ is
          return Real_Value (if Scaled then P.A else Up (P.A, Xf));
       end;
    end I_Common;
+
+   function K_Common (Nu, X : Real; Scaled : Boolean) return R.Result;
 
    function K_Common (Nu, X : Real; Scaled : Boolean) return R.Result is
       N  : constant Long_Float := Long_Float (Nu);
