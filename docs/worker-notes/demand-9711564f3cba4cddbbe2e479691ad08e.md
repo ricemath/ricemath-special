@@ -19,3 +19,5 @@ Only the intended Bessel test additions remain; rerunning the harness under the 
 Runtime diagnosis found the new C records must use Ada C_Pass_By_Copy; corrected that ABI declaration.
 Rebuilding the harness and repeating runtime tests after the ABI fix.
 Finished the reported Ada repair: original coverage tests 3/3, C Bessel integration 8/8, Ada runtime 25/25. Go coverage (2 failures) and XLL coverage (3 failures) remain separate binding gaps; no coverage exemptions were added.
+Ada AUnit runtime suite passed: 25 tests, zero failed assertions, zero unexpected errors, including all six new forms for both Float types.
+Final checks repeat format, warnings-as-errors build, lint and proof after C_Pass_By_Copy correction; full gate remains reserved for the factory.
