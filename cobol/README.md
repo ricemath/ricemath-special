@@ -702,7 +702,7 @@ Each function of this package has a section below. The order is the order of the
 
 **In plain words:** Fills a caller-owned slice `out` with J of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
 
-**Call:** `CALL "rm_special_bessel_j_fill" USING BY VALUE x BY VALUE len BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_bessel_j_fill_f32"` with `COMP-1` in place of each `COMP-2`.
+**Call:** `CALL "rm_special_bessel_j_fill" USING BY VALUE x BY REFERENCE out BY VALUE len BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_bessel_j_fill_f32"` with `COMP-1` in place of each `COMP-2`.
 
 **Inputs:**
 - `x`: a real number, no unit (for the K forms it must be greater than 0).
@@ -717,7 +717,7 @@ Each function of this package has a section below. The order is the order of the
 
 **In plain words:** Fills a caller-owned slice `out` with Y of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
 
-**Call:** `CALL "rm_special_bessel_y_fill" USING BY VALUE x BY VALUE len BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_bessel_y_fill_f32"` with `COMP-1` in place of each `COMP-2`.
+**Call:** `CALL "rm_special_bessel_y_fill" USING BY VALUE x BY REFERENCE out BY VALUE len BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_bessel_y_fill_f32"` with `COMP-1` in place of each `COMP-2`.
 
 **Inputs:**
 - `x`: a real number, no unit (for the K forms it must be greater than 0).
@@ -732,7 +732,7 @@ Each function of this package has a section below. The order is the order of the
 
 **In plain words:** Fills a caller-owned slice `out` with I of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
 
-**Call:** `CALL "rm_special_bessel_i_fill" USING BY VALUE x BY VALUE len BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_bessel_i_fill_f32"` with `COMP-1` in place of each `COMP-2`.
+**Call:** `CALL "rm_special_bessel_i_fill" USING BY VALUE x BY REFERENCE out BY VALUE len BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_bessel_i_fill_f32"` with `COMP-1` in place of each `COMP-2`.
 
 **Inputs:**
 - `x`: a real number, no unit (for the K forms it must be greater than 0).
@@ -747,7 +747,7 @@ Each function of this package has a section below. The order is the order of the
 
 **In plain words:** Fills a caller-owned slice `out` with the scaled I of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
 
-**Call:** `CALL "rm_special_bessel_ie_fill" USING BY VALUE x BY VALUE len BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_bessel_ie_fill_f32"` with `COMP-1` in place of each `COMP-2`.
+**Call:** `CALL "rm_special_bessel_ie_fill" USING BY VALUE x BY REFERENCE out BY VALUE len BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_bessel_ie_fill_f32"` with `COMP-1` in place of each `COMP-2`.
 
 **Inputs:**
 - `x`: a real number, no unit (for the K forms it must be greater than 0).
@@ -762,7 +762,7 @@ Each function of this package has a section below. The order is the order of the
 
 **In plain words:** Fills a caller-owned slice `out` with K of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
 
-**Call:** `CALL "rm_special_bessel_k_fill" USING BY VALUE x BY VALUE len BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_bessel_k_fill_f32"` with `COMP-1` in place of each `COMP-2`.
+**Call:** `CALL "rm_special_bessel_k_fill" USING BY VALUE x BY REFERENCE out BY VALUE len BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_bessel_k_fill_f32"` with `COMP-1` in place of each `COMP-2`.
 
 **Inputs:**
 - `x`: a real number, no unit (for the K forms it must be greater than 0).
@@ -777,7 +777,7 @@ Each function of this package has a section below. The order is the order of the
 
 **In plain words:** Fills a caller-owned slice `out` with the scaled K of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
 
-**Call:** `CALL "rm_special_bessel_ke_fill" USING BY VALUE x BY VALUE len BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_bessel_ke_fill_f32"` with `COMP-1` in place of each `COMP-2`.
+**Call:** `CALL "rm_special_bessel_ke_fill" USING BY VALUE x BY REFERENCE out BY VALUE len BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_bessel_ke_fill_f32"` with `COMP-1` in place of each `COMP-2`.
 
 **Inputs:**
 - `x`: a real number, no unit (for the K forms it must be greater than 0).
@@ -932,7 +932,7 @@ Each function of this package has a section below. The order is the order of the
 
 **In plain words:** Fills a slice with the first zeros of `Ai`, from the nearest to 0 downward. All are negative.
 
-**Call:** `CALL "rm_special_airy_ai_zeros" USING BY VALUE len BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_airy_ai_zeros_f32"` with `COMP-1` in place of each `COMP-2`.
+**Call:** `CALL "rm_special_airy_ai_zeros" USING BY REFERENCE out BY VALUE len BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_airy_ai_zeros_f32"` with `COMP-1` in place of each `COMP-2`.
 
 **Inputs:**
 - `out`: a slice that you give; its length is the number of zeros, at most 100000.
@@ -946,7 +946,7 @@ Each function of this package has a section below. The order is the order of the
 
 **In plain words:** Fills a slice with the first zeros of `Ai'`, from the nearest to 0 downward. All are negative.
 
-**Call:** `CALL "rm_special_airy_aip_zeros" USING BY VALUE len BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_airy_aip_zeros_f32"` with `COMP-1` in place of each `COMP-2`.
+**Call:** `CALL "rm_special_airy_aip_zeros" USING BY REFERENCE out BY VALUE len BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_airy_aip_zeros_f32"` with `COMP-1` in place of each `COMP-2`.
 
 **Inputs:**
 - `out`: a slice that you give; its length is the number of zeros, at most 100000.
@@ -960,7 +960,7 @@ Each function of this package has a section below. The order is the order of the
 
 **In plain words:** Fills a slice with the first zeros of `Bi`, from the nearest to 0 downward. All are negative.
 
-**Call:** `CALL "rm_special_airy_bi_zeros" USING BY VALUE len BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_airy_bi_zeros_f32"` with `COMP-1` in place of each `COMP-2`.
+**Call:** `CALL "rm_special_airy_bi_zeros" USING BY REFERENCE out BY VALUE len BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_airy_bi_zeros_f32"` with `COMP-1` in place of each `COMP-2`.
 
 **Inputs:**
 - `out`: a slice that you give; its length is the number of zeros, at most 100000.
@@ -974,7 +974,7 @@ Each function of this package has a section below. The order is the order of the
 
 **In plain words:** Fills a slice with the first zeros of `Bi'`, from the nearest to 0 downward. All are negative.
 
-**Call:** `CALL "rm_special_airy_bip_zeros" USING BY VALUE len BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_airy_bip_zeros_f32"` with `COMP-1` in place of each `COMP-2`.
+**Call:** `CALL "rm_special_airy_bip_zeros" USING BY REFERENCE out BY VALUE len BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_airy_bip_zeros_f32"` with `COMP-1` in place of each `COMP-2`.
 
 **Inputs:**
 - `out`: a slice that you give; its length is the number of zeros, at most 100000.
