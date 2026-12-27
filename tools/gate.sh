@@ -45,6 +45,10 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "user package install lines do not pin registry versions"
+python3 -I tools/check_install_lines.py --self-test
+python3 -I tools/check_install_lines.py
+
 step "workflows name no retired macOS runner (macos-13, macos-14)"
 if grep -rnE 'macos-1[34]([^0-9]|$)' .github/workflows; then
   fail "a workflow under .github/workflows names a retired macOS runner (macos-13 or macos-14); use macos-15-intel or macos-15"
@@ -265,6 +269,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "NOTICE holds the licence texts of the crates in the compiled packages (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+
 step "bulk table: every fitting function is in it, every entry has a citation or a listed gap (standard-library check)"
 python3 -I tools/check_bulk.py
 python3 -I tools/check_bulk.py --self-test
@@ -318,6 +325,19 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "cargo check at the minimum Rust version (rust-version of Cargo.toml)"
+# The version is read from Cargo.toml; it is not written here a second time.
+msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+[ -n "$msrv" ] || fail "Cargo.toml has no rust-version"
+if rustup toolchain list | awk '{print $1}' | grep -Eq "^${msrv}(\.[0-9]+)?-"; then
+  RUSTUP_TOOLCHAIN="$msrv" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
+  echo "minimum Rust version $msrv: cargo check was run"
+elif [ "${CI:-}" = "true" ]; then
+  fail "Rust toolchain $msrv (rust-version of Cargo.toml) is not installed; CI requires it"
+else
+  echo "minimum Rust version $msrv: toolchain not installed, cargo check was NOT run"
+fi
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 step "Go: every uncertainty form of the C header has a Go form (coverage test)"
@@ -340,12 +360,19 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_capi_uncertain.py --check
+python3 -I tools/gen_capi_bessel.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-special-capi
 mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_special_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: Bessel example and documented output"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/bessel.c target/release/libricemath_special_capi.a -ldl -lpthread -lm -o target/capi/bessel
+awk 'f==0 && /^<!-- expected output of capi\/examples\/bessel.c -->$/ {f=1; next} f==1 && /^```text$/ {f=2; next} f==2 && /^```$/ {exit} f==2 {print}' docs/c-api.md > target/capi/bessel.expected
+test -s target/capi/bessel.expected
+target/capi/bessel > target/capi/bessel.actual
+diff -u target/capi/bessel.expected target/capi/bessel.actual
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-special-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_special_capi.a
@@ -383,6 +410,7 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/rele
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.PlainAmbiguityTest
 step "Java: bulk call, bad row, constant column"
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BulkTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BulkStatisticsTest
 step "Java: loader precedence, packed jar, system path and missing-library diagnostics"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.special.LoaderTest "$PWD/target/release/libricemath_special_capi.so"
 step "Java: Maven metadata and jar replay without loader overrides"
@@ -482,6 +510,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/measured.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/bulk.mjs target/wasm/ricemath_special_wasm.wasm
+node wasm/tests/bulk-stats.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/airy-bessel.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/stable.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/distributions.mjs target/wasm/ricemath_special_wasm.wasm
@@ -514,7 +543,9 @@ rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathspecial/_l
 cargo build --offline --locked $J --quiet --release -p ricemath-special-capi
 mkdir -p python/pyrmathspecial/_lib
 cp target/release/libricemath_special_capi.so python/pyrmathspecial/_lib/
+cp NOTICE python/NOTICE
 (cd python && maturin build --quiet --release --offline --locked $J --target-dir "$WHEEL_ROOT/target/pyo3" --out "$WHEEL_ROOT/target/wheels")
+rm -f python/NOTICE
 rm -rf python/pyrmathspecial/_lib
 WHEELS=$(find target/wheels -name 'pyrmathspecial-0.1.2-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathspecial abi3 wheel, found: $WHEELS"
@@ -523,6 +554,19 @@ WHEEL_LIST=$(python3 -m zipfile -l "$WHEELS")
 printf '%s\n' "$WHEEL_LIST" | grep '^pyrmathspecial/_lib/libricemath_special_capi' >/dev/null || fail "wheel has no pyrmathspecial/_lib/ C library"
 printf '%s\n' "$WHEEL_LIST" | grep '^pyrmathspecial/_native_pyo3\.abi3\.so ' >/dev/null || fail "wheel has no pyo3 module"
 printf '%s\n' "$WHEEL_LIST" | grep '^pyrmathspecial/_functions\.py ' >/dev/null || fail "wheel has no ctypes layer"
+python3 -I - "$WHEELS" <<'PY' || fail "wheel licence files differ from the root files"
+import sys
+import zipfile
+from pathlib import Path
+
+archive = zipfile.ZipFile(sys.argv[1])
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    hits = [n for n in archive.namelist() if n.endswith(".dist-info/licenses/" + name)]
+    if len(hits) != 1:
+        sys.exit(f"wheel has no licenses/{name}")
+    if archive.read(hits[0]) != Path(name).read_bytes():
+        sys.exit(f"wheel {name} differs from the root file")
+PY
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEELS"
 mkdir -p target/wheel-run

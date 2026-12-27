@@ -986,7 +986,7 @@ R1 : constant PG.R.Result := PG.Dilog (0.5);
 R1 : constant PG.R.Result := PG.Dirichlet_Eta (2.0);
 ```
 
-Not in this language: erf_inv, erfc_inv, call_array
+Not in this language: erf_inv, erfc_inv, call_array, call_array_stats
 
 ## Fresnel, sine, cosine and exponential integrals
 

@@ -35,6 +35,10 @@ export class SpecialError extends Error {
  *   rm_special_wasm_call_f32: (id: number) => number,
  *   rm_special_wasm_call_u: (id: number) => number,
  *   rm_special_wasm_call_bulk: (id: number, rows: number, lenA: number, lenB: number) => number,
+ *   rm_special_wasm_call_bulk_stats: (id: number, rows: number, lenA: number, lenB: number, nLimits: number, nBins: number, nGroups: number, nIds: number, low: number, high: number, firstRow: number) => number,
+ *   rm_special_wasm_stats_read: (handle: number) => number,
+ *   rm_special_wasm_stats_merge: (a: number, b: number) => number,
+ *   rm_special_wasm_stats_free: (handle: number) => number,
  *   rm_special_wasm_call_u_f32: (id: number) => number,
  *   rm_special_wasm_arg_name: (id: number, index: number) => number,
  *   rm_special_wasm_result_ptr: () => number,
@@ -90,7 +94,8 @@ export class SpecialError extends Error {
  *   'fresnelC'|'fresnelS'|'fresnelF'|'fresnelG'|'sinIntegral'|'sinIntegralSi'|'cosIntegral'|'cosIntegralCin'|'sinhIntegral'|'coshIntegral'|'trigIntegralF'|'trigIntegralG'|'expintEin'|'expintEi'|'expintEiScaled'|'logIntegral'|'logIntegralOffset'} Member
  * @typedef {Record<Member, (...args: number[]) => number | Float64Array> & {
  *   call: (name: string, args: number[]) => Float64Array,
- *   callArray: (name: string, ...columns: Float64Array[]) => {value: Float64Array, status: Int32Array}
+ *   callArray: (name: string, ...columns: Array<Float64Array | object>) => any,
+ *   mergeStats: (a: object, b: object) => object
  * }} Functions
  */
 
@@ -407,6 +412,9 @@ export async function load(source) {
      * @param {string} name @param {...Float64Array} columns @returns {{value: Float64Array, status: Int32Array}}
      */
     function callArray(name, ...columns) {
+      const last = columns[columns.length - 1];
+      // An options object as last argument asks for statistics; a call without it is the plain call.
+      if (last !== undefined && !(last instanceof Float64Array)) return callArrayStats(name, columns.slice(0, -1), last);
       const id = functionNames.indexOf(name);
       if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
       if (columns.length < 1 || columns.length > 2) throw failure(KIND.BAD_CALL, "", "wrong argument count");
@@ -427,7 +435,94 @@ export async function load(source) {
         status: Int32Array.from(all.subarray(rows)),
       };
     }
-    const result = /** @type {Functions} */ ({ call, callArray });
+    // Statistics of a bulk call. The numbers are made in the Rust core; the module keeps the state of
+    // each result, JavaScript holds a handle (freed when the result object is collected).
+    const statsState = new WeakMap();
+    const statsRelease = new FinalizationRegistry((handle) => exports.rm_special_wasm_stats_free(handle));
+    function summaryFields(r, at) {
+      return {
+        count: r[at], failed: r[at + 1], mean: r[at + 2], stdDev: r[at + 3],
+        minRow: r[at + 4], min: r[at + 5], maxRow: r[at + 6], max: r[at + 7],
+      };
+    }
+    function wrapStats(handle, shape) {
+      const code = exports.rm_special_wasm_stats_read(handle);
+      if (code !== KIND.OK) {
+        const detail = exports.rm_special_wasm_detail_ptr() >>> 0;
+        throw failure(code, text(detail + 48, 32), text(detail + 80, 128));
+      }
+      const r = new Float64Array(new Float64Array(exports.memory.buffer, exports.rm_special_wasm_result_ptr() >>> 0, exports.rm_special_wasm_result_len()));
+      let at = 8;
+      const stats = { summary: summaryFields(r, 0) };
+      stats.limits = shape.limits.map((limit, i) => ({ limit, below: r[at + 2 * i], atOrAbove: r[at + 2 * i + 1] }));
+      at += 2 * shape.limits.length;
+      if (shape.bins > 0) {
+        stats.histogram = {
+          low: shape.low, high: shape.high, below: r[at], above: r[at + 1],
+          counts: Array.from(r.subarray(at + 2, at + 2 + shape.bins)),
+        };
+      }
+      at += 2 + shape.bins;
+      stats.groups = Array.from({ length: shape.groups }, (_, g) => summaryFields(r, at + 8 * g));
+      statsState.set(stats, { handle, shape });
+      statsRelease.register(stats, handle);
+      return stats;
+    }
+    /**
+     * Bulk call with statistics: the options object is the last argument.
+     * @param {string} name @param {Float64Array[]} columns
+     * @param {{limits?: number[], histogram?: {low: number, high: number, bins: number}, groups?: {ids: ArrayLike<number>, count: number}, firstRow?: number}} options
+     */
+    function callArrayStats(name, columns, options) {
+      const id = functionNames.indexOf(name);
+      if (id < 0) throw failure(KIND.BAD_CALL, "", "unknown function name");
+      if (columns.length < 1 || columns.length > 2) throw failure(KIND.BAD_CALL, "", "wrong argument count");
+      const limits = options.limits ?? [];
+      const hist = options.histogram ?? { low: 0, high: 1, bins: 0 };
+      const ids = options.groups?.ids ?? [];
+      const groups = options.groups?.count ?? 0;
+      const rows = Math.max(...columns.map((c) => c.length));
+      const lenA = columns[0].length;
+      const lenB = columns.length > 1 ? columns[1].length : 0;
+      const total = lenA + lenB + limits.length + ids.length;
+      const address = exports.rm_special_wasm_args(total) >>> 0;
+      const view = new Float64Array(exports.memory.buffer, address, total);
+      view.set(columns[0], 0);
+      if (columns.length > 1) view.set(columns[1], lenA);
+      view.set(limits, lenA + lenB);
+      // A group number is written as a u32 into the low half of its slot.
+      const idView = new Uint32Array(exports.memory.buffer, address + 8 * (lenA + lenB + limits.length), 2 * ids.length);
+      idView.set(Array.from(ids).flatMap((g) => [g, 0]));
+      const code = exports.rm_special_wasm_call_bulk_stats(id, rows, lenA, lenB, limits.length, hist.bins, groups, ids.length, hist.low, hist.high, options.firstRow ?? 0);
+      if (code !== KIND.OK) {
+        const detail = exports.rm_special_wasm_detail_ptr() >>> 0;
+        throw failure(code, text(detail + 48, 32), text(detail + 80, 128));
+      }
+      const all = new Float64Array(exports.memory.buffer, exports.rm_special_wasm_result_ptr() >>> 0, 2 * rows + 1);
+      const handle = all[2 * rows];
+      return {
+        value: new Float64Array(all.subarray(0, rows)),
+        status: Int32Array.from(all.subarray(rows, 2 * rows)),
+        stats: wrapStats(handle, { limits: Array.from(limits), bins: hist.bins, low: hist.low, high: hist.high, groups }),
+      };
+    }
+    /**
+     * Joins two statistics results (made with the same options) into one; the library does the merge.
+     * @param {object} a @param {object} b
+     */
+    function mergeStats(a, b) {
+      const x = statsState.get(a);
+      const y = statsState.get(b);
+      if (!x || !y) throw failure(KIND.BAD_CALL, "", "not a statistics result");
+      const code = exports.rm_special_wasm_stats_merge(x.handle, y.handle);
+      if (code !== KIND.OK) {
+        const detail = exports.rm_special_wasm_detail_ptr() >>> 0;
+        throw failure(code, text(detail + 48, 32), text(detail + 80, 128));
+      }
+      const joined = new Float64Array(exports.memory.buffer, exports.rm_special_wasm_result_ptr() >>> 0, 1)[0];
+      return wrapStats(joined, x.shape);
+    }
+    const result = /** @type {Functions} */ ({ call, callArray, mergeStats });
     for (const [member, name, arity] of methods) {
       result[member] = (...args) => {
         if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");

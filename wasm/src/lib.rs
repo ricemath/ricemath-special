@@ -1,5 +1,6 @@
 //! Numbered C ABI calls for all special functions, with no host callbacks.
 //! One instance is for one thread; a Rust panic is a trap. The module allocates its lists.
+pub mod bulk_stats;
 mod distributions;
 mod stable;
 mod zeta;
@@ -370,8 +371,8 @@ fn dispatch_u<T: Float>(
     };
     let bad = |r: &str| Box::new(text_detail(RM_SPECIAL_WASM_BAD_CALL, "", r));
     macro_rules! g {
-        ($f:expr) => {
-            go::<T, _>(names, v, s, out, $f)
+        ($($f:ident)::+) => {
+            go(names, v, s, out, |a, b, c| $($f)::+::<T>(a, b, c))
         };
     }
     match function {

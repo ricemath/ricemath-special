@@ -47,15 +47,15 @@ Or add this line to the `[dependencies]` section of `Cargo.toml`:
 ricemath-special = "0.1"
 ```
 
-- Versions: the crate needs Rust 1.85 or newer (edition 2024). The newest release is 0.1.2 on crates.io.
+- Versions: the crate needs Rust 1.85 or newer (edition 2024).
 - Platforms: the crate has no code that depends on the platform. It uses `libm` for all transcendental math, so results are the same on every platform.
 - Features: the default feature is `std`. For `no_std`, set `default-features = false` on the dependency.
 - Import: `use ricemath_special::{gamma, erf};` (the crate name has an underscore in code).
 
 The same library is also available in other languages. Use the Languages line at the top of this page.
 
-- Python: `pip install pyrmathspecial` (PyPI, release 0.1.1).
-- JavaScript: `npm install @ricemath/special` (npm, release 0.1.1).
+- Python: `pip install pyrmathspecial` (PyPI).
+- JavaScript: `npm install @ricemath/special` (npm).
 - Go: `go get ricemath.com/special@v0.1.2` (proxy.golang.org). To build from a checkout of the repository, the steps are in [docs/go.md](https://github.com/ricemath/ricemath-special/blob/main/docs/go.md).
 - Ada: the crate is not in the Alire index yet. Build it from a checkout; the steps are in [docs/ada.md](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md).
 - C, MATLAB and Octave, Excel: they are in the repository and in no package registry. Build them from a checkout; see [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md).
@@ -106,7 +106,7 @@ All inputs and outputs are dimensionless. Convert physical quantities to dimensi
 Each function returns `Result<T, Error>` for `T: Float`, where `T` is `f32` or `f64`.
 In `f32`, each function computes in `f32` arithmetic. It converts its constants with `from_f64`. It does not compute in `f64` and then round.
 Use a suffix such as `4.5_f64` or `4.5_f32` to select the type.
-For a table with many rows, use the bulk call (47 functions): Rust `ricemath_special::bulk::call_batch`, C `rm_special_call_batch`, Python `call_batch` and `call_array`, R `rm_call_array`, MATLAB `ricemath.special.call_array`, Go `special.CallArray` (41 of the functions), JavaScript (wasm) `callArray`, Java `Special.callArray`, C# `SpecialFunctions.CallArray`, Fortran `rm_call_array`. Each row has the bits of the plain call. Rust (`call_batch_stats`), C (`rm_special_call_batch_stats`) and Python (`call_array(..., summary=True)`) can also give statistics of the results (summary, limits, histogram, groups). See the bulk data guide `docs/guide/bulk-data.md` in the repository.
+For a table with many rows, use the bulk call (47 functions): Rust `ricemath_special::bulk::call_batch`, C `rm_special_call_batch`, Python `call_batch` and `call_array`, R `rm_call_array`, MATLAB `ricemath.special.call_array`, Go `special.CallArray` (41 of the functions), JavaScript (wasm) `callArray`, Java `Special.callArray`, C# `SpecialFunctions.CallArray`, Fortran `rm_call_array`. Each row has the bits of the plain call. Rust (`call_batch_stats`), C (`rm_special_call_batch_stats`), Python (`call_array(..., summary=True)`), R (`rm_call_array(..., stats=)`), MATLAB (`call_array` with `bulk_stats`), C# (`CallArray(name, columns, statistics)`), JavaScript (`callArray(name, ...columns, options)`), Fortran (`rm_call_array` with `rm_bulk_stats`), Go (`specialcgo.CallArrayStats`) and Java (`Special.callArrayStats`) can also give statistics of the results (summary, limits, histogram, groups). Ada, Perl, COBOL and Excel do not have the statistics call yet. See the bulk data guide `docs/guide/bulk-data.md` in the repository.
 Each example below is a function body. Put it in a function that returns `Result<(), ricemath_special::Error>`, as the Quick start shows.
 
 Guides with more examples:
@@ -1014,6 +1014,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 - **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1 (2026-12-08):** release on crates.io. The Rust API is the same as in 0.1.0.
 - **0.1.0 (2026-12-08):** first release, with 21 functions for `f32` and `f64`.
+- The crate has 21 functions for `f32` and `f64`.
   - Gamma family: `gamma`, `ln_gamma`, `gamma_sign`, `digamma`, `trigamma`.
   - Beta function and ratios: `beta`, `ln_beta`, `gamma_ratio`, `pochhammer`.
   - Error functions: `erf`, `erfc`, `erfcx`, `dawson`, `erf_inv`, `erfc_inv`.

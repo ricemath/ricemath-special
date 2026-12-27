@@ -3605,7 +3605,7 @@ Every argument and result is a `double` (a 64-bit floating point number). Whole-
 
 The worksheet results have the same bits as the Rust `f64` results, because the add-in calls the same WebAssembly module. Excel shows fewer digits than it stores; the examples print 12 significant digits. The [validation report](https://github.com/ricemath/ricemath-special/blob/main/docs/validation-report.json) gives the largest error of each function against high-precision references.
 
-Not in this language: call_array
+Not in this language: call_array, call_array_stats
 
 The bulk call (`call_array`) is not in Excel yet.
 
@@ -3614,7 +3614,7 @@ The bulk call (`call_array`) is not in Excel yet.
 Newest first.
 
 - **Unreleased:** this page has a plain section for each function. The Excel add-ins are in the repository only, not in a store.
-- **0.1.1 (2026-12-08):** the WebAssembly module and the JavaScript wrapper that the Office add-in uses were released with the C library.
+- The Office add-in uses the WebAssembly module and JavaScript wrapper with the C library.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
 

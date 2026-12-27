@@ -101,7 +101,7 @@ gamma(NaN): empty = 1, status = 257, field = x
 `[y, status] = ricemath.special.call_array(name, x1, ...)` calculates one function of the bulk table
 for all rows with one call into the C library. `y` is a double array of the input shape. `status` is an
 `int32` array: 0 for a good row, 1 invalid input, 2 no value, 3 no convergence. A bad row has NaN in
-`y`. A scalar input is used for every row. See `docs/guide/bulk-data.md`.
+`y`. A scalar input is used for every row. Statistics of the results: pass a struct from `ricemath.special.bulk_stats` to `call_array` and join two with `ricemath.special.bulk_stats_merge`. See `docs/guide/bulk-data.md`.
 
 ```matlab
 [y, status] = ricemath.special.call_array('gamma_p', 2.5, [0.5 1 2 4]);
@@ -4137,7 +4137,7 @@ The MATLAB and Octave results have the same bits as the Rust results, in `double
 Newest first.
 
 - **Unreleased:** this page has a plain section for each function. The MATLAB and Octave binding is in the repository only, not in a registry.
-- **0.1.1 (2026-12-08):** the C library that the gateway calls has every function in `double` and `single`, with error details.
+- The C library that the gateway calls has every function in `double` and `single`, with error details.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
 

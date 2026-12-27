@@ -81,9 +81,60 @@ final class Native {
 
     // FFM requires native access; paths, descriptors and static strings follow the C ABI.
     @SuppressWarnings("restricted")
-    private static MethodHandle handle(String name, FunctionDescriptor descriptor) {
+    static MethodHandle handle(String name, FunctionDescriptor descriptor) {
         return HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
                 LIBRARY.find(key).orElseThrow(() -> new UnsatisfiedLinkError("Missing C symbol " + key)), descriptor));
+    }
+
+    // The bulk call with statistics: one C call; the C library counts the results into the structure.
+    static BulkResult callBatchStats(String name, double[][] columns, BulkStatistics stats, long firstRow, boolean values) {
+        if (columns.length < 1 || columns.length > 2) {
+            throw SpecialException.invalidArray("columns", "wrong number of columns");
+        }
+        int rows = 1;
+        for (double[] c : columns) if (c.length != 1) rows = c.length;
+        for (double[] c : columns) {
+            if (c.length != 1 && c.length != rows) throw SpecialException.invalidArray("columns", "columns of other lengths");
+        }
+        MethodHandle idHandle = handle("rm_special_function_id",
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+        MethodHandle arityHandle = handle("rm_special_function_arity",
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
+        MethodHandle batch = handle("rm_special_call_batch_stats", FunctionDescriptor.of(ValueLayout.JAVA_INT,
+                ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG,
+                ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+        double[] value = new double[values ? rows : 0];
+        int[] status = new int[rows];
+        MemorySegment structure = stats.segment();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment idOut = arena.allocate(ValueLayout.JAVA_INT);
+            if ((int) invoke(idHandle, arena.allocateFrom(name), idOut) != 0) {
+                throw SpecialException.invalidArray("name", "unknown function " + name);
+            }
+            int id = idOut.get(ValueLayout.JAVA_INT, 0);
+            if ((int) invoke(arityHandle, id) != columns.length) {
+                throw SpecialException.invalidArray("columns", "wrong number of columns");
+            }
+            if (rows == 0) return new BulkResult(value, status);
+            long bytes = 8L * rows;
+            MemorySegment inputs = arena.allocate(8L * columns.length, 8);
+            for (int k = 0; k < columns.length; k++) {
+                MemorySegment column = arena.allocate(bytes, 8);
+                for (int i = 0; i < rows; i++) {
+                    column.setAtIndex(ValueLayout.JAVA_DOUBLE, i, columns[k][columns[k].length == 1 ? 0 : i]);
+                }
+                inputs.setAtIndex(ValueLayout.ADDRESS, k, column);
+            }
+            MemorySegment outColumn = values ? arena.allocate(bytes, 8) : MemorySegment.NULL;
+            MemorySegment codes = arena.allocate(4L * rows, 4);
+            int code = (int) invoke(batch, id, (long) rows, firstRow, (long) columns.length, inputs, outColumn, codes, structure);
+            if (code != 0) throw SpecialException.invalidArray("columns", "the C library refused the call");
+            for (int i = 0; i < rows; i++) {
+                status[i] = codes.getAtIndex(ValueLayout.JAVA_INT, i);
+                if (values) value[i] = status[i] == 0 ? outColumn.getAtIndex(ValueLayout.JAVA_DOUBLE, i) : Double.NaN;
+            }
+        }
+        return new BulkResult(value, status);
     }
 
     // One C call for the whole column; a column of length 1 is used for every row.
@@ -411,7 +462,7 @@ final class Native {
         }
     }
 
-    private static Object invoke(MethodHandle function, Object... args) {
+    static Object invoke(MethodHandle function, Object... args) {
         try {
             return function.invokeWithArguments(args);
         } catch (RuntimeException | Error error) {

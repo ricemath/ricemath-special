@@ -26,11 +26,14 @@ include = [
     "!/tests/ada_special_coverage.rs", "!/tests/ada_uncertain_coverage.rs",
     "!/tests/bulk_gate.rs", "!/tests/bulk_go_wasm.rs", "!/tests/bulk_java_csharp_fortran.rs",
     "!/tests/bulk_r_matlab.rs", "!/tests/cobol_uncertain.rs", "!/tests/fortran_uncertain.rs",
+    "!/tests/bulk_statistics_go_java.rs", "!/tests/bulk_statistics_js_fortran.rs",
+    "!/tests/bulk_statistics_languages.rs",
     "!/tests/go_uncertain_coverage.rs", "!/tests/nuget_workflow.rs",
     "!/tests/package_descriptions.rs", "!/tests/perl_measured.rs",
     "!/tests/perl_special_coverage.rs", "!/tests/readme_for_users.rs",
     "!/tests/uncertainty_guide.rs", "!/tests/validation_report_coverage.rs",
     "!/tests/xll_uncertain_coverage.rs", "!/tests/repo_hyp2f1_transform_docs.rs",
+    "!/tests/notice_licence.rs",
     # Support files that only the tests above use.
     "!/tests/support/**", "!/tests/sverif/**",
     # The bibliography test (in the package) uses this helper; the other tests that use it are excluded.

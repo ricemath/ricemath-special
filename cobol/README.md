@@ -117,6 +117,6 @@ These functions have no uncertain form in the C library, so COBOL has none. No f
 
 ## Not in this language
 
-Not in this language: call_array
+Not in this language: call_array, call_array_stats
 
 The bulk call (`call_array`) is not in COBOL yet.
