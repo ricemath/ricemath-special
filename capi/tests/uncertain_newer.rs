@@ -42,7 +42,10 @@ fn oracle_rows(name: &str) -> Vec<(Vec<f64>, Vec<f64>)> {
         .lines()
         .filter_map(|line| {
             let fields: Vec<_> = line.split('\t').collect();
-            if fields.len() != 4 || fields[0] != format!("{name}_propagate") {
+            let &[form, args, _, slopes] = fields.as_slice() else {
+                return None;
+            };
+            if form != format!("{name}_propagate") {
                 return None;
             }
             let parse = |text: &str| {
@@ -50,7 +53,7 @@ fn oracle_rows(name: &str) -> Vec<(Vec<f64>, Vec<f64>)> {
                     .map(str::parse)
                     .collect::<Result<Vec<f64>, _>>()
             };
-            Some((parse(fields[1]).ok()?, parse(fields[3]).ok()?))
+            Some((parse(args).ok()?, parse(slopes).ok()?))
         })
         .collect()
 }
@@ -90,6 +93,24 @@ fn points(spec: &Spec) -> Vec<Vec<f64>> {
     }
     let step = (out.len() / ROWS).max(1);
     out.into_iter().step_by(step).take(ROWS).collect()
+}
+
+fn check_oracle<T: Float>(spec: &Spec, p: &[f64], measured: &[M<T>], got: f64) {
+    for (args, slopes) in oracle_rows(spec.name) {
+        if args == p {
+            let expected = slopes
+                .iter()
+                .zip(measured)
+                .map(|(slope, input)| (slope * input.std_dev.to_f64()).powi(2))
+                .sum::<f64>()
+                .sqrt();
+            assert!(
+                (got - expected).abs() <= 2e-2 * expected + 1e-300,
+                "{} {p:?}: deviation {got} vs oracle {expected}",
+                spec.name
+            );
+        }
+    }
 }
 
 fn replay<T: Float>(
@@ -148,22 +169,7 @@ fn replay<T: Float>(
                 );
             }
             if scale != 0.0 {
-                for (args, slopes) in oracle_rows(spec.name) {
-                    if args == *p {
-                        let expected = slopes
-                            .iter()
-                            .enumerate()
-                            .map(|(i, slope)| (slope * sd(i, v[i]).to_f64()).powi(2))
-                            .sum::<f64>()
-                            .sqrt();
-                        assert!(
-                            (u.std_dev.to_f64() - expected).abs() <= 2e-2 * expected + 1e-300,
-                            "{} {p:?}: deviation {} vs oracle {expected}",
-                            spec.name,
-                            u.std_dev.to_f64()
-                        );
-                    }
-                }
+                check_oracle(spec, p, &m, u.std_dev.to_f64());
             }
             if let Some(f) = prop {
                 let mut w = O {
