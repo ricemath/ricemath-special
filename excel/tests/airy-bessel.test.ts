@@ -129,7 +129,14 @@ function replayReal(
     outputs(name).forEach((at, i): void => {
       const w = want[at] ?? NaN;
       const g = got[i] ?? NaN;
-      if (!Number.isNaN(w) && !(Math.abs(g - w) <= (file.includes("/zeros.tsv") ? 4 * Number.EPSILON : relative) * Math.abs(w) + (jy ? 1e-15 : 0)))
+      if (
+        !Number.isNaN(w) &&
+        !(
+          Math.abs(g - w) <=
+          (file.includes("/zeros.tsv") ? 4 * Number.EPSILON : relative) * Math.abs(w) +
+            (jy ? 1e-15 : 0)
+        )
+      )
         bad.push(`${line} -> ${String(g)}`);
     });
     checked += 1;

@@ -29,7 +29,7 @@ typedef rm_special_error_detail detail_t;
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
    int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
    (joined in one vector, 2 * len values) and gives a value and a sign. */
-enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC, WEIGHTED };
+enum shape { D1, D2, D3, U2, I2, V2, V4, FILL, ZEROS, VEC, WEIGHTED };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 
@@ -50,6 +50,7 @@ C_INVOKE = (
         code = ((int32_t (*)(@T@, @T@ *, detail_t *))e->@S@)((@T@)a[0], out, d);
         break;
     case D2:
+    case V2:
         code = ((int32_t (*)(@T@, @T@, @T@ *, detail_t *))e->@S@)((@T@)a[0], (@T@)a[1], out, d);
         break;
     case D3:
@@ -237,8 +238,8 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
     if (TYPEOF(args) != REALSXP || (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
-    int vector = e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
-    double count = e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
+    int vector = e->shape == V2 || e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
+    double count = e->shape == V2 ? 2 : e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
                  : e->shape == ZEROS ? REAL(args)[0] : 1;
     if (!(count >= 0 && count <= 10000000 && count == floor(count))) {
         Rf_error("wrong length");
@@ -966,6 +967,8 @@ def shape(name: str, types: list[str]) -> str:
         return "VEC"
     if types == ["const*", "const*"]:
         return "WEIGHTED"
+    if name in ("faddeeva_w", "erf_complex", "erfc_complex", "erfcx_complex", "erfi_complex", "dawson_complex"):
+        return "V2"
     if name in ("airy", "airy_scaled"):
         return "V4"
     if types[-1:] == ["uint64_t"]:
