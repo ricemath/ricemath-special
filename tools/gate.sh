@@ -545,6 +545,19 @@ WHEEL_LIST=$(python3 -m zipfile -l "$WHEELS")
 printf '%s\n' "$WHEEL_LIST" | grep '^pyrmathspecial/_lib/libricemath_special_capi' >/dev/null || fail "wheel has no pyrmathspecial/_lib/ C library"
 printf '%s\n' "$WHEEL_LIST" | grep '^pyrmathspecial/_native_pyo3\.abi3\.so ' >/dev/null || fail "wheel has no pyo3 module"
 printf '%s\n' "$WHEEL_LIST" | grep '^pyrmathspecial/_functions\.py ' >/dev/null || fail "wheel has no ctypes layer"
+python3 -I - "$WHEELS" <<'PY' || fail "wheel licence files differ from the root files"
+import sys
+import zipfile
+from pathlib import Path
+
+archive = zipfile.ZipFile(sys.argv[1])
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    hits = [n for n in archive.namelist() if n.endswith(".dist-info/licenses/" + name)]
+    if len(hits) != 1:
+        sys.exit(f"wheel has no licenses/{name}")
+    if archive.read(hits[0]) != Path(name).read_bytes():
+        sys.exit(f"wheel {name} differs from the root file")
+PY
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEELS"
 mkdir -p target/wheel-run
