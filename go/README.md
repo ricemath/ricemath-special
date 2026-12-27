@@ -15,12 +15,12 @@ The library needs no other package. It allocates no memory and it works without 
 
 ## Install
 
-Install the Go module with `go get ricemath.com/special`. To build it from a checkout of the repository instead:
+Install the Go module with `go get ricemath.com/special@v0.1.2`. To build it from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-special.git
 cd your-project
-go mod edit -require=ricemath.com/special -replace=ricemath.com/special=../ricemath-special/go
+go mod edit -require=ricemath.com/special@v0.1.2 -replace=ricemath.com/special=../ricemath-special/go
 ```
 
 - Go 1.24 or later is needed.
