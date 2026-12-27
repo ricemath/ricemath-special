@@ -51,11 +51,13 @@ func TestCallArrayStatsFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := range plain {
-		if math.Float64bits(value[i]) != math.Float64bits(plain[i]) || status[i] != plainStatus[i] {
-			t.Fatalf("row %d differs from the plain call", i)
+	t.Run("plain values", func(t *testing.T) {
+		for i := range plain {
+			if math.Float64bits(value[i]) != math.Float64bits(plain[i]) || status[i] != plainStatus[i] {
+				t.Fatalf("row %d differs from the plain call", i)
+			}
 		}
-	}
+	})
 	var sum float64
 	lo, hi := math.Inf(1), math.Inf(-1)
 	var below0, atOrAbove int
@@ -76,7 +78,7 @@ func TestCallArrayStatsFields(t *testing.T) {
 	}
 	sd := math.Sqrt(ss / float64(len(good)-1))
 	sm := st.Summary
-	if sm.Count != uint64(len(good)) || sm.Failed != uint64(len(x)-len(good)) {
+	if sm.Count != uint64(len(good)) || sm.Failed != uint64(len(x))-uint64(len(good)) {
 		t.Errorf("counts %d %d", sm.Count, sm.Failed)
 	}
 	if !near(sm.Mean, mean, 1e-13) || !near(sm.StdDev, sd, 1e-12) {
@@ -88,20 +90,22 @@ func TestCallArrayStatsFields(t *testing.T) {
 	if len(st.Limits) != 2 || st.Limits[0].Below != uint64(below0) || st.Limits[1].AtOrAbove != uint64(atOrAbove) {
 		t.Errorf("limits %v", st.Limits)
 	}
-	h := st.Histogram
-	total := h.Below + h.Above
-	for _, c := range h.Counts {
-		total += c
-	}
-	if total != uint64(len(good)) {
-		t.Errorf("histogram total %d", total)
-	}
-	// With values false only the statistics are wanted.
-	st2 := newStats(t, StatsOptions{Summary: true})
-	v2, _, err := CallArrayStats("erf", st2, 0, false, x)
-	if err != nil || len(v2) != 0 || st2.Summary.Count != sm.Count {
-		t.Errorf("values false: %v %v", len(v2), err)
-	}
+	t.Run("histogram and statistics only", func(t *testing.T) {
+		h := st.Histogram
+		total := h.Below + h.Above
+		for _, c := range h.Counts {
+			total += c
+		}
+		if total != uint64(len(good)) {
+			t.Errorf("histogram total %d", total)
+		}
+		// With values false only the statistics are wanted.
+		st2 := newStats(t, StatsOptions{Summary: true})
+		v2, _, err := CallArrayStats("erf", st2, 0, false, x)
+		if err != nil || len(v2) != 0 || st2.Summary.Count != sm.Count {
+			t.Errorf("values false: %v %v", len(v2), err)
+		}
+	})
 }
 
 // Given two partial results, when Merge joins them, then the result equals the statistics of the
