@@ -408,7 +408,7 @@ step "Java: uncertainty core types and Propagate methods"
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyCoreTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyOverloadTest
 step "Java: reference table replay and plain-call overload resolution"
-java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyReferenceTest tests/data/uncertain_reference.tsv 2>/dev/null
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.UncertaintyReferenceTest tests/data/uncertain_reference.tsv tests/data/uncertain_reference_newer.tsv 2>/dev/null
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.PlainAmbiguityTest
 step "Java: bulk call, bad row, constant column"
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BulkTest

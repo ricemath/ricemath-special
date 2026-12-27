@@ -1528,4 +1528,184 @@ public static partial class SpecialFunctions
     {
         return PolygammaPropagate(n, [x.Value], [x.StdDev]);
     }
+
+    private static readonly string[] BesselJNuNames = ["nu", "x"];
+
+    /// <summary>Calculates <c>BesselJNu</c> with measured inputs through the C call <c>rm_special_bessel_j_nu_u</c>. The plain overloads do not change. The gradient is empty.</summary>
+    /// <param name="nu">The measured input.</param>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult BesselJNu(Measured nu, Measured x)
+    {
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.BesselJNuU(new RmMeasured { Value = nu.Value, StdDev = nu.StdDev }, new RmMeasured { Value = x.Value, StdDev = x.StdDev }, ref output, ref detail);
+        return Propagation.Finish(code, in detail, in output, [], BesselJNuNames);
+    }
+
+    private static readonly string[] BesselYNuNames = ["nu", "x"];
+
+    /// <summary>Calculates <c>BesselYNu</c> with measured inputs through the C call <c>rm_special_bessel_y_nu_u</c>. The plain overloads do not change. The gradient is empty.</summary>
+    /// <param name="nu">The measured input.</param>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult BesselYNu(Measured nu, Measured x)
+    {
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.BesselYNuU(new RmMeasured { Value = nu.Value, StdDev = nu.StdDev }, new RmMeasured { Value = x.Value, StdDev = x.StdDev }, ref output, ref detail);
+        return Propagation.Finish(code, in detail, in output, [], BesselYNuNames);
+    }
+
+    private static readonly string[] BesselINuNames = ["nu", "x"];
+
+    /// <summary>Calculates <c>BesselINu</c> with measured inputs through the C call <c>rm_special_bessel_i_nu_u</c>. The plain overloads do not change. The gradient is empty.</summary>
+    /// <param name="nu">The measured input.</param>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult BesselINu(Measured nu, Measured x)
+    {
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.BesselINuU(new RmMeasured { Value = nu.Value, StdDev = nu.StdDev }, new RmMeasured { Value = x.Value, StdDev = x.StdDev }, ref output, ref detail);
+        return Propagation.Finish(code, in detail, in output, [], BesselINuNames);
+    }
+
+    private static readonly string[] BesselKNuNames = ["nu", "x"];
+
+    /// <summary>Calculates <c>BesselKNu</c> with measured inputs through the C call <c>rm_special_bessel_k_nu_u</c>. The plain overloads do not change. The gradient is empty.</summary>
+    /// <param name="nu">The measured input.</param>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult BesselKNu(Measured nu, Measured x)
+    {
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.BesselKNuU(new RmMeasured { Value = nu.Value, StdDev = nu.StdDev }, new RmMeasured { Value = x.Value, StdDev = x.StdDev }, ref output, ref detail);
+        return Propagation.Finish(code, in detail, in output, [], BesselKNuNames);
+    }
+
+    private static readonly string[] BesselINuScaledNames = ["nu", "x"];
+
+    /// <summary>Calculates <c>BesselINuScaled</c> with measured inputs through the C call <c>rm_special_bessel_i_nu_scaled_u</c>. The plain overloads do not change. The gradient is empty.</summary>
+    /// <param name="nu">The measured input.</param>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult BesselINuScaled(Measured nu, Measured x)
+    {
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.BesselINuScaledU(new RmMeasured { Value = nu.Value, StdDev = nu.StdDev }, new RmMeasured { Value = x.Value, StdDev = x.StdDev }, ref output, ref detail);
+        return Propagation.Finish(code, in detail, in output, [], BesselINuScaledNames);
+    }
+
+    private static readonly string[] BesselKNuScaledNames = ["nu", "x"];
+
+    /// <summary>Calculates <c>BesselKNuScaled</c> with measured inputs through the C call <c>rm_special_bessel_k_nu_scaled_u</c>. The plain overloads do not change. The gradient is empty.</summary>
+    /// <param name="nu">The measured input.</param>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult BesselKNuScaled(Measured nu, Measured x)
+    {
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.BesselKNuScaledU(new RmMeasured { Value = nu.Value, StdDev = nu.StdDev }, new RmMeasured { Value = x.Value, StdDev = x.StdDev }, ref output, ref detail);
+        return Propagation.Finish(code, in detail, in output, [], BesselKNuScaledNames);
+    }
+
+    private static readonly string[] Hyp1f1Names = ["a", "b", "x"];
+
+    /// <summary>Calculates <c>Hyp1f1</c> with measured inputs through the C call <c>rm_special_hyp1f1_u</c>. The plain overloads do not change. The gradient is empty.</summary>
+    /// <param name="a">The measured input.</param>
+    /// <param name="b">The measured input.</param>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult Hyp1f1(Measured a, Measured b, Measured x)
+    {
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.Hyp1f1U(new RmMeasured { Value = a.Value, StdDev = a.StdDev }, new RmMeasured { Value = b.Value, StdDev = b.StdDev }, new RmMeasured { Value = x.Value, StdDev = x.StdDev }, ref output, ref detail);
+        return Propagation.Finish(code, in detail, in output, [], Hyp1f1Names);
+    }
+
+    private static readonly string[] HyperuNames = ["a", "b", "x"];
+
+    /// <summary>Calculates <c>Hyperu</c> with measured inputs through the C call <c>rm_special_hyperu_u</c>. The plain overloads do not change. The gradient is empty.</summary>
+    /// <param name="a">The measured input.</param>
+    /// <param name="b">The measured input.</param>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult Hyperu(Measured a, Measured b, Measured x)
+    {
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.HyperuU(new RmMeasured { Value = a.Value, StdDev = a.StdDev }, new RmMeasured { Value = b.Value, StdDev = b.StdDev }, new RmMeasured { Value = x.Value, StdDev = x.StdDev }, ref output, ref detail);
+        return Propagation.Finish(code, in detail, in output, [], HyperuNames);
+    }
+
+    private static readonly string[] LambertW0Names = ["x"];
+
+    /// <summary>Calculates <c>LambertW0</c> with measured inputs through the C call <c>rm_special_lambert_w0_u</c>. The plain overloads do not change. The gradient is empty.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult LambertW0(Measured x)
+    {
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.LambertW0U(new RmMeasured { Value = x.Value, StdDev = x.StdDev }, ref output, ref detail);
+        return Propagation.Finish(code, in detail, in output, [], LambertW0Names);
+    }
+
+    private static readonly string[] LambertWm1Names = ["x"];
+
+    /// <summary>Calculates <c>LambertWm1</c> with measured inputs through the C call <c>rm_special_lambert_wm1_u</c>. The plain overloads do not change. The gradient is empty.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult LambertWm1(Measured x)
+    {
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.LambertWm1U(new RmMeasured { Value = x.Value, StdDev = x.StdDev }, ref output, ref detail);
+        return Propagation.Finish(code, in detail, in output, [], LambertWm1Names);
+    }
+
+    private static readonly string[] WrightOmegaNames = ["x"];
+
+    /// <summary>Calculates <c>WrightOmega</c> with measured inputs through the C call <c>rm_special_wright_omega_u</c>. The plain overloads do not change. The gradient is empty.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <returns>The value, the standard deviation and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult WrightOmega(Measured x)
+    {
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.WrightOmegaU(new RmMeasured { Value = x.Value, StdDev = x.StdDev }, ref output, ref detail);
+        return Propagation.Finish(code, in detail, in output, [], WrightOmegaNames);
+    }
+
+    private static readonly string[] VoigtProfileNames = ["x", "sigma", "gamma"];
+
+    /// <summary>Calculates <c>VoigtProfile</c> with measured inputs through the C call <c>rm_special_voigt_profile_u</c>. The plain overloads do not change. The gradient is empty.</summary>
+    /// <param name="x">The measured input.</param>
+    /// <param name="sigma">The measured input.</param>
+    /// <param name="gamma">The measured input.</param>
+    /// <returns>The value, the standard deviation and the warnings.</returns>
+    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>
+    public static MeasuredResult VoigtProfile(Measured x, Measured sigma, Measured gamma)
+    {
+        RmMeasuredOut output = default;
+        ErrorDetail detail = default;
+        int code = Native.VoigtProfileU(new RmMeasured { Value = x.Value, StdDev = x.StdDev }, new RmMeasured { Value = sigma.Value, StdDev = sigma.StdDev }, new RmMeasured { Value = gamma.Value, StdDev = gamma.StdDev }, ref output, ref detail);
+        return Propagation.Finish(code, in detail, in output, [], VoigtProfileNames);
+    }
 }

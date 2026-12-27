@@ -21,6 +21,10 @@ UNCERTAIN_HEADER = ROOT / "capi" / "include" / "ricemath_special_uncertain.h"
 PROPAGATE = re.compile(
     r"^int32_t rm_special_(\w+?)(_f32)?\(((?:\w+ \w+, )*)const rm_measured(?:_f32)? \*in, "
 )
+MEASURED_ONLY = re.compile(
+    r"^int32_t rm_special_(\w+?)_u(_f32)?\(((?:rm_measured(?:_f32)? \w+, )+)"
+    r"rm_measured_out(?:_f32)? \*out, "
+)
 GROUP = re.compile(r"^/\* (.+) \*/$")
 
 
@@ -159,6 +163,60 @@ def parse_propagate(funcs: list[dict]) -> list[dict]:
     return rows
 
 
+def parse_measured_only(funcs: list[dict], with_propagate: set[str]) -> list[dict]:
+    """Return the functions that have the _u call (f64 and f32) but no _propagate call."""
+    plain = {f["name"] for f in funcs}
+    found: dict[str, dict[str, int]] = {}
+    for line in UNCERTAIN_HEADER.read_text().splitlines():
+        match = MEASURED_ONLY.match(line)
+        if match is None:
+            continue
+        form = "f32" if match.group(2) else "f64"
+        found.setdefault(match.group(1), {})[form] = match.group(3).count(",")
+    rows = []
+    for name, forms in found.items():
+        only_u = name in plain and name not in with_propagate
+        if only_u and len(set(forms.values())) == 1 and len(forms) == 2:
+            names = [n for _, n in next(f["args"] for f in funcs if f["name"] == name)]
+            rows.append(
+                {
+                    "name": name,
+                    "lead": [],
+                    "lead32": [],
+                    "count": forms["f64"],
+                    "names": names,
+                    "u_only": True,
+                }
+            )
+    return rows
+
+
+def measured_only_adaptor(row: dict) -> str:
+    """Return the C adaptor of one `_u` call: no gradient exists, so each slope is NaN."""
+    name, count = row["name"], row["count"]
+    parts = []
+    for tag, suffix in (("32", "_f32"), ("64", "")):
+        args = ", ".join([*(f"b.in[{i}]" for i in range(count)), "&b.out", "detail"])
+        parts.append(
+            f"        rm_ubuf{tag} b;\n"
+            f"        rm_ufill{tag}(&b, v, s, {count}U);\n"
+            f"        code = rm_special_{name}_u{suffix}({args});\n"
+            f"        rm_ufinish{tag}(code, &b, {count}U, r);\n"
+        )
+    return (
+        f"static int32_t rm_uadapt_{name}(const double *lead, const double *v,"
+        " const double *s,\n"
+        "                                int single, rm_uresult *r,"
+        " rm_special_error_detail *detail)\n"
+        "{\n    int32_t code;\n    (void)lead;\n    if (single != 0) {\n"
+        + parts[0]
+        + "    } else {\n"
+        + parts[1]
+        + f"    }}\n    if (code == 0) {{\n        for (size_t i = 0; i < {count}U; i++) {{\n"
+        "            r->grad[i] = rm_unan();\n        }\n    }\n    return code;\n}\n"
+    )
+
+
 def lead_cast(kind: str, index: int, *, single: bool) -> str:
     """Return the C cast of one leading exact argument."""
     if kind == "uint32_t":
@@ -195,7 +253,15 @@ def measured_adaptor(row: dict) -> str:
     )
 
 
-MEASURED_HELPERS = """typedef struct rm_uresult {
+MEASURED_HELPERS = """static double rm_unan(void)
+{
+    const uint64_t bits = UINT64_C(0x7FF8000000000000);
+    double nan_value;
+    memcpy(&nan_value, &bits, sizeof nan_value);
+    return nan_value;
+}
+
+typedef struct rm_uresult {
     double value, sd, grad[4];
     int32_t note;
 } rm_uresult;
@@ -270,7 +336,7 @@ def measured_table(rows: list[dict]) -> str:
             "    unsigned uint_mask;\n    const char *names;\n    rm_uadaptor call;\n} rm_uentry;\n"
         ),
     ]
-    out += [measured_adaptor(r) for r in rows]
+    out += [measured_only_adaptor(r) if r.get("u_only") else measured_adaptor(r) for r in rows]
     entries = []
     for r in rows:
         mask = sum(1 << i for i, (t, _) in enumerate(r["lead"]) if t == "uint32_t")
@@ -372,8 +438,9 @@ def table(funcs: list[dict]) -> str:
         out.append(f"{head}rm_adapt_{f['name']}}},\n")
     out.append("};\n")
     out.append(f"enum {{ RM_TABLE_SIZE = {len(funcs)} }};\n")
-    out.append(measured_table(parse_propagate(funcs)))
-    out.append("#endif\n")
+    measured = parse_propagate(funcs)
+    measured += parse_measured_only(funcs, {r["name"] for r in measured})
+    out.extend((measured_table(measured), "#endif\n"))
     return "\n".join(out)
 
 
