@@ -16,7 +16,8 @@ from pathlib import Path
 import pyrmathspecial as special
 import pytest
 from pyrmathspecial import _bessel, _errors, _functions, _stable
-from test_replay import backend
+
+from .test_replay import backend
 
 _ROOT = Path(__file__).resolve().parents[2]
 _ERROR_NAMES = ("SpecialError", "InvalidInputError", "NoValueError", "NoConvergenceError")
