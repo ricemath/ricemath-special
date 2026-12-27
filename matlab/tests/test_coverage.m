@@ -33,7 +33,8 @@ function test_coverage()
                   'function_id', 'function_count', 'function_arity', 'function_name', ...
                   'call_batch', 'call_batch_stats', 'summary_init', 'summary_values_get', ...
                   'summary_merge', 'bulk_stats_merge'};
-    % Real-order pairs and ordered zero buffers have no gateway shape; docs/matlab.md names them.
+    % Real-order pairs and ordered zero buffers have no gateway shape.
+    % The page docs/matlab.md names these unavailable functions.
     assert(numel(names) > 100, 'too few functions found in the C header');
     missing = missing_names(names, present, exceptions);
     assert(isempty(missing), ['functions not in matlab/generated: ' strjoin(missing, ', ')]);
