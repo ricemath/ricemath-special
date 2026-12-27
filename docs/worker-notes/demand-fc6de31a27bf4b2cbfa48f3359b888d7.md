@@ -1,1 +1,2 @@
 Start: check bloat finding (3573 lines over 3000) and diff vs base; cut added lines.
+- 2026-12-27T14:52:16Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/bibliography/functions.toml, docs/missing-citations.txt, docs/pages/bibliography.md, docs/worker-notes/demand-fc6de31a27bf4b2cbfa48f3359b888d7.md, excel/tests/addin.test.ts, spec/dawson.yaml, spec/erf.yaml, spec/erfcx.yaml, spec/erfi_normal.yaml, spec/gamma.yaml.
