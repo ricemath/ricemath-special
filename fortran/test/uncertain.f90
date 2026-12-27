@@ -150,6 +150,12 @@ contains
     case ('beta_inc_inv'); call rm_beta_inc_inv(m(1), m(2), m(3), res, st)
     case ('binomial'); call rm_binomial(m(1), m(2), res, st)
     case ('binomial_cdf'); lead = 2; call rm_binomial_cdf(x(1), x(2), m(3), res, st)
+    case ('log1pexp'); call rm_log1pexp(m(1), res, st)
+    case ('logit'); call rm_logit(m(1), res, st)
+    case ('expit'); call rm_expit(m(1), res, st)
+    case ('sinc'); call rm_sinc(m(1), res, st)
+    case ('exprel'); call rm_exprel(m(1), res, st)
+    case ('xlogy'); call rm_xlogy(m(1), m(2), res, st)
     case ('dilog'); call rm_dilog(m(1), res, st)
     case ('dirichlet_eta'); call rm_dirichlet_eta(m(1), res, st)
     case ('erfc_inv'); call rm_erfc_inv(m(1), res, st)
@@ -186,6 +192,9 @@ contains
     character(len=2048) :: path, line, nm
     character(len=1) :: tab
     integer :: unit, ios, t1, t2, t3, n, i, st, rows, k, lead
+    logical :: stable_seen(6)
+    character(len=8), parameter :: stable_names(6) = &
+      [character(len=8) :: "log1pexp", "logit", "expit", "sinc", "exprel", "xlogy"]
     real(c_double) :: x(3), d(3), v
     type(measured_result) :: res
     tab = achar(9)
@@ -195,6 +204,7 @@ contains
     call check(ios == 0, 'reference table: cannot open the file')
     if (ios /= 0) return
     rows = 0
+    stable_seen = .false.
     do
       read (unit, '(a)', iostat=ios) line
       if (ios /= 0) exit
@@ -216,6 +226,7 @@ contains
       if (st == -1) cycle
       if (st /= 0) cycle   ! a pole or an unavailable output has no value to compare
       rows = rows + 1
+      stable_seen = stable_seen .or. stable_names == trim(nm)
       call check(close(res%value, v, 1.0e-12_c_double) .or. abs(res%value - v) < 1.0e-300_c_double, &
                  'reference table value ' // trim(nm))
       if (res%note_kind == rm_note_none) then
@@ -228,6 +239,7 @@ contains
     end do
     close (unit)
     call check(rows > 150, 'reference table: rows compared')
+    call check(all(stable_seen), 'reference table: all six stable measured functions replayed')
   end subroutine scenario_reference_table
 
   ! Given a negative order or a negative std_dev, when a new measured form runs, then the status is not 0.
