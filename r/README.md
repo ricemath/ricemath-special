@@ -2059,12 +2059,8 @@ library(ricemathspecial)
 
 # Your session defines the uncertain number and its accessors (a minimal sketch).
 uncertain <- function(nominal, std_dev) structure(list(nominal = nominal, std_dev = std_dev), class = "uncertain")
-nominal <- function(x) UseMethod("nominal")
-nominal.uncertain <- function(x) x$nominal
-nominal.default <- function(x) x
-std_dev <- function(x) UseMethod("std_dev")
-std_dev.uncertain <- function(x) x$std_dev
-std_dev.default <- function(x) 0
+nominal <- function(x) if (inherits(x, "uncertain")) x$nominal else x
+std_dev <- function(x) if (inherits(x, "uncertain")) x$std_dev else 0
 Ops.uncertain <- function(e1, e2) get(.Generic)(nominal(e1), nominal(e2))
 
 # Plain call, as before.
