@@ -42,3 +42,11 @@ The McMahon and Olver expansions were not written (no copy of DLMF 10.21 in `doc
 - Order above 100 or index above 1000: not supported (the guaranteed region of the task).
 - Real (non-whole) order: not in this task.
 - `capi/` and the language folders: the next tasks.
+
+## C binding availability
+
+C now exports every function listed in this note in double and float precision.
+The scalar uncertainty calls take measured nu with zero deviation and measured x.
+See docs/c-api.md for domains, errors and checked examples.
+C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL wrappers
+for these functions remain to be added; their current wrappers cover earlier families.

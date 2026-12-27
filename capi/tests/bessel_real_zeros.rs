@@ -480,7 +480,7 @@ fn given_float_uncertainty_when_called_then_reference_and_errors_hold() {
             let code = unsafe { f(nu, x, &raw mut output, core::ptr::null_mut()) };
             if code == 0 {
                 let expected = slope.abs() * f64::from(x.std_dev);
-                assert!((f64::from(output.std_dev) - expected).abs() <= 1e-6 * expected);
+                assert!((f64::from(output.std_dev) - expected).abs() <= 1e-6 * expected, "nu={} column={i} actual={} expected={expected}", nu.value, output.std_dev);
                 answered += 1;
             } else {
                 assert_eq!(code, c::RM_SPECIAL_NO_VALUE);

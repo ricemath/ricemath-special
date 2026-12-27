@@ -2415,6 +2415,17 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 
 **How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
 
+## C calls for Bessel functions of real order and zeros
+
+C offers `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`,
+`bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu`, `bessel_ik_nu`,
+`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero` and `bessel_j_zeros`.
+Add the `rm_special_` prefix to each name. Every call has a `_f32` form.
+The six scalar real-order calls also have `_u` and `_u_f32` forms for uncertainty in x.
+Order uncertainty is not supported. Inputs and results have no units. Results use
+caller-owned output storage; errors use a status and caller-owned detail with a message.
+See [C examples and domains](../c-api.md#bessel-functions-of-real-order-and-positive-zeros).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

@@ -157,3 +157,11 @@ test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 
 
 `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu` and
 `bessel_ik_nu` all exist in `src/bessel_real.rs` with the signatures and the measured accuracy above.
+
+## C binding availability
+
+C now exports every function listed in this note in double and float precision.
+The scalar uncertainty calls take measured nu with zero deviation and measured x.
+See docs/c-api.md for domains, errors and checked examples.
+C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL wrappers
+for these functions remain to be added; their current wrappers cover earlier families.
