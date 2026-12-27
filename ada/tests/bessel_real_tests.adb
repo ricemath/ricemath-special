@@ -8,6 +8,7 @@ with Ricemath_Special.Bessel_Zeros;
 procedure Bessel_Real_Tests with SPARK_Mode => Off is
    --  Float arithmetic is tested, not proved.
    use Fixture_Reader;
+   use type Ricemath_Special.Error_Kind;
    use Ada.Strings.Unbounded;
    use Ada.Numerics.Long_Elementary_Functions;
 
@@ -99,7 +100,7 @@ procedure Bessel_Real_Tests with SPARK_Mode => Off is
                         --  A refusal must say "not supported" and lie
                         --  outside the listed region.
                         if Listed_Supported (Nu, X)
-                          or else Got.Failure.Kind in Ricemath_Special.Invalid_Input | Ricemath_Special.No_Convergence
+                          or else Got.Failure.Kind /= Ricemath_Special.No_Value
                         then
                            Note ("jy nu " & Nu'Image & " x " & X'Image
                                  & " refused");

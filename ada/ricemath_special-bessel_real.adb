@@ -491,15 +491,20 @@ is
       return Fail (No_Value_Error (Not_Supported));
    end Y_At_Zero;
 
+   function Big (V : Real) return Real
+   is (V);
+   pragma No_Inline (Big);
+   --  Not static, so that Infinity is not folded at compile time.
+
    --  Conversion to the type. Infinity is kept (the limit at x = 0).
    function Fits (V : Long_Float) return Boolean
    is (Finite (V) and then abs V <= Long_Float (Real'Last));
 
    function Out_Value (V : Long_Float) return R.Result
    is (if V = V and then V > Long_Float'Last
-       then R.Success (Real'Last * 2.0)
+       then R.Success (Big (Real'Last) * 2.0)
        elsif V = V and then V < -Long_Float'Last
-       then R.Success (-(Real'Last * 2.0))
+       then R.Success (-(Big (Real'Last) * 2.0))
        else R.Success (Real (V)));
 
    function Real_Value (V : Long_Float) return R.Result
