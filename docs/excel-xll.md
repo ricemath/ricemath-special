@@ -150,12 +150,6 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.BESSEL_K1` | `x` | `rm_special_bessel_k1` |
 | `SPECIAL.BESSEL_K0E` | `x` | `rm_special_bessel_k0e` |
 | `SPECIAL.BESSEL_K1E` | `x` | `rm_special_bessel_k1e` |
-| `SPECIAL.BESSEL_J_NU` | `nu, x` | `rm_special_bessel_j_nu` |
-| `SPECIAL.BESSEL_Y_NU` | `nu, x` | `rm_special_bessel_y_nu` |
-| `SPECIAL.BESSEL_I_NU` | `nu, x` | `rm_special_bessel_i_nu` |
-| `SPECIAL.BESSEL_K_NU` | `nu, x` | `rm_special_bessel_k_nu` |
-| `SPECIAL.BESSEL_I_NU_SCALED` | `nu, x` | `rm_special_bessel_i_nu_scaled` |
-| `SPECIAL.BESSEL_K_NU_SCALED` | `nu, x` | `rm_special_bessel_k_nu_scaled` |
 | `SPECIAL.COSM1` | `x` | `rm_special_cosm1` |
 | `SPECIAL.ENTR` | `x` | `rm_special_entr` |
 | `SPECIAL.EXPIT` | `x` | `rm_special_expit` |
