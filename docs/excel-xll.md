@@ -216,8 +216,9 @@ dimensionless. `nu` is at most 200 in size and `x` is from 0 to 100000. The thre
 and the index `k` (1 to 1000) and give the k-th positive zero. An input that the library refuses, or
 refuses as "not supported", gives `#NUM!`, never a NaN. The pair calls `bessel_jy_nu` and `bessel_ik_nu`
 and the fill call `bessel_j_zeros` return more than one value, so a single cell cannot hold their
-result; the single-value functions give the same numbers. The measured (`_U`) forms of these functions are not offered:
-the C library has no uncertain form for them.
+result; the single-value functions give the same numbers. The measured (`_U`) forms of these functions are not offered on the worksheet.
+The C header has `_u` calls for the six real-order functions (the order's standard deviation must be 0).
+The zero functions have no uncertain form in C: a zero is a constant of whole-number inputs.
 
 The C error-kind enum numbers are: 0 success, 1 invalid input, 2 no value,
 3 no convergence, 4 null pointer, 5 panic and 6 unknown error.
