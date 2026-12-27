@@ -6,19 +6,22 @@ mpmath definitions; neither Rust nor the C library is called.
 
 import importlib
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import mpmath
-from mpmath import mp
+from mpmath import mp, mpf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 rows_for = importlib.import_module("uncertain_reference_part2").rows_for
 mp.dps = 60
 
+Spec = tuple[Callable[..., mpf], list[tuple[float, ...]], tuple[int, ...]]
+
 
 def main() -> None:
     """Write rows in the existing uncertainty reference format."""
-    points = [(0.5,), (1.5,)]
+    points: list[tuple[float, ...]] = [(0.5,), (1.5,)]
     functions = {
         "sin_integral": mp.si,
         "cos_integral": mp.ci,
@@ -37,7 +40,7 @@ def main() -> None:
         "sinc": lambda x: mp.sin(x) / x,
         "exprel": lambda x: mp.expm1(x) / x,
     }
-    specs = {name: (f, points, (0,)) for name, f in functions.items()}
+    specs: dict[str, Spec] = {name: (f, points, (0,)) for name, f in functions.items()}
     specs["log_integral_offset"] = (
         functions["log_integral_offset"],
         [(2.5,), (3.0,)],
