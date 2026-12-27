@@ -10,6 +10,9 @@ program stable
   implicit none
   character(len=1024) :: dir
   integer :: failures, checked, errors_seen
+  logical :: measured_seen(6) = .false.
+  character(len=8), parameter :: measured_names(6) = &
+    [character(len=8) :: "log1pexp", "logit", "expit", "sinc", "exprel", "xlogy"]
 
   failures = 0
   checked = 0
@@ -22,6 +25,7 @@ program stable
   call replay(trim(dir)//'/stable_f32.dat', .true.)
   call check(checked > 1500, 'enough rows were checked')
   call check(errors_seen > 5, 'enough error rows were checked')
+  call check(all(measured_seen), 'all stable measured functions replayed')
   call invalid_inputs()
 
   if (failures /= 0) stop 1
@@ -99,6 +103,7 @@ contains
       if (len_trim(t2) > 0) a(2) = num(t2)
       if (len_trim(t3) > 0) a(3) = num(t3)
       call eval(trim(name), is32, a, got, status, known)
+      if (.not. is32) call replay_measured(trim(name), a)
       if (.not. known) cycle
       if (trim(want) == 'ERR') then
         errors_seen = errors_seen + 1
@@ -122,6 +127,32 @@ contains
     end do
     close (unit)
   end subroutine replay
+
+  ! Given oracle input rows, measured overloads preserve nominal bits and zero spread.
+  subroutine replay_measured(name, a)
+    character(len=*), intent(in) :: name
+    real(c_double), intent(in) :: a(3)
+    type(measured) :: x, y
+    type(measured_result) :: result
+    real(c_double) :: plain
+    integer :: status, nominal_status
+    logical :: known
+    x = measured(a(1), 0.0_c_double); y = measured(a(2), 0.0_c_double)
+    select case (name)
+    case ('log1pexp'); call rm_log1pexp(x, result, status)
+    case ('logit'); call rm_logit(x, result, status)
+    case ('expit'); call rm_expit(x, result, status)
+    case ('sinc'); call rm_sinc(x, result, status)
+    case ('exprel'); call rm_exprel(x, result, status)
+    case ('xlogy'); call rm_xlogy(x, y, result, status)
+    case default; return
+    end select
+    call eval(name, .false., a, plain, nominal_status, known)
+    if (nominal_status /= 0 .or. status /= 0) return
+    measured_seen = measured_seen .or. measured_names == name
+    call check(transfer(result%value, 0_c_int64_t) == transfer(plain, 0_c_int64_t), name//' measured bits')
+    call check(result%std_dev == 0.0_c_double, name//' exact spread')
+  end subroutine replay_measured
 
   subroutine eval(name, is32, a, r, status, known)
     character(len=*), intent(in) :: name

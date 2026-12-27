@@ -304,6 +304,22 @@ final class Native {
         }
     }
 
+    // Calls a C function with two inputs and two result pointers: (a, b, out_a, out_b, detail). Returns double[2] or float[2].
+    static Object pair(String name, boolean single, Number a, Number b) {
+        ValueLayout value = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;
+        MethodHandle function = handle(name, FunctionDescriptor.of(ValueLayout.JAVA_INT,
+                value, value, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment first = arena.allocate(value);
+            MemorySegment second = arena.allocate(value);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = (int) invoke(function, a, b, first, second, detail);
+            if (code != 0) throw SpecialException.read(detail);
+            if (single) return new float[] {first.get(ValueLayout.JAVA_FLOAT, 0), second.get(ValueLayout.JAVA_FLOAT, 0)};
+            return new double[] {first.get(ValueLayout.JAVA_DOUBLE, 0), second.get(ValueLayout.JAVA_DOUBLE, 0)};
+        }
+    }
+
     // Calls rm_special_dirichlet_character_info(q, n, props, detail). Returns {principal, even, order, conductor}.
     static long[] info(int q, int n) {
         MethodHandle function = handle("rm_special_dirichlet_character_info", FunctionDescriptor.of(ValueLayout.JAVA_INT,

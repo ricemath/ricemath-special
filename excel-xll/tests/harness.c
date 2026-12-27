@@ -16,12 +16,14 @@
 typedef XLOPER12 * (WINAPI *unary_udf)(double);
 typedef XLOPER12 * (WINAPI *binary_udf)(double, double);
 typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
+/* A zero index must be a whole number of 32 bits, as the UDF requires. */
+static int whole_number(double value) { return value >= 0.0 && value <= (double)UINT32_MAX && value == (double)(uint32_t)value; }
 #define CALL_unary(name, a, out) rm_special_##name((a)[0], (out), NULL)
 #define CALL_binary(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
 #define CALL_ternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (out), NULL)
 #define CALL_order(name, a, out) rm_special_##name((uint32_t)(a)[0], (a)[1], (out), NULL)
 #define CALL_nu_x(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
-#define CALL_zero(name, a, out) rm_special_##name((uint32_t)(a)[0], (uint32_t)(a)[1], (out), NULL)
+#define CALL_zero(name, a, out) (whole_number((a)[0]) == 0 || whole_number((a)[1]) == 0 ? RM_SPECIAL_INVALID_INPUT : rm_special_##name((uint32_t)(a)[0], (uint32_t)(a)[1], (out), NULL))
 #define UDF(name, id, shape, help) \
     static int32_t core_##name(const double *args, double *out) { return CALL_##shape(name, args, out); }
 #include "udf_list.h"
@@ -195,7 +197,9 @@ static void exercise_family(HMODULE library, unsigned index) {
     const double points[] = {-2.5, -0.5, 0.0, 0.5, 3.0, 40.0, NAN, INFINITY, -INFINITY};
     unsigned successes = 0;
     for (unsigned i = 0; i < sizeof(points) / sizeof(points[0]); ++i) {
-        const double args[] = {points[i], 0.75, 0.25};
+        /* The zero functions take two whole numbers n and k. */
+        const double second = strstr(entries[index].procedure, "_zero") != NULL ? 2.0 : 0.75;
+        const double args[] = {points[i], second, 0.25};
         double expected = 0.0;
         const int32_t code = entries[index].core(args, &expected);
         const XLOPER12 *actual = invoke(library, index, args);
@@ -293,9 +297,14 @@ static void exercise(HMODULE library, unsigned index) {
     if (strcmp(name, "poisson_cdf") == 0 || strcmp(name, "poisson_sf") == 0) { args[0] = 1.0; args[1] = 2.0; }
     if (strcmp(name, "ln_normal_quantile") == 0) { args[0] = -1.0; }
     if (strcmp(name, "hurwitz_zeta") == 0) { args[0] = 2.0; }
+<<<<<<< HEAD
     if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0) { args[0] = 1.0; }
     if (strstr(name, "bessel_") == name && strstr(name, "_zero") != NULL) { args[0] = 1.0; args[1] = 2.0; }
     if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0 || strncmp(name, "spherical_bessel_", 17) == 0) { args[0] = 1.0; }
+=======
+    if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0 || strncmp(name, "spherical_bessel_", 17) == 0) { args[0] = 1.0; }
+    if (strstr(name, "bessel_") == name && strstr(name, "_zero") != NULL) { args[0] = 1.0; args[1] = 2.0; }
+>>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
     double expected = 0.0;
     check(entries[index].core(args, &expected) == 0);
     const XLOPER12 *actual = invoke(library, index, args);

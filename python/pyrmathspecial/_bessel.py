@@ -2,10 +2,12 @@
 """Bessel functions of real order and Bessel zeros over the C library (the ctypes layer)."""
 
 import ctypes
+import importlib
 from collections.abc import Callable
 
-from ._errors import check
+from ._errors import check as _ctypes_check
 from ._native import LIB, ErrorDetail
+from ._stable import _describe, _make_scalar
 
 _MAX_U32 = 2**32 - 1
 SCALAR = (
@@ -20,6 +22,22 @@ PAIRS = ("bessel_jy_nu", "bessel_ik_nu")
 ZEROS = ("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero")
 FILL = "bessel_j_zeros"
 NAMES = tuple(name + suffix for name in (*SCALAR, *PAIRS, *ZEROS, FILL) for suffix in ("", "_f32"))
+
+
+def check(code: int, detail: ErrorDetail) -> None:
+    """Raise the active backend's exception for a C status.
+
+    Raises:
+        SpecialError: The C function reported a failure.
+
+    """
+    if not code:
+        return
+    package = importlib.import_module(__package__ or "pyrmathspecial")
+    native = getattr(package, "_NATIVE_PYO3", None)
+    if native is not None:
+        vars(native)["_raise_status"](code, detail.field.decode(), detail.reason.decode())
+    _ctypes_check(code, detail)
 
 
 def _declare() -> None:
@@ -59,18 +77,6 @@ def _order(name: str, value: int, label: str) -> int:
         message = f"{name}: {label} must be in 0..={_MAX_U32}"
         raise OverflowError(message)
     return value
-
-
-def _scalar(name: str, suffix: str) -> Callable[[float, float], float]:
-    scalar = ctypes.c_float if suffix else ctypes.c_double
-    native = getattr(LIB, f"rm_special_{name}{suffix}")
-
-    def function(nu: float, x: float) -> float:
-        output, detail = scalar(), ErrorDetail()
-        check(native(nu, x, ctypes.byref(output), ctypes.byref(detail)), detail)
-        return output.value
-
-    return function
 
 
 def _pair(name: str, suffix: str) -> Callable[[float, float], tuple[float, float]]:
@@ -120,7 +126,7 @@ def _fill(suffix: str) -> Callable[[int, int], list[float]]:
 _declare()
 for _suffix in ("", "_f32"):
     for _name in SCALAR:
-        globals()[_name + _suffix] = _scalar(_name, _suffix)
+        globals()[_name + _suffix] = _make_scalar(_name, ("nu", "x"), _suffix, status_check=check)
     for _name in PAIRS:
         globals()[_name + _suffix] = _pair(_name, _suffix)
     for _name in ZEROS:
@@ -129,6 +135,7 @@ for _suffix in ("", "_f32"):
 for _name in NAMES:
     _function = globals()[_name]
     _precision = "f32" if _name.endswith("_f32") else "f64"
+<<<<<<< HEAD
     _text = f"Call the Rust function `{_name.removesuffix('_f32')}` in {_precision}."
     for _attribute, _value in (
         ("__name__", _name),
@@ -136,3 +143,10 @@ for _name in NAMES:
         ("__doc__", _text),
     ):
         setattr(_function, _attribute, _value)
+=======
+    _describe(
+        _function,
+        _name,
+        f"Call the Rust function `{_name.removesuffix('_f32')}` in {_precision}.",
+    )
+>>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615

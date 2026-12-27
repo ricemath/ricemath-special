@@ -475,7 +475,11 @@ int32_t rm_special_bessel_i_nu_scaled(double nu, double x, double *out, rm_speci
 int32_t rm_special_bessel_i_nu_scaled_f32(float nu, float x, float *out, rm_special_error_detail *detail);
 int32_t rm_special_bessel_k_nu_scaled(double nu, double x, double *out, rm_special_error_detail *detail);
 int32_t rm_special_bessel_k_nu_scaled_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+<<<<<<< HEAD
 /* out_a and out_b receive the pair (J, Y) */
+=======
+/* out_a and out_b receive the pair (J_nu, Y_nu) */
+>>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
 int32_t rm_special_bessel_jy_nu(double nu, double x, double *out_a, double *out_b, rm_special_error_detail *detail);
 /* out_a and out_b receive the pair (J, Y) */
 int32_t rm_special_bessel_jy_nu_f32(float nu, float x, float *out_a, float *out_b, rm_special_error_detail *detail);

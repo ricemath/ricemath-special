@@ -16,7 +16,12 @@ from pathlib import Path
 import pyrmathspecial as special
 import pytest
 from pyrmathspecial import _bessel, _errors, _functions, _stable
+<<<<<<< HEAD
 from test_replay import backend
+=======
+
+from .test_replay import backend
+>>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
 
 _ROOT = Path(__file__).resolve().parents[2]
 _ERROR_NAMES = ("SpecialError", "InvalidInputError", "NoValueError", "NoConvergenceError")
@@ -106,9 +111,18 @@ def test_public_api_and_stubs_match() -> None:
     stub = ast.parse((Path(_functions.__file__).parent / "__init__.pyi").read_text("utf-8"))
     stubbed = {node.name for node in stub.body if isinstance(node, ast.FunctionDef)}
     _equal(stubbed, set(_functions.NAMES) | set(_stable.NAMES) | set(_bessel.NAMES))
+<<<<<<< HEAD
     # The stable and Bessel helpers come from the ctypes layer in both backends.
     ctypes_only = set(_stable.NAMES) | set(_bessel.NAMES)
     _equal({name for name in stubbed - ctypes_only if not hasattr(native, name)}, set())
+=======
+    for name in _bessel.NAMES:
+        _equal(getattr(special, name), getattr(_bessel, name))
+        _equal(_parameters(getattr(special, name)), _parameters(getattr(_bessel, name)))
+    # Stable and Bessel helpers use ctypes in both backends.
+    ctypes_names = set(_stable.NAMES) | set(_bessel.NAMES)
+    _equal({name for name in stubbed - ctypes_names if not hasattr(native, name)}, set())
+>>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
 
 
 def test_workflow_builds_the_same_platforms_and_publishes_by_trusted_publishing() -> None:

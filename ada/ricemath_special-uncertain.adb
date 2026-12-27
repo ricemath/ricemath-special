@@ -10,6 +10,9 @@ with Ricemath_Special.Gamma_Ratio;
 with Ricemath_Special.Polygamma;
 with Ricemath_Special.Erf_Inv;
 with Ricemath_Special.Struve;
+with Ricemath_Special.Fresnel_Trig;
+with Ricemath_Special.Expint_Ei;
+with Ricemath_Special.Stable;
 with Ricemath_Special.Uncertain_C;
 
 package body Ricemath_Special.Uncertain
@@ -30,6 +33,9 @@ is
    package Pg is new Ricemath_Special.Polygamma (G);
    package Ei is new Ricemath_Special.Erf_Inv (Real, Ex);
    package Sv is new Ricemath_Special.Struve (Real);
+   package Ft is new Ricemath_Special.Fresnel_Trig (Real);
+   package Xe is new Ricemath_Special.Expint_Ei (Real);
+   package Sb is new Ricemath_Special.Stable (Real);
 
    Nothing : constant Error := No_Value_Error ("");
 
@@ -828,6 +834,86 @@ is
            Extra_2 => Interfaces.C.double (N));
    end Binomial_Cdf;
 
+   generic
+      with package Plain_Results is new Results (Real);
+   function Finish_Unary
+     (Id    : Function_Id;
+      Name  : String;
+      X     : Measured;
+      Plain : Plain_Results.Result) return Result;
+
+   function Finish_Unary
+     (Id    : Function_Id;
+      Name  : String;
+      X     : Measured;
+      Plain : Plain_Results.Result) return Result is
+   begin
+      return
+        Finish
+          (Id,
+           Name,
+           [X],
+           Plain.Ok,
+           (if Plain.Ok then Plain.Value else 0.0),
+           (if Plain.Ok then Nothing else Plain.Failure));
+   end Finish_Unary;
+
+   function Finish_Ft is new Finish_Unary (Ft.R);
+   function Finish_Xe is new Finish_Unary (Xe.R);
+   function Finish_Sb is new Finish_Unary (Sb.R);
+
+   function Sin_Integral (X : Measured) return Result
+   is (Finish_Ft (F_Sin_Integral, "x", X, Ft.Sin_Integral (X.Value)));
+
+   function Cos_Integral (X : Measured) return Result
+   is (Finish_Ft (F_Cos_Integral, "x", X, Ft.Cos_Integral (X.Value)));
+
+   function Sinh_Integral (X : Measured) return Result
+   is (Finish_Ft (F_Sinh_Integral, "x", X, Ft.Sinh_Integral (X.Value)));
+
+   function Cosh_Integral (X : Measured) return Result
+   is (Finish_Ft (F_Cosh_Integral, "x", X, Ft.Cosh_Integral (X.Value)));
+
+   function Fresnel_C (X : Measured) return Result
+   is (Finish_Ft (F_Fresnel_C, "x", X, Ft.Fresnel_C (X.Value)));
+
+   function Fresnel_S (X : Measured) return Result
+   is (Finish_Ft (F_Fresnel_S, "x", X, Ft.Fresnel_S (X.Value)));
+
+   function Expint_Ei (X : Measured) return Result
+   is (Finish_Xe (F_Expint_Ei, "x", X, Xe.Expint_Ei (X.Value)));
+
+   function Expint_Ei_Scaled (X : Measured) return Result
+   is (Finish_Xe (F_Expint_Ei_Scaled, "x", X, Xe.Expint_Ei_Scaled (X.Value)));
+
+   function Expint_Ein (X : Measured) return Result
+   is (Finish_Xe (F_Expint_Ein, "x", X, Xe.Expint_Ein (X.Value)));
+
+   function Log_Integral (X : Measured) return Result
+   is (Finish_Xe (F_Log_Integral, "x", X, Xe.Log_Integral (X.Value)));
+
+   function Log_Integral_Offset (X : Measured) return Result
+   is (Finish_Xe
+         (F_Log_Integral_Offset, "x", X, Xe.Log_Integral_Offset (X.Value)));
+
+   function Logit (P : Measured) return Result
+   is (Finish_Sb (F_Logit, "p", P, Sb.Logit (P.Value)));
+
+   function Expit (X : Measured) return Result
+   is (Finish (F_Expit, "x", [X], True, Sb.Expit (X.Value), Nothing));
+
+   function Exprel (X : Measured) return Result
+   is (Finish (F_Exprel, "x", [X], True, Sb.Exprel (X.Value), Nothing));
+
+   function Log1pexp (X : Measured) return Result
+   is (Finish (F_Log1pexp, "x", [X], True, Sb.Log1p_Exp (X.Value), Nothing));
+
+   function Sinc (X : Measured) return Result
+   is (Finish (F_Sinc, "x", [X], True, Sb.Sinc (X.Value), Nothing));
+
+   function Xlogy (X, Y : Measured) return Result
+   is (Finish
+         (F_Xlogy, "x,y", [X, Y], True, Sb.Xlogy (X.Value, Y.Value), Nothing));
    function Bessel_Result (Id : Bessel_Id; Nu, X : Measured) return Result;
 
    function Bessel_Result (Id : Bessel_Id; Nu, X : Measured) return Result is

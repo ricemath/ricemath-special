@@ -164,6 +164,7 @@ The eight functions above and the four of `docs/expansion/bessel-zeros-rs.md` ar
 (`rm_special_<name>` and `_f32`; header made by `tools/gen_capi.py`), in C# (`csharp/`, generated), in Java (`java/`, `Special.java`), in Python (`python/pyrmathspecial/_bessel.py`, the C-library layer only), in R (`r/`, generated)
 in MATLAB and Octave (`matlab/generated/`), in Perl (`perl/lib/Math/RiceMath/Special/Bessel.pm`) and in the Excel XLL (`excel-xll/`, 9 functions). MATLAB does not offer the pair calls and `bessel_j_zeros`; R does not offer the pairs and the four zero functions (their
 generators read one result pointer; the R shapes do not cover two whole-number arguments). the compiled pyo3 module of Python does not have
+<<<<<<< HEAD
 them yet (its wrappers are written by hand and are not part of this step); the XLL does not have the two pairs and `bessel_j_zeros` (a cell holds one value). The six `_u` forms are exported to C with measured order of zero deviation.
 The other language generators require `_propagate` partners and do not expose these forms.
 The reference tables are replayed in place by `capi/tests/bessel_real_zeros.rs`, `python/tests/test_bessel_real.py` `r/tests/testthat/test-bessel-real.R`. Fortran and COBOL do not have them yet.
@@ -176,3 +177,14 @@ Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zero
 `capi/include/ricemath_special_bessel.h` exposes the canonical C declarations in
 both precisions, including measured forms with zero deviation in the order.
 The C tests replay shared references and check details, null pointers and unchanged outputs.
+=======
+them yet (its wrappers are written by hand and are not part of this step); the XLL does not have the two pairs and `bessel_j_zeros` (a cell holds one value). The six scalar `_u` forms are exported to C; `nu` must have zero deviation.
+There is no `_propagate` form for this family.
+The reference tables are replayed in place by `capi/tests/bessel_real_zeros.rs`, `python/tests/test_bessel_real.py` `r/tests/testthat/test-bessel-real.R`, `fortran/test/bessel_real.f90` and `cobol/tests/bessel_real.cob`.
+## C binding availability
+
+C now exports every function listed in this note in double and float precision.
+The scalar uncertainty calls take measured nu with zero deviation and measured x.
+See docs/c-api.md for domains, errors and checked examples.
+Language coverage and shape limitations are listed above.
+>>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615

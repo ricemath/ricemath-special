@@ -807,7 +807,77 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
    procedure Check_Bessel_Float is new Check_Bessel_Forms (Float);
    procedure Check_Bessel_Long_Float is new Check_Bessel_Forms (Long_Float);
 
+   generic
+      type Real is digits <>;
+   procedure Check_Newer_Dispatch;
+
+   procedure Check_Newer_Dispatch is
+      package M is new Ricemath_Special.Uncertain (Real);
+      type Operation is access function (X : M.Measured) return M.Result;
+      Operations : constant array (1 .. 16) of Operation :=
+        [M.Sin_Integral'Access,
+         M.Cos_Integral'Access,
+         M.Sinh_Integral'Access,
+         M.Cosh_Integral'Access,
+         M.Fresnel_C'Access,
+         M.Fresnel_S'Access,
+         M.Expint_Ei'Access,
+         M.Expint_Ei_Scaled'Access,
+         M.Expint_Ein'Access,
+         M.Log_Integral'Access,
+         M.Log_Integral_Offset'Access,
+         M.Logit'Access,
+         M.Expit'Access,
+         M.Exprel'Access,
+         M.Log1pexp'Access,
+         M.Sinc'Access];
+      H : constant Real := 0.001;
+   begin
+      --  Given each moved dispatch branch, when exact and measured inputs
+      --  are called, then the value is preserved and spread follows slope.
+      for Index in Operations'Range loop
+         declare
+            Op    : constant Operation := Operations (Index);
+            X     : constant Real := (if Index in 10 .. 11 then 3.0 else 0.5);
+            Y     : constant M.Result := Op ((X, H));
+            Exact : constant M.Result := Op ((X, 0.0));
+            Left  : constant M.Result := Op ((X - H, 0.0));
+            Right : constant M.Result := Op ((X + H, 0.0));
+            Slope : Real;
+         begin
+            Check
+              (Y.Ok and Exact.Ok and Left.Ok and Right.Ok,
+               "newer dispatch: supported inputs succeed" & Index'Image);
+            Check
+              (M.Value (Y.Item) = M.Value (Exact.Item)
+               and M.Std_Dev (Exact.Item) = 0.0
+               and Y.Item.Count = 1,
+               "newer dispatch: exact value and one gradient");
+            Slope :=
+              abs ((M.Value (Right.Item) - M.Value (Left.Item)) / (2.0 * H));
+            Check
+              (abs (M.Std_Dev (Y.Item) - Slope * H) <= 0.001 * Slope * H,
+               "newer dispatch: spread follows numerical slope");
+         end;
+      end loop;
+      declare
+         Y : constant M.Result := M.Xlogy ((0.5, H), (1.0, H));
+      begin
+         Check (Y.Ok, "newer dispatch: binary xlogy succeeds");
+         Check
+           (M.Value (Y.Item) = 0.0
+            and Y.Item.Count = 2
+            and abs (M.Std_Dev (Y.Item) - 0.5 * H) <= H * 0.001,
+            "newer dispatch: xlogy value, gradient count and spread");
+      end;
+   end Check_Newer_Dispatch;
+
+   procedure Check_Newer_Float is new Check_Newer_Dispatch (Float);
+   procedure Check_Newer_Long_Float is new Check_Newer_Dispatch (Long_Float);
+
 begin
+   Check_Newer_Float;
+   Check_Newer_Long_Float;
    Check_Bessel_Float;
    Check_Bessel_Long_Float;
    Check_New_Overloads;

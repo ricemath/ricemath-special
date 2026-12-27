@@ -1,4 +1,5 @@
 ! Uncertain calls: measured inputs, the note, the correlation argument and the reference table.
+! Stable measured overloads replay their oracle inputs in stable.f90.
 ! Run: fpm test uncertain -- <path of tests/data/uncertain_reference.tsv>
 program uncertain
   use, intrinsic :: iso_c_binding

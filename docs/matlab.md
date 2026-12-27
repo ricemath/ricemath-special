@@ -4701,6 +4701,182 @@ fprintf('%.12g\n', ricemath.special.trig_integral_g(1.5));
 
 - **Method:** It uses the standard definition of this function, calculated by the same Rust core for every language.
 
+### `bessel_j_nu`
+
+Returns Bessel J of real order. Call `y = ricemath.special.bessel_j_nu(nu, x)`, or
+`[y, err] = ricemath.special.bessel_j_nu(nu, x)` to receive error details.
+Real dimensionless order `nu` and positive dimensionless `x`. Scalars broadcast; array sizes must otherwise agree.
+The result is dimensionless, double by default and single when an input is single.
+Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
+`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
+The method is the same Rust core used by the C exports
+`rm_special_bessel_j_nu` and `rm_special_bessel_j_nu_f32`.
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_j_nu(0.5, 1.5));
+```
+```text
+0.649838074754
+```
+
+### `bessel_y_nu`
+
+Returns Bessel Y of real order. Call `y = ricemath.special.bessel_y_nu(nu, x)`, or
+`[y, err] = ricemath.special.bessel_y_nu(nu, x)` to receive error details.
+Real dimensionless order `nu` and positive dimensionless `x`. Scalars broadcast; array sizes must otherwise agree.
+The result is dimensionless, double by default and single when an input is single.
+Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
+`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
+The method is the same Rust core used by the C exports
+`rm_special_bessel_y_nu` and `rm_special_bessel_y_nu_f32`.
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_y_nu(0.5, 1.5));
+```
+```text
+-0.0460831658931
+```
+
+### `bessel_i_nu`
+
+Returns modified Bessel I of real order. Call `y = ricemath.special.bessel_i_nu(nu, x)`, or
+`[y, err] = ricemath.special.bessel_i_nu(nu, x)` to receive error details.
+Real dimensionless order `nu` and positive dimensionless `x`. Scalars broadcast; array sizes must otherwise agree.
+The result is dimensionless, double by default and single when an input is single.
+Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
+`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
+The method is the same Rust core used by the C exports
+`rm_special_bessel_i_nu` and `rm_special_bessel_i_nu_f32`.
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_i_nu(0.5, 1.5));
+```
+```text
+1.3871617204
+```
+
+### `bessel_k_nu`
+
+Returns modified Bessel K of real order. Call `y = ricemath.special.bessel_k_nu(nu, x)`, or
+`[y, err] = ricemath.special.bessel_k_nu(nu, x)` to receive error details.
+Real dimensionless order `nu` and positive dimensionless `x`. Scalars broadcast; array sizes must otherwise agree.
+The result is dimensionless, double by default and single when an input is single.
+Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
+`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
+The method is the same Rust core used by the C exports
+`rm_special_bessel_k_nu` and `rm_special_bessel_k_nu_f32`.
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_k_nu(0.5, 1.5));
+```
+```text
+0.228335052228
+```
+
+### `bessel_i_nu_scaled`
+
+Returns exp(-x) times modified Bessel I of real order. Call `y = ricemath.special.bessel_i_nu_scaled(nu, x)`, or
+`[y, err] = ricemath.special.bessel_i_nu_scaled(nu, x)` to receive error details.
+Real dimensionless order `nu` and positive dimensionless `x`. Scalars broadcast; array sizes must otherwise agree.
+The result is dimensionless, double by default and single when an input is single.
+Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
+`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
+The method is the same Rust core used by the C exports
+`rm_special_bessel_i_nu_scaled` and `rm_special_bessel_i_nu_scaled_f32`.
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_i_nu_scaled(0.5, 1.5));
+```
+```text
+0.309517616825
+```
+
+### `bessel_k_nu_scaled`
+
+Returns exp(x) times modified Bessel K of real order. Call `y = ricemath.special.bessel_k_nu_scaled(nu, x)`, or
+`[y, err] = ricemath.special.bessel_k_nu_scaled(nu, x)` to receive error details.
+Real dimensionless order `nu` and positive dimensionless `x`. Scalars broadcast; array sizes must otherwise agree.
+The result is dimensionless, double by default and single when an input is single.
+Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
+`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
+The method is the same Rust core used by the C exports
+`rm_special_bessel_k_nu_scaled` and `rm_special_bessel_k_nu_scaled_f32`.
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_k_nu_scaled(0.5, 1.5));
+```
+```text
+1.02332670795
+```
+
+### `bessel_j_zero`
+
+Returns the kth positive zero of Bessel J of integer order n. Call `y = ricemath.special.bessel_j_zero(n, k)`, or
+`[y, err] = ricemath.special.bessel_j_zero(n, k)` to receive error details.
+Exact integer order `0 <= n <= 100` and index `1 <= k <= 1000`. Scalars broadcast; array sizes must otherwise agree.
+The result is dimensionless, double by default and single when an input is single.
+Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
+`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
+The method is the same Rust core used by the C exports
+`rm_special_bessel_j_zero` and `rm_special_bessel_j_zero_f32`.
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_j_zero(0, 1));
+```
+```text
+2.4048255577
+```
+
+### `bessel_y_zero`
+
+Returns the kth positive zero of Bessel Y of integer order n. Call `y = ricemath.special.bessel_y_zero(n, k)`, or
+`[y, err] = ricemath.special.bessel_y_zero(n, k)` to receive error details.
+Exact integer order `0 <= n <= 100` and index `1 <= k <= 1000`. Scalars broadcast; array sizes must otherwise agree.
+The result is dimensionless, double by default and single when an input is single.
+Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
+`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
+The method is the same Rust core used by the C exports
+`rm_special_bessel_y_zero` and `rm_special_bessel_y_zero_f32`.
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_y_zero(0, 1));
+```
+```text
+0.893576966279
+```
+
+### `bessel_j_prime_zero`
+
+Returns the kth positive zero of the derivative of Bessel J of integer order n. Call `y = ricemath.special.bessel_j_prime_zero(n, k)`, or
+`[y, err] = ricemath.special.bessel_j_prime_zero(n, k)` to receive error details.
+Exact integer order `0 <= n <= 100` and index `1 <= k <= 1000`. Scalars broadcast; array sizes must otherwise agree.
+The result is dimensionless, double by default and single when an input is single.
+Invalid inputs raise `ricemath:special:invalid_input`; unavailable results raise
+`ricemath:special:no_value`. With two outputs an error gives an empty `y` and C details in `err`.
+The method is the same Rust core used by the C exports
+`rm_special_bessel_j_prime_zero` and `rm_special_bessel_j_prime_zero_f32`.
+
+<!-- function example -->
+```matlab
+fprintf('%.12g\n', ricemath.special.bessel_j_prime_zero(0, 1));
+```
+```text
+3.83170597021
+```
+
+The pair exports `bessel_jy_nu` and `bessel_ik_nu` have two outputs and do not fit
+this gateway's one-value calls; use the individual real-order functions above.
+`bessel_j_zeros` takes both an integer order and an output length, which the existing
+vector gateway does not accept. Use `bessel_j_zero(n, k)` for each index instead.
+
 ### C exports behind each call
 
 | C exports (double / single) | MATLAB / Octave call | Arguments in signature order | Result fields |

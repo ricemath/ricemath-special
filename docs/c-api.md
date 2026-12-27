@@ -2906,6 +2906,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+<<<<<<< HEAD
 ## Bessel functions of real order and zeros
 
 Call `rm_special_bessel_j_nu(nu, x, &value, &detail)` for `J_nu(x)`.
@@ -2941,10 +2942,12 @@ only the deviation of x. Negative or nonfinite deviations are errors.
 The slope needs `-199 <= nu <= 200`, positive x, and supported adjacent orders.
 Check status before using the result, then inspect its `note` field.
 
+=======
+>>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
 The complete example is `capi/examples/bessel.c`:
 
 ```c
-#include "ricemath_special_bessel.h"
+#include "ricemath_special.h"
 double value;
 rm_special_error_detail detail;
 int32_t status = rm_special_bessel_j_nu(0.0, 0.0, &value, &detail);

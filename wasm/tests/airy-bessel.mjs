@@ -6,8 +6,16 @@ import { load, SpecialError } from '../js/special.js';
 
 const root = new URL('../../', import.meta.url);
 const camel = (name) => name.split('_').map((w, i) => (i ? w[0].toUpperCase() + w.slice(1) : w)).join('');
+// Header names with no wasm wrapper. Reason: the wasm function table (wasm/src/lib.rs) is a fixed macro list
+// and the real-order and zero-by-index forms need their own argument shapes (real order, index pair);
+// they belong to the row SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-C-BINDINGS, which adds the wrappers and
+// removes these lines. Their reference rows are replayed in C (tests/data/bessel_real, tests/data/bessel_zeros).
+const noWasmWrapper = new Set(['bessel_j_nu', 'bessel_y_nu', 'bessel_i_nu', 'bessel_k_nu', 'bessel_i_nu_scaled',
+  'bessel_k_nu_scaled', 'bessel_jy_nu', 'bessel_ik_nu', 'bessel_j_zero', 'bessel_y_zero', 'bessel_j_prime_zero',
+  'bessel_j_zeros']);
 const headerNames = (header) => [...new Set([...header.matchAll(/^\s*int32_t rm_special_(\w+)\(/gm)]
-  .map((m) => m[1]).filter((n) => /^(airy|bessel|spherical_bessel)/.test(n) && !n.endsWith('_f32')))];
+  .map((m) => m[1]).filter((n) => /^(airy|bessel|spherical_bessel)/.test(n) && !n.endsWith('_f32')
+    && !noWasmWrapper.has(n)))];
 const withOrder = /^(spherical_bessel_[jy]|bessel_(jn|yn|in|ine|kn|kne))$/;
 
 /** Names of the header that the wrapper does not offer; the list of exceptions is empty. */

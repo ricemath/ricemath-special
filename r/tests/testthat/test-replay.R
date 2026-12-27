@@ -419,14 +419,32 @@ test_that("Given an invalid input, when logsumexp_weighted is called from R, the
                   "ricemath_invalid_input")
 })
 
+# The real-order Bessel functions: the table replay is in test-bessel-real.R; here each double and single form is called once.
+nu_names <- c("bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu", "bessel_i_nu_scaled", "bessel_k_nu_scaled")
+nu_checked <- character(0)
+test_that("Given each real-order Bessel function, when called in double and single form, then the two agree", {
+  for (name in nu_names) {
+    d <- getExportedValue("ricemathspecial", paste0("rm_", name))(1.5, 2)
+    s <- getExportedValue("ricemathspecial", paste0("rm_", name, "_f32"))(1.5, 2)
+    expect_equal(s, d, tolerance = 1e-5)
+    nu_checked <<- c(nu_checked, paste0("rm_", name), paste0("rm_", name, "_f32"))
+  }
+})
+
 test_that("Given the header, when the package is loaded, then each function is called by the cases", {
   header <- readLines(need("RICEMATH_SPECIAL_HEADER"))
   pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, (\\w+ \\*sign, )?(uint64_t len, )?rm_special_error_detail.*"
   declared <- sub(pattern, "\\1", grep(pattern, header, value = TRUE))
   exported <- setdiff(getNamespaceExports("ricemathspecial"), c("rm_version", "rm_call_array", "rm_bulk_stats", "rm_bulk_stats_merge"))
   # R has no call with four inputs or with two results: the README names these functions.
+<<<<<<< HEAD
   not_offered <- c("ln_hyp1f1", "ln_hyp1f1_f32", "hyp2f1", "hyp2f1_f32", "hyp2f1_regularized", "hyp2f1_regularized_f32")
   not_offered <- c(not_offered, paste0(rep(c("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros"), each = 2L), c("", "_f32")))
+=======
+  not_offered <- c("ln_hyp1f1", "ln_hyp1f1_f32", "hyp2f1", "hyp2f1_f32", "hyp2f1_regularized", "hyp2f1_regularized_f32",
+                   "bessel_j_zero", "bessel_j_zero_f32", "bessel_y_zero", "bessel_y_zero_f32",
+                   "bessel_j_prime_zero", "bessel_j_prime_zero_f32", "bessel_j_zeros", "bessel_j_zeros_f32")
+>>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
   expect_setequal(exported, paste0("rm_", setdiff(declared, not_offered)))
   # Replay each real-order scalar here too: testthat isolates the files' environments.
   real_bessel_seen <- character(0)
@@ -462,7 +480,7 @@ test_that("Given the header, when the package is loaded, then each function is c
     paste0("rm_", rep(c("zeta_complex", "hurwitz_zeta_complex", "riemann_siegel_theta", "hardy_z", "gram_point",
                         "zeta_zero", "stieltjes_gamma", "dirichlet_l", "dirichlet_character_value"), each = 2L),
            c("", "_f32")),
-    weighted_checked
+    weighted_checked, nu_checked
   )
   expect_identical(setdiff(exported, seen), character(0))
 })

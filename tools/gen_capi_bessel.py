@@ -1,5 +1,10 @@
 """Generate the Bessel extension header from the canonical C headers."""
 
+<<<<<<< HEAD
+=======
+import re
+import runpy
+>>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
 import sys
 from pathlib import Path
 
@@ -33,6 +38,11 @@ def render() -> str:
 
 def main() -> int:
     """Write the generated header or check it without changing files."""
+    if not (ROOT / "capi/src/bessel.rs").is_file():
+        # Bessel exports now live in lib.rs and share the main C header.
+        # Preserve this entry point while using its replacement generator.
+        generator = runpy.run_path(str(ROOT / "tools/gen_capi.py"))
+        return generator["main"]()
     generated = render()
     if sys.argv[1:] == ["--check"]:
         if not HEADER.is_file() or HEADER.read_text(encoding="utf-8") != generated:

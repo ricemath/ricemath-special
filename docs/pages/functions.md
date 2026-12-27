@@ -4047,6 +4047,7 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Inputs:** as `call_batch_stats`; see [bulk data](../guide/bulk-data.md).
 
 **Sources:** these functions are bindings: their sources are the "Sources" line of `call_batch_stats` above (`spec/bulk.yaml`: Welford 1962; Chan, Golub and LeVeque 1983; `locator: "missing"`, `read: none`).
+<<<<<<< HEAD
 
 ## C Bessel extension
 
@@ -4062,3 +4063,5 @@ See [the C examples and error rules](../c-api.md#bessel-functions-of-real-order-
 
 Ada excludes all functions of this family: [domains and reasons](../ada.md#bessel-real-order-and-whole-order-zeros).
 Go, JavaScript and Excel expose the plain functions; their language pages name the measured forms they cannot adapt.
+=======
+>>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615

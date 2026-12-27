@@ -395,11 +395,15 @@ fn given_float_forms_when_called_then_pairs_and_uncertainty_replay() {
             );
             assert_eq!(value.to_bits(), expected.to_bits());
         }
+<<<<<<< HEAD
         let saved = (a.to_bits(), b.to_bits());
         // SAFETY: outputs are writable and disjoint; detail may be null.
         let code = unsafe { pair(201.0, 1.0, &raw mut a, &raw mut b, core::ptr::null_mut()) };
         assert_eq!(code, 257);
         assert_eq!((a.to_bits(), b.to_bits()), saved);
+=======
+        // SAFETY: the null output must be rejected before validating inputs.
+>>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
         assert_eq!(
             // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
             unsafe {
@@ -506,6 +510,7 @@ fn given_exact_measurements_when_called_then_values_match_and_details_hold() {
             std_dev: 0.0,
         };
         assert_eq!(
+<<<<<<< HEAD
             // SAFETY: output is writable and detail may be null.
             unsafe { plain(exact.value, x.value, &raw mut value, core::ptr::null_mut()) },
             0
@@ -532,5 +537,15 @@ fn given_exact_measurements_when_called_then_values_match_and_details_hold() {
         assert_eq!(out.value.to_bits(), value.to_bits());
         assert_eq!(out.std_dev.to_bits(), 0.0_f32.to_bits());
         assert_eq!(error.field[0..8], [115, 116, 100, 95, 100, 101, 118, 0]); // "std_dev"
+=======
+            // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
+            unsafe { f(nu, x, &raw mut output, core::ptr::null_mut()) },
+            c::RM_SPECIAL_INVALID_INPUT + 512
+        );
+        assert_eq!(
+            (output.value, output.std_dev, output.note),
+            (42.0, 43.0, 44)
+        );
+>>>>>>> 0356db24b13373358c17de4c48119e77ad5cd615
     }
 }
