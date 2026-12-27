@@ -119,7 +119,7 @@ fn given_real_reference_when_c_called_then_accuracy_and_errors_match() {
                     unsafe { single(nu32, x32, &raw mut out32, core::ptr::null_mut()) },
                     0
                 );
-                assert!((f64::from(out32) - want).abs() <= 1e-6 * want.abs());
+                assert!((f64::from(out32) - want).abs() <= 1e-6 * want.abs(), "f32 nu={nu} x={x} col={column} offset={offset} got={out32} want={want}");
             }
         }
         assert!(checked > 800);

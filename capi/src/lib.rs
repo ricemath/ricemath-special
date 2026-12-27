@@ -2024,12 +2024,12 @@ macro_rules! f_bzeros {
             let result = unsafe {
                 call_buffer(out, len, &["n", "out", "len"], 1, |slice| {
                     // Stage the bounded result so a core error never changes the caller's buffer.
-                    if slice.len() > 1000 {
-                        return Err(Error::InvalidInput { name: "out", reason: "not supported: at most 1000 zeros" });
-                    }
                     let mut values = [0.0; 1000];
-                    $core(n, &mut values[..slice.len()])?;
-                    slice.copy_from_slice(&values[..slice.len()]);
+                    let staged = values.get_mut(..slice.len()).ok_or(Error::InvalidInput {
+                        name: "out", reason: "not supported: at most 1000 zeros",
+                    })?;
+                    $core(n, staged)?;
+                    slice.copy_from_slice(staged);
                     Ok(())
                 })
             };
