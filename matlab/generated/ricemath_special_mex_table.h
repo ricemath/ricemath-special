@@ -3078,8 +3078,10 @@ enum { RM_TABLE_SIZE = 169 };
 
 static double rm_unan(void)
 {
-    const double zero = 0.0;
-    return zero / zero;
+    const uint64_t bits = UINT64_C(0x7FF8000000000000);
+    double nan_value;
+    memcpy(&nan_value, &bits, sizeof nan_value);
+    return nan_value;
 }
 
 typedef struct rm_uresult {

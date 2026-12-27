@@ -36,8 +36,8 @@ end
 %!      names{end + 1} = fields{1}(1:end-10); %#ok<AGROW>
 %!    end
 %!  end
-%!  % A function with only a _u call in the C library has rows with the _u form
-%!  % and no slope in the gateway.
+%!  % A function with only a _u call in the C library has rows with the _u
+%!  % form and no slope in the gateway.
 %!  for k = 1:numel(lines)
 %!    fields = strsplit(lines{k}, "\t");
 %!    if numel(fields) == 4 && lines{k}(1) ~= '#' && numel(fields{1}) > 2 && ...
