@@ -36,8 +36,27 @@ fn blank() -> D {
     }
 }
 
+// Independent value and derivative rows generated with mpmath at 60 digits.
+fn oracle_rows(name: &str) -> Vec<(Vec<f64>, Vec<f64>)> {
+    include_str!("../../tests/data/uncertain_reference_newer.tsv")
+        .lines()
+        .filter_map(|line| {
+            let fields: Vec<_> = line.split('\t').collect();
+            if fields.len() != 4 || fields[0] != format!("{name}_propagate") {
+                return None;
+            }
+            let parse = |text: &str| text.split('|').map(str::parse).collect::<Result<Vec<f64>, _>>();
+            Some((parse(fields[1]).ok()?, parse(fields[3]).ok()?))
+        })
+        .collect()
+}
+
 // The input points of the reference rows of one function.
 fn points(spec: &Spec) -> Vec<Vec<f64>> {
+    let independent = oracle_rows(spec.name);
+    if !independent.is_empty() {
+        return independent.into_iter().map(|(args, _)| args).collect();
+    }
     let text = std::fs::read_to_string(format!("{ROOT}{}", spec.file)).unwrap_or_default();
     let mut out = Vec::new();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
@@ -123,6 +142,25 @@ fn replay<T: Float>(
                     "{} {p:?} zero deviation",
                     spec.name
                 );
+            }
+            if scale != 0.0 {
+                for (args, slopes) in oracle_rows(spec.name) {
+                    if args == *p {
+                        let expected = slopes
+                            .iter()
+                            .enumerate()
+                            .map(|(i, slope)| (slope * sd(i, v[i]).to_f64()).powi(2))
+                            .sum::<f64>()
+                            .sqrt();
+                        assert!(
+                            (u.std_dev.to_f64() - expected).abs()
+                                <= 2e-2 * expected + 1e-300,
+                            "{} {p:?}: deviation {} vs oracle {expected}",
+                            spec.name,
+                            u.std_dev.to_f64()
+                        );
+                    }
+                }
             }
             if let Some(f) = prop {
                 let mut w = O {

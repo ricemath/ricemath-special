@@ -18,7 +18,6 @@ function failures = run_tests()
         failed = (total - passed) + double(total == 0);
         if failed > 0
             printf('%s: %d failure(s) (%d/%d passed)\n', name, failed, passed, total);
-            test(name, 'verbose');
         end
         failures = failures + failed;
     end
