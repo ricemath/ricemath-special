@@ -126,6 +126,7 @@ dependencies = [
 name = "ricemath-special-capi"
 version = "0.1.2"
 dependencies = [
+ "ricemath-core",
  "ricemath-special",
 ]
 

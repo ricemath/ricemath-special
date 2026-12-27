@@ -23,13 +23,10 @@ Two add-ins give the same `SPECIAL.<NAME>` functions. Choose one and load only o
 Neither add-in is in a store or a registry. Build from a checkout of the repository.
 
 Nothing is published: no AppSource listing and no npm release. The package is private.
-The Office.js function, metadata, manifest, runtime and build rows are present; this document completes
-the Office.js chain. The native Excel XLL chain follows as a separate binding.
 
 ### Build and sideload
 
-Owner steps below are not run by the gate as a sideload workflow. The gate runs the offline build and
-local checks only. Use an Excel host that supports custom functions and the shared runtime.
+Use an Excel host that supports custom functions and the shared runtime.
 
 1. Install the `wasm32-unknown-unknown` Rust target and host JavaScript tools once. From the repository
    root, build the module and add-in:
@@ -41,8 +38,7 @@ local checks only. Use an Excel host that supports custom functions and the shar
    node excel/tools/addin.mjs build target/excel/dist
    ```
 
-   The add-in build copies the module from `target/wasm/`. The gate prepares that copy automatically;
-   the commands above prepare it when building without the gate. Without it the build reports a
+   The add-in build copies the module from `target/wasm/`. The commands above prepare that copy. Without it the build reports a
    skipped module copy, and the resulting directory cannot load the functions in Excel.
    The output includes `manifest.xml`, `excel/src/functions.html`, generated metadata and JavaScript,
    `excel/src/ricemath_special_wasm.wasm`, and the wrapper under `wasm/js/`.
@@ -51,11 +47,9 @@ local checks only. Use an Excel host that supports custom functions and the shar
    Preserve the output directory layout so the module and wrapper imports resolve.
 3. In Excel, use **Insert > Add-ins > Upload My Add-in** and select the built `manifest.xml`.
    Wait for the runtime to load, then enter a formula such as `=SPECIAL.ERF(0.5)`.
-4. As a separate online owner check, run
-   `office-addin-manifest validate target/excel/dist/manifest.xml` with an owner-installed validator.
-   The gate's local manifest check does not replace this online check or a real Excel sideload test.
-
-The gate does not install packages, start an HTTPS server, upload a manifest or validate it online.
+4. As a separate online check that you can run, run
+   `office-addin-manifest validate target/excel/dist/manifest.xml` with a validator that you install.
+   A local manifest check does not replace this online check or a real Excel sideload test.
 
 ## Quick start
 
@@ -3899,7 +3893,7 @@ Every argument and result is a `double` (a 64-bit floating point number). Whole-
 
 The worksheet results have the same bits as the Rust `f64` results, because the add-in calls the same WebAssembly module. Excel shows fewer digits than it stores; the examples print 12 significant digits. The [validation report](https://github.com/ricemath/ricemath-special/blob/main/docs/validation-report.json) gives the largest error of each function against high-precision references.
 
-Not in this language: call_array
+Not in this language: call_array, call_array_stats
 
 The bulk call (`call_array`) is not in Excel yet.
 
@@ -3908,7 +3902,7 @@ The bulk call (`call_array`) is not in Excel yet.
 Newest first.
 
 - **Unreleased:** this page has a plain section for each function. The Excel add-ins are in the repository only, not in a store.
-- **0.1.1 (2026-12-08):** the WebAssembly module and the JavaScript wrapper that the Office add-in uses were released with the C library.
+- The Office add-in uses the WebAssembly module and JavaScript wrapper with the C library.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
 

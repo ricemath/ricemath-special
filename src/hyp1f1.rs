@@ -303,6 +303,12 @@ fn finish(s: &Sum, factor: f64) -> Result<f64, Error> {
 ///
 /// - [`hyp1f1_regularized`]: `M / Gamma(b)`, finite at the poles of `b`.
 /// - [`ln_hyp1f1`]: the logarithm and sign, without overflow.
+///
+/// # References
+///
+/// Method: `docs/methods/hyp1f1.md#hyp1f1`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 13.2.2, 13.2.39; read through another work; role: formula)
 pub fn hyp1f1(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     check_a_x(a, x)?;
     check_b(b)?;
@@ -332,6 +338,12 @@ pub fn hyp1f1(a: f64, b: f64, x: f64) -> Result<f64, Error> {
 /// # See also
 ///
 /// - [`hyp1f1`]: `M` itself.
+///
+/// # References
+///
+/// Method: `docs/methods/hyp1f1.md#hyp1f1_regularized`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 13.2.2, 13.2.39; read through another work; role: formula)
 pub fn hyp1f1_regularized(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     check_a_x(a, x)?;
     if b.is_nan() || b.abs() > B_MAX {
@@ -377,6 +389,12 @@ pub fn hyp1f1_regularized(a: f64, b: f64, x: f64) -> Result<f64, Error> {
 /// # See also
 ///
 /// - [`hyp1f1`]: `M` itself.
+///
+/// # References
+///
+/// Method: `docs/methods/hyp1f1.md#ln_hyp1f1`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 13.2.2, 13.2.39; read through another work; role: formula)
 pub fn ln_hyp1f1(a: f64, b: f64, x: f64) -> Result<(f64, f64), Error> {
     check_a_x(a, x)?;
     check_b(b)?;
@@ -528,6 +546,12 @@ fn m_value(a: Dd, b: f64, x: f64) -> Option<f64> {
 /// # See also
 ///
 /// - [`hyp1f1`]: `M`, the other solution of Kummer's equation.
+///
+/// # References
+///
+/// Method: `docs/methods/hyp1f1.md#hyperu`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 13.2.6, 13.2.7, 13.2.40, 13.2.42; read through another work; role: formula)
 pub fn hyperu(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     if a.is_nan() || a.abs() > U_PARAM_MAX {
         return Err(Error::InvalidInput {
@@ -627,6 +651,10 @@ fn check_sd(s: f64) -> Result<(), UncertainError> {
 /// - `Plain(error)`: the error of [`hyp1f1`].
 /// - `Unavailable` with the reason `not supported`: `M(a + 1, b + 1, x)` is outside the region or not
 ///   supported (for example `a = 50`), or the slope is not finite.
+///
+/// # References
+///
+/// Same method and sources as [`hyp1f1`]; method: `docs/methods/hyp1f1.md#hyp1f1`.
 pub fn hyp1f1_u(a: f64, b: f64, x: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     check_sd(x.std_dev())?;
     let v = hyp1f1(a, b, x.value()).map_err(UncertainError::Plain)?;
@@ -676,6 +704,10 @@ pub fn hyp1f1_u(a: f64, b: f64, x: Measured<f64>) -> Result<Uncertain<f64>, Unce
 ///
 /// As [`hyp1f1_u`]; `Unavailable` also when `a + 1` or `b + 1` is above 30 or `U(a + 1, b + 1, x)` is
 /// "not supported".
+///
+/// # References
+///
+/// Same method and sources as [`hyperu`]; method: `docs/methods/hyp1f1.md#hyperu`.
 pub fn hyperu_u(a: f64, b: f64, x: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     check_sd(x.std_dev())?;
     let v = hyperu(a, b, x.value()).map_err(UncertainError::Plain)?;
@@ -732,6 +764,10 @@ fn to32(v: f64) -> Result<f32, Error> {
 /// # Errors
 ///
 /// The errors of [`hyp1f1`]; `NoValue` `overflow` when the result is above the largest `f32`.
+///
+/// # References
+///
+/// Same method and sources as [`hyp1f1`]; method: `docs/methods/hyp1f1.md#hyp1f1`.
 pub fn hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
     to32(hyp1f1(f64::from(a), f64::from(b), f64::from(x))?)
 }
@@ -757,6 +793,10 @@ pub fn hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
 /// # Errors
 ///
 /// As [`hyp1f1_f32`].
+///
+/// # References
+///
+/// Same method and sources as [`hyp1f1_regularized`]; method: `docs/methods/hyp1f1.md#hyp1f1_regularized`.
 pub fn hyp1f1_regularized_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
     to32(hyp1f1_regularized(
         f64::from(a),
@@ -786,6 +826,10 @@ pub fn hyp1f1_regularized_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
 /// # Errors
 ///
 /// The errors of [`ln_hyp1f1`].
+///
+/// # References
+///
+/// Same method and sources as [`ln_hyp1f1`]; method: `docs/methods/hyp1f1.md#ln_hyp1f1`.
 pub fn ln_hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<(f32, f32), Error> {
     let (l, s) = ln_hyp1f1(f64::from(a), f64::from(b), f64::from(x))?;
     Ok((
@@ -815,6 +859,10 @@ pub fn ln_hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<(f32, f32), Error> {
 /// # Errors
 ///
 /// The errors of [`hyperu`]; `overflow` as [`hyp1f1_f32`].
+///
+/// # References
+///
+/// Same method and sources as [`hyperu`]; method: `docs/methods/hyp1f1.md#hyperu`.
 pub fn hyperu_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
     to32(hyperu(f64::from(a), f64::from(b), f64::from(x))?)
 }

@@ -369,6 +369,8 @@
 \alias{rm_bessel_k_nu_scaled}
 \alias{rm_bessel_k_nu_scaled_f32}
 \alias{rm_call_array}
+\alias{rm_bulk_stats}
+\alias{rm_bulk_stats_merge}
 \alias{rm_version}
 \title{Special functions}
 \description{
@@ -745,7 +747,9 @@ rm_bessel_i_nu_scaled_f32(nu, x)
 rm_bessel_k_nu_scaled(nu, x)
 rm_bessel_k_nu_scaled_f32(nu, x)
 rm_version()
-rm_call_array(name, ...)
+rm_call_array(name, ..., stats = NULL, first_row = 0, values = TRUE)
+rm_bulk_stats(summary = TRUE, limits = numeric(), histogram = NULL, groups = NULL)
+rm_bulk_stats_merge(a, b)
 }
 \arguments{
 \item{a}{One number with no unit.}
@@ -776,11 +780,12 @@ rm_call_array(name, ...)
 \item{y}{One number with no unit.}
 \item{z}{One number with no unit.}
 \item{name}{The name of a function of the bulk table, for \code{rm_call_array}.}
+\item{stats, first_row, values, summary, limits, histogram, groups, a, b}{Statistics of the bulk call: \code{stats} comes from \code{rm_bulk_stats}; \code{histogram} is c(low, high, bins).}
 \item{\dots}{One numeric vector or data frame column for each input of \code{rm_call_array}; a vector of length 1 is used for every row.}
 }
 \value{
 One number, except for the Airy functions (four numbers) and the functions with a
-\code{len} argument (\code{len} numbers). \code{rm_version} gives the version text of the C library. \code{rm_call_array} gives a list with \code{value} (NA for a bad row) and \code{status} (0, or 1, 2, 3 for a bad row).
+\code{len} argument (\code{len} numbers). \code{rm_version} gives the version text of the C library. \code{rm_call_array} (with the optional named argument \code{stats} from \code{rm_bulk_stats}; \code{rm_bulk_stats_merge} joins two) gives a list with \code{value} (NA for a bad row) and \code{status} (0, or 1, 2, 3 for a bad row).
 }
 \section{Errors}{
 A rejected input raises a condition of class \code{ricemath_error}

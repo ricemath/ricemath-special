@@ -147,8 +147,8 @@ code 257, kind invalid_input, field a
 
 ### Larger program
 
-The program is `capi/examples/example.c`. The gate builds it with the static and with the shared library and
-compares each output with the block below.
+The program is `capi/examples/example.c`. It is built with the static and with the shared library. Each
+output is the same as the block below.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -2642,6 +2642,21 @@ value is written. `rm_special_function_id(name, &id)` gives the id of a name (0 
 code 1 for an unknown name and nothing written. `rm_special_function_count`, `rm_special_function_arity`
 and `rm_special_function_name` describe the table.
 
+### Statistics of a bulk call
+
+`rm_special_call_batch_stats(function, rows, first_row, n_inputs, inputs, output, row_status, stats)` is a second function for the same table. It runs the same rows with the same result bits, and it can also fill statistics of the results. `output` and `row_status` may be NULL: with a NULL `output` only the statistics are wanted and no result is stored. `stats` is NULL (no statistics) or points to an `rm_special_bulk_stats`. The first field of that structure is its own size: set `stats.size = sizeof(rm_special_bulk_stats)`. A size that the library does not support returns code 1 (the bad-argument code of the library), writes nothing and does not read past that first field, so the structure can grow in a later version.
+
+A pointer in the structure is NULL when its part is not wanted:
+
+- `summary`: count, failed rows, mean, standard deviation, and the smallest and largest value with their row. Set it with `rm_special_summary_init` and read it with `rm_special_summary_values_get`.
+- `limits` (at most 16): the rows below and at or above each limit.
+- `bin_counts` with `hist_low`, `hist_high` and `n_bins` (at most 256): a histogram with `hist_below` and `hist_above` for the rows outside it. Start all counts at 0.
+- `groups` with `group_ids`: one summary for each group; `group_ids[r]` is the group of row `r` of the whole file.
+
+`first_row` is the number of the first row of this call in the whole file. Call again for the next chunk with the next `first_row` and the same structure: the statistics continue, and the rows of the smallest and largest values are rows of the whole file. To join the statistics of two parts (for example two threads, each with its own structure) call `rm_special_bulk_stats_merge(into, other)` for a whole structure or `rm_special_summary_merge(into, other)` for one summary. A merge with parts that do not fit (other limits, other edges) returns 1 and changes nothing.
+
+The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row (a status that is not 0, or a result that is not finite) is counted and left out of the other statistics. A percentile from the histogram is a range between two bin edges, not one number. The calculation is the one of the Rust function `call_batch_stats`; its sources are in the "Statistics of a bulk call" part of [docs/pages/functions.md](pages/functions.md). The present calls are unchanged.
+
 See the [bulk data guide](guide/bulk-data.md) for examples (one column, a constant input, failed rows, chunks, threads) and [benchmarks](benchmarks.md#bulk-calls).
 
 ## Errors
@@ -2687,8 +2702,7 @@ The 23 added functions have their own tests, but this page gives no largest erro
 Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md) has all notes.
 
 - Unreleased: this page, with a section for each function.
-- 0.1.1 (2026-12-08): the C library `capi/`, with a header, a static and a shared library, every function in `f64` and `f32`, and error details that the caller owns. The results match the Rust results bit for bit.
-- 0.1.0 (2026-12-08): first release of the Rust crate with 21 functions. The C library came with 0.1.1.
+- The C library `capi/` has a header, static and shared libraries, every function in `f64` and `f32`, and caller-owned error details. Results match the Rust results bit for bit.
 
 ## Numbers with an uncertainty
 
@@ -2779,6 +2793,111 @@ The struct has size 208. The offsets are: `code` 0, `set` 4, `expected` 8, `foun
 ### Tests
 
 The test `capi/tests/page_examples.rs` compiles each C example block of this page and compares its output with the text block after it.
+
+## Bessel functions of real order and positive zeros
+
+Call `rm_special_bessel_j_nu(nu, x, &value, &detail)` for J of real order.
+Use `bessel_y_nu`, `bessel_i_nu` or `bessel_k_nu` after the same `rm_special_` prefix
+for Y, I or K. Inputs and results have no units. The real order `nu` is between
+-200 and 200; `x` is between 0 and 100000. J and Y can refuse a point outside
+their supported accuracy region. The error detail then says `not supported`.
+The scaled calls `rm_special_bessel_i_nu_scaled` and `rm_special_bessel_k_nu_scaled`
+return `exp(-x) I_nu(x)` and `exp(x) K_nu(x)` to help avoid overflow.
+`rm_special_bessel_jy_nu` and `rm_special_bessel_ik_nu` write both values to separate
+output pointers. Both outputs remain unchanged on an error.
+
+Call `rm_special_bessel_j_zero(n, k, &value, &detail)` for the k-th positive zero
+of J of whole-number order n. `rm_special_bessel_y_zero` gives a Y zero and
+`rm_special_bessel_j_prime_zero` gives a zero of the derivative of J.
+The unsigned order is at most 100; the unsigned index is from 1 through 1000.
+The zero of J_0' at x = 0 is excluded. `rm_special_bessel_j_zeros(n, out, len, &detail)`
+fills a caller-owned array with the first `len` positive zeros of J; at most 1000
+values are allowed. A non-null empty buffer is allowed. Zeros have no unit.
+
+Each call also has a `_f32` form with float inputs and outputs; integer inputs
+keep their types. Invalid inputs return a nonzero status. Unsupported zero indices
+return invalid input with `not supported` in the detail. A null output returns a
+null-pointer status before other checks. A null detail pointer is allowed.
+
+For uncertainty in x, the six scalar real-order functions also have `_u` and
+`_u_f32` forms in `ricemath_special_uncertain.h`. Pass `rm_measured` values for
+nu and x, or `rm_measured_f32` for single precision. The deviation of nu must
+be zero: uncertainty in order is not supported. The result has the plain value,
+its standard deviation and a note. Negative or non-finite deviations are errors.
+An unavailable slope is an error with a message. There are no pair, zero or
+`_propagate` uncertainty calls for this family.
+
+This example prints plain values first, then values with their deviations.
+
+```c
+#include "ricemath_special.h"
+#include "ricemath_special_uncertain.h"
+#include <stdio.h>
+int main(void) {
+    rm_special_error_detail detail;
+    double value, second, zeros[2];
+    if (rm_special_bessel_j_nu(0.0, 1.0, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_y_nu(0.0, 1.0, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_i_nu(0.0, 1.0, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_k_nu(0.0, 1.0, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_i_nu_scaled(0.0, 1.0, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_k_nu_scaled(0.0, 1.0, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_jy_nu(0.0, 1.0, &value, &second, &detail)) return 1;
+    printf("%.10g %.10g\n", value, second);
+    if (rm_special_bessel_ik_nu(0.0, 1.0, &value, &second, &detail)) return 1;
+    printf("%.10g %.10g\n", value, second);
+    if (rm_special_bessel_j_zero(0, 1, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_y_zero(0, 1, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_j_prime_zero(0, 1, &value, &detail)) return 1;
+    printf("%.10g\n", value);
+    if (rm_special_bessel_j_zeros(0, zeros, 2, &detail)) return 1;
+    printf("%.10g %.10g\n", zeros[0], zeros[1]);
+    rm_measured nu = {0.0, 0.0}, x = {1.0, 0.01};
+    rm_measured_out measured;
+    if (rm_special_bessel_j_nu_u(nu, x, &measured, &detail)) return 1;
+    printf("%.10g %.10g\n", measured.value, measured.std_dev);
+    if (rm_special_bessel_y_nu_u(nu, x, &measured, &detail)) return 1;
+    printf("%.10g %.10g\n", measured.value, measured.std_dev);
+    if (rm_special_bessel_i_nu_u(nu, x, &measured, &detail)) return 1;
+    printf("%.10g %.10g\n", measured.value, measured.std_dev);
+    if (rm_special_bessel_k_nu_u(nu, x, &measured, &detail)) return 1;
+    printf("%.10g %.10g\n", measured.value, measured.std_dev);
+    if (rm_special_bessel_i_nu_scaled_u(nu, x, &measured, &detail)) return 1;
+    printf("%.10g %.10g\n", measured.value, measured.std_dev);
+    if (rm_special_bessel_k_nu_scaled_u(nu, x, &measured, &detail)) return 1;
+    printf("%.10g %.10g\n", measured.value, measured.std_dev);
+    return 0;
+}
+```
+
+```text
+0.7651976866
+0.08825696422
+1.266065878
+0.4210244382
+0.4657596076
+1.14446308
+0.7651976866 0.08825696422
+1.266065878 0.4210244382
+2.404825558
+0.8935769663
+3.83170597
+2.404825558 5.52007811
+0.7651976866 0.004400505857
+0.08825696422 0.007812128213
+1.266065878 0.00565159104
+0.4210244382 0.006019072302
+0.4657596076 0.002578491922
+1.14446308 0.004916904065
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

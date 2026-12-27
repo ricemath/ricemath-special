@@ -90,6 +90,16 @@ use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, n
 ///
 /// - [`beta_inc_inv`](crate::beta_inc_inv()): inverse in the coordinate x.
 /// - [`beta`](crate::beta()): complete normalization integral.
+///
+/// # References
+///
+/// Method: `docs/methods/incomplete_beta.md#beta_inc`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
     let (v, swap) = beta_inc_parts(a, b, x)?;
     value(if swap { T::ONE - v } else { v })
@@ -133,6 +143,16 @@ pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
 ///
 /// [`beta_inc`] gives the lower tail; [`crate::beta_inc_inv::beta_inc_inv`]
 /// inverts the lower-tail probability.
+///
+/// # References
+///
+/// Method: `docs/methods/incomplete_beta.md#beta_inc_c`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn beta_inc_c<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
     let (v, swap) = beta_inc_parts(a, b, x)?;
     value(if swap { v } else { T::ONE - v })
@@ -208,9 +228,13 @@ fn beta_inc_parts<T: Float>(a: T, b: T, x: T) -> Result<(T, bool), Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/beta_distributions.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/incomplete_beta.md#student_t_cdf`. Sources (a locator is written only if it was read):
 ///
-/// - Distribution identities of the defining incomplete beta integral; no source text read (locator: missing; read: none).
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn student_t_cdf<T: Float>(df: T, t: T) -> Result<T, Error> {
@@ -243,6 +267,16 @@ pub fn student_t_cdf<T: Float>(df: T, t: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`f_sf`].
+///
+/// # References
+///
+/// Method: `docs/methods/incomplete_beta.md#f_cdf`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn f_cdf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
     let (a, b, z, swap) = f_coordinate(d1, d2, x)?;
     if swap {
@@ -268,6 +302,16 @@ pub fn f_cdf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`f_cdf`].
+///
+/// # References
+///
+/// Method: `docs/methods/incomplete_beta.md#f_sf`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn f_sf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
     let (a, b, z, swap) = f_coordinate(d1, d2, x)?;
     if swap {
@@ -311,6 +355,16 @@ fn f_coordinate<T: Float>(d1: T, d2: T, x: T) -> Result<(T, T, T, bool), Error> 
 ///
 /// # See also
 /// [`beta_inc_c`].
+///
+/// # References
+///
+/// Method: `docs/methods/incomplete_beta.md#binomial_cdf`. Sources (a locator is written only if it was read):
+///
+/// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn binomial_cdf<T: Float>(k: T, n: T, p: T) -> Result<T, Error> {
     check_finite("k", k)?;
     check_range("k", k, k.floor(), k.floor())?;
@@ -626,6 +680,10 @@ const BINOMIAL_CDF_RULE: NRule<3> = NRule {
 ///
 /// - [`beta_inc`]: the plain call.
 /// - [`beta_inc_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`beta_inc`]; method: `docs/methods/incomplete_beta.md#beta_inc`.
 pub fn beta_inc_u<T: Float>(
     a: Measured<T>,
     b: Measured<T>,
@@ -658,6 +716,10 @@ pub fn beta_inc_u<T: Float>(
 /// # See also
 ///
 /// - [`beta_inc_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`beta_inc`]; method: `docs/methods/incomplete_beta.md#beta_inc`.
 pub fn beta_inc_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -699,6 +761,10 @@ pub fn beta_inc_propagate<T: Float>(
 ///
 /// - [`beta_inc_c`]: the plain call.
 /// - [`beta_inc_c_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`beta_inc_c`]; method: `docs/methods/incomplete_beta.md#beta_inc_c`.
 pub fn beta_inc_c_u<T: Float>(
     a: Measured<T>,
     b: Measured<T>,
@@ -734,6 +800,10 @@ pub fn beta_inc_c_u<T: Float>(
 /// # See also
 ///
 /// - [`beta_inc_c_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`beta_inc_c`]; method: `docs/methods/incomplete_beta.md#beta_inc_c`.
 pub fn beta_inc_c_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -773,6 +843,10 @@ pub fn beta_inc_c_propagate<T: Float>(
 ///
 /// - [`student_t_cdf`]: the plain call.
 /// - [`student_t_cdf_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`student_t_cdf`]; method: `docs/methods/incomplete_beta.md#student_t_cdf`.
 pub fn student_t_cdf_u<T: Float>(
     df: Measured<T>,
     t: Measured<T>,
@@ -803,6 +877,10 @@ pub fn student_t_cdf_u<T: Float>(
 /// # See also
 ///
 /// - [`student_t_cdf_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`student_t_cdf`]; method: `docs/methods/incomplete_beta.md#student_t_cdf`.
 pub fn student_t_cdf_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -844,6 +922,10 @@ pub fn student_t_cdf_propagate<T: Float>(
 ///
 /// - [`f_cdf`]: the plain call.
 /// - [`f_cdf_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`f_cdf`]; method: `docs/methods/incomplete_beta.md#f_cdf`.
 pub fn f_cdf_u<T: Float>(
     d1: Measured<T>,
     d2: Measured<T>,
@@ -875,6 +957,10 @@ pub fn f_cdf_u<T: Float>(
 /// # See also
 ///
 /// - [`f_cdf_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`f_cdf`]; method: `docs/methods/incomplete_beta.md#f_cdf`.
 pub fn f_cdf_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -916,6 +1002,10 @@ pub fn f_cdf_propagate<T: Float>(
 ///
 /// - [`f_sf`]: the plain call.
 /// - [`f_sf_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`f_sf`]; method: `docs/methods/incomplete_beta.md#f_sf`.
 pub fn f_sf_u<T: Float>(
     d1: Measured<T>,
     d2: Measured<T>,
@@ -947,6 +1037,10 @@ pub fn f_sf_u<T: Float>(
 /// # See also
 ///
 /// - [`f_sf_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`f_sf`]; method: `docs/methods/incomplete_beta.md#f_sf`.
 pub fn f_sf_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -986,6 +1080,10 @@ pub fn f_sf_propagate<T: Float>(
 ///
 /// - [`binomial_cdf`]: the plain call.
 /// - [`binomial_cdf_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`binomial_cdf`]; method: `docs/methods/incomplete_beta.md#binomial_cdf`.
 pub fn binomial_cdf_u<T: Float>(
     k: T,
     n: T,
@@ -1021,6 +1119,10 @@ pub fn binomial_cdf_u<T: Float>(
 /// # See also
 ///
 /// - [`binomial_cdf_u`]: the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`binomial_cdf`]; method: `docs/methods/incomplete_beta.md#binomial_cdf`.
 pub fn binomial_cdf_propagate<T: Float>(
     k: T,
     n: T,

@@ -1,12 +1,10 @@
 //! Gauss hypergeometric function, stage 2 (transformations): full reference set, spot value,
-//! limit form, refused sub-regions and the spec words. Scenarios: `tests/features/hyp2f1_transform.feature`.
+//! limit form and the stage 1 points (the spec and note words are in
+//! `tests/repo_hyp2f1_transform_docs.rs`). Scenarios: `tests/features/hyp2f1_transform.feature`.
 use ricemath_special::Error;
 use ricemath_special::hyp2f1::{hyp2f1, hyp2f1_regularized};
 
 const DATA: &str = include_str!("data/hyp2f1/hyp2f1_transform.tsv");
-const CONFIRM: &str = include_str!("data/hyp2f1/hyp2f1_confirm.tsv");
-const NOTE: &str = include_str!("../docs/expansion/gauss-hypergeometric-rs.md");
-const SPEC: &str = include_str!("../spec/hyp2f1.yaml");
 const TOL: f64 = 1e-13;
 const REFUSED: Result<f64, Error> = Err(Error::NoValue {
     reason: "not supported",
@@ -51,47 +49,6 @@ fn call(name: &str, a: [f64; 4]) -> Result<f64, Error> {
 
 fn rel(got: f64, want: f64) -> f64 {
     (got - want).abs() / want.abs()
-}
-
-/// The sub-region of the note that holds a refused point.
-fn sub_region(a: [f64; 4]) -> &'static str {
-    let [a, b, c, x] = a;
-    let d = c - a - b;
-    let big = a.abs().max(b.abs());
-    if (d - d.round()).abs() < 1e-9 {
-        "L1"
-    } else if x > 0.3 && (d - d.round()).abs() < 0.05 {
-        "L2"
-    } else if x > 0.3 && big >= 3.0 {
-        "R1"
-    } else if x <= 0.3 && big >= 10.0 {
-        "R2"
-    } else {
-        "none"
-    }
-}
-
-fn refused_rows() -> Vec<(String, &'static str)> {
-    let mut out = Vec::new();
-    for r in rows() {
-        if call(r.name, r.args) == REFUSED {
-            out.push((format!("{} {:?}", r.name, r.args), sub_region(r.args)));
-        }
-    }
-    out
-}
-
-#[test]
-fn each_transformation_is_confirmed() {
-    for word in ["pfaff", "one_minus"] {
-        let n = CONFIRM.lines().filter(|l| l.starts_with(word)).count();
-        assert!(n >= 30, "{word}: {n} points");
-        let line = SPEC.lines().find(|l| {
-            l.contains(word) && l.contains("confirmed with the generator, source not read")
-        });
-        assert!(line.is_some(), "spec has no confirmation line for {word}");
-    }
-    assert!(NOTE.contains("confirmed with the generator, source not read"));
 }
 
 #[test]
@@ -167,27 +124,6 @@ fn limit_form_is_refused() {
         }
     }
     assert!(seen >= 60, "{seen}");
-}
-
-#[test]
-fn refused_sub_regions_are_listed() {
-    let refused = refused_rows();
-    for (id, class) in &refused {
-        assert!(
-            NOTE.contains(&format!("| {class} |")),
-            "{id} is in sub-region {class}, which the note does not list"
-        );
-    }
-    // Each listed sub-region has a reason in its table row.
-    for class in ["L1", "L2", "R1", "R2"] {
-        let row = NOTE
-            .lines()
-            .find(|l| l.starts_with(&format!("| {class} |")));
-        assert!(
-            row.is_some_and(|l| l.split('|').nth(3).is_some_and(|r| r.trim().len() > 20)),
-            "{class} has no reason"
-        );
-    }
 }
 
 #[test]

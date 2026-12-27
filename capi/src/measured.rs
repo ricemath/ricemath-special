@@ -122,6 +122,12 @@ pub mod measured_exports {
         beta, beta_inc_inv as bii, erf, erf_inv, erfcx, gamma, gamma_inv, gamma_ratio,
         incomplete_beta as ib, incomplete_gamma as ig, polygamma, struve,
     };
+    meas!(rm_special_bessel_j_nu_u, rm_special_bessel_j_nu_u_f32, ricemath_special::bessel_real::bessel_j_nu_u, exact [nu] [x]);
+    meas!(rm_special_bessel_y_nu_u, rm_special_bessel_y_nu_u_f32, ricemath_special::bessel_real::bessel_y_nu_u, exact [nu] [x]);
+    meas!(rm_special_bessel_i_nu_u, rm_special_bessel_i_nu_u_f32, ricemath_special::bessel_real::bessel_i_nu_u, exact [nu] [x]);
+    meas!(rm_special_bessel_k_nu_u, rm_special_bessel_k_nu_u_f32, ricemath_special::bessel_real::bessel_k_nu_u, exact [nu] [x]);
+    meas!(rm_special_bessel_i_nu_scaled_u, rm_special_bessel_i_nu_scaled_u_f32, ricemath_special::bessel_real::bessel_i_nu_scaled_u, exact [nu] [x]);
+    meas!(rm_special_bessel_k_nu_scaled_u, rm_special_bessel_k_nu_scaled_u_f32, ricemath_special::bessel_real::bessel_k_nu_scaled_u, exact [nu] [x]);
     meas!(rm_special_gamma_u, rm_special_gamma_u_f32, gamma::gamma_u, [x]);
     meas!(rm_special_ln_gamma_u, rm_special_ln_gamma_u_f32, gamma::ln_gamma_u, [x]);
     meas!(rm_special_digamma_u, rm_special_digamma_u_f32, polygamma::digamma_u, [x]);

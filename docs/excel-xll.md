@@ -1,8 +1,45 @@
 # Excel XLL
 
-## Status
+## Install
 
-The XLL supports **64-bit Excel for Windows only**. It is not signed or published (D55: never code-signed).
+The XLL supports **64-bit Excel for Windows only**. It is not signed and not published.
+
+### Build
+
+Build from the repository root with mingw-w64 (`x86_64-w64-mingw32-gcc`),
+the Rust `x86_64-pc-windows-gnu` target, and wine.
+
+The output add-in is `target/xll/ricemath_special.xll`.
+
+Build the static library and get its native link flags with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-special-capi
+nice -n 10 cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-special-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+It links the printed native libraries and
+`target/x86_64-pc-windows-gnu/release/libricemath_special_capi.a` into the harness
+and XLL (`-static-libgcc -shared`). No signing step or certificate placeholder exists.
+
+### Install and unblock
+
+**Do these steps** by hand on Windows:
+
+1. Copy `ricemath_special.xll` to a trusted folder you control. Keep the file there
+   while Excel uses it. Confirm it came from your intended build.
+2. For a downloaded file, right-click the XLL, select **Properties**, tick
+   **Unblock** on the General tab, then select **Apply** and **OK**. Do this before
+   adding it to Excel. Unblock appears only when Windows marks the file as
+   downloaded; if the option is absent, there is no mark to remove there.
+3. Open 64-bit Excel. Select **File > Options > Add-ins**. At **Manage**, select
+   **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable its checkbox.
+4. Enter a formula such as `=SPECIAL.GAMMA(4.5)`.
+
+The add-in is never code-signed. Windows SmartScreen or Excel may warn about an
+unsigned add-in. Unblock removes the download mark; it does not sign the file.
+Follow your organization's policy if Excel still blocks it. Do not disable
+security checks globally. To unload it, clear its checkbox in Excel Add-ins.
 
 ## Which route
 
@@ -93,6 +130,77 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.BESSEL_J_ZERO` | `n, k` | `rm_special_bessel_j_zero` |
 | `SPECIAL.BESSEL_Y_ZERO` | `n, k` | `rm_special_bessel_y_zero` |
 | `SPECIAL.BESSEL_J_PRIME_ZERO` | `n, k` | `rm_special_bessel_j_prime_zero` |
+| `SPECIAL.AIRY_AI` | `x` | `rm_special_airy_ai` |
+| `SPECIAL.AIRY_AIP` | `x` | `rm_special_airy_aip` |
+| `SPECIAL.AIRY_BI` | `x` | `rm_special_airy_bi` |
+| `SPECIAL.AIRY_BIP` | `x` | `rm_special_airy_bip` |
+| `SPECIAL.AIRY_AIE` | `x` | `rm_special_airy_aie` |
+| `SPECIAL.AIRY_AIPE` | `x` | `rm_special_airy_aipe` |
+| `SPECIAL.AIRY_BIE` | `x` | `rm_special_airy_bie` |
+| `SPECIAL.AIRY_BIPE` | `x` | `rm_special_airy_bipe` |
+| `SPECIAL.BESSEL_J0` | `x` | `rm_special_bessel_j0` |
+| `SPECIAL.BESSEL_J1` | `x` | `rm_special_bessel_j1` |
+| `SPECIAL.BESSEL_Y0` | `x` | `rm_special_bessel_y0` |
+| `SPECIAL.BESSEL_Y1` | `x` | `rm_special_bessel_y1` |
+| `SPECIAL.BESSEL_I0` | `x` | `rm_special_bessel_i0` |
+| `SPECIAL.BESSEL_I1` | `x` | `rm_special_bessel_i1` |
+| `SPECIAL.BESSEL_I0E` | `x` | `rm_special_bessel_i0e` |
+| `SPECIAL.BESSEL_I1E` | `x` | `rm_special_bessel_i1e` |
+| `SPECIAL.BESSEL_K0` | `x` | `rm_special_bessel_k0` |
+| `SPECIAL.BESSEL_K1` | `x` | `rm_special_bessel_k1` |
+| `SPECIAL.BESSEL_K0E` | `x` | `rm_special_bessel_k0e` |
+| `SPECIAL.BESSEL_K1E` | `x` | `rm_special_bessel_k1e` |
+| `SPECIAL.COSM1` | `x` | `rm_special_cosm1` |
+| `SPECIAL.ENTR` | `x` | `rm_special_entr` |
+| `SPECIAL.EXPIT` | `x` | `rm_special_expit` |
+| `SPECIAL.EXPREL` | `x` | `rm_special_exprel` |
+| `SPECIAL.HYPOT3` | `a`, `b`, `c` | `rm_special_hypot3` |
+| `SPECIAL.LOG1MEXP` | `x` | `rm_special_log1mexp` |
+| `SPECIAL.LOG1PEXP` | `x` | `rm_special_log1pexp` |
+| `SPECIAL.LOG1PMX` | `x` | `rm_special_log1pmx` |
+| `SPECIAL.LOG_EXPIT` | `x` | `rm_special_log_expit` |
+| `SPECIAL.LOGADDEXP` | `a`, `b` | `rm_special_logaddexp` |
+| `SPECIAL.LOGIT` | `p` | `rm_special_logit` |
+| `SPECIAL.SPHERICAL_BESSEL_J` | `n, x` | `rm_special_spherical_bessel_j` |
+| `SPECIAL.SPHERICAL_BESSEL_Y` | `n, x` | `rm_special_spherical_bessel_y` |
+| `SPECIAL.LOGSUBEXP` | `a`, `b` | `rm_special_logsubexp` |
+| `SPECIAL.POWM1` | `a`, `b` | `rm_special_powm1` |
+| `SPECIAL.REL_ENTR` | `a`, `b` | `rm_special_rel_entr` |
+| `SPECIAL.SINC` | `x` | `rm_special_sinc` |
+| `SPECIAL.SINC_PI` | `x` | `rm_special_sinc_pi` |
+| `SPECIAL.SQRT1PM1` | `x` | `rm_special_sqrt1pm1` |
+| `SPECIAL.XLOG1PY` | `a`, `b` | `rm_special_xlog1py` |
+| `SPECIAL.XLOGY` | `a`, `b` | `rm_special_xlogy` |
+| `SPECIAL.AIRY` | `x` | `rm_special_airy` |
+| `SPECIAL.AIRY_SCALED` | `x` | `rm_special_airy_scaled` |
+| `SPECIAL.AIRY_AI_ZEROS` | `len` | `rm_special_airy_ai_zeros` |
+| `SPECIAL.AIRY_AIP_ZEROS` | `len` | `rm_special_airy_aip_zeros` |
+| `SPECIAL.AIRY_BI_ZEROS` | `len` | `rm_special_airy_bi_zeros` |
+| `SPECIAL.AIRY_BIP_ZEROS` | `len` | `rm_special_airy_bip_zeros` |
+| `SPECIAL.BESSEL_J_FILL` | `x`, `len` | `rm_special_bessel_j_fill` |
+| `SPECIAL.BESSEL_Y_FILL` | `x`, `len` | `rm_special_bessel_y_fill` |
+| `SPECIAL.BESSEL_I_FILL` | `x`, `len` | `rm_special_bessel_i_fill` |
+| `SPECIAL.BESSEL_IE_FILL` | `x`, `len` | `rm_special_bessel_ie_fill` |
+| `SPECIAL.BESSEL_K_FILL` | `x`, `len` | `rm_special_bessel_k_fill` |
+| `SPECIAL.BESSEL_KE_FILL` | `x`, `len` | `rm_special_bessel_ke_fill` |
+
+The Airy, Bessel and stable helper functions follow the same rules. `SPECIAL.LOGIT` takes a
+probability `p` in [0, 1]; `SPECIAL.LOG1MEXP` takes `x` below 0. These functions have no `_U`
+form, because the C library has none for them.
+
+Eight more stable helper functions have a row: `SPECIAL.LOGSUBEXP`, `SPECIAL.POWM1`,
+`SPECIAL.REL_ENTR`, `SPECIAL.SINC`, `SPECIAL.SINC_PI`, `SPECIAL.SQRT1PM1`, `SPECIAL.XLOG1PY` and
+`SPECIAL.XLOGY`. An input outside the domain gives `#NUM!`, for example `SPECIAL.SQRT1PM1(-2)`, `SPECIAL.LOGSUBEXP(0, 1)` and `SPECIAL.POWM1(-2, 0.5)`.
+`SPECIAL.LOGSUMEXP` and `SPECIAL.LOGSUMEXP_WEIGHTED` are not in the XLL: they take a vector of
+values (and a vector of weights), and each XLL row takes scalar numbers. Use `SPECIAL.LOGADDEXP`
+for two values, or the C library for a vector.
+
+Six rows return a list that Excel spills: `SPECIAL.AIRY` and `SPECIAL.AIRY_SCALED` give one row
+of 4 cells (Ai, Ai', Bi, Bi'); the four `SPECIAL.AIRY_*_ZEROS` functions give one column of the
+first `len` zeros; the six `SPECIAL.BESSEL_*_FILL` functions give one column of the orders 0 to
+`len` - 1. `len` is a whole number from 1 to 4096; another value gives `#NUM!`. The C functions
+`bessel_jn`, `bessel_yn`, `bessel_in`, `bessel_ine`, `bessel_kn` and `bessel_kne` take a signed
+order; use the `_FILL` functions here, or the C library.
 
 `p` and `q` are probabilities, except `ERF_INV` accepts `p` in [-1, 1] and
 `ERFC_INV` accepts `q` in [0, 2]. `ln_p` is a natural log probability. `df`, `d1`
@@ -120,7 +228,7 @@ There are no enum-valued worksheet arguments.
 
 ## Distribution functions
 
-These worksheet functions give the tail and quantile of a named distribution. They take plain numbers. They have no `_U` form: a later task adds it. A bad input gives `#NUM!`.
+These worksheet functions give the tail and quantile of a named distribution. They take plain numbers. They have no `_U` form yet. A bad input gives `#NUM!`.
 
 | Call | What it does | Inputs |
 |---|---|---|
@@ -235,54 +343,9 @@ Invalid inputs (including NaN, infinity and invalid orders), poles, infinite end
 and overflow map to `#NUM!`. Other failures, including no convergence and caught panics,
 map to `#VALUE!`. Underflow can round to zero. Errors are worksheet values, not text.
 
-Not in this language: call_array
+Not in this language: call_array, call_array_stats
 
 The bulk call (`call_array`) is not in the Excel add-in yet.
-
-## Build
-
-Build from the repository root with mingw-w64 (`x86_64-w64-mingw32-gcc`),
-the Rust `x86_64-pc-windows-gnu` target, and wine.
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The XLL gate steps build the C static library, cross-build the XLL and harness,
-lint the C files, and run the harness under wine. Missing optional tools produce
-`SKIPPED` lines; check that all four XLL steps actually run for XLL validation.
-A successful full gate ends with `GATE GREEN`. The output add-in is
-`target/xll/ricemath_special.xll`; the harness is `target/xll/harness.exe`.
-
-The gate builds the static library and obtains its native link flags with:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-special-capi
-nice -n 10 cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-special-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
-It links the printed native libraries and
-`target/x86_64-pc-windows-gnu/release/libricemath_special_capi.a` into the harness
-and XLL (`-static-libgcc -shared`). No signing step or certificate placeholder exists.
-
-## Install and unblock
-
-**Owner steps** (on Windows):
-
-1. Copy `ricemath_special.xll` to a trusted folder you control. Keep the file there
-   while Excel uses it. Confirm it came from your intended build.
-2. For a downloaded file, right-click the XLL, select **Properties**, tick
-   **Unblock** on the General tab, then select **Apply** and **OK**. Do this before
-   adding it to Excel. Unblock appears only when Windows marks the file as
-   downloaded; if the option is absent, there is no mark to remove there.
-3. Open 64-bit Excel. Select **File > Options > Add-ins**. At **Manage**, select
-   **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable its checkbox.
-4. Enter a formula such as `=SPECIAL.GAMMA(4.5)`.
-
-The add-in is never signed (D55). Windows SmartScreen or Excel may warn about an
-unsigned add-in. Unblock removes the download mark; it does not sign the file.
-Follow your organization's policy if Excel still blocks it. Do not disable
-security checks globally. To unload it, clear its checkbox in Excel Add-ins.
 
 ## The declarations
 
@@ -294,9 +357,36 @@ Windows platform headers come from the compiler toolchain, not an Excel SDK.
 Compile-time size checks pin the layout: `XCHAR` is 2 bytes (UTF-16), `XLOPER12`
 is 32 bytes, and its 4-byte `xltype` is at offset 24 after a 24-byte union.
 Declarations cover only this add-in's scalar operations. The harness checks registration,
-callbacks and returned values; the owner must also check actual Excel.
+callbacks and returned values. Test in real Excel too.
 
-## Lint and tests
+## Example
+
+The harness calls three exported UDFs from different modules and one pole case,
+printing 12 significant digits (`%.12g`). Lines are checked against the loaded XLL.
+
+<!-- expected output of the XLL harness example -->
+```text
+SPECIAL.GAMMA(4.5) = 11.6317283966
+SPECIAL.ERF(0.5) = 0.520499877813
+SPECIAL.BETA_INC(2.5, 3.5, 0.4) = 0.486904191526
+SPECIAL.GAMMA(0) = #NUM!
+```
+
+## Technical notes
+
+### Build steps of the gate
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL gate steps build the C static library, cross-build the XLL and harness,
+lint the C files, and run the harness under wine. Missing optional tools produce
+`SKIPPED` lines; check that all four XLL steps actually run for XLL validation.
+A successful full gate ends with `GATE GREEN`. The output add-in is
+`target/xll/ricemath_special.xll`; the harness is `target/xll/harness.exe`.
+
+### Lint and tests
 
 The gate compiles both the XLL and harness as C11 with these gcc flags:
 
@@ -330,16 +420,3 @@ against exactly one table row and reports the first differing example line.
 For a focused check, replace the reference-results argument with `--docs-only`
 to skip fixture replay. The document path is relative to the repository root.
 Run the full gate before handing in.
-
-## Example
-
-The harness calls three exported UDFs from different modules and one pole case,
-printing 12 significant digits (`%.12g`). Lines are checked against the loaded XLL.
-
-<!-- expected output of the XLL harness example -->
-```text
-SPECIAL.GAMMA(4.5) = 11.6317283966
-SPECIAL.ERF(0.5) = 0.520499877813
-SPECIAL.BETA_INC(2.5, 3.5, 0.4) = 0.486904191526
-SPECIAL.GAMMA(0) = #NUM!
-```

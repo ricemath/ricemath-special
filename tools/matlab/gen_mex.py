@@ -24,6 +24,82 @@ PROPAGATE = re.compile(
 GROUP = re.compile(r"^/\* (.+) \*/$")
 
 
+# Functions whose C export takes a pointer and a length: name -> (kind, arguments, summary).
+VECTOR = {
+    "logsumexp": ("sum", ["x"], "ln of the sum of exp(x), without overflow"),
+    "logsumexp_weighted": ("weighted", ["x", "w"], "ln of the absolute weighted sum of exp(x)"),
+}
+for _k, _what in (
+    ("j", "J"),
+    ("y", "Y"),
+    ("i", "I"),
+    ("ie", "exponentially scaled I"),
+    ("k", "K"),
+    ("ke", "exponentially scaled K"),
+):
+    VECTOR[f"bessel_{_k}_fill"] = (
+        "fill",
+        ["x", "len"],
+        f"Bessel {_what} of the orders 0 to len - 1",
+    )
+for _z, _what in (("ai", "Ai"), ("aip", "Ai'"), ("bi", "Bi"), ("bip", "Bi'")):
+    VECTOR[f"airy_{_z}_zeros"] = ("zeros", ["len"], f"the first len negative zeros of {_what}")
+
+
+def vector_wrapper(name: str, copyright_line: str) -> str:
+    """Return the text of one wrapper of a pointer-and-length function."""
+    kind, names, summary = VECTOR[name]
+    arglist = ", ".join(names)
+    weighted = kind == "weighted"
+    outs = "[y, sign, err]" if weighted else "[y, err]"
+    lines = [
+        f"function {outs} = {name}({arglist})",
+        f"%{name.upper()} Special function {name}: {summary}.",
+        f"%   Y = ricemath.special.{name}({arglist}) calls the ricemath special C library.",
+        "%",
+        "%   Inputs (real numeric, dimensionless):",
+    ]
+    detail = {
+        "x": "real numeric vector" if kind in ("sum", "weighted") else "real numeric scalar",
+        "w": "real numeric vector of the size of x",
+        "len": "integer scalar, 0 to 16777216; the number of values",
+    }
+    lines += [f"%     {a}  {detail[a]}" for a in names]
+    lines += ["%", "%   Outputs:"]
+    if kind in ("sum", "weighted"):
+        lines.append("%     y  scalar; double, or single when any input is single.")
+    else:
+        lines.append(
+            "%     y  row vector of len values; double, or single when any input is single."
+        )
+    if weighted:
+        lines.extend(
+            (
+                "%     sign  scalar, the sign of the weighted sum (-1, 0 or 1).",
+                "%     err  third output: empty on success, C status and detail on failure.",
+            )
+        )
+    else:
+        lines.append("%     err  empty on success; C status and detail on failure (y is empty).")
+    lines += [
+        "%",
+        "%   Errors:",
+        "%     ricemath:special:<kind name>  with the error detail text of the C library",
+        "%     (invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error).",
+        "%",
+        f"% {copyright_line}",
+        "",
+    ]
+    want = "nargout >= 3" if weighted else "nargout >= 2"
+    call = f"ricemath_special_vector_call('{name}', {want}, {arglist})"
+    if weighted:
+        lines.append(f"    [y, sign, err] = {call};")
+    else:
+        lines.append(f"    [y, ~, err] = {call};")
+    lines += ["end", ""]
+    return "\n".join(lines)
+
+
 def parse_header() -> list[dict]:
     """Return the bound functions: name, group and the list of (type, name) arguments."""
     found: dict[str, dict] = {}
@@ -293,7 +369,7 @@ def table(funcs: list[dict]) -> str:
         mask = sum(1 << i for i, (t, _) in enumerate(f["args"]) if t == "uint32_t")
         imask = sum(1 << i for i, (t, _) in enumerate(f["args"]) if t == "int32_t")
         head = f'    {{"{f["name"]}", {len(f["args"])}, {mask}u, {imask}u, '
-        out.append(f'{head}rm_adapt_{f["name"]}}},\n')
+        out.append(f"{head}rm_adapt_{f['name']}}},\n")
     out.append("};\n")
     out.append(f"enum {{ RM_TABLE_SIZE = {len(funcs)} }};\n")
     out.append(measured_table(parse_propagate(funcs)))
@@ -360,25 +436,40 @@ def version_wrapper(copyright_line: str) -> str:
 def call_array_wrapper(copyright_line: str) -> str:
     """Return the text of call_array.m, the bulk call."""
     return (
-        "function [y, status] = call_array(name, varargin)\n"
+        "function [y, status, stats] = call_array(name, varargin)\n"
         "%CALL_ARRAY One C call for a whole array of a function of the bulk table.\n"
         "%   [Y, STATUS] = ricemath.special.call_array(NAME, X1, ...) "
         "calls the C library one time\n"
         "%   for all rows. A scalar input is used for every row. The other inputs have one size.\n"
+        "%   [Y, STATUS, STATS] = ricemath.special.call_array(NAME, X1, ..., 'Statistics', S)\n"
+        "%   also counts the results in the C library. S comes from ricemath.special.bulk_stats\n"
+        "%   or is the STATS of an earlier call. Without the Statistics option the call works\n"
+        "%   as before.\n"
         "%\n"
         "%   Inputs:\n"
         "%     name  character vector, the name of a function of the bulk table\n"
         "%     x1... real numeric arrays, one for each input of the function\n"
+        "%     Statistics  struct from bulk_stats (name-value argument, optional)\n"
+        "%     FirstRow  number of the first row in the whole file, default 0 (optional)\n"
+        "%     Values  false leaves y empty when only the statistics are wanted (optional)\n"
         "%\n"
         "%   Outputs:\n"
         "%     y  double array of the input shape; NaN for a bad row\n"
         "%     status  int32 array of the input shape; 0 for a good row, 1 invalid input,\n"
         "%             2 no value, 3 no convergence\n"
+        "%     stats  struct with the fields summary, limits, histogram and groups\n"
         "%\n"
         "%   Errors:\n"
-        "%     ricemath:special:usage  an unknown name, a wrong column count or sizes that differ\n"
+        "%     ricemath:special:usage  an unknown name, a wrong column count, sizes that differ\n"
+        "%                             or a bad option\n"
         "%\n"
         f"% {copyright_line}\n\n"
+        "    first = find(cellfun(@ischar, varargin), 1);\n"
+        "    options = {};\n"
+        "    if ~isempty(first)\n"
+        "        options = varargin(first:end);\n"
+        "        varargin = varargin(1:first - 1);\n"
+        "    end\n"
         "    for k = 1:numel(varargin)\n"
         "        v = varargin{k};\n"
         "        if ~((isnumeric(v) || islogical(v)) && isreal(v))\n"
@@ -386,7 +477,89 @@ def call_array_wrapper(copyright_line: str) -> str:
         "        end\n"
         "        varargin{k} = full(double(v));\n"
         "    end\n"
-        "    [y, status] = ricemath_special_mex('batch', name, varargin{:});\n"
+        "    if isempty(options)\n"
+        "        [y, status] = ricemath_special_mex('batch', name, varargin{:});\n"
+        "        return;\n"
+        "    end\n"
+        "    opt = read_options(options);\n"
+        "    [y, status, stats] = ricemath_special_mex('stats_batch', name, opt.FirstRow, ...\n"
+        "                                              opt.Values, opt.Statistics, varargin{:});\n"
+        "end\n"
+        "\n"
+        "function opt = read_options(options)\n"
+        "    opt = struct('Statistics', [], 'FirstRow', 0, 'Values', true);\n"
+        "    if mod(numel(options), 2) ~= 0\n"
+        "        error('ricemath:special:usage', 'options are name-value pairs');\n"
+        "    end\n"
+        "    for k = 1:2:numel(options)\n"
+        "        if ~ischar(options{k}) || ~isfield(opt, options{k})\n"
+        "            error('ricemath:special:usage', 'unknown option');\n"
+        "        end\n"
+        "        opt.(options{k}) = options{k + 1};\n"
+        "    end\n"
+        "    if ~isstruct(opt.Statistics)\n"
+        "        error('ricemath:special:usage', ...\n"
+        "              'the Statistics option needs a struct from bulk_stats');\n"
+        "    end\n"
+        "end\n"
+    )
+
+
+def bulk_stats_wrapper(copyright_line: str) -> str:
+    """Return the text of bulk_stats.m, empty statistics for the bulk call."""
+    return (
+        "function stats = bulk_stats(varargin)\n"
+        "%BULK_STATS Empty statistics for ricemath.special.call_array.\n"
+        "%   S = ricemath.special.bulk_stats('Limits', L, 'Histogram', [low high bins], ...\n"
+        "%   'Groups', IDS, 'Summary', TF) makes empty statistics with the parts that are named.\n"
+        "%\n"
+        "%   Inputs:\n"
+        "%     Summary  true (default) or false\n"
+        "%     Limits  up to 16 numbers; each is counted as below and at or above\n"
+        "%     Histogram  [low high bins] with low < high and 1 to 256 bins\n"
+        "%     Groups  one whole number of 0 or more for each row of the whole file\n"
+        "%\n"
+        "%   Outputs:\n"
+        "%     stats  struct with the fields summary, limits, histogram, groups, group_ids\n"
+        "%\n"
+        "%   Errors:\n"
+        "%     ricemath:special:usage  a bad option or a bad value\n"
+        "%\n"
+        f"% {copyright_line}\n\n"
+        "    opt = struct('Summary', true, 'Limits', [], 'Histogram', [], 'Groups', []);\n"
+        "    if mod(numel(varargin), 2) ~= 0\n"
+        "        error('ricemath:special:usage', 'options are name-value pairs');\n"
+        "    end\n"
+        "    for k = 1:2:numel(varargin)\n"
+        "        if ~ischar(varargin{k}) || ~isfield(opt, varargin{k})\n"
+        "            error('ricemath:special:usage', 'unknown option');\n"
+        "        end\n"
+        "        opt.(varargin{k}) = double(varargin{k + 1});\n"
+        "    end\n"
+        "    stats = ricemath_special_mex('stats_new', double(opt.Summary), opt.Limits(:), ...\n"
+        "                                 opt.Histogram(:), opt.Groups(:));\n"
+        "end\n"
+    )
+
+
+def bulk_stats_merge_wrapper(copyright_line: str) -> str:
+    """Return the text of bulk_stats_merge.m."""
+    return (
+        "function joined = bulk_stats_merge(a, b)\n"
+        "%BULK_STATS_MERGE Join two statistics structs with the same parts.\n"
+        "%   J = ricemath.special.bulk_stats_merge(A, B) gives the counts of both.\n"
+        "%\n"
+        "%   Inputs:\n"
+        "%     a, b  structs from bulk_stats or from call_array, with the same parts\n"
+        "%\n"
+        "%   Outputs:\n"
+        "%     joined  a new struct; a and b do not change\n"
+        "%\n"
+        "%   Errors:\n"
+        "%     ricemath:special:usage  the two structs have different parts, limits or bins\n"
+        "%\n"
+        f"% {copyright_line}\n\n"
+        "    joined = ricemath_special_mex('stats_merge', a, b);\n"
         "end\n"
     )
 
@@ -400,9 +573,13 @@ def render() -> dict[Path, str]:
         OUT / "miss_hit.cfg": "enable: false\n",
         OUT / PKG / "version.m": version_wrapper(line),
         OUT / PKG / "call_array.m": call_array_wrapper(line),
+        OUT / PKG / "bulk_stats.m": bulk_stats_wrapper(line),
+        OUT / PKG / "bulk_stats_merge.m": bulk_stats_merge_wrapper(line),
     }
     for func in funcs:
         files[OUT / PKG / f"{func['name']}.m"] = wrapper(func, line)
+    for name in VECTOR:
+        files[OUT / PKG / f"{name}.m"] = vector_wrapper(name, line)
     return files
 
 
@@ -430,7 +607,7 @@ def check(files: dict[Path, str]) -> int:
 def main(argv: list[str]) -> int:
     """Run the generator."""
     if argv == ["--list"]:
-        print("\n".join(f["name"] for f in parse_header()))
+        print("\n".join([f["name"] for f in parse_header()] + list(VECTOR)))
         return 0
     files = render()
     if argv == ["--check"]:

@@ -389,6 +389,12 @@ fn polylog_by_duplication<T: Float>(s: T, x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`fermi_dirac`], [`bose_einstein`] and `dilog` (order 2).
+///
+/// # References
+///
+/// Method: `docs/methods/polylog.md#polylog`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 25.12.10; read through another work; role: formula)
 pub fn polylog<T: Float>(s: T, x: T) -> Result<T, Error> {
     check_finite("s", s)?;
     check_finite("x", x)?;
@@ -466,6 +472,12 @@ pub fn polylog<T: Float>(s: T, x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`polylog`], [`fermi_dirac_half`].
+///
+/// # References
+///
+/// Method: `docs/methods/polylog.md#fermi_dirac`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 25.12.14, 25.12.16; read through another work; role: formula)
 pub fn fermi_dirac<T: Float>(s: T, x: T) -> Result<T, Error> {
     check_finite("s", s)?;
     check_finite("x", x)?;
@@ -501,6 +513,10 @@ pub fn fermi_dirac<T: Float>(s: T, x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`fermi_dirac`].
+///
+/// # References
+///
+/// Same method and sources as [`fermi_dirac`]; method: `docs/methods/polylog.md#fermi_dirac`.
 pub fn fermi_dirac_minus_half<T: Float>(x: T) -> Result<T, Error> {
     fermi_dirac(-T::HALF, x)
 }
@@ -525,6 +541,10 @@ pub fn fermi_dirac_minus_half<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`fermi_dirac`].
+///
+/// # References
+///
+/// Same method and sources as [`fermi_dirac`]; method: `docs/methods/polylog.md#fermi_dirac`.
 pub fn fermi_dirac_half<T: Float>(x: T) -> Result<T, Error> {
     fermi_dirac(T::HALF, x)
 }
@@ -549,6 +569,10 @@ pub fn fermi_dirac_half<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`fermi_dirac`].
+///
+/// # References
+///
+/// Same method and sources as [`fermi_dirac`]; method: `docs/methods/polylog.md#fermi_dirac`.
 pub fn fermi_dirac_three_halves<T: Float>(x: T) -> Result<T, Error> {
     fermi_dirac(T::HALF + T::ONE, x)
 }
@@ -576,6 +600,12 @@ pub fn fermi_dirac_three_halves<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`polylog`], [`fermi_dirac`].
+///
+/// # References
+///
+/// Method: `docs/methods/polylog.md#bose_einstein`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 25.12.15, 25.12.16; read through another work; role: formula)
 pub fn bose_einstein<T: Float>(s: T, x: T) -> Result<T, Error> {
     check_finite("s", s)?;
     check_finite("x", x)?;
@@ -681,6 +711,10 @@ const BOSE_RULE: NRule<2> = NRule {
 /// # See also
 ///
 /// [`polylog`], [`polylog_propagate`].
+///
+/// # References
+///
+/// Same method and sources as [`polylog`]; method: `docs/methods/polylog.md#polylog`.
 pub fn polylog_u<T: Float>(s: Measured<T>, x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     nary_u([s, x], |v| polylog(v[0], v[1]), &POLYLOG_RULE)
 }
@@ -707,6 +741,10 @@ pub fn polylog_u<T: Float>(s: Measured<T>, x: Measured<T>) -> Result<Uncertain<T
 /// # See also
 ///
 /// [`polylog_u`].
+///
+/// # References
+///
+/// Same method and sources as [`polylog`]; method: `docs/methods/polylog.md#polylog`.
 pub fn polylog_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -747,6 +785,10 @@ pub fn polylog_propagate<T: Float>(
 /// # See also
 ///
 /// [`fermi_dirac`], [`fermi_dirac_propagate`].
+///
+/// # References
+///
+/// Same method and sources as [`fermi_dirac`]; method: `docs/methods/polylog.md#fermi_dirac`.
 pub fn fermi_dirac_u<T: Float>(
     s: Measured<T>,
     x: Measured<T>,
@@ -776,6 +818,10 @@ pub fn fermi_dirac_u<T: Float>(
 /// # See also
 ///
 /// [`fermi_dirac_u`].
+///
+/// # References
+///
+/// Same method and sources as [`fermi_dirac`]; method: `docs/methods/polylog.md#fermi_dirac`.
 pub fn fermi_dirac_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -814,6 +860,10 @@ pub fn fermi_dirac_propagate<T: Float>(
 /// # See also
 ///
 /// [`bose_einstein`], [`bose_einstein_propagate`].
+///
+/// # References
+///
+/// Same method and sources as [`bose_einstein`]; method: `docs/methods/polylog.md#bose_einstein`.
 pub fn bose_einstein_u<T: Float>(
     s: Measured<T>,
     x: Measured<T>,
@@ -843,6 +893,10 @@ pub fn bose_einstein_u<T: Float>(
 /// # See also
 ///
 /// [`bose_einstein_u`].
+///
+/// # References
+///
+/// Same method and sources as [`bose_einstein`]; method: `docs/methods/polylog.md#bose_einstein`.
 pub fn bose_einstein_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],

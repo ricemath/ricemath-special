@@ -2300,3 +2300,14 @@ It requires Java 22 and uses the Foreign Function and Memory API.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Statistics of a bulk call
+
+`Special.callArrayStats(name, stats, firstRow, values, columns...)` is a second bulk function. It counts the results into a `BulkStatistics` in the same C call. `Special.callArray` does not change. The object has the accessors `summary()`, `limits()`, `histogram()` and `groups()` and the method `merge(other)`; close it to free the native memory. The C library calculates every number.
+
+```java
+try (BulkStatistics stats = BulkStatistics.summaryOnly()) {
+    Special.callArrayStats("erf", stats, 0, false, new double[] {0, 0.5, Double.NaN, 2});
+    // stats.summary().count() is 3 and stats.summary().failed() is 1
+}
+```

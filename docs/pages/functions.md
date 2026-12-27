@@ -2080,11 +2080,29 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **Not in Fortran:** these functions have no uncertain form in the C library, so Fortran has none. The Bessel functions of whole order, the spherical Bessel functions and the other families that the module does not have are listed in `fortran/test/coverage.f90`, which fails when a C header function is neither in the module nor in its list. See [the Fortran page](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md).
 
+## COBOL: Airy, Bessel and stable helper functions
+
+**What it is:** A COBOL program calls these 54 functions of the C library with `CALL "rm_special_<name>"`, with no wrapper (the last 12 are `logsubexp`, `logsumexp`, `logsumexp_weighted`, `powm1`, `rel_entr`, `sinc`, `sinc_pi`, `spherical_bessel_j`, `spherical_bessel_y`, `sqrt1pm1`, `xlog1py` and `xlogy`): `airy`, `airy_ai`, `airy_ai_zeros`, `airy_aie`, `airy_aip`, `airy_aip_zeros`, `airy_aipe`, `airy_bi`, `airy_bi_zeros`, `airy_bie`, `airy_bip`, `airy_bip_zeros`, `airy_bipe`, `airy_scaled`, `bessel_i0`, `bessel_i0e`, `bessel_i1`, `bessel_i1e`, `bessel_i_fill`, `bessel_ie_fill`, `bessel_j0`, `bessel_j1`, `bessel_j_fill`, `bessel_k0`, `bessel_k0e`, `bessel_k1`, `bessel_k1e`, `bessel_k_fill`, `bessel_ke_fill`, `bessel_y0`, `bessel_y1`, `bessel_y_fill`, `cosm1`, `expit`, `exprel`, `hypot3`, `log1mexp`, `log1pexp`, `log1pmx`, `log_expit`, `logaddexp`, `logit`. Each takes its inputs by value, and gives the result and the detail record by reference. The return value is the status. `rm_special_airy` and `rm_special_airy_scaled` write four values (Ai, Ai', Bi, Bi'). The `_fill` and `_zeros` functions write a table of the length that the caller gives. Example: `CALL "rm_special_bessel_j0" USING BY VALUE WS-X BY REFERENCE WS-R BY REFERENCE RM-DETAIL RETURNING WS-RC`.
+
+**Errors:** an input that is not finite or is outside the domain gives the status kind `RM-INVALID-INPUT`; a pole or an overflow gives `RM-NO-VALUE`. `RM-DETAIL` names the input. Example: `rm_special_logit` with `p` = 2 gives `RM-INVALID-INPUT`.
+
+**Not in COBOL:** these functions have no uncertain form in the C library, so COBOL has none. `cobol/tests/special_extra.cob` replays the reference files `tests/data/airy/airy.tsv`, `tests/data/bessel/bessel.tsv` and `tests/data/stable.dat`. `tests/cobol_special_coverage.rs` fails when one of the 54 functions is not called in `cobol/`. See [the COBOL page](https://github.com/ricemath/ricemath-special/blob/main/cobol/README.md).
+
 ## Excel and R: Bessel, Airy and weighted log-sum functions
 
 **What it is:** The Excel add-in `excel/` now has the 40 Airy and Bessel functions of the C library, in `excel/src/airy_bessel.ts`: `SPECIAL.AIRY`, `SPECIAL.AIRY_SCALED`, `SPECIAL.AIRY_AI`, `SPECIAL.AIRY_AIP`, `SPECIAL.AIRY_BI`, `SPECIAL.AIRY_BIP`, `SPECIAL.AIRY_AIE`, `SPECIAL.AIRY_AIPE`, `SPECIAL.AIRY_BIE`, `SPECIAL.AIRY_BIPE`, the four `_ZEROS` functions, `SPECIAL.BESSEL_J0` and the other Bessel functions of order 0 and 1, `SPECIAL.BESSEL_JN`, `SPECIAL.BESSEL_YN`, `SPECIAL.BESSEL_IN`, `SPECIAL.BESSEL_INE`, `SPECIAL.BESSEL_KN`, `SPECIAL.BESSEL_KNE`, the six `_FILL` functions and `SPECIAL.SPHERICAL_BESSEL_J` and `SPECIAL.SPHERICAL_BESSEL_Y`. A function that gives a list (`AIRY`, `AIRY_SCALED`, the `_FILL` and `_ZEROS` functions) gives one row that spills into the cells to its right. None of these functions has a `_U` form, because the C library has no measured form for them. R now has `rm_logsumexp_weighted(x, w)`, which gives the named vector `c(value, sign)`; it was the only function of the C header that R did not have.
 
 **Errors:** an invalid input gives `#NUM!` in Excel and a condition of class `ricemath_invalid_input` in R.
+
+## Excel XLL: Airy, Bessel and stable helper functions
+
+**What it is:** The Excel XLL add-in `excel-xll/` now has 42 more functions of the C library, and the two spherical Bessel functions. Each has the name `SPECIAL.<NAME>` in capital letters. Scalar functions: `SPECIAL.AIRY_AI`, `SPECIAL.AIRY_AIP`, `SPECIAL.AIRY_BI`, `SPECIAL.AIRY_BIP`, `SPECIAL.AIRY_AIE`, `SPECIAL.AIRY_AIPE`, `SPECIAL.AIRY_BIE`, `SPECIAL.AIRY_BIPE`, `SPECIAL.BESSEL_J0`, `SPECIAL.BESSEL_J1`, `SPECIAL.BESSEL_Y0`, `SPECIAL.BESSEL_Y1`, `SPECIAL.BESSEL_I0`, `SPECIAL.BESSEL_I1`, `SPECIAL.BESSEL_I0E`, `SPECIAL.BESSEL_I1E`, `SPECIAL.BESSEL_K0`, `SPECIAL.BESSEL_K1`, `SPECIAL.BESSEL_K0E`, `SPECIAL.BESSEL_K1E`, `SPECIAL.SPHERICAL_BESSEL_J`, `SPECIAL.SPHERICAL_BESSEL_Y`, `SPECIAL.COSM1`, `SPECIAL.ENTR`, `SPECIAL.EXPIT`, `SPECIAL.EXPREL`, `SPECIAL.HYPOT3`, `SPECIAL.LOG1MEXP`, `SPECIAL.LOG1PEXP`, `SPECIAL.LOG1PMX`, `SPECIAL.LOG_EXPIT`, `SPECIAL.LOGADDEXP` and `SPECIAL.LOGIT`. List functions, which Excel spills: `SPECIAL.AIRY` and `SPECIAL.AIRY_SCALED` give one row of 4 cells (Ai, Ai', Bi, Bi'); `SPECIAL.AIRY_AI_ZEROS`, `SPECIAL.AIRY_AIP_ZEROS`, `SPECIAL.AIRY_BI_ZEROS` and `SPECIAL.AIRY_BIP_ZEROS` give one column of the first `len` zeros; `SPECIAL.BESSEL_J_FILL`, `SPECIAL.BESSEL_Y_FILL`, `SPECIAL.BESSEL_I_FILL`, `SPECIAL.BESSEL_IE_FILL`, `SPECIAL.BESSEL_K_FILL` and `SPECIAL.BESSEL_KE_FILL` give one column of the orders 0 to `len` - 1. The number `len` is a whole number from 1 to 4096.
+
+**Errors:** an input that is not finite or is outside the domain gives `#NUM!`; a length that is not valid gives `#NUM!`. Example: `SPECIAL.LOGIT(2)` gives `#NUM!`.
+
+**Not in the XLL:** these functions have no uncertain form in the C library, so they have no `_U` form. The Bessel functions of whole signed order (`bessel_jn`, `bessel_yn`, `bessel_in`, `bessel_ine`, `bessel_kn`, `bessel_kne`) are not in the XLL: the XLL order argument is unsigned, and the `_FILL` functions give the orders 0 and above. `tests/xll_coverage.rs` fails when a C header function of these families is neither in the XLL nor in its list of exceptions. `excel-xll/tests/reference.inc` replays the reference files `tests/data/airy/airy.tsv` and `tests/data/bessel/bessel.tsv`. See [the Excel XLL page](https://github.com/ricemath/ricemath-special/blob/main/docs/excel-xll.md).
+
+**Added later:** the XLL has 8 more stable helper functions: `SPECIAL.LOGSUBEXP`, `SPECIAL.POWM1`, `SPECIAL.REL_ENTR`, `SPECIAL.SINC`, `SPECIAL.SINC_PI`, `SPECIAL.SQRT1PM1`, `SPECIAL.XLOG1PY` and `SPECIAL.XLOGY`. An input outside the domain gives `#NUM!`. `logsumexp` and `logsumexp_weighted` are not in the XLL, because they take a vector and each XLL row takes scalar numbers; use `SPECIAL.LOGADDEXP` for two values.
 
 ## Faddeeva function, complex error functions and Voigt profile
 
@@ -2396,6 +2414,17 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 **Uncertain form:** none. `bessel_j_zeros` takes plain numbers only. Reason: fills a slice of zeros; no single output.
 
 **How it fits:** Companion of [bessel_jn](#bessel_jn) and [bessel_yn](#bessel_yn); the zeros give the modes of a round drum and the cut-off of a round waveguide.
+
+## C calls for Bessel functions of real order and zeros
+
+C offers `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`,
+`bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu`, `bessel_ik_nu`,
+`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero` and `bessel_j_zeros`.
+Add the `rm_special_` prefix to each name. Every call has a `_f32` form.
+The six scalar real-order calls also have `_u` and `_u_f32` forms for uncertainty in x.
+Order uncertainty is not supported. Inputs and results have no units. Results use
+caller-owned output storage; errors use a status and caller-owned detail with a message.
+See [C examples and domains](../c-api.md#bessel-functions-of-real-order-and-positive-zeros).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
@@ -2909,7 +2938,7 @@ Probability, tail and quantile functions of common distributions (module `distri
 
 Small functions that avoid the loss of digits of plain `exp` and `ln`. They are in the module `ricemath_special::stable`, generic over `f32` and `f64`, and allocate nothing. Accuracy: 2 ulp.
 
-**In the C library:** each function is `rm_special_<name>(args, &out, &detail)` for `double` and `rm_special_<name>_f32` for `float`; the result code is 0 on success. `rm_special_logsumexp(x, len, &out, &detail)` takes a pointer and a length. `rm_special_logsumexp_weighted` also writes the sign of the sum. Python (`pyrmathspecial`), C# (`SpecialFunctions`), Java (`Special`) and Perl (`Math::RiceMath::Special::Stable`) have them too; `logsumexp` takes a sequence or array there. R has `rm_logsumexp(x)` and `rm_logsumexp_weighted(x, w)`; the second gives a named vector `c(value, sign)`. **In Go:** `special.Log1pExp(x)`, `special.LogSumExp(xs)` and the others are generic over `float32` and `float64`; a function with a limited input returns `(value, error)`; `LogSumExpWeighted` returns a struct with `Log` and `Sign`. Example: `special.Log1pExp(0.0)` prints `0.693147` (checked by `go/example_test.go`). **In Ada:** the generic package `Ricemath_Special.Stable` (`Log1p_Exp`, `Log_Sum_Exp (Xs)`, `Logit` and the others) works for any float type, so it gives both 32-bit and 64-bit forms; a limited input returns a `Result`. **In JavaScript and WebAssembly:** `special.f64.log1pexp(x)` and `special.f32.log1pexp(x)`; `logsumexp` takes an array and `logsumexpWeighted` returns `{log, sign}`. **In Excel:** `LOG1PEXP(x)`, `LOGSUMEXP(range)` (one range), `LOGSUMEXP_WEIGHTED(xs, weights)` (one row: ln|s| and the sign) and the others. Every function of the Rust note is in these four languages; none is left out. MATLAB and Octave, Fortran, COBOL and the Excel XLL do not have them yet.
+**In the C library:** each function is `rm_special_<name>(args, &out, &detail)` for `double` and `rm_special_<name>_f32` for `float`; the result code is 0 on success. `rm_special_logsumexp(x, len, &out, &detail)` takes a pointer and a length. `rm_special_logsumexp_weighted` also writes the sign of the sum. Python (`pyrmathspecial`), C# (`SpecialFunctions`), Java (`Special`) and Perl (`Math::RiceMath::Special::Stable`) have them too; `logsumexp` takes a sequence or array there. R has `rm_logsumexp(x)` and `rm_logsumexp_weighted(x, w)`; the second gives a named vector `c(value, sign)`. **In Go:** `special.Log1pExp(x)`, `special.LogSumExp(xs)` and the others are generic over `float32` and `float64`; a function with a limited input returns `(value, error)`; `LogSumExpWeighted` returns a struct with `Log` and `Sign`. Example: `special.Log1pExp(0.0)` prints `0.693147` (checked by `go/example_test.go`). **In Ada:** the generic package `Ricemath_Special.Stable` (`Log1p_Exp`, `Log_Sum_Exp (Xs)`, `Logit` and the others) works for any float type, so it gives both 32-bit and 64-bit forms; a limited input returns a `Result`. **In JavaScript and WebAssembly:** `special.f64.log1pexp(x)` and `special.f32.log1pexp(x)`; `logsumexp` takes an array and `logsumexpWeighted` returns `{log, sign}`. **In Excel:** `LOG1PEXP(x)`, `LOGSUMEXP(range)` (one range), `LOGSUMEXP_WEIGHTED(xs, weights)` (one row: ln|s| and the sign) and the others. Every function of the Rust note is in these four languages; none is left out. **In Fortran:** `call rm_logsumexp(x, result, status)` and `call rm_logsumexp_weighted(x, w, result, sign, status)` take arrays; all 20 stable helpers have a `double` and a `single` form under one generic name. **In MATLAB and Octave:** `ricemath.special.logsumexp(x)` and `[y, sign] = ricemath.special.logsumexp_weighted(x, w)` take vectors. COBOL has them (see its page). The Excel XLL has the stable helpers that are not sums over a list, but not `logsumexp` and `logsumexp_weighted`: a range is not one number.
 
 #### log1pexp
 
@@ -3993,3 +4022,29 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Inputs:** as `call_batch_stats`, with `f32` columns.
 
 **Sources:** `spec/bulk.yaml`: the same as `call_batch_stats` (Welford 1962; Chan, Golub and LeVeque 1983). See [bulk data](../guide/bulk-data.md).
+
+## Statistics of a bulk call (C)
+
+#### rm_special_call_batch_stats
+
+**In plain words:** The C form of `call_batch_stats`: a second function next to `rm_special_call_batch` with a first row number, an optional result column and a pointer to a structure `rm_special_bulk_stats` whose first field is its own size. NULL means no statistics. `rm_special_summary_init`, `rm_special_summary_values_get`, `rm_special_summary_merge` and `rm_special_bulk_stats_merge` set, read and join the statistics. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile from a histogram is a range between two bin edges. A size that the library does not support returns code 1.
+
+**Inputs:** as `call_batch_stats`, with C pointers; see [the C page](../c-api.md).
+
+**Sources:** these C functions are bindings: their sources are the "Sources" line of `call_batch_stats` above (`spec/bulk.yaml`: Welford 1962; Chan, Golub and LeVeque 1983; `locator: "missing"`, `read: none`).
+
+## Statistics of a bulk call (Python)
+
+**In plain words:** The Python form of `call_batch_stats`: `call_array` and `call_batch` take the optional keyword parameters `summary`, `limits`, `histogram`, `groups`, `values`, `first_row` and `stats`, and then return a `BulkStatistics` with the fields `summary`, `limits`, `histogram` and `groups` and the method `merge`. The library calculates the statistics through `rm_special_call_batch_stats`, never in a Python loop. The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile from a histogram is a range between two bin edges. With no such parameter the return value is the same as before.
+
+**Inputs:** as `call_batch_stats`; see [the Python page](../python.md#bulk-calls).
+
+**Sources:** these Python functions are bindings: their sources are the "Sources" line of `call_batch_stats` above (`spec/bulk.yaml`: Welford 1962; Chan, Golub and LeVeque 1983; `locator: "missing"`, `read: none`).
+
+## Statistics of a bulk call (R, MATLAB, Go, JavaScript, Java, C#, Fortran)
+
+**In plain words:** The forms of `call_batch_stats` in the other languages. R: `rm_call_array(name, ..., stats = rm_bulk_stats(...))` and `rm_bulk_stats_merge`. MATLAB: `ricemath.special.call_array` with `ricemath.special.bulk_stats`, and `bulk_stats_merge`. C#: `SpecialFunctions.CallArray(name, columns, statistics)` with `BulkStatistics.Merge`. JavaScript (wasm): `callArray(name, ...columns, options)` and `mergeStats`. Fortran: `rm_call_array` with optional arguments and `rm_bulk_stats_merge`. Go and Java have no optional parameters, so they have a second function: Go `specialcgo.CallArrayStats` and Java `Special.callArrayStats`, each with a statistics object that has named fields and a merge function. The present bulk function does not change. The library calculates the statistics through `rm_special_call_batch_stats`, never in a loop of the language. Ada, Perl, COBOL and Excel list `call_array_stats` as missing.
+
+**Inputs:** as `call_batch_stats`; see [bulk data](../guide/bulk-data.md).
+
+**Sources:** these functions are bindings: their sources are the "Sources" line of `call_batch_stats` above (`spec/bulk.yaml`: Welford 1962; Chan, Golub and LeVeque 1983; `locator: "missing"`, `read: none`).

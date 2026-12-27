@@ -1119,15 +1119,35 @@ rm_bessel_k_nu_scaled_f32 <- function(nu, x) .invoke("bessel_k_nu_scaled", TRUE,
 # One C call for a whole column. Give the function name and one numeric vector (or data frame
 # column) for each input; a vector of length 1 is used for every row. The result is a list with
 # value (NA for a bad row) and status (0 for a good row, else the code of the bulk table).
-rm_call_array <- function(name, ...) {
+# With the named argument stats (made by rm_bulk_stats, or the stats of an earlier result) the
+# C library also counts the results: the result list then has a third field, stats, with the
+# named fields summary, limits, histogram and groups. first_row is the number of the first row
+# in the whole file, and values = FALSE leaves out the value column. A call with no stats
+# argument gives exactly what it gave before.
+rm_call_array <- function(name, ..., stats = NULL, first_row = 0, values = TRUE) {
   columns <- lapply(list(...), function(item) {
     if (!is.numeric(item) && !is.logical(item)) {
       .fail("invalid_input", "columns must be numeric vectors", NA_integer_, "x", "not numeric")
     }
     as.double(item)
   })
-  .Call(rmr_batch, as.character(name)[1L], columns)
+  if (is.null(stats)) {
+    return(.Call(rmr_batch, as.character(name)[1L], columns))
+  }
+  .Call(rmr_batch_stats, as.character(name)[1L], columns, stats, as.double(first_row)[1L], isTRUE(values))
 }
+
+# Empty statistics for rm_call_array. summary: TRUE or FALSE. limits: up to 16 numbers, each
+# counted as below and at or above. histogram: c(low, high, bins) with 1 to 256 bins. groups: one
+# non-negative whole number for each row of the whole file, for a summary of each group.
+rm_bulk_stats <- function(summary = TRUE, limits = numeric(), histogram = NULL, groups = NULL) {
+  if (!is.null(histogram)) histogram <- as.double(histogram)
+  if (!is.null(groups)) groups <- as.integer(groups)
+  .Call(rmr_stats_new, isTRUE(summary), as.double(limits), histogram, groups)
+}
+
+# Join two statistics objects with the same parts: the result has the counts of both.
+rm_bulk_stats_merge <- function(a, b) .Call(rmr_stats_merge, a, b)
 
 rm_zeta_complex <- function(re, im) .invoke("zeta_complex", FALSE, list(re, im))
 

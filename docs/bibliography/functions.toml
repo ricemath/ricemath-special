@@ -1,0 +1,1909 @@
+["airy_ai"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_ai"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_aip"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_aip"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_bi"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_bi"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_bip"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_bip"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_aie"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_aie"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_aipe"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_aipe"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_bie"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_bie"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_bipe"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_bipe"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_scaled"]
+kind = "textbook"
+method = "docs/methods/airy.md#airy_scaled"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_ai_zeros"]
+kind = "algorithm"
+method = "docs/methods/airy.md#airy_ai_zeros"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_aip_zeros"]
+kind = "algorithm"
+method = "docs/methods/airy.md#airy_aip_zeros"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_bi_zeros"]
+kind = "algorithm"
+method = "docs/methods/airy.md#airy_bi_zeros"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["airy_bip_zeros"]
+kind = "algorithm"
+method = "docs/methods/airy.md#airy_bip_zeros"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_jn"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_jn"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_j0"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_j0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_j1"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_j1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_yn"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_yn"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_y0"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_y0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_y1"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_y1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_in"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_in"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_ine"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_ine"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_i0"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_i0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_i1"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_i1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_i0e"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_i0e"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_i1e"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_i1e"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_kn"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_kn"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_kne"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_kne"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_k0"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_k0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_k1"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_k1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_k0e"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_k0e"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_k1e"]
+kind = "textbook"
+method = "docs/methods/bessel.md#bessel_k1e"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["spherical_bessel_j"]
+kind = "textbook"
+method = "docs/methods/bessel.md#spherical_bessel_j"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["spherical_bessel_y"]
+kind = "textbook"
+method = "docs/methods/bessel.md#spherical_bessel_y"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_j_fill"]
+kind = "algorithm"
+method = "docs/methods/bessel.md#bessel_j_fill"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_y_fill"]
+kind = "algorithm"
+method = "docs/methods/bessel.md#bessel_y_fill"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_i_fill"]
+kind = "algorithm"
+method = "docs/methods/bessel.md#bessel_i_fill"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_ie_fill"]
+kind = "algorithm"
+method = "docs/methods/bessel.md#bessel_ie_fill"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_k_fill"]
+kind = "algorithm"
+method = "docs/methods/bessel.md#bessel_k_fill"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_ke_fill"]
+kind = "algorithm"
+method = "docs/methods/bessel.md#bessel_ke_fill"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["bessel_i_nu"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_i_nu"
+refs = [
+  { work = "dlmf", locator = "10.25.2, 10.27.2, 10.27.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_k_nu"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_k_nu"
+refs = [
+  { work = "dlmf", locator = "10.25.2, 10.27.2, 10.27.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_i_nu_scaled"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_i_nu_scaled"
+refs = [
+  { work = "dlmf", locator = "10.25.2, 10.27.2, 10.27.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_k_nu_scaled"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_k_nu_scaled"
+refs = [
+  { work = "dlmf", locator = "10.25.2, 10.27.2, 10.27.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_ik_nu"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_ik_nu"
+refs = [
+  { work = "dlmf", locator = "10.25.2, 10.27.2, 10.27.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_j_nu"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_j_nu"
+refs = [
+  { work = "dlmf", locator = "10.2.2, 10.2.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_y_nu"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_y_nu"
+refs = [
+  { work = "dlmf", locator = "10.2.2, 10.2.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_jy_nu"]
+kind = "textbook"
+method = "docs/methods/bessel_real.md#bessel_jy_nu"
+refs = [
+  { work = "dlmf", locator = "10.2.2, 10.2.3", read = "via", via = "task-text-real-order", role = "formula" },
+]
+
+["bessel_j_nu_u"]
+kind = "same-as"
+of = "bessel_j_nu"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["bessel_y_nu_u"]
+kind = "same-as"
+of = "bessel_y_nu"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["bessel_i_nu_u"]
+kind = "same-as"
+of = "bessel_i_nu"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["bessel_k_nu_u"]
+kind = "same-as"
+of = "bessel_k_nu"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["bessel_i_nu_scaled_u"]
+kind = "same-as"
+of = "bessel_i_nu_scaled"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["bessel_k_nu_scaled_u"]
+kind = "same-as"
+of = "bessel_k_nu_scaled"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["bessel_j_zero"]
+kind = "algorithm"
+method = "docs/methods/bessel_zeros.md#bessel_j_zero"
+note = "spec/bessel_zeros.yaml says read: via with locator missing; a via ref needs a locator, so the register says read: none until a locator is read"
+refs = [
+  { work = "task-text-real-order", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["bessel_y_zero"]
+kind = "algorithm"
+method = "docs/methods/bessel_zeros.md#bessel_y_zero"
+note = "spec/bessel_zeros.yaml says read: via with locator missing; a via ref needs a locator, so the register says read: none until a locator is read"
+refs = [
+  { work = "task-text-real-order", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["bessel_j_prime_zero"]
+kind = "algorithm"
+method = "docs/methods/bessel_zeros.md#bessel_j_prime_zero"
+note = "spec/bessel_zeros.yaml says read: via with locator missing; a via ref needs a locator, so the register says read: none until a locator is read"
+refs = [
+  { work = "task-text-real-order", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["bessel_j_zeros"]
+kind = "algorithm"
+method = "docs/methods/bessel_zeros.md#bessel_j_zeros"
+note = "spec/bessel_zeros.yaml says read: via with locator missing; a via ref needs a locator, so the register says read: none until a locator is read"
+refs = [
+  { work = "task-text-real-order", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["beta"]
+kind = "textbook"
+method = "docs/methods/beta.md#beta"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["ln_beta"]
+kind = "textbook"
+method = "docs/methods/beta.md#ln_beta"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["beta_u"]
+kind = "same-as"
+of = "beta"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["beta_propagate"]
+kind = "same-as"
+of = "beta"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["ln_beta_u"]
+kind = "same-as"
+of = "ln_beta"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["ln_beta_propagate"]
+kind = "same-as"
+of = "ln_beta"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["beta_inc_inv_u"]
+kind = "same-as"
+of = "beta_inc_inv"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["beta_inc_inv_propagate"]
+kind = "same-as"
+of = "beta_inc_inv"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["erf_u"]
+kind = "same-as"
+of = "erf"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["erf_propagate"]
+kind = "same-as"
+of = "erf"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["erfc_u"]
+kind = "same-as"
+of = "erfc"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["erfc_propagate"]
+kind = "same-as"
+of = "erfc"
+note = "uncertainty form: the plain function with a propagated standard deviation"
+
+["beta_inc_inv"]
+kind = "algorithm"
+method = "docs/methods/beta_inc_inv.md#beta_inc_inv"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["erf"]
+kind = "textbook"
+method = "docs/methods/erf.md#erf"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["erfc"]
+kind = "textbook"
+method = "docs/methods/erf.md#erfc"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["erf_inv"]
+kind = "algorithm"
+method = "docs/methods/erf_inv.md#erf_inv"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["erfc_inv"]
+kind = "algorithm"
+method = "docs/methods/erf_inv.md#erfc_inv"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["normal_quantile"]
+kind = "algorithm"
+method = "docs/methods/erf_inv.md#normal_quantile"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["normal_quantile_upper"]
+kind = "algorithm"
+method = "docs/methods/erf_inv.md#normal_quantile_upper"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["ln_normal_quantile"]
+kind = "algorithm"
+method = "docs/methods/erf_inv.md#ln_normal_quantile"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["erf_inv_u"]
+kind = "same-as"
+of = "erf_inv"
+
+["erf_inv_propagate"]
+kind = "same-as"
+of = "erf_inv"
+
+["erfc_inv_u"]
+kind = "same-as"
+of = "erfc_inv"
+
+["erfc_inv_propagate"]
+kind = "same-as"
+of = "erfc_inv"
+
+["normal_quantile_u"]
+kind = "same-as"
+of = "normal_quantile"
+
+["normal_quantile_propagate"]
+kind = "same-as"
+of = "normal_quantile"
+
+["normal_quantile_upper_u"]
+kind = "same-as"
+of = "normal_quantile_upper"
+
+["normal_quantile_upper_propagate"]
+kind = "same-as"
+of = "normal_quantile_upper"
+
+["ln_normal_quantile_u"]
+kind = "same-as"
+of = "ln_normal_quantile"
+
+["ln_normal_quantile_propagate"]
+kind = "same-as"
+of = "ln_normal_quantile"
+
+["erfcx"]
+kind = "algorithm"
+method = "docs/methods/erfcx.md#erfcx"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["dawson"]
+kind = "algorithm"
+method = "docs/methods/erfcx.md#dawson"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["erfi"]
+kind = "algorithm"
+method = "docs/methods/erfcx.md#erfi"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["ln_erfc"]
+kind = "algorithm"
+method = "docs/methods/erfcx.md#ln_erfc"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["normal_cdf"]
+kind = "algorithm"
+method = "docs/methods/erfcx.md#normal_cdf"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["ln_normal_cdf"]
+kind = "algorithm"
+method = "docs/methods/erfcx.md#ln_normal_cdf"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["erfcx_u"]
+kind = "same-as"
+of = "erfcx"
+
+["erfcx_propagate"]
+kind = "same-as"
+of = "erfcx"
+
+["dawson_u"]
+kind = "same-as"
+of = "dawson"
+
+["dawson_propagate"]
+kind = "same-as"
+of = "dawson"
+
+["erfi_u"]
+kind = "same-as"
+of = "erfi"
+
+["erfi_propagate"]
+kind = "same-as"
+of = "erfi"
+
+["ln_erfc_u"]
+kind = "same-as"
+of = "ln_erfc"
+
+["ln_erfc_propagate"]
+kind = "same-as"
+of = "ln_erfc"
+
+["normal_cdf_u"]
+kind = "same-as"
+of = "normal_cdf"
+
+["normal_cdf_propagate"]
+kind = "same-as"
+of = "normal_cdf"
+
+["ln_normal_cdf_u"]
+kind = "same-as"
+of = "ln_normal_cdf"
+
+["ln_normal_cdf_propagate"]
+kind = "same-as"
+of = "ln_normal_cdf"
+
+["expint_ein"]
+kind = "algorithm"
+method = "docs/methods/expint_ei.md#expint_ein"
+refs = [
+  { work = "dlmf", locator = "6.2.3 to 6.2.8", read = "via", via = "task-text-expint-ei", role = "formula" },
+]
+
+["expint_ei"]
+kind = "algorithm"
+method = "docs/methods/expint_ei.md#expint_ei"
+refs = [
+  { work = "dlmf", locator = "6.2.3 to 6.2.8", read = "via", via = "task-text-expint-ei", role = "formula" },
+]
+
+["expint_ei_scaled"]
+kind = "algorithm"
+method = "docs/methods/expint_ei.md#expint_ei_scaled"
+refs = [
+  { work = "dlmf", locator = "6.2.3 to 6.2.8", read = "via", via = "task-text-expint-ei", role = "formula" },
+]
+
+["log_integral"]
+kind = "algorithm"
+method = "docs/methods/expint_ei.md#log_integral"
+refs = [
+  { work = "dlmf", locator = "6.2.3 to 6.2.8", read = "via", via = "task-text-expint-ei", role = "formula" },
+]
+
+["log_integral_offset"]
+kind = "algorithm"
+method = "docs/methods/expint_ei.md#log_integral_offset"
+refs = [
+  { work = "dlmf", locator = "6.2.3 to 6.2.8", read = "via", via = "task-text-expint-ei", role = "formula" },
+]
+
+["expint_ein_u"]
+kind = "same-as"
+of = "expint_ein"
+
+["expint_ein_propagate"]
+kind = "same-as"
+of = "expint_ein"
+
+["expint_ei_u"]
+kind = "same-as"
+of = "expint_ei"
+
+["expint_ei_propagate"]
+kind = "same-as"
+of = "expint_ei"
+
+["expint_ei_scaled_u"]
+kind = "same-as"
+of = "expint_ei_scaled"
+
+["expint_ei_scaled_propagate"]
+kind = "same-as"
+of = "expint_ei_scaled"
+
+["log_integral_u"]
+kind = "same-as"
+of = "log_integral"
+
+["log_integral_propagate"]
+kind = "same-as"
+of = "log_integral"
+
+["log_integral_offset_u"]
+kind = "same-as"
+of = "log_integral_offset"
+
+["log_integral_offset_propagate"]
+kind = "same-as"
+of = "log_integral_offset"
+
+["faddeeva_w"]
+kind = "algorithm"
+method = "docs/methods/faddeeva.md#faddeeva_w"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["erf_complex"]
+kind = "algorithm"
+method = "docs/methods/faddeeva.md#erf_complex"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["erfc_complex"]
+kind = "algorithm"
+method = "docs/methods/faddeeva.md#erfc_complex"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["erfi_complex"]
+kind = "algorithm"
+method = "docs/methods/faddeeva.md#erfi_complex"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["voigt_profile"]
+kind = "algorithm"
+method = "docs/methods/faddeeva.md#voigt_profile"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["voigt_profile_dx"]
+kind = "algorithm"
+method = "docs/methods/faddeeva.md#voigt_profile_dx"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["voigt_profile_dsigma"]
+kind = "algorithm"
+method = "docs/methods/faddeeva.md#voigt_profile_dsigma"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["voigt_profile_dgamma"]
+kind = "algorithm"
+method = "docs/methods/faddeeva.md#voigt_profile_dgamma"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["voigt_profile_u"]
+kind = "same-as"
+of = "voigt_profile"
+
+["fresnel_c"]
+kind = "algorithm"
+method = "docs/methods/fresnel.md#fresnel_c"
+refs = [
+  { work = "dlmf", locator = "7.2.7-7.2.11", read = "via", via = "task-text-fresnel", role = "formula" },
+]
+
+["fresnel_s"]
+kind = "algorithm"
+method = "docs/methods/fresnel.md#fresnel_s"
+refs = [
+  { work = "dlmf", locator = "7.2.7-7.2.11", read = "via", via = "task-text-fresnel", role = "formula" },
+]
+
+["fresnel"]
+kind = "algorithm"
+method = "docs/methods/fresnel.md#fresnel"
+refs = [
+  { work = "dlmf", locator = "7.2.7-7.2.11", read = "via", via = "task-text-fresnel", role = "formula" },
+]
+
+["fresnel_f"]
+kind = "algorithm"
+method = "docs/methods/fresnel.md#fresnel_f"
+refs = [
+  { work = "dlmf", locator = "7.2.7-7.2.11", read = "via", via = "task-text-fresnel", role = "formula" },
+]
+
+["fresnel_g"]
+kind = "algorithm"
+method = "docs/methods/fresnel.md#fresnel_g"
+refs = [
+  { work = "dlmf", locator = "7.2.7-7.2.11", read = "via", via = "task-text-fresnel", role = "formula" },
+]
+
+["fresnel_c_u"]
+kind = "same-as"
+of = "fresnel_c"
+
+["fresnel_c_propagate"]
+kind = "same-as"
+of = "fresnel_c"
+
+["fresnel_s_u"]
+kind = "same-as"
+of = "fresnel_s"
+
+["fresnel_s_propagate"]
+kind = "same-as"
+of = "fresnel_s"
+
+["gamma"]
+kind = "algorithm"
+method = "docs/methods/gamma.md#gamma"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["ln_gamma"]
+kind = "algorithm"
+method = "docs/methods/gamma.md#ln_gamma"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["gamma_sign"]
+kind = "algorithm"
+method = "docs/methods/gamma.md#gamma_sign"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["gamma_u"]
+kind = "same-as"
+of = "gamma"
+
+["gamma_propagate"]
+kind = "same-as"
+of = "gamma"
+
+["ln_gamma_u"]
+kind = "same-as"
+of = "ln_gamma"
+
+["ln_gamma_propagate"]
+kind = "same-as"
+of = "ln_gamma"
+
+["gamma_p_inv"]
+kind = "algorithm"
+method = "docs/methods/gamma_inv.md#gamma_p_inv"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["gamma_q_inv"]
+kind = "algorithm"
+method = "docs/methods/gamma_inv.md#gamma_q_inv"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["gamma_p_inv_u"]
+kind = "same-as"
+of = "gamma_p_inv"
+
+["gamma_p_inv_propagate"]
+kind = "same-as"
+of = "gamma_p_inv"
+
+["gamma_q_inv_u"]
+kind = "same-as"
+of = "gamma_q_inv"
+
+["gamma_q_inv_propagate"]
+kind = "same-as"
+of = "gamma_q_inv"
+
+["gamma_ratio"]
+kind = "algorithm"
+method = "docs/methods/gamma_ratio.md#gamma_ratio"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["pochhammer"]
+kind = "algorithm"
+method = "docs/methods/gamma_ratio.md#pochhammer"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["binomial"]
+kind = "algorithm"
+method = "docs/methods/gamma_ratio.md#binomial"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["ln_binomial"]
+kind = "algorithm"
+method = "docs/methods/gamma_ratio.md#ln_binomial"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["ln_pochhammer"]
+kind = "algorithm"
+method = "docs/methods/gamma_ratio.md#ln_pochhammer"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["gamma_ratio_u"]
+kind = "same-as"
+of = "gamma_ratio"
+
+["gamma_ratio_propagate"]
+kind = "same-as"
+of = "gamma_ratio"
+
+["pochhammer_u"]
+kind = "same-as"
+of = "pochhammer"
+
+["pochhammer_propagate"]
+kind = "same-as"
+of = "pochhammer"
+
+["ln_pochhammer_u"]
+kind = "same-as"
+of = "ln_pochhammer"
+
+["ln_pochhammer_propagate"]
+kind = "same-as"
+of = "ln_pochhammer"
+
+["binomial_u"]
+kind = "same-as"
+of = "binomial"
+
+["binomial_propagate"]
+kind = "same-as"
+of = "binomial"
+
+["ln_binomial_u"]
+kind = "same-as"
+of = "ln_binomial"
+
+["ln_binomial_propagate"]
+kind = "same-as"
+of = "ln_binomial"
+
+["hyp1f1"]
+kind = "algorithm"
+method = "docs/methods/hyp1f1.md#hyp1f1"
+note = "the module comment says DLMF 13.2 was read on 2026-12-24; the spec says read: via the task text; the register keeps via"
+refs = [
+  { work = "dlmf", locator = "13.2.2, 13.2.39", read = "via", via = "task-text-hyp1f1", role = "formula" },
+]
+
+["hyp1f1_regularized"]
+kind = "algorithm"
+method = "docs/methods/hyp1f1.md#hyp1f1_regularized"
+note = "the module comment says DLMF 13.2 was read on 2026-12-24; the spec says read: via the task text; the register keeps via"
+refs = [
+  { work = "dlmf", locator = "13.2.2, 13.2.39", read = "via", via = "task-text-hyp1f1", role = "formula" },
+]
+
+["ln_hyp1f1"]
+kind = "algorithm"
+method = "docs/methods/hyp1f1.md#ln_hyp1f1"
+note = "the module comment says DLMF 13.2 was read on 2026-12-24; the spec says read: via the task text; the register keeps via"
+refs = [
+  { work = "dlmf", locator = "13.2.2, 13.2.39", read = "via", via = "task-text-hyp1f1", role = "formula" },
+]
+
+["hyperu"]
+kind = "algorithm"
+method = "docs/methods/hyp1f1.md#hyperu"
+note = "the doc comment says DLMF 13.2 was read on 2026-12-24; the spec says read: via the task text; the register keeps via"
+refs = [
+  { work = "dlmf", locator = "13.2.6, 13.2.7, 13.2.40, 13.2.42", read = "via", via = "task-text-hyperu", role = "formula" },
+]
+
+["hyp1f1_u"]
+kind = "same-as"
+of = "hyp1f1"
+
+["hyperu_u"]
+kind = "same-as"
+of = "hyperu"
+
+["hyp1f1_f32"]
+kind = "same-as"
+of = "hyp1f1"
+
+["hyp1f1_regularized_f32"]
+kind = "same-as"
+of = "hyp1f1_regularized"
+
+["ln_hyp1f1_f32"]
+kind = "same-as"
+of = "ln_hyp1f1"
+
+["hyperu_f32"]
+kind = "same-as"
+of = "hyperu"
+
+["hyp2f1"]
+kind = "algorithm"
+method = "docs/methods/hyp2f1.md#hyp2f1"
+note = "DLMF 15.8 (Pfaff and the 1-x form) was confirmed with the generator and not read; the spec gives it read: via with locator missing, the register gives read: none because a via ref needs a locator"
+refs = [
+  { work = "dlmf", locator = "15.2.1, 15.2.2", read = "via", via = "task-text-hyp2f1", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["hyp2f1_regularized"]
+kind = "algorithm"
+method = "docs/methods/hyp2f1.md#hyp2f1_regularized"
+note = "DLMF 15.8 was confirmed with the generator and not read; see hyp2f1"
+refs = [
+  { work = "dlmf", locator = "15.2.1, 15.2.2", read = "via", via = "task-text-hyp2f1", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["beta_inc"]
+kind = "algorithm"
+method = "docs/methods/incomplete_beta.md#beta_inc"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["beta_inc_c"]
+kind = "algorithm"
+method = "docs/methods/incomplete_beta.md#beta_inc_c"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["student_t_cdf"]
+kind = "algorithm"
+method = "docs/methods/incomplete_beta.md#student_t_cdf"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["f_cdf"]
+kind = "algorithm"
+method = "docs/methods/incomplete_beta.md#f_cdf"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["f_sf"]
+kind = "algorithm"
+method = "docs/methods/incomplete_beta.md#f_sf"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["binomial_cdf"]
+kind = "algorithm"
+method = "docs/methods/incomplete_beta.md#binomial_cdf"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["beta_inc_u"]
+kind = "same-as"
+of = "beta_inc"
+
+["beta_inc_propagate"]
+kind = "same-as"
+of = "beta_inc"
+
+["beta_inc_c_u"]
+kind = "same-as"
+of = "beta_inc_c"
+
+["beta_inc_c_propagate"]
+kind = "same-as"
+of = "beta_inc_c"
+
+["student_t_cdf_u"]
+kind = "same-as"
+of = "student_t_cdf"
+
+["student_t_cdf_propagate"]
+kind = "same-as"
+of = "student_t_cdf"
+
+["f_cdf_u"]
+kind = "same-as"
+of = "f_cdf"
+
+["f_cdf_propagate"]
+kind = "same-as"
+of = "f_cdf"
+
+["f_sf_u"]
+kind = "same-as"
+of = "f_sf"
+
+["f_sf_propagate"]
+kind = "same-as"
+of = "f_sf"
+
+["binomial_cdf_u"]
+kind = "same-as"
+of = "binomial_cdf"
+
+["binomial_cdf_propagate"]
+kind = "same-as"
+of = "binomial_cdf"
+
+["expint_en"]
+kind = "algorithm"
+method = "docs/methods/incomplete_gamma.md#expint_en"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["expint_e1"]
+kind = "algorithm"
+method = "docs/methods/incomplete_gamma.md#expint_e1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["gamma_p"]
+kind = "algorithm"
+method = "docs/methods/incomplete_gamma.md#gamma_p"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["gamma_q"]
+kind = "algorithm"
+method = "docs/methods/incomplete_gamma.md#gamma_q"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["expint_en_u"]
+kind = "same-as"
+of = "expint_en"
+
+["expint_en_propagate"]
+kind = "same-as"
+of = "expint_en"
+
+["expint_e1_u"]
+kind = "same-as"
+of = "expint_e1"
+
+["expint_e1_propagate"]
+kind = "same-as"
+of = "expint_e1"
+
+["gamma_p_u"]
+kind = "same-as"
+of = "gamma_p"
+
+["gamma_p_propagate"]
+kind = "same-as"
+of = "gamma_p"
+
+["gamma_q_u"]
+kind = "same-as"
+of = "gamma_q"
+
+["gamma_q_propagate"]
+kind = "same-as"
+of = "gamma_q"
+
+["lambert_w0"]
+kind = "algorithm"
+method = "docs/methods/lambert_w.md#lambert_w0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["lambert_wm1"]
+kind = "algorithm"
+method = "docs/methods/lambert_w.md#lambert_wm1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["lambert_w0_branch"]
+kind = "algorithm"
+method = "docs/methods/lambert_w.md#lambert_w0_branch"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["lambert_wm1_branch"]
+kind = "algorithm"
+method = "docs/methods/lambert_w.md#lambert_wm1_branch"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["lambert_w0_prime"]
+kind = "algorithm"
+method = "docs/methods/lambert_w.md#lambert_w0_prime"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["lambert_wm1_prime"]
+kind = "algorithm"
+method = "docs/methods/lambert_w.md#lambert_wm1_prime"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["lambert_w0_prime_branch"]
+kind = "algorithm"
+method = "docs/methods/lambert_w.md#lambert_w0_prime_branch"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["lambert_wm1_prime_branch"]
+kind = "algorithm"
+method = "docs/methods/lambert_w.md#lambert_wm1_prime_branch"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["wright_omega"]
+kind = "algorithm"
+method = "docs/methods/lambert_w.md#wright_omega"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["wright_omega_prime"]
+kind = "algorithm"
+method = "docs/methods/lambert_w.md#wright_omega_prime"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+]
+
+["lambert_w0_u"]
+kind = "same-as"
+of = "lambert_w0"
+
+["lambert_wm1_u"]
+kind = "same-as"
+of = "lambert_wm1"
+
+["wright_omega_u"]
+kind = "same-as"
+of = "wright_omega"
+
+["digamma"]
+kind = "algorithm"
+method = "docs/methods/polygamma.md#digamma"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["trigamma"]
+kind = "algorithm"
+method = "docs/methods/polygamma.md#trigamma"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["polygamma"]
+kind = "algorithm"
+method = "docs/methods/polygamma.md#polygamma"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["hurwitz_zeta"]
+kind = "algorithm"
+method = "docs/methods/polygamma.md#hurwitz_zeta"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["zeta"]
+kind = "algorithm"
+method = "docs/methods/polygamma.md#zeta"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["zetac"]
+kind = "algorithm"
+method = "docs/methods/polygamma.md#zetac"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["dilog"]
+kind = "algorithm"
+method = "docs/methods/polygamma.md#dilog"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["dirichlet_eta"]
+kind = "algorithm"
+method = "docs/methods/polygamma.md#dirichlet_eta"
+refs = [
+  { work = "abramowitz1964", locator = "missing", read = "none", role = "formula" },
+  { work = "dlmf", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["polygamma_u"]
+kind = "same-as"
+of = "polygamma"
+
+["polygamma_propagate"]
+kind = "same-as"
+of = "polygamma"
+
+["digamma_u"]
+kind = "same-as"
+of = "digamma"
+
+["digamma_propagate"]
+kind = "same-as"
+of = "digamma"
+
+["trigamma_u"]
+kind = "same-as"
+of = "trigamma"
+
+["trigamma_propagate"]
+kind = "same-as"
+of = "trigamma"
+
+["hurwitz_zeta_u"]
+kind = "same-as"
+of = "hurwitz_zeta"
+
+["hurwitz_zeta_propagate"]
+kind = "same-as"
+of = "hurwitz_zeta"
+
+["dilog_u"]
+kind = "same-as"
+of = "dilog"
+
+["dilog_propagate"]
+kind = "same-as"
+of = "dilog"
+
+["dirichlet_eta_u"]
+kind = "same-as"
+of = "dirichlet_eta"
+
+["dirichlet_eta_propagate"]
+kind = "same-as"
+of = "dirichlet_eta"
+
+["zeta_u"]
+kind = "same-as"
+of = "zeta"
+
+["zeta_propagate"]
+kind = "same-as"
+of = "zeta"
+
+["zetac_u"]
+kind = "same-as"
+of = "zetac"
+
+["zetac_propagate"]
+kind = "same-as"
+of = "zetac"
+
+["polylog"]
+kind = "derived"
+method = "docs/methods/polylog.md#polylog"
+refs = [
+  { work = "dlmf", locator = "25.12.10", read = "via", via = "task-text-polylog", role = "formula" },
+]
+
+["fermi_dirac"]
+kind = "derived"
+method = "docs/methods/polylog.md#fermi_dirac"
+refs = [
+  { work = "dlmf", locator = "25.12.14, 25.12.16", read = "via", via = "task-text-polylog", role = "formula" },
+]
+
+["bose_einstein"]
+kind = "derived"
+method = "docs/methods/polylog.md#bose_einstein"
+refs = [
+  { work = "dlmf", locator = "25.12.15, 25.12.16", read = "via", via = "task-text-polylog", role = "formula" },
+]
+
+["fermi_dirac_minus_half"]
+kind = "same-as"
+of = "fermi_dirac"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["fermi_dirac_half"]
+kind = "same-as"
+of = "fermi_dirac"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["fermi_dirac_three_halves"]
+kind = "same-as"
+of = "fermi_dirac"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["polylog_u"]
+kind = "same-as"
+of = "polylog"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["polylog_propagate"]
+kind = "same-as"
+of = "polylog"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["fermi_dirac_u"]
+kind = "same-as"
+of = "fermi_dirac"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["fermi_dirac_propagate"]
+kind = "same-as"
+of = "fermi_dirac"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["bose_einstein_u"]
+kind = "same-as"
+of = "bose_einstein"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["bose_einstein_propagate"]
+kind = "same-as"
+of = "bose_einstein"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["sin_integral"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#sin_integral"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["sin_integral_si"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#sin_integral_si"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["cos_integral"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#cos_integral"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["cos_integral_cin"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#cos_integral_cin"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["sinh_integral"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#sinh_integral"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["cosh_integral"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#cosh_integral"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["sin_cos_integral"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#sin_cos_integral"
+refs = [
+  { work = "dlmf", locator = "6.2.9-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["trig_integral_f"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#trig_integral_f"
+refs = [
+  { work = "dlmf", locator = "6.2.17-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["trig_integral_g"]
+kind = "derived"
+method = "docs/methods/trig_integrals.md#trig_integral_g"
+refs = [
+  { work = "dlmf", locator = "6.2.17-6.2.18", read = "via", via = "task-text-trig-integrals", role = "formula" },
+]
+
+["sin_integral_u"]
+kind = "same-as"
+of = "sin_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["sin_integral_propagate"]
+kind = "same-as"
+of = "sin_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["cos_integral_u"]
+kind = "same-as"
+of = "cos_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["cos_integral_propagate"]
+kind = "same-as"
+of = "cos_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["sinh_integral_u"]
+kind = "same-as"
+of = "sinh_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["sinh_integral_propagate"]
+kind = "same-as"
+of = "sinh_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["cosh_integral_u"]
+kind = "same-as"
+of = "cosh_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["cosh_integral_propagate"]
+kind = "same-as"
+of = "cosh_integral"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_h0"]
+kind = "algorithm"
+method = "docs/methods/struve.md#struve_h0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["struve_h0_u"]
+kind = "same-as"
+of = "struve_h0"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_h0_propagate"]
+kind = "same-as"
+of = "struve_h0"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_h1"]
+kind = "algorithm"
+method = "docs/methods/struve.md#struve_h1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["struve_h1_u"]
+kind = "same-as"
+of = "struve_h1"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_h1_propagate"]
+kind = "same-as"
+of = "struve_h1"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_l0"]
+kind = "algorithm"
+method = "docs/methods/struve.md#struve_l0"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["struve_l0_u"]
+kind = "same-as"
+of = "struve_l0"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_l0_propagate"]
+kind = "same-as"
+of = "struve_l0"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_l1"]
+kind = "algorithm"
+method = "docs/methods/struve.md#struve_l1"
+refs = [
+  { work = "handbooks-unnamed", locator = "missing", read = "none", role = "formula" },
+  { work = "scipy-special", locator = "missing", read = "none", role = "see-also" },
+]
+
+["struve_l1_u"]
+kind = "same-as"
+of = "struve_l1"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["struve_l1_propagate"]
+kind = "same-as"
+of = "struve_l1"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["log1pexp"]
+kind = "derived"
+method = "docs/methods/stable.md#log1pexp"
+refs = []
+
+["log1mexp"]
+kind = "derived"
+method = "docs/methods/stable.md#log1mexp"
+refs = []
+
+["logaddexp"]
+kind = "derived"
+method = "docs/methods/stable.md#logaddexp"
+refs = []
+
+["logsubexp"]
+kind = "derived"
+method = "docs/methods/stable.md#logsubexp"
+refs = []
+
+["logsumexp"]
+kind = "derived"
+method = "docs/methods/stable.md#logsumexp"
+refs = []
+
+["logsumexp_weighted"]
+kind = "derived"
+method = "docs/methods/stable.md#logsumexp_weighted"
+refs = []
+
+["logit"]
+kind = "derived"
+method = "docs/methods/stable.md#logit"
+refs = []
+
+["expit"]
+kind = "derived"
+method = "docs/methods/stable.md#expit"
+refs = []
+
+["log_expit"]
+kind = "derived"
+method = "docs/methods/stable.md#log_expit"
+refs = []
+
+["xlogy"]
+kind = "derived"
+method = "docs/methods/stable.md#xlogy"
+refs = []
+
+["xlog1py"]
+kind = "derived"
+method = "docs/methods/stable.md#xlog1py"
+refs = []
+
+["entr"]
+kind = "derived"
+method = "docs/methods/stable.md#entr"
+refs = []
+
+["rel_entr"]
+kind = "derived"
+method = "docs/methods/stable.md#rel_entr"
+refs = []
+
+["sinc"]
+kind = "derived"
+method = "docs/methods/stable.md#sinc"
+refs = []
+
+["sinc_pi"]
+kind = "derived"
+method = "docs/methods/stable.md#sinc_pi"
+refs = []
+
+["cosm1"]
+kind = "derived"
+method = "docs/methods/stable.md#cosm1"
+refs = []
+
+["exprel"]
+kind = "derived"
+method = "docs/methods/stable.md#exprel"
+refs = []
+
+["powm1"]
+kind = "derived"
+method = "docs/methods/stable.md#powm1"
+refs = []
+
+["sqrt1pm1"]
+kind = "derived"
+method = "docs/methods/stable.md#sqrt1pm1"
+refs = []
+
+["log1pmx"]
+kind = "derived"
+method = "docs/methods/stable.md#log1pmx"
+refs = []
+
+["hypot3"]
+kind = "derived"
+method = "docs/methods/stable.md#hypot3"
+refs = []
+
+["log1pexp_u"]
+kind = "same-as"
+of = "log1pexp"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["log1pexp_propagate"]
+kind = "same-as"
+of = "log1pexp"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["logit_u"]
+kind = "same-as"
+of = "logit"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["logit_propagate"]
+kind = "same-as"
+of = "logit"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["expit_u"]
+kind = "same-as"
+of = "expit"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["expit_propagate"]
+kind = "same-as"
+of = "expit"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["sinc_u"]
+kind = "same-as"
+of = "sinc"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["sinc_propagate"]
+kind = "same-as"
+of = "sinc"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["exprel_u"]
+kind = "same-as"
+of = "exprel"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["exprel_propagate"]
+kind = "same-as"
+of = "exprel"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["xlogy_u"]
+kind = "same-as"
+of = "xlogy"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["xlogy_propagate"]
+kind = "same-as"
+of = "xlogy"
+note = "uncertainty or shortcut form: the plain function it names"
+
+["call_batch_stats"]
+kind = "derived"
+method = "docs/methods/bulk.md#call_batch_stats"
+refs = [
+  { work = "welford1962", locator = "missing", read = "none", role = "algorithm" },
+  { work = "chan1983", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["call_batch_stats_f32"]
+kind = "derived"
+method = "docs/methods/bulk.md#call_batch_stats_f32"
+refs = [
+  { work = "welford1962", locator = "missing", read = "none", role = "algorithm" },
+  { work = "chan1983", locator = "missing", read = "none", role = "algorithm" },
+]
