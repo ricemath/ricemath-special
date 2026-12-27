@@ -11,12 +11,12 @@ is
    package Whole is new Ricemath_Special.Bessel (Long_Float);
    package G is new Ricemath_Special.Gamma (Long_Float);
 
-   Pi      : constant Long_Float := Ada.Numerics.Pi;
-   Max_Nu  : constant Long_Float := 200.0;
-   Max_X   : constant Long_Float := 1.0e5;
-   Max_CF  : constant := 400_000;
-   Tiny    : constant Long_Float := 1.0e-300;
-   Series_Err : constant Long_Float := 2.0 * 2.0 ** (-52);
+   Pi         : constant Long_Float := Ada.Numerics.Pi;
+   Max_Nu     : constant Long_Float := 200.0;
+   Max_X      : constant Long_Float := 1.0e5;
+   Max_CF     : constant := 400_000;
+   Tiny       : constant Long_Float := 1.0e-300;
+   Series_Err : constant Long_Float := 2.0 * 2.0**(-52);
 
    type Dd is record
       Hi, Lo : Long_Float;
@@ -41,8 +41,10 @@ is
       Ah : constant Long_Float := Hi_Part (A);
       Bh : constant Long_Float := Hi_Part (B);
    begin
-      return (P, ((Ah * Bh - P) + Ah * (B - Bh) + (A - Ah) * Bh)
-                 + (A - Ah) * (B - Bh));
+      return
+        (P,
+         ((Ah * Bh - P) + Ah * (B - Bh) + (A - Ah) * Bh)
+         + (A - Ah) * (B - Bh));
    end Two_Prod;
    --  The exact product error replaces the fused multiply-add of the Rust
    --  code, which Ada does not have.
@@ -70,12 +72,16 @@ is
    --  An internal result: two values or an error.
    type Pair (Ok : Boolean := False) is record
       case Ok is
-         when True  => A, B : Long_Float := 0.0;
-         when False => Err : Error;
+         when True =>
+            A, B : Long_Float := 0.0;
+
+         when False =>
+            Err : Error;
       end case;
    end record;
 
-   function Fail (E : Error) return Pair is ((Ok => False, Err => E));
+   function Fail (E : Error) return Pair
+   is ((Ok => False, Err => E));
    function Done (A, B : Long_Float) return Pair
    is ((Ok => True, A => A, B => B));
 
@@ -83,7 +89,7 @@ is
    is (V = V and then abs V <= Long_Float'Last);
 
    function Whole_Order (V : Long_Float) return Boolean
-   is (abs (Long_Float'Floor (V) - V) < 2.0 ** (-1022));
+   is (abs (Long_Float'Floor (V) - V) < 2.0**(-1022));
 
    Not_Supported : constant String :=
      "not supported: negative non-whole order at x = 0";
@@ -98,12 +104,14 @@ is
    function Check (Nu, X : Long_Float) return Pair is
    begin
       if not Finite (Nu) or else abs Nu > Max_Nu then
-         return Fail
-           (Invalid_Input_Error ("nu", "must be finite with |nu| <= 200"));
+         return
+           Fail
+             (Invalid_Input_Error ("nu", "must be finite with |nu| <= 200"));
       elsif not Finite (X) or else X < 0.0 or else X > Max_X then
-         return Fail
-           (Invalid_Input_Error
-              ("x", "must be finite with 0 <= x <= 100000"));
+         return
+           Fail
+             (Invalid_Input_Error
+                ("x", "must be finite with 0 <= x <= 100000"));
       end if;
       return Done (0.0, 0.0);
    end Check;
@@ -133,7 +141,8 @@ is
             Term : constant Long_Float := Exp (-E) * Cosh (V * T);
          begin
             Sum := Sum + Term;
-            exit when (E > V * T + 3.0 and then Term < 1.0e-20 * Sum)
+            exit when
+              (E > V * T + 3.0 and then Term < 1.0e-20 * Sum)
               or else K > 1.0e6;
          end;
          K := K + 1.0;
@@ -197,8 +206,10 @@ is
             end if;
          end;
       end loop;
-      return Fail
-        (No_Convergence_Error ("the continued fraction of the Bessel ratio"));
+      return
+        Fail
+          (No_Convergence_Error
+             ("the continued fraction of the Bessel ratio"));
    end I_Ratio;
 
    function I_Series (Nu, X : Long_Float) return Long_Float;
@@ -216,14 +227,14 @@ is
             Mu : constant Long_Float := Nu - N;
             J  : Long_Float := 1.0;
          begin
-            T := Half ** Mu / G.Gamma_Core (1.0 + Mu);
+            T := Half**Mu / G.Gamma_Core (1.0 + Mu);
             while J <= N loop
                T := T * (Half / (Mu + J));
                J := J + 1.0;
             end loop;
          end;
       else
-         T := Half ** Nu / G.Gamma_Core (1.0 + Nu);
+         T := Half**Nu / G.Gamma_Core (1.0 + Nu);
       end if;
       if not Finite (T) or else T = 0.0 then
          return T;
@@ -232,8 +243,8 @@ is
       loop
          T := T * (Q / (K * (Nu + K)));
          Sum := Sum + T;
-         exit when (K > -Nu and then abs T < 1.0e-18 * abs Sum)
-           or else K > 200.0;
+         exit when
+           (K > -Nu and then abs T < 1.0e-18 * abs Sum) or else K > 200.0;
          K := K + 1.0;
       end loop;
       return Sum;
@@ -247,10 +258,10 @@ is
    begin
       if Whole_Order (Nu) then
          declare
-            N  : constant Natural := Natural (Abs_Nu);
-            Ke : Whole.Real_Array (0 .. N);
-            Ie : Whole.Real_Array (0 .. N);
-            St : Whole.R.Result;
+            N          : constant Natural := Natural (Abs_Nu);
+            Ke         : Whole.Real_Array (0 .. N);
+            Ie         : Whole.Real_Array (0 .. N);
+            St         : Whole.R.Result;
             Is_V, Ks_V : Long_Float := 0.0;
          begin
             Whole.Bessel_Ke_Fill (X, Ke, St);
@@ -285,8 +296,9 @@ is
                end if;
                Is_V := 1.0 / (X * (Ks1 + Rt.A * Ks));
                if Neg then
-                  Is_V := Is_V + (2.0 / Pi) * G.Sin_Pi (Abs_Nu)
-                    * Exp (-2.0 * X) * Ks;
+                  Is_V :=
+                    Is_V
+                    + (2.0 / Pi) * G.Sin_Pi (Abs_Nu) * Exp (-2.0 * X) * Ks;
                end if;
             end;
          end if;
@@ -334,8 +346,7 @@ is
          return Exp (G.Ln_Gamma_1p (A));
       end if;
       while J < 20.0 loop
-         R := Dd_Mul
-           (R, Dd_Mul ((J, 0.0), Dd_Inv (Two_Sum (A, J))));
+         R := Dd_Mul (R, Dd_Mul ((J, 0.0), Dd_Inv (Two_Sum (A, J))));
          J := J + 1.0;
       end loop;
       return (R.Hi + R.Lo) * Exp (G.Ln_Gamma_Difference (20.0, A));
@@ -355,7 +366,7 @@ is
             Mu : constant Long_Float := O - N;
             J  : Long_Float := 1.0;
          begin
-            T := (H ** Mu / Gamma_1p (Mu), 0.0);
+            T := (H**Mu / Gamma_1p (Mu), 0.0);
             while J <= N loop
                T := Dd_Mul (T, Dd_Mul ((H, 0.0), Dd_Inv (Two_Sum (Mu, J))));
                J := J + 1.0;
@@ -366,8 +377,7 @@ is
             A  : constant Long_Float := -O;
             N  : constant Long_Float := Long_Float'Floor (A);
             F  : constant Long_Float := A - N;
-            Gv : Long_Float :=
-              H ** (-F) * Gamma_1p (F) * (-G.Sin_Pi (O) / Pi);
+            Gv : Long_Float := H**(-F) * Gamma_1p (F) * (-G.Sin_Pi (O) / Pi);
             J  : Long_Float := 1.0;
          begin
             if N < 1.0 then
@@ -397,8 +407,8 @@ is
             Tv := Tv * (Q / (K * (O + K)));
             Sum := Sum + Tv;
             Big := Long_Float'Max (Big, abs Tv);
-            exit when (K > -O and then abs Tv < 1.0e-18 * Big)
-              or else K > 500.0;
+            exit when
+              (K > -O and then abs Tv < 1.0e-18 * Big) or else K > 500.0;
             K := K + 1.0;
          end loop;
          return Done (Sum, Big);
@@ -486,18 +496,20 @@ is
    is (Finite (V) and then abs V <= Long_Float (Real'Last));
 
    function Out_Value (V : Long_Float) return R.Result
-   is (if V = V and then V > Long_Float'Last then
-          R.Success (Real'Last * 2.0)
-       elsif V = V and then V < -Long_Float'Last then
-          R.Success (-(Real'Last * 2.0))
+   is (if V = V and then V > Long_Float'Last
+       then R.Success (Real'Last * 2.0)
+       elsif V = V and then V < -Long_Float'Last
+       then R.Success (-(Real'Last * 2.0))
        else R.Success (Real (V)));
 
    function Real_Value (V : Long_Float) return R.Result
-   is (if Fits (V) or else not Finite (V) then Out_Value (V)
+   is (if Fits (V) or else not Finite (V)
+       then Out_Value (V)
        else R.Fail (No_Value_Error (Overflow_Text)));
 
    function Pick (P : Pair; Pick_A : Boolean) return R.Result
-   is (if not P.Ok then R.Fail (P.Err)
+   is (if not P.Ok
+       then R.Fail (P.Err)
        else Real_Value (if Pick_A then P.A else P.B));
 
    function I_Common (Nu, X : Real; Scaled : Boolean) return R.Result;

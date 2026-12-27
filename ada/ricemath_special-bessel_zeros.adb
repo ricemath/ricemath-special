@@ -17,8 +17,11 @@ is
    --  An internal result: a value or an error.
    type Value (Ok : Boolean := False) is record
       case Ok is
-         when True  => V, D : Long_Float := 0.0;
-         when False => Err : Error;
+         when True =>
+            V, D : Long_Float := 0.0;
+
+         when False =>
+            Err : Error;
       end case;
    end record;
 
@@ -46,8 +49,8 @@ is
          return (Ok => False, Err => St.Failure);
       end if;
       declare
-         F : constant Long_Float := Vs (N);
-         D : constant Long_Float :=
+         F  : constant Long_Float := Vs (N);
+         D  : constant Long_Float :=
            (if N = 0 then -Vs (1) else Vs (N - 1) - Long_Float (N) / X * F);
          NX : constant Long_Float := Long_Float (N) / X;
       begin
@@ -96,16 +99,14 @@ is
             X := Next;
          end;
       end loop;
-      return (Ok => False,
-              Err => No_Convergence_Error
-                       ("the zero refinement did not converge"));
+      return
+        (Ok  => False,
+         Err => No_Convergence_Error ("the zero refinement did not converge"));
    end Refine;
 
-   function Next_Zero
-     (Which : Kind; N : Natural; Z : Long_Float) return Value;
+   function Next_Zero (Which : Kind; N : Natural; Z : Long_Float) return Value;
 
-   function Next_Zero
-     (Which : Kind; N : Natural; Z : Long_Float) return Value
+   function Next_Zero (Which : Kind; N : Natural; Z : Long_Float) return Value
    is
       A  : Long_Float := Z + 2.0;
       Fa : constant Value := Eval (Which, N, A);
@@ -130,15 +131,15 @@ is
             end;
          end loop;
       end;
-      return (Ok => False,
-              Err => No_Convergence_Error ("no sign change found"));
+      return
+        (Ok => False, Err => No_Convergence_Error ("no sign change found"));
    end Next_Zero;
 
    function First (Which : Kind; N : Natural) return Long_Float
    is (case Which is
-          when Zero_J  => T.First_J (N),
-          when Zero_Y  => T.First_Y (N),
-          when Zero_JP => T.First_JP (N));
+         when Zero_J  => T.First_J (N),
+         when Zero_Y  => T.First_Y (N),
+         when Zero_JP => T.First_JP (N));
 
    function Zero (Which : Kind; N, K : Natural) return R.Result;
 
