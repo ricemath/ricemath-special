@@ -204,4 +204,18 @@ pub mod measured_exports {
     meas!(rm_special_fresnel_c_u, rm_special_fresnel_c_u_f32, fr::fresnel_c_u, [x]);
     meas!(rm_special_fresnel_s_u, rm_special_fresnel_s_u_f32, fr::fresnel_s_u, [x]);
     meas!(rm_special_log1pexp_u, rm_special_log1pexp_u_f32, st::log1pexp_u, [x]);
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1861 bytes)
+    meas!(rm_special_logit_u, rm_special_logit_u_f32, st::logit_u, [p]);
+    meas!(rm_special_expit_u, rm_special_expit_u_f32, st::expit_u, [x]);
+    meas!(rm_special_sinc_u, rm_special_sinc_u_f32, st::sinc_u, [x]);
+    meas!(rm_special_exprel_u, rm_special_exprel_u_f32, st::exprel_u, [x]);
+    meas!(rm_special_xlogy_u, rm_special_xlogy_u_f32, st::xlogy_u, [x, y]);
+    meas!(rm_special_polylog_u, rm_special_polylog_u_f32, pl::polylog_u, [s, x]);
+    meas!(rm_special_fermi_dirac_u, rm_special_fermi_dirac_u_f32, pl::fermi_dirac_u, [s, x]);
+    meas!(rm_special_bose_einstein_u, rm_special_bose_einstein_u_f32, pl::bose_einstein_u, [s, x]);
+    meas!(rm_special_hyp1f1_u, rm_special_hyp1f1_u_f32, hy::hyp1f1_u, wide [a, b] [x]);
+    meas!(rm_special_hyperu_u, rm_special_hyperu_u_f32, hy::hyperu_u, wide [a, b] [x]);
+    meas!(rm_special_lambert_w0_u, rm_special_lambert_w0_u_f32, lw::lambert_w0_u, [x]);
+    meas!(rm_special_lambert_wm1_u, rm_special_lambert_wm1_u_f32, lw::lambert_wm1_u, [x]);
+    meas!(rm_special_wright_omega_u, rm_special_wright_omega_u_f32, lw::wright_omega_u, [x]);
+    meas!(rm_special_voigt_profile_u, rm_special_voigt_profile_u_f32, fa::voigt_profile_u, [x, sigma, gamma]);
+}

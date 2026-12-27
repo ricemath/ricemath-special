@@ -323,6 +323,34 @@ int32_t rm_special_fresnel_s_u(rm_measured x, rm_measured_out *out, rm_special_e
 int32_t rm_special_fresnel_s_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
 int32_t rm_special_log1pexp_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
 int32_t rm_special_log1pexp_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_logit_u(rm_measured p, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_logit_u_f32(rm_measured_f32 p, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_expit_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_expit_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_sinc_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_sinc_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_exprel_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_exprel_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_xlogy_u(rm_measured x, rm_measured y, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_xlogy_u_f32(rm_measured_f32 x, rm_measured_f32 y, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_polylog_u(rm_measured s, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_polylog_u_f32(rm_measured_f32 s, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_fermi_dirac_u(rm_measured s, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_fermi_dirac_u_f32(rm_measured_f32 s, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bose_einstein_u(rm_measured s, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bose_einstein_u_f32(rm_measured_f32 s, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_hyp1f1_u(rm_measured a, rm_measured b, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_hyp1f1_u_f32(rm_measured_f32 a, rm_measured_f32 b, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_hyperu_u(rm_measured a, rm_measured b, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_hyperu_u_f32(rm_measured_f32 a, rm_measured_f32 b, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_lambert_w0_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_lambert_w0_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_lambert_wm1_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_lambert_wm1_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_wright_omega_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_wright_omega_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_voigt_profile_u(rm_measured x, rm_measured sigma, rm_measured gamma, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_voigt_profile_u_f32(rm_measured_f32 x, rm_measured_f32 sigma, rm_measured_f32 gamma, rm_measured_out_f32 *out, rm_special_error_detail *detail);
 
 #ifdef __cplusplus
 }

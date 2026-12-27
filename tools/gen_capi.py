@@ -375,9 +375,11 @@ def export(line: str, number: int) -> str:
         "$name(re: $ty, im: $ty, a: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name($arg: $argty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
     )
-    if signature in (*extra, *MORE_SIGNATURES,
-        "$name($($arg: $ty,)+ out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
-    ):
+    pair = (
+        "$name($($arg: $ty,)+ out_a: *mut $ty, out_b: *mut $ty, "
+        "detail: *mut RmSpecialErrorDetail) -> i32"
+    )
+    if signature in (*extra, *MORE_SIGNATURES, pair):
         return ""
     fail(number, line + " (expected final argument detail)")
     return ""

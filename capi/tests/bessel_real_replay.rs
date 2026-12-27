@@ -21,7 +21,6 @@ fn blank() -> RmSpecialErrorDetail {
     }
 }
 
-<<<<<<< HEAD
 fn text(detail: &RmSpecialErrorDetail) -> String {
     detail
         .reason
@@ -108,165 +107,193 @@ fn ik_rows_match_reference_and_core() {
             assert!(
                 near(got, want, 5e-15) || near(got, want, 1e-13),
                 "{f:?}: {got:e}"
-=======
-fn rows(table: &str) -> impl Iterator<Item = Vec<&str>> {
-    table
-        .lines()
-        .filter(|line| line.starts_with("bessel_"))
-        .map(|line| line.split('\t').collect())
-}
-
-fn scalar_functions() -> [(Scalar, Scalar32); 6] {
-    [
-        (c::rm_special_bessel_j_nu, c::rm_special_bessel_j_nu_f32),
-        (c::rm_special_bessel_y_nu, c::rm_special_bessel_y_nu_f32),
-        (c::rm_special_bessel_i_nu, c::rm_special_bessel_i_nu_f32),
-        (c::rm_special_bessel_k_nu, c::rm_special_bessel_k_nu_f32),
-        (
-            c::rm_special_bessel_i_nu_scaled,
-            c::rm_special_bessel_i_nu_scaled_f32,
-        ),
-        (
-            c::rm_special_bessel_k_nu_scaled,
-            c::rm_special_bessel_k_nu_scaled_f32,
-        ),
-    ]
-}
-
-#[test]
-fn given_reference_tables_when_scalars_called_then_rust_tolerances_hold() {
-    let functions = scalar_functions();
-    let mut answered = [0; 6];
-    for (table, offset, count) in [(JY, 0, 2), (IK, 2, 4)] {
-        for row in rows(table) {
-            let nu: f64 = row[1].parse().unwrap();
-            let x: f64 = row[2].parse().unwrap();
-            let transition = nu.abs() >= 1.0 && x >= 0.5 * nu.abs() && x <= 2.0 * nu.abs();
-            let whole = (nu - nu.round()).abs() < 1e-12;
-            let bound = if offset == 0 && whole {
-                1e-14
-            } else if transition {
-                1e-13
-            } else if offset == 0 {
-                2.2e-15
-            } else {
-                5e-15
-            };
-            for (index, (f, f32)) in functions.iter().enumerate().skip(offset).take(count) {
-                let Ok(expected) = row[3 + index - offset].parse::<f64>() else {
-                    continue;
-                };
-                let mut output = 42.0;
-                let mut error = detail();
-                // SAFETY: output and detail are writable and disjoint.
-                let code = unsafe { f(nu, x, &raw mut output, &raw mut error) };
-                if code == 0 {
-                    answered[index] += 1;
-                    let difference = (output - expected).abs();
-                    assert!(
-                        difference <= bound * expected.abs()
-                            || (offset == 0 && difference <= 1e-15),
-                        "{index} {nu} {x}: {output} {expected}"
-                    );
-                    assert_eq!(error.code, 0);
-                } else {
-                    assert_eq!(offset, 0);
-                    assert_eq!(code, c::RM_SPECIAL_NO_VALUE);
-                    assert!(
-                        !(whole
-                            || ((nu - nu.round()).abs() >= 0.25
-                                && x <= 1.5 * (nu.abs() + 1.0).sqrt()))
-                    );
-                    // SAFETY: detail text is terminated by the C boundary.
-                    let reason = unsafe { core::ffi::CStr::from_ptr(error.reason.as_ptr()) };
-                    assert!(reason.to_str().unwrap().starts_with("not supported"));
-                    assert_eq!(output, 42.0);
-                }
-                let nu32: f32 = row[1].parse().unwrap();
-                let x32: f32 = row[2].parse().unwrap();
-                if offset == 2
-                    && f64::from(nu32).to_bits() == nu.to_bits()
-                    && f64::from(x32).to_bits() == x.to_bits()
-                    && expected.abs() >= 1e-30
-                    && expected.abs() <= 1e37
-                {
-                    let mut small = 42.0;
-                    // SAFETY: small is writable and detail may be null.
-                    assert_eq!(
-                        // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
-                        unsafe { f32(nu32, x32, &raw mut small, core::ptr::null_mut()) },
-                        0
-                    );
-                    assert!((f64::from(small) - expected).abs() <= 1e-6 * expected.abs());
-                }
-            }
+            );
+            answered += 1;
         }
     }
-    assert!(answered.iter().all(|count| *count > 300), "{answered:?}");
+    assert!(answered >= 800, "{answered} values");
 }
 
 #[test]
-fn given_pairs_when_called_then_values_match_scalars_and_fail_atomically() {
-    let pairs: [Pair; 2] = [c::rm_special_bessel_jy_nu, c::rm_special_bessel_ik_nu];
-    for (family, pair) in pairs.into_iter().enumerate() {
-        for row in rows(if family == 0 { JY } else { IK }).step_by(13) {
-            let nu = row[1].parse().unwrap();
-            let x = row[2].parse().unwrap();
-            let (mut a, mut b) = (42.0, 43.0);
-            // SAFETY: outputs are writable and disjoint; detail may be null.
-            let code = unsafe { pair(nu, x, &raw mut a, &raw mut b, core::ptr::null_mut()) };
-            if code == 0 {
-                for (actual, index) in [(a, family * 2), (b, family * 2 + 1)] {
-                    let mut expected = 0.0;
-                    // SAFETY: expected is writable and detail may be null.
-                    assert_eq!(
-                        // SAFETY: outputs are writable and disjoint; null pointers are checked by the C API.
-                        unsafe {
-                            scalar_functions()[index].0(
-                                nu,
-                                x,
-                                &raw mut expected,
-                                core::ptr::null_mut(),
-                            )
-                        },
-                        0
-                    );
-                    assert_eq!(actual.to_bits(), expected.to_bits());
-                }
+fn jy_rows_match_reference_and_refusals_are_errors() {
+    let (mut answered, mut refused) = (0, 0);
+    for f in rows(include_str!("../../tests/data/bessel_real/jy.tsv")) {
+        let (nu, x): (f64, f64) = (f[1].parse().unwrap(), f[2].parse().unwrap());
+        let b = bound(nu, x);
+        let name = f[0];
+        if name == "bessel_jy_nu" {
+            let (code, j, y) = pair(c::rm_special_bessel_jy_nu, nu, x);
+            if let Ok((cj, cy)) = core_real::bessel_jy_nu(nu, x) {
+                assert_eq!(code, 0, "{f:?}");
+                assert_eq!((j.to_bits(), y.to_bits()), (cj.to_bits(), cy.to_bits()));
             } else {
-                assert_eq!((a, b), (42.0, 43.0));
+                assert_ne!(code, 0, "{f:?}");
+                assert_eq!((j, y), (42.0, 42.0), "no write on error");
             }
+            continue;
         }
-        let mut a = 42.0;
-        let mut error = detail();
-        // SAFETY: null second output is rejected before input validation.
+        let Some(func) = single(name) else {
+            panic!("unknown function {name}");
+        };
+        let (code, got) = eval(func, nu, x);
+        let want = f[if name == "bessel_j_nu" { 3 } else { 4 }]
+            .parse::<f64>()
+            .ok();
+        if code == 0 {
+            if let Some(want) = want {
+                assert!(near(got, want, b), "{f:?}: {got:e}");
+                answered += 1;
+            }
+        } else {
+            assert_eq!(got, 42.0, "no write on error");
+            assert!(matches!(code & 255, 1 | 2), "{f:?} code {code}");
+            refused += 1;
+        }
+    }
+    assert!(answered >= 450, "{answered}");
+    assert!(refused >= 100, "{refused}");
+}
+
+#[test]
+fn not_supported_reaches_the_caller_as_a_status_with_text() {
+    // J at x = 0 with a negative non-whole order has no limit: "not supported".
+    let mut out = 42.0;
+    let mut detail = blank();
+    // SAFETY: out and detail are writable, aligned and disjoint.
+    let code = unsafe { c::rm_special_bessel_j_nu(-0.5, 0.0, &raw mut out, &raw mut detail) };
+    assert_eq!(code & 255, 2, "no_value");
+    assert_eq!(out, 42.0);
+    assert!(text(&detail).contains("not supported"), "{}", text(&detail));
+}
+
+#[test]
+fn invalid_input_and_null_outputs() {
+    for (nu, x) in [
+        (f64::NAN, 1.0),
+        (0.5, f64::NAN),
+        (201.0, 1.0),
+        (0.5, -1.0),
+        (0.5, 2e5),
+    ] {
+        let (code, out) = eval(c::rm_special_bessel_j_nu, nu, x);
+        assert_eq!((code & 255, out), (1, 42.0), "{nu} {x}");
+    }
+    // SAFETY: the null output is the case under test; detail is null.
+    let code = unsafe {
+        c::rm_special_bessel_k_nu(0.5, 1.0, core::ptr::null_mut(), core::ptr::null_mut())
+    };
+    assert_eq!(code & 255, 4);
+    let (code, a, b) = pair(c::rm_special_bessel_ik_nu, 0.5, f64::NAN);
+    assert_eq!((code & 255, a, b), (1, 42.0, 42.0));
+    let mut a = 1.0;
+    // SAFETY: the null second output is the case under test.
+    let code = unsafe {
+        c::rm_special_bessel_jy_nu(
+            0.5,
+            1.0,
+            &raw mut a,
+            core::ptr::null_mut(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!((code & 255, a), (4, 1.0));
+}
+
+#[test]
+fn f32_calls_agree_with_f64_to_single_precision() {
+    let mut out = 0.0_f32;
+    // SAFETY: out is writable and aligned; detail is null.
+    let code =
+        unsafe { c::rm_special_bessel_i_nu_f32(0.5, 2.0, &raw mut out, core::ptr::null_mut()) };
+    let want = core_real::bessel_i_nu(0.5_f64, 2.0).unwrap();
+    assert_eq!(code, 0);
+    assert!((f64::from(out) - want).abs() <= 1e-6 * want);
+    let (mut a, mut b) = (0.0_f32, 0.0_f32);
+    // SAFETY: outputs are writable and aligned; detail is null.
+    let code = unsafe {
+        c::rm_special_bessel_ik_nu_f32(0.5, 2.0, &raw mut a, &raw mut b, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
+    assert!(a > 0.0 && b > 0.0);
+}
+
+fn zero_fn(name: &str) -> Z {
+    match name {
+        "bessel_y_zero" => c::rm_special_bessel_y_zero,
+        "bessel_j_prime_zero" => c::rm_special_bessel_j_prime_zero,
+        _ => c::rm_special_bessel_j_zero,
+    }
+}
+
+#[test]
+fn zero_rows_match_reference_within_four_ulp() {
+    let mut count = 0;
+    for f in rows(include_str!("../../tests/data/bessel_zeros/zeros.tsv")) {
+        let (n, k): (u32, u32) = (f[1].parse().unwrap(), f[2].parse().unwrap());
+        let want: f64 = f[3].parse().unwrap();
+        let mut out = 0.0;
+        // SAFETY: out is writable and aligned; detail is null.
+        let code = unsafe { zero_fn(f[0])(n, k, &raw mut out, core::ptr::null_mut()) };
+        assert_eq!(code, 0, "{f:?}");
+        assert!(
+            (out - want).abs() <= 4.0 * f64::EPSILON * want,
+            "{f:?}: {out}"
+        );
+        count += 1;
+    }
+    assert!(count >= 3000, "{count}");
+}
+
+#[test]
+fn fill_matches_single_zero_calls() {
+    let mut z = [0.0_f64; 20];
+    // SAFETY: z has 20 writable values; detail is null.
+    let code =
+        unsafe { c::rm_special_bessel_j_zeros(3, z.as_mut_ptr(), 20, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
+    for (i, got) in z.iter().enumerate() {
+        let mut one = 0.0;
+        // SAFETY: one is writable and aligned; detail is null.
         let code = unsafe {
-            pair(
-                f64::NAN,
-                1.0,
-                &raw mut a,
+            c::rm_special_bessel_j_zero(
+                3,
+                u32::try_from(i + 1).unwrap(),
+                &raw mut one,
                 core::ptr::null_mut(),
-                &raw mut error,
             )
         };
-        assert_eq!(code, c::RM_SPECIAL_NULL_POINTER + 4 * 256);
-        assert_eq!(a, 42.0);
-        assert_eq!(error.code, code);
+        assert_eq!(code, 0);
+        assert_eq!(got.to_bits(), one.to_bits());
     }
+    let mut z32 = [0.0_f32; 3];
+    // SAFETY: z32 has 3 writable values; detail is null.
+    let code =
+        unsafe { c::rm_special_bessel_j_zeros_f32(0, z32.as_mut_ptr(), 3, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
+    assert!((f64::from(z32[0]) - 2.404_825_557_695_773).abs() < 1e-6);
 }
 
 #[test]
-fn given_zero_reference_when_called_then_four_ulp_and_float_rounding_hold() {
-    let functions: [(Zero, Zero32); 3] = [
-        (c::rm_special_bessel_j_zero, c::rm_special_bessel_j_zero_f32),
-        (c::rm_special_bessel_y_zero, c::rm_special_bessel_y_zero_f32),
-        (
-            c::rm_special_bessel_j_prime_zero,
-            c::rm_special_bessel_j_prime_zero_f32,
-        ),
-    ];
-    let mut count = 0;
-    for row in rows(ZEROS) {
-        let index = match row[0] {
-            "bessel_j_zer
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 18917 bytes)
+fn zeros_refuse_unsupported_and_null_outputs() {
+    let mut detail = blank();
+    let mut out = 42.0;
+    // SAFETY: out and detail are writable, aligned and disjoint.
+    let code = unsafe { c::rm_special_bessel_j_zero(101, 1, &raw mut out, &raw mut detail) };
+    assert_eq!((code & 255, out), (1, 42.0));
+    assert!(text(&detail).contains("not supported"), "{}", text(&detail));
+    for (n, k) in [(0, 0), (0, 1001)] {
+        // SAFETY: out is writable and aligned; detail is null.
+        let code =
+            unsafe { c::rm_special_bessel_y_zero(n, k, &raw mut out, core::ptr::null_mut()) };
+        assert_eq!(code & 255, 1);
+    }
+    // SAFETY: the null output is the case under test.
+    let code =
+        unsafe { c::rm_special_bessel_j_zeros(0, core::ptr::null_mut(), 4, core::ptr::null_mut()) };
+    assert_eq!(code & 255, 4);
+    let mut big = [0.0_f64; 1001];
+    // SAFETY: big has 1001 writable values.
+    let code =
+        unsafe { c::rm_special_bessel_j_zeros(0, big.as_mut_ptr(), 1001, core::ptr::null_mut()) };
+    assert_ne!(code, 0);
+}
