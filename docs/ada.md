@@ -1110,21 +1110,6 @@ Newest first.
 
 MIT or Apache-2.0, at your option.
 
-## Technical notes
-
-### Tests
-
-From the repository root, `tools/gate.sh` runs all checks and ends with `GATE GREEN`. The Ada steps build with warnings as errors, check the format, run `gnatcheck` and `gnatprove`, and run the AUnit tests for `Float` and `Long_Float`. `Docs_Tests` checks this page: the example code, the example output, and a section for each public function.
-
-`tests/ada_uncertain_coverage.rs` runs in the gate. It reads the C header and `ada/ricemath_special-uncertain.ads` and fails, with the name of the function, when a function with a `_u` or `_propagate` form has no Measured overload in Ada.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ### Measured forms of more functions
 
 Each C function with a `_propagate` form has a Measured overload with the same name in `Ricemath_Special.Uncertain`. The 15 functions below were added last. Each has a plain call and a Measured call (`X.Y` is an input with a standard deviation `Y`). The plain call comes first, in the package of the plain function. The exact leading inputs of `Polygamma`, `Expint_En` and `Binomial_Cdf` are plain values and carry no deviation. Correlations are not passed: the inputs are independent.
@@ -1209,3 +1194,18 @@ The generic package `Ricemath_Special.Bessel_Real` (generic in `Real`) has `Bess
 The generic package `Ricemath_Special.Bessel_Zeros` has `Bessel_J_Zero`, `Bessel_Y_Zero` and `Bessel_J_Prime_Zero` (the Ada forms of `bessel_j_zero`, `bessel_y_zero` and `bessel_j_prime_zero`), each with `N` up to 100 and `K` from 1 to 1000. The procedure `Bessel_J_Zeros` is the form of `bessel_j_zeros`: it fills `Values` with the first zeros of `J_n` (at most 1000). The first zeros come from `Ricemath_Special.Bessel_Zeros_Table`, which `tools/bessel_zeros_ports/gen_tables.py` writes from `src/bessel_zeros_table.rs`. Both packages work in `Long_Float` inside and use `Ricemath_Special.Bessel` for the whole orders.
 
 Ada has no measured forms of the six real-order functions (`bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`): the other language pages list them in the same way. `ada/tests/bessel_real_tests.adb` replays `tests/data/bessel_real/jy.tsv`, `tests/data/bessel_real/ik.tsv` and `tests/data/bessel_zeros/zeros.tsv` with the tolerances of the Rust tests, and tests invalid input for each function.
+
+## Technical notes
+
+### Tests
+
+From the repository root, `tools/gate.sh` runs all checks and ends with `GATE GREEN`. The Ada steps build with warnings as errors, check the format, run `gnatcheck` and `gnatprove`, and run the AUnit tests for `Float` and `Long_Float`. `Docs_Tests` checks this page: the example code, the example output, and a section for each public function.
+
+`tests/ada_uncertain_coverage.rs` runs in the gate. It reads the C header and `ada/ricemath_special-uncertain.ads` and fails, with the name of the function, when a function with a `_u` or `_propagate` form has no Measured overload in Ada.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
