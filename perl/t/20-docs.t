@@ -59,7 +59,7 @@ is( \@missing, [], 'document names every EXPORT_OK name' );
 my $lib      = File::Spec->catdir( $dist, 'lib' );
 my $dir      = File::Temp::tempdir( CLEANUP => 1 );
 my $examples = 0;
-while ( $text =~ /```perl\n(.*?)```\n\n```text\n(.*?)```/xms ) {
+while ( $text =~ /```perl\n((?:(?!```)[\s\S])*)```\n\n```text\n((?:(?!```)[\s\S])*)```/xms ) {
     my ( $code, $want ) = ( $1, $2 );
     my $file = File::Spec->catfile( $dir, "example$examples.pl" );
     open my $source, '>', $file;
@@ -67,7 +67,7 @@ while ( $text =~ /```perl\n(.*?)```\n\n```text\n(.*?)```/xms ) {
     close $source;
     my $got = q{};
     {
-        local $ENV{PERL5LIB} = $lib;
+        local $ENV{PERL5LIB} = join ':', grep { defined && length } $lib, $ENV{PERL5LIB};
         open my $run, '-|', $^X, $file;
         $got = do { local $/ = undef; <$run> };
         close $run;
