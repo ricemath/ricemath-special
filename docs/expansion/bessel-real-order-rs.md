@@ -176,4 +176,4 @@ Language coverage and shape limitations are listed above.
 
 ## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-NATIVE-PORTS)
 
-Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zeros.go`). WebAssembly and JavaScript have them (`wasm/src/real_order.rs`, `wasm/js/special.js`); the Excel add-in has them (`excel/src/airy_bessel.ts`). Ada does not have them yet (see `docs/pages/functions.md`).
+Go has the functions now, as a native port (`go/bessel_real.go`, `go/bessel_zeros.go`). WebAssembly and JavaScript have them (`wasm/src/real_order.rs`, `wasm/js/special.js`); the Excel add-in has them (`excel/src/airy_bessel.ts`). Ada has them as native code (`ada/ricemath_special-bessel_real.adb`, `ada/ricemath_special-bessel_zeros.adb`; see `docs/ada.md`).
