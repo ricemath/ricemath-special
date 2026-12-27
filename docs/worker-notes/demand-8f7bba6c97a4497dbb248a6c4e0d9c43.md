@@ -2,3 +2,4 @@ I will reproduce the Java binding coverage failure for the real-order Bessel and
 I will inspect the existing Java binding design and add the missing methods using that design.
 I will run the affected binding tests and gate steps, without running the full gate within this session.
 I will preserve the base branch, generated fixtures, and unrelated project files.
+The index contains no code, so I used direct source reads after the required CodeGraph query. Java coverage fails before native calls because all 24 new real-order and zero wrappers are absent; I am adding those wrappers, documentation, and regression coverage.
