@@ -46,7 +46,7 @@ fn extracted_archive(name: &str) -> Result<PathBuf, Box<dyn core::error::Error>>
     let stage = dir.join("stage/package");
     fs::create_dir_all(stage.join("include"))?;
     fs::create_dir_all(stage.join("lib"))?;
-    for header in ["ricemath_special.h", "ricemath_special_uncertain.h"] {
+    for header in ["ricemath_special.h", "ricemath_special_uncertain.h", "ricemath_special_bessel.h"] {
         fs::copy(
             root().join("capi/include").join(header),
             stage.join("include").join(header),
@@ -105,7 +105,7 @@ fn archive_holds_both_headers_and_both_consumers_build() -> TestResult {
         return Ok(());
     }
     let package = extracted_archive("consumers")?;
-    for header in ["ricemath_special.h", "ricemath_special_uncertain.h"] {
+    for header in ["ricemath_special.h", "ricemath_special_uncertain.h", "ricemath_special_bessel.h"] {
         assert!(package.join("include").join(header).is_file(), "{header}");
     }
     let plain_header = fs::read_to_string(package.join("include/ricemath_special.h"))?;
@@ -233,4 +233,23 @@ fn workflow_packs_and_lists_both_headers() {
     assert!(WORKFLOW.contains("cp capi/include/\"$LIB_HEADER_UNCERTAIN\" \"$package/include/\""));
     assert!(WORKFLOW.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
     assert!(WORKFLOW.contains("LIB_HEADER_UNCERTAIN: ricemath_special_uncertain.h"));
+}
+
+// Given the release archive, when C and C++ consumers include the Bessel header,
+// then the exported function links and prints the documented result.
+#[test]
+#[cfg(unix)]
+fn bessel_header_and_example_work_from_extracted_archive() -> TestResult {
+    let package = extracted_archive("bessel")?;
+    assert!(package.join("include/ricemath_special_bessel.h").is_file());
+    let source = root().join("capi/examples/bessel.c");
+    for (compiler, standard, name) in [("cc", "-std=c99", "bessel-c"),
+        ("c++", "-std=c++11", "bessel-cpp")] {
+        let exe = package.join(name);
+        assert!(compile(compiler, standard, &package, &source, &exe)?);
+        let result = Command::new(&exe).output()?;
+        assert!(result.status.success());
+        assert_eq!(String::from_utf8(result.stdout)?, "J0(0) = 1\n");
+    }
+    Ok(())
 }
