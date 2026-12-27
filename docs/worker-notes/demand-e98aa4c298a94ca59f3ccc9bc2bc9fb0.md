@@ -5,3 +5,4 @@ Fix the observed cause, then run checks for affected callers; do not run the ful
 Verified checkout path; CodeGraph index has no code symbols, so file discovery will use literal searches. The merge also carries base changes in integer Bessel, wasm and the gate.
 Resolved the changelog conflict by retaining both Bessel binding announcements and the MSRV fix. Started the R gate step; reported bessel-real lines resemble progress rather than assertion failures.
 R gate step is building from scratch. Running C Bessel/zero replay and generator checks independently; no numerical changes are justified without a failing assertion.
+R Bessel tests pass (476 expectations). Actual R replay failures concern complex function routing and export coverage; the optional R generator invocation also exposed unsupported header parsing (i1). Investigating only the R integration touched by the bindings.
