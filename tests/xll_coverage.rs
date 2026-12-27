@@ -76,18 +76,6 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "writes to two separate output pointers; use the scalar bessel_i_nu and bessel_k_nu XLL functions for the pair",
     ),
     (
-        "bessel_j_zero",
-        "takes two unsigned integer inputs (order and zero index); the XLL order shape takes one unsigned order and one real argument",
-    ),
-    (
-        "bessel_y_zero",
-        "takes two unsigned integer inputs (order and zero index); the XLL order shape takes one unsigned order and one real argument",
-    ),
-    (
-        "bessel_j_prime_zero",
-        "takes two unsigned integer inputs (order and zero index); the XLL order shape takes one unsigned order and one real argument",
-    ),
-    (
         "bessel_j_zeros",
         "takes an unsigned order before the output buffer and length; the XLL fill shape takes a real argument before that buffer",
     ),
