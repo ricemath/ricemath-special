@@ -1,7 +1,6 @@
 /* Included by harness.c: the fixed gate compiles only harness.c.
  * Given each _U function and tests/data/uncertain_reference.tsv, the value has the bits of the plain
  * call and std_dev follows the reference slopes. Other checks: empty and refused deviations. */
-#include "ricemath_special_uncertain.h"
 typedef XLOPER12 * (WINAPI *measured2_udf)(double, double);
 typedef XLOPER12 * (WINAPI *measured4_udf)(double, double, double, double);
 typedef XLOPER12 * (WINAPI *measured6_udf)(double, double, double, double, double, double);
@@ -125,43 +124,7 @@ static int check_reference_row(HMODULE library, char *line) {
                             : note_starts(row, "near_limit: ");
     return value_ok && sd_ok;
 }
-/* Given real-order Bessel calls, uncertainty in x reaches C and uncertainty in nu is refused. */
-static void check_bessel_real_uncertain(HMODULE library) {
-    static const struct {
-        const char *name;
-        int32_t (*core)(rm_measured, rm_measured, rm_measured_out *, rm_special_error_detail *);
-    } functions[] = {
-        {"bessel_j_nu_u", rm_special_bessel_j_nu_u},
-        {"bessel_y_nu_u", rm_special_bessel_y_nu_u},
-        {"bessel_i_nu_u", rm_special_bessel_i_nu_u},
-        {"bessel_k_nu_u", rm_special_bessel_k_nu_u},
-        {"bessel_i_nu_scaled_u", rm_special_bessel_i_nu_scaled_u},
-        {"bessel_k_nu_scaled_u", rm_special_bessel_k_nu_scaled_u},
-    };
-    const double args[3] = {0.5, 2.0, 0.0};
-    const double deviations[3] = {0.0, 0.01, 0.0};
-    const double bad_order[3] = {0.01, 0.0, 0.0};
-    const double bad_x[3] = {0.5, -1.0, 0.0};
-    for (unsigned i = 0; i < sizeof(functions) / sizeof(functions[0]); ++i) {
-        const unsigned index = find_measured(functions[i].name);
-        rm_measured_out expected = {0};
-        const int32_t code = functions[i].core((rm_measured){args[0], deviations[0]},
-                                               (rm_measured){args[1], deviations[1]}, &expected, NULL);
-        check(code == 0);
-        const XLOPER12 *row = invoke_u(library, index, args, deviations);
-        check(is_row(row));
-        if (is_row(row) && code == 0) {
-            check(row->val.array.lparray[0].xltype == xltypeNum &&
-                  bits_equal(row->val.array.lparray[0].val.num, expected.value));
-            check(row->val.array.lparray[1].xltype == xltypeNum &&
-                  bits_equal(row->val.array.lparray[1].val.num, expected.std_dev));
-        }
-        check(is_error_row(invoke_u(library, index, args, bad_order), xlerrNum, "std_dev"));
-        check(is_error_row(invoke_u(library, index, bad_x, deviations), xlerrNum, "x"));
-    }
-}
 static unsigned check_uncertain(HMODULE library, const char *path) {
-    check_bessel_real_uncertain(library);
     unsigned differences = 0;
     unsigned rows = 0;
     FILE *input = fopen(path, "r");

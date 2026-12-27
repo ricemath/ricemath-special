@@ -113,7 +113,6 @@ The table lists each function. Each name links to its section. Every function wo
 
 The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`, `zeta_complex`, `hurwitz_zeta_complex`, `dirichlet_l` and `dirichlet_character_value` are not offered here. Each returns a real part and an imaginary part, and the one-value call of this package cannot return two values. The function `dirichlet_character_info` is not offered because it returns four values. Use the C library for them.
 The function `ln_hyp1f1` is not offered here. It returns two values, the log of the absolute value of M and its sign, and the one-value call of this package cannot return two values. Use the C library for it.
-The pair functions `bessel_jy_nu` and `bessel_ik_nu` are not offered here because the gateway returns one value. Call `bessel_j_nu` and `bessel_y_nu`, or `bessel_i_nu` and `bessel_k_nu`, separately. The buffer function `bessel_j_zeros` is not offered because the vector gateway has no order argument. Call `bessel_j_zero(n, k)` for each index instead.
 
 | Function | Call |
 |---|---|
@@ -4961,120 +4960,6 @@ vector gateway does not accept. Use `bessel_j_zero(n, k)` for each index instead
 
 `rm_special_error_kind` and `rm_special_error_kind_name` are C utilities used internally;
 the public MATLAB error form exposes the status and kind name directly.
-## Bessel functions of real order and their zeros
-
-These calls return dimensionless values. Inputs are real numeric arrays; scalars broadcast. The result has the input shape and is single precision when any input is single. With two outputs, an error gives an empty result and a detail struct. With one output, an error throws `ricemath:special:<kind name>`.
-
-The six measured forms `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u` and `bessel_k_nu_scaled_u` are not offered here. This gateway requires a C `_propagate` partner to accept measured structs; these functions have only `_u` exports. Use the C library for measured calls.
-
-### `bessel_j_nu`
-
-Call `y = ricemath.special.bessel_j_nu(nu, x)` to get `J_nu(x)`. Order `nu` and argument `x` have no units. Require `abs(nu) <= 200` and `0 <= x <= 100000`. Invalid inputs return `invalid_input`. Overflow returns `no_value`. Non-whole J and Y calls can return `no_value` when series cancellation prevents an accurate result. At zero, singular Y and K limits can be infinite. See the [Rust method note](expansion/bessel-real-order-rs.md) for the supported region and zero limits.
-
-<!-- function example -->
-```matlab
-fprintf('%.12g\n', ricemath.special.bessel_j_nu(0.5, 1.5));
-```
-```text
-0.649838074754
-```
-
-### `bessel_y_nu`
-
-Call `y = ricemath.special.bessel_y_nu(nu, x)` to get `Y_nu(x)`. Order `nu` and argument `x` have no units. Require `abs(nu) <= 200` and `0 <= x <= 100000`. Invalid inputs return `invalid_input`. Overflow returns `no_value`. Non-whole J and Y calls can return `no_value` when series cancellation prevents an accurate result. At zero, singular Y and K limits can be infinite. See the [Rust method note](expansion/bessel-real-order-rs.md) for the supported region and zero limits.
-
-<!-- function example -->
-```matlab
-fprintf('%.12g\n', ricemath.special.bessel_y_nu(0.5, 1.5));
-```
-```text
--0.0460831658931
-```
-
-### `bessel_i_nu`
-
-Call `y = ricemath.special.bessel_i_nu(nu, x)` to get `I_nu(x)`. Order `nu` and argument `x` have no units. Require `abs(nu) <= 200` and `0 <= x <= 100000`. Invalid inputs return `invalid_input`. Overflow returns `no_value`. Non-whole J and Y calls can return `no_value` when series cancellation prevents an accurate result. At zero, singular Y and K limits can be infinite. See the [Rust method note](expansion/bessel-real-order-rs.md) for the supported region and zero limits.
-
-<!-- function example -->
-```matlab
-fprintf('%.12g\n', ricemath.special.bessel_i_nu(0.5, 1.5));
-```
-```text
-1.3871617204
-```
-
-### `bessel_k_nu`
-
-Call `y = ricemath.special.bessel_k_nu(nu, x)` to get `K_nu(x)`. Order `nu` and argument `x` have no units. Require `abs(nu) <= 200` and `0 <= x <= 100000`. Invalid inputs return `invalid_input`. Overflow returns `no_value`. Non-whole J and Y calls can return `no_value` when series cancellation prevents an accurate result. At zero, singular Y and K limits can be infinite. See the [Rust method note](expansion/bessel-real-order-rs.md) for the supported region and zero limits.
-
-<!-- function example -->
-```matlab
-fprintf('%.12g\n', ricemath.special.bessel_k_nu(0.5, 1.5));
-```
-```text
-0.228335052228
-```
-
-### `bessel_i_nu_scaled`
-
-Call `y = ricemath.special.bessel_i_nu_scaled(nu, x)` to get `exp(-x) I_nu(x)`. Order `nu` and argument `x` have no units. Require `abs(nu) <= 200` and `0 <= x <= 100000`. Invalid inputs return `invalid_input`. Overflow returns `no_value`. Non-whole J and Y calls can return `no_value` when series cancellation prevents an accurate result. At zero, singular Y and K limits can be infinite. See the [Rust method note](expansion/bessel-real-order-rs.md) for the supported region and zero limits.
-
-<!-- function example -->
-```matlab
-fprintf('%.12g\n', ricemath.special.bessel_i_nu_scaled(0.5, 1.5));
-```
-```text
-0.309517616825
-```
-
-### `bessel_k_nu_scaled`
-
-Call `y = ricemath.special.bessel_k_nu_scaled(nu, x)` to get `exp(x) K_nu(x)`. Order `nu` and argument `x` have no units. Require `abs(nu) <= 200` and `0 <= x <= 100000`. Invalid inputs return `invalid_input`. Overflow returns `no_value`. Non-whole J and Y calls can return `no_value` when series cancellation prevents an accurate result. At zero, singular Y and K limits can be infinite. See the [Rust method note](expansion/bessel-real-order-rs.md) for the supported region and zero limits.
-
-<!-- function example -->
-```matlab
-fprintf('%.12g\n', ricemath.special.bessel_k_nu_scaled(0.5, 1.5));
-```
-```text
-1.02332670795
-```
-
-### `bessel_j_zero`
-
-Call `y = ricemath.special.bessel_j_zero(n, k)` to get the k-th positive zero of J_n. Order `n` and index `k` are dimensionless integers with `0 <= n <= 100` and `1 <= k <= 1000`. The result has no units. Other inputs return `invalid_input`. The zero at the origin is excluded, including for the derivative at order zero.
-
-<!-- function example -->
-```matlab
-fprintf('%.12g\n', ricemath.special.bessel_j_zero(0, 1));
-```
-```text
-2.4048255577
-```
-
-### `bessel_y_zero`
-
-Call `y = ricemath.special.bessel_y_zero(n, k)` to get the k-th positive zero of Y_n. Order `n` and index `k` are dimensionless integers with `0 <= n <= 100` and `1 <= k <= 1000`. The result has no units. Other inputs return `invalid_input`. The zero at the origin is excluded, including for the derivative at order zero.
-
-<!-- function example -->
-```matlab
-fprintf('%.12g\n', ricemath.special.bessel_y_zero(0, 1));
-```
-```text
-0.893576966279
-```
-
-### `bessel_j_prime_zero`
-
-Call `y = ricemath.special.bessel_j_prime_zero(n, k)` to get the k-th positive zero of the derivative of J_n. Order `n` and index `k` are dimensionless integers with `0 <= n <= 100` and `1 <= k <= 1000`. The result has no units. Other inputs return `invalid_input`. The zero at the origin is excluded, including for the derivative at order zero.
-
-<!-- function example -->
-```matlab
-fprintf('%.12g\n', ricemath.special.bessel_j_prime_zero(0, 1));
-```
-```text
-3.83170597021
-```
-
 ### Bits
 
 The gateway calls the same C exports as the other bindings. Double results retain Rust f64

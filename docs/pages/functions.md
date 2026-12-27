@@ -2910,30 +2910,6 @@ Probability, tail and quantile functions of common distributions (module `distri
 
 **How it fits:** Module `distributions`, signature `neg_binomial_cdf(k, r, p)`.
 
-## Real-order Bessel functions and Bessel zeros in other languages
-
-**What it is:** The C library, C# and Java now have the Bessel functions of real order (`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, and the pairs `bessel_jy_nu` and `bessel_ik_nu`) and the zeros of whole order (`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`). Each has an `f32` form in C (`_f32`).
-
-**Inputs:** For the real-order functions, `nu` is a real order with `|nu|` at most 200 and `x` is from 0 to 100000, both without a unit. For the zeros, `n` is a whole order from 0 to 100 and `k` is an index from 1 to 1000.
-
-**Result:** A real number without a unit. A pair call gives two numbers (J and Y, or I and K). `bessel_j_zeros` fills a caller buffer of at most 1000 values.
-
-**It fails when:** An input is outside these limits (invalid input), or the case is not supported (no value). In C this is a status code with an error detail, in C# and Java it is a `SpecialException`. A result is never a NaN without a message.
-
-**Example:** In C, `rm_special_bessel_j_zero(0, 1, &out, NULL)` writes `2.404825557695773` to `out` and returns 0.
-
-**Go:** Go has all eight real-order functions and the four zero functions as pure Go code, not over the C library: `BesselJNu`, `BesselYNu`, `BesselINu`, `BesselKNu`, `BesselINuScaled`, `BesselKNuScaled`, the pairs `BesselJYNu` and `BesselIKNu` (they give a `JYPair` or an `IKPair` struct), and `BesselJZero`, `BesselYZero`, `BesselJPrimeZero`, `BesselJZeros`. The inputs, units, results and limits are the same as above. A failure is an `InvalidInputError` or a `NoValueError`. Example: `z, _ := special.BesselJZero[float64](0, 1)` gives `2.404825557695773` (checked by `ExampleBesselJZero` in `go/bessel_real_test.go`).
-
-**WebAssembly and JavaScript:** All twelve functions are there (module `wasm/src/real_order.rs`, wrapper `wasm/js/special.js`): `besselJNu`, `besselYNu`, `besselINu`, `besselKNu`, `besselINuScaled`, `besselKNuScaled`, `besselJyNu`, `besselIkNu` (two numbers), `besselJZero`, `besselYZero`, `besselJPrimeZero` and `besselJZeros` (a list). Call the plain form first, for example `f64.besselJZero(0, 1)` gives `2.4048255577`. An error is a `SpecialError`. The tests are `wasm/tests/airy-bessel.mjs` and the Rust test of the module. The `_u` forms are not offered, because the C header of measured values has no real-order form.
-
-**Excel add-in:** `excel/src/airy_bessel.ts` has all twelve functions (`SPECIAL.BESSEL_J_NU` and the others; a pair or a list spills as a row). Example: `=SPECIAL.BESSEL_J_ZERO(0, 1)` shows `2.4048255577`. An invalid input shows `#NUM!`. The `_U` forms are not offered. The tests are `excel/tests/airy-bessel.test.ts`.
-
-**Not in this language (Ada):** Ada has no Bessel function of whole order yet, and the real-order functions of whole order and the zeros call them, so Ada has none of the twelve functions until a port of the whole-order Bessel functions exists. This is the next step for Ada and is not written in this change.
-
-**Not in this language:** The `_u` forms (`bessel_j_nu_u` and the others) are not in the C library, because the C header of measured values has no real-order form yet. Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have these functions yet: their packages have a fixed list of functions that does not include any Bessel function, and the list was not extended in this task. Each of these languages needs its own wrapper and page.
-
-**How it fits:** All languages call the same C export. See `docs/expansion/bessel-real-order-rs.md` and `docs/expansion/bessel-zeros-rs.md`.
-
 ## Stable helper functions
 
 Small functions that avoid the loss of digits of plain `exp` and `ln`. They are in the module `ricemath_special::stable`, generic over `f32` and `f64`, and allocate nothing. Accuracy: 2 ulp.
@@ -3719,16 +3695,21 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 - Java: all 8 real-order functions and the 4 zero functions, each with a `float` form (the name ends in `F32` when the call has no `float` argument). A failure throws `SpecialException`.
 - Python: all 8 real-order functions and the 4 zero functions, each with an `_f32` form, through the C library. The compiled module of the wheel does not have them yet: `pyrmathspecial.bessel_j_zero(0, 1)` gives `2.404825557695773`. A failure raises `InvalidInputError` or `NoValueError`; "not supported" is a `NoValueError` with that text.
 - Perl: the same functions through `Math::RiceMath::Special::Bessel` (`perl/t/12-bessel.t`).
-- Fortran and COBOL: not yet added; the C functions can be called by hand with `bind(c)` or `CALL`.
+- Fortran: `rm_bessel_j_nu`, `rm_bessel_y_nu`, `rm_bessel_i_nu`, `rm_bessel_k_nu`, `rm_bessel_i_nu_scaled`, `rm_bessel_k_nu_scaled`, `rm_bessel_jy_nu`, `rm_bessel_ik_nu`, `rm_bessel_j_zero`, `rm_bessel_y_zero`, `rm_bessel_j_prime_zero` and `rm_bessel_j_zeros`, each with a `real(c_double)` and a `real(c_float)` form under one generic name. `call rm_bessel_j_zero(0, 1, r, status)` gives `r = 2.404825557695773`. A failure is a non-zero `status`; "not supported" is `rm_no_value` or `rm_invalid_input` with the text in `detail`.
+- COBOL: all 12 functions by `CALL "rm_special_bessel_j_zero" USING BY VALUE WS-N BY VALUE WS-K BY REFERENCE WS-R BY REFERENCE RM-DETAIL RETURNING WS-RC` (and the same for the others, in the `_f32` form through the shim of `cobol/tools/gen_dispatch.py`). The return value is the status.
 - Excel XLL: `SPECIAL.BESSEL_J_NU`, `BESSEL_Y_NU`, `BESSEL_I_NU`, `BESSEL_K_NU`, `BESSEL_I_NU_SCALED`, `BESSEL_K_NU_SCALED`, `BESSEL_J_ZERO`, `BESSEL_Y_ZERO` and `BESSEL_J_PRIME_ZERO`. A refused input, including "not supported", gives `#NUM!`. The pairs `bessel_jy_nu` and `bessel_ik_nu` and the fill `bessel_j_zeros` are not offered: a worksheet cell holds one value, and the single functions give the same numbers.
 - Not yet added: the compiled module of the Python wheel (pyo3). Its wrappers are written by hand and were not changed in this step; only the C-library layer of Python has these functions.
-- The six real-order `_u` forms are in C. The order is measured with zero deviation. C#, R and MATLAB require a `_propagate` partner and do not expose these forms.
+- Go: Go has all eight real-order functions and the four zero functions as pure Go code, not over the C library: `BesselJNu`, `BesselYNu`, `BesselINu`, `BesselKNu`, `BesselINuScaled`, `BesselKNuScaled`, the pairs `BesselJYNu` and `BesselIKNu` (they give a `JYPair` or an `IKPair` struct), and `BesselJZero`, `BesselYZero`, `BesselJPrimeZero`, `BesselJZeros`. The inputs, units, results and limits are the same as above. A failure is an `InvalidInputError` or a `NoValueError`. Example: `z, _ := special.BesselJZero[float64](0, 1)` gives `2.404825557695773` (checked by `ExampleBesselJZero` in `go/bessel_real_test.go`).
+- WebAssembly and JavaScript: All twelve functions are there (module `wasm/src/real_order.rs`, wrapper `wasm/js/special.js`): `besselJNu`, `besselYNu`, `besselINu`, `besselKNu`, `besselINuScaled`, `besselKNuScaled`, `besselJyNu`, `besselIkNu` (two numbers), `besselJZero`, `besselYZero`, `besselJPrimeZero` and `besselJZeros` (a list). Call the plain form first, for example `f64.besselJZero(0, 1)` gives `2.4048255577`. An error is a `SpecialError`. The tests are `wasm/tests/airy-bessel.mjs` and the Rust test of the module. The `_u` forms are not offered, because the measured adapter is not ported there (Go, JavaScript and Excel take plain numbers).
+- Excel add-in: `excel/src/airy_bessel.ts` has all twelve functions (`SPECIAL.BESSEL_J_NU` and the others; a pair or a list spills as a row). Example: `=SPECIAL.BESSEL_J_ZERO(0, 1)` shows `2.4048255577`. An invalid input shows `#NUM!`. The `_U` forms are not offered. The tests are `excel/tests/airy-bessel.test.ts`.
+- Not in this language (Ada): Ada has no Bessel function of whole order yet, and the real-order functions of whole order and the zeros call them, so Ada has none of the twelve functions until a port of the whole-order Bessel functions exists. This is the next step for Ada and is not written in this change.
+- The `_u` forms of the six real-order functions are not in the C library. The generators of C#, R and MATLAB require a `_propagate` function for each measured form, and the Rust module has none.
 
 **Errors:** An input outside the limits gives the status `invalid_input`. A region that the Rust code does not answer ("not supported", for example `J` at `x = 0` with a negative order that is not whole) gives the status `no_value` and the text "not supported" in the detail; in R it is the condition `ricemath_no_value`. An order `n` above 100 or an index outside 1 to 1000 gives `invalid_input` with the text "not supported". A null out-pointer gives `null_pointer` and writes nothing. A panic never crosses the C call.
 
-**Example:** In C, `rm_special_bessel_j_zero(0, 1, &y, NULL)` gives `y = 2.404825557695773`; the tests of C, Python and Perl check this value.
+**Example:** In C, `rm_special_bessel_j_zero(0, 1, &y, NULL)` gives `y = 2.404825557695773`; the tests of C, Python, Perl, Fortran and COBOL check this value.
 
-**How it fits:** The values are the same as in Rust; the reference files `tests/data/bessel_real/ik.tsv`, `jy.tsv` and `tests/data/bessel_zeros/zeros.tsv` are replayed in place by `python/tests/test_bessel_real.py` (Python) and `capi/tests/bessel_real_zeros.rs` (C library, with the zero table) and `r/tests/testthat/test-bessel-real.R` (R, the J and Y table) which replay these files.
+**How it fits:** The values are the same as in Rust; the reference files `tests/data/bessel_real/ik.tsv`, `jy.tsv` and `tests/data/bessel_zeros/zeros.tsv` are replayed in place by `python/tests/test_bessel_real.py` (Python) and `capi/tests/bessel_real_zeros.rs` (C library, with the zero table) and `r/tests/testthat/test-bessel-real.R` (R, the J and Y table), `fortran/test/bessel_real.f90` (Fortran) and `cobol/tests/bessel_real.cob` (COBOL), which replay all three files.
 
 ## Zeta function of complex argument, Hardy Z, zeros of zeta and Dirichlet L-functions
 

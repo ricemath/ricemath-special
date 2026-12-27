@@ -23,12 +23,6 @@ sub rows {
     return map { [ split /\t/xms, $_ ] } @lines;
 }
 
-sub named {
-    my ( $name, @args ) = @_;
-    my $code = Math::RiceMath::Special::Bessel->can($name) or croak "no function $name";
-    return $code->(@args);
-}
-
 sub near {
     my ( $got, $want, $bound ) = @_;
     my $miss = abs( $got - $want );

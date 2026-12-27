@@ -93,9 +93,7 @@ def test_when_zero_rows_replay_then_each_zero_is_within_four_ulp() -> None:
         _require(abs(got - want) <= _ULP * want, row)
         checked += 1
     _require(checked >= _MIN_ZEROS, checked)
-    _require(
-        special.bessel_j_zeros(0, 3) == [special.bessel_j_zero(0, k) for k in (1, 2, 3)],
-    )
+    _require(special.bessel_j_zeros(0, 3) == [special.bessel_j_zero(0, k) for k in (1, 2, 3)])
 
 
 def test_when_f32_is_called_then_it_agrees_with_f64() -> None:
@@ -103,11 +101,7 @@ def test_when_f32_is_called_then_it_agrees_with_f64() -> None:
     single, double = special.bessel_j_nu_f32(0.5, 2.0), special.bessel_j_nu(0.5, 2.0)
     _require(math.isclose(single, double, rel_tol=1e-5))
     _require(
-        math.isclose(
-            special.bessel_j_zero_f32(0, 1),
-            special.bessel_j_zero(0, 1),
-            rel_tol=1e-6,
-        ),
+        math.isclose(special.bessel_j_zero_f32(0, 1), special.bessel_j_zero(0, 1), rel_tol=1e-6),
     )
 
 

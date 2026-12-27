@@ -296,6 +296,24 @@
 \alias{rm_erfc_complex_f32}
 \alias{rm_erfi_complex}
 \alias{rm_erfi_complex_f32}
+\alias{rm_zeta_complex}
+\alias{rm_zeta_complex_f32}
+\alias{rm_hurwitz_zeta_complex}
+\alias{rm_hurwitz_zeta_complex_f32}
+\alias{rm_riemann_siegel_theta}
+\alias{rm_riemann_siegel_theta_f32}
+\alias{rm_hardy_z}
+\alias{rm_hardy_z_f32}
+\alias{rm_gram_point}
+\alias{rm_gram_point_f32}
+\alias{rm_zeta_zero}
+\alias{rm_zeta_zero_f32}
+\alias{rm_stieltjes_gamma}
+\alias{rm_stieltjes_gamma_f32}
+\alias{rm_dirichlet_l}
+\alias{rm_dirichlet_l_f32}
+\alias{rm_dirichlet_character_value}
+\alias{rm_dirichlet_character_value_f32}
 \alias{rm_voigt_profile}
 \alias{rm_voigt_profile_f32}
 \alias{rm_voigt_profile_dx}
@@ -338,24 +356,6 @@
 \alias{rm_log_integral_f32}
 \alias{rm_log_integral_offset}
 \alias{rm_log_integral_offset_f32}
-\alias{rm_zeta_complex}
-\alias{rm_zeta_complex_f32}
-\alias{rm_hurwitz_zeta_complex}
-\alias{rm_hurwitz_zeta_complex_f32}
-\alias{rm_riemann_siegel_theta}
-\alias{rm_riemann_siegel_theta_f32}
-\alias{rm_hardy_z}
-\alias{rm_hardy_z_f32}
-\alias{rm_gram_point}
-\alias{rm_gram_point_f32}
-\alias{rm_zeta_zero}
-\alias{rm_zeta_zero_f32}
-\alias{rm_stieltjes_gamma}
-\alias{rm_stieltjes_gamma_f32}
-\alias{rm_dirichlet_l}
-\alias{rm_dirichlet_l_f32}
-\alias{rm_dirichlet_character_value}
-\alias{rm_dirichlet_character_value_f32}
 \alias{rm_bessel_j_nu}
 \alias{rm_bessel_j_nu_f32}
 \alias{rm_bessel_y_nu}
@@ -674,6 +674,24 @@ rm_erfc_complex(re, im)
 rm_erfc_complex_f32(re, im)
 rm_erfi_complex(re, im)
 rm_erfi_complex_f32(re, im)
+rm_zeta_complex(re, im)
+rm_zeta_complex_f32(re, im)
+rm_hurwitz_zeta_complex(re, im, a)
+rm_hurwitz_zeta_complex_f32(re, im, a)
+rm_riemann_siegel_theta(t)
+rm_riemann_siegel_theta_f32(t)
+rm_hardy_z(t)
+rm_hardy_z_f32(t)
+rm_gram_point(n)
+rm_gram_point_f32(n)
+rm_zeta_zero(n)
+rm_zeta_zero_f32(n)
+rm_stieltjes_gamma(k)
+rm_stieltjes_gamma_f32(k)
+rm_dirichlet_l(re, im, q, n)
+rm_dirichlet_l_f32(re, im, q, n)
+rm_dirichlet_character_value(q, n, m)
+rm_dirichlet_character_value_f32(q, n, m)
 rm_voigt_profile(x, sigma, gamma)
 rm_voigt_profile_f32(x, sigma, gamma)
 rm_voigt_profile_dx(x, sigma, gamma)
@@ -716,24 +734,6 @@ rm_log_integral(x)
 rm_log_integral_f32(x)
 rm_log_integral_offset(x)
 rm_log_integral_offset_f32(x)
-rm_zeta_complex(re, im)
-rm_zeta_complex_f32(re, im)
-rm_hurwitz_zeta_complex(re, im, a)
-rm_hurwitz_zeta_complex_f32(re, im, a)
-rm_riemann_siegel_theta(t)
-rm_riemann_siegel_theta_f32(t)
-rm_hardy_z(t)
-rm_hardy_z_f32(t)
-rm_gram_point(n)
-rm_gram_point_f32(n)
-rm_zeta_zero(n)
-rm_zeta_zero_f32(n)
-rm_stieltjes_gamma(k)
-rm_stieltjes_gamma_f32(k)
-rm_dirichlet_l(re, im, q, n)
-rm_dirichlet_l_f32(re, im, q, n)
-rm_dirichlet_character_value(q, n, m)
-rm_dirichlet_character_value_f32(q, n, m)
 rm_bessel_j_nu(nu, x)
 rm_bessel_j_nu_f32(nu, x)
 rm_bessel_y_nu(nu, x)
@@ -763,7 +763,6 @@ rm_bulk_stats_merge(a, b)
 \item{k}{One number with no unit.}
 \item{len}{One number with no unit.}
 \item{ln_p}{One number with no unit.}
-\item{m}{One number with no unit.}
 \item{mean}{One number with no unit.}
 \item{n}{One number with no unit.}
 \item{nu}{One number with no unit.}
@@ -781,7 +780,7 @@ rm_bulk_stats_merge(a, b)
 \item{y}{One number with no unit.}
 \item{z}{One number with no unit.}
 \item{name}{The name of a function of the bulk table, for \code{rm_call_array}.}
-\item{stats, first_row, values, summary, limits, histogram, groups, a, b}{Statistics of the bulk call, see the comments in the source: \code{stats} comes from \code{rm_bulk_stats}; \code{histogram} is c(low, high, bins).}
+\item{stats, first_row, values, summary, limits, histogram, groups, a, b}{Statistics of the bulk call: \code{stats} comes from \code{rm_bulk_stats}; \code{histogram} is c(low, high, bins).}
 \item{\dots}{One numeric vector or data frame column for each input of \code{rm_call_array}; a vector of length 1 is used for every row.}
 }
 \value{

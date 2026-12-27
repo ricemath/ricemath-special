@@ -49,22 +49,11 @@ def _declare() -> None:
             function.restype = ctypes.c_int32
         for name in PAIRS:
             function = getattr(LIB, f"rm_special_{name}{suffix}")
-            function.argtypes = [
-                scalar,
-                scalar,
-                pointer(scalar),
-                pointer(scalar),
-                detail,
-            ]
+            function.argtypes = [scalar, scalar, pointer(scalar), pointer(scalar), detail]
             function.restype = ctypes.c_int32
         for name in ZEROS:
             function = getattr(LIB, f"rm_special_{name}{suffix}")
-            function.argtypes = [
-                ctypes.c_uint32,
-                ctypes.c_uint32,
-                pointer(scalar),
-                detail,
-            ]
+            function.argtypes = [ctypes.c_uint32, ctypes.c_uint32, pointer(scalar), detail]
             function.restype = ctypes.c_int32
         function = getattr(LIB, f"rm_special_{FILL}{suffix}")
         function.argtypes = [ctypes.c_uint32, pointer(scalar), ctypes.c_uint64, detail]

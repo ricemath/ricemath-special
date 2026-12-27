@@ -4,7 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
-- Go (native), WebAssembly and JavaScript, and the Excel add-in: add real-order Bessel functions and whole-order Bessel zeros; language pages name measured-form and Ada exclusions.
+- Go (native), WebAssembly and JavaScript, and the Excel add-in: real-order Bessel functions and whole-order Bessel zeros; Ada and the measured forms are named on the language pages.
 - Fortran, COBOL and the Excel XLL: the Bessel functions of real order and the Bessel zeros. Fortran has all 12 (`rm_bessel_j_nu`, `rm_bessel_j_zero` and others), COBOL calls the C names, the XLL has 9 `SPECIAL.BESSEL_*` functions; their tests replay the reference files of `tests/data`. Perl has the same functions in `Math::RiceMath::Special::Bessel`.
 - C library, C#, Java, Python (the C-library layer), R, MATLAB and Octave: the Bessel functions of real order (`bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, the two scaled forms, the pairs `bessel_jy_nu` and `bessel_ik_nu`) and the Bessel zeros (`bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`), each with an `_f32` form. Perl, Fortran, COBOL and the Excel XLL have them too (the XLL has 9 of the 12 functions). MATLAB and R do not have the pairs, R does not have the zero functions, and the compiled pyo3 module of Python does not have them yet. C exports the six scalar `_u` forms with zero deviation in the order.
 - C: add real-order Bessel functions, their scalar uncertainty forms and positive Bessel zeros in double and float precision; language wrapper coverage is described below.
@@ -79,7 +79,6 @@ Release notes for users of ricemath-special.
 - Go: the Bessel functions J, Y, I, K (with the scaled, spherical and fill forms) and the Airy functions with their zeros, as pure Go code. See docs/go.md.
 - Rust: the module `airy` with the Airy functions Ai and Bi, their derivatives, the scaled forms for x >= 0, one call for all four values, and the first n zeros of Ai, Ai', Bi and Bi'. No other language has them yet.
 
-- Go: the Bessel functions of real order (`BesselJNu`, `BesselYNu`, `BesselINu`, `BesselKNu`, the scaled forms and the pairs) and the Bessel zeros (`BesselJZero`, `BesselYZero`, `BesselJPrimeZero`, `BesselJZeros`), as pure Go code.
 - Rust: the module `bessel` with the Bessel functions J, Y, I, K of integer order (also the scaled forms of I and K), the spherical Bessel functions j and y, and fill functions for the orders 0 to n. No other language has them yet.
 - Optional C header `ricemath_special_uncertain.h` with `_propagate` functions for numbers with an uncertainty.
 - Excel add-in and XLL: a `_U` function beside each function that has an uncertain form; it takes one standard deviation for each input and returns value, std_dev and note. Existing formulas do not change.
@@ -115,8 +114,7 @@ First release of the Rust crate `ricemath-special`, with 21 functions for `f32` 
 - The crate works without the standard library, allocates no memory and has no `unsafe` code.
 - Results are the same on every platform, because the crate uses `libm`.
 - A validation report, `docs/validation-report.json`, gives the largest error of each function.
-- 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-1: new functions bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu in src/bessel_real.rs (I and K of real order).
-- 2026-12-24 SPECIAL-BESSEL-REAL-ORDER-RS-2: new functions bessel_j_nu, bessel_y_nu, bessel_jy_nu in src/bessel_real.rs (J and Y of real order; power series region, listed in docs/expansion/bessel-real-order-rs.md).
-- 2026-12-25 SPECIAL-BESSEL-REAL-ORDER-RS-3: Bessel functions of real order complete: `_u` forms (uncertainty in x) bessel_j_nu_u, bessel_y_nu_u, bessel_i_nu_u, bessel_k_nu_u, bessel_i_nu_scaled_u, bessel_k_nu_scaled_u, final note docs/expansion/bessel-real-order-rs.md (the work of the three parts SPECIAL-BESSEL-REAL-ORDER-RS-1 to -3).
-- 2026-12-25 SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-NATIVE-PORTS: Bessel functions of real order and Bessel zeros in Go (native port; WebAssembly and JavaScript and the Excel add-in have them from the C-bindings task); Ada not yet (needs the whole-order Bessel port).
-- 2026-12-24 SPECIAL-BESSEL-ZEROS-RS: new functions bessel_j_zero, bessel_y_zero, bessel_j_prime_zero, bessel_j_zeros in src/bessel_zeros.rs (zeros of J_n, Y_n, J_n').
+- 2026-12-24: new functions bessel_i_nu, bessel_k_nu, bessel_i_nu_scaled, bessel_k_nu_scaled, bessel_ik_nu in src/bessel_real.rs (I and K of real order).
+- 2026-12-24: new functions bessel_j_nu, bessel_y_nu, bessel_jy_nu in src/bessel_real.rs (J and Y of real order; power series region).
+- 2026-12-25: Bessel functions of real order complete: `_u` forms (uncertainty in x) bessel_j_nu_u, bessel_y_nu_u, bessel_i_nu_u, bessel_k_nu_u, bessel_i_nu_scaled_u, bessel_k_nu_scaled_u, (the work of the three parts).
+- 2026-12-24: new functions bessel_j_zero, bessel_y_zero, bessel_j_prime_zero, bessel_j_zeros in src/bessel_zeros.rs (zeros of J_n, Y_n, J_n').
