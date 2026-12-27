@@ -828,4 +828,76 @@ is
            Extra_2 => Interfaces.C.double (N));
    end Binomial_Cdf;
 
+   function Bessel_Result (Id : Bessel_Id; Nu, X : Measured) return Result;
+
+   function Bessel_Result (Id : Bessel_Id; Nu, X : Measured) return Result is
+      C_Nu     : constant C_Measured :=
+        (Interfaces.C.double (Nu.Value), Interfaces.C.double (Nu.Std_Dev));
+      C_X      : constant C_Measured :=
+        (Interfaces.C.double (X.Value), Interfaces.C.double (X.Std_Dev));
+      C_Output : C_Out;
+      Detail   : C_Detail;
+      Status   : Interfaces.C.int;
+      Item     : Measured_Result;
+   begin
+      Status := Call_Bessel (Id, C_Nu, C_X, C_Output, Detail);
+      if Status /= 0 then
+         declare
+            Field  : constant String :=
+              Clip (Interfaces.C.To_Ada (Detail.Field));
+            Reason : constant String :=
+              Clip (Interfaces.C.To_Ada (Detail.Reason));
+         begin
+            case Status mod 256 is
+               when 1      =>
+                  return
+                    (Ok      => False,
+                     Failure => Invalid_Input_Error (Field, Reason));
+
+               when 3      =>
+                  return
+                    (Ok => False, Failure => No_Convergence_Error (Reason));
+
+               when others =>
+                  return
+                    (Ok      => False,
+                     Failure =>
+                       No_Value_Error
+                         (Clip
+                            ((if Status mod 256 = 8
+                              then "unavailable: "
+                              else "")
+                             & Reason)));
+            end case;
+         end;
+      end if;
+      Item.Number := Real (C_Output.Value);
+      Item.Spread := Real (C_Output.Std_Dev);
+      if C_Output.Note /= 0 then
+         Item.Note :=
+           (Kind   => Near_Limit,
+            Input  => To_Text (if C_Output.Note / 256 = 1 then "nu" else "x"),
+            Reason => To_Text (""));
+      end if;
+      return (Ok => True, Item => Item);
+   end Bessel_Result;
+
+   function Bessel_J_Nu (Nu, X : Measured) return Result
+   is (Bessel_Result (F_Bessel_J_Nu, Nu, X));
+
+   function Bessel_Y_Nu (Nu, X : Measured) return Result
+   is (Bessel_Result (F_Bessel_Y_Nu, Nu, X));
+
+   function Bessel_I_Nu (Nu, X : Measured) return Result
+   is (Bessel_Result (F_Bessel_I_Nu, Nu, X));
+
+   function Bessel_K_Nu (Nu, X : Measured) return Result
+   is (Bessel_Result (F_Bessel_K_Nu, Nu, X));
+
+   function Bessel_I_Nu_Scaled (Nu, X : Measured) return Result
+   is (Bessel_Result (F_Bessel_I_Nu_Scaled, Nu, X));
+
+   function Bessel_K_Nu_Scaled (Nu, X : Measured) return Result
+   is (Bessel_Result (F_Bessel_K_Nu_Scaled, Nu, X));
+
 end Ricemath_Special.Uncertain;
