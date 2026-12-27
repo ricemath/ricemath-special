@@ -190,7 +190,11 @@ final class Native {
     }
 
     static int unsigned(long n) {
-        if (n < 0 || n > 0xffff_ffffL) throw SpecialException.unsignedRange();
+        return unsigned(n, "n", 0);
+    }
+
+    static int unsigned(long n, String field, int position) {
+        if (n < 0 || n > 0xffff_ffffL) throw SpecialException.unsignedRange(field, position);
         return (int) n;
     }
 

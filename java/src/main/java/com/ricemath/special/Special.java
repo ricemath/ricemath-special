@@ -2940,7 +2940,7 @@ public final class Special {
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static double besselJZero(long n, long k) {
-        return Native.call("rm_special_bessel_j_zero", false, Native.unsigned(n), Native.unsigned(k)).doubleValue();
+        return Native.call("rm_special_bessel_j_zero", false, Native.unsigned(n), Native.unsigned(k, "k", 1)).doubleValue();
     }
 
     /** Calculate {@code bessel_j_zero} in float precision.
@@ -2950,7 +2950,7 @@ public final class Special {
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static float besselJZeroFloat(long n, long k) {
-        return Native.call("rm_special_bessel_j_zero_f32", true, Native.unsigned(n), Native.unsigned(k)).floatValue();
+        return Native.call("rm_special_bessel_j_zero_f32", true, Native.unsigned(n), Native.unsigned(k, "k", 1)).floatValue();
     }
 
     /** Calculate {@code bessel_y_zero} in double precision.
@@ -2960,7 +2960,7 @@ public final class Special {
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static double besselYZero(long n, long k) {
-        return Native.call("rm_special_bessel_y_zero", false, Native.unsigned(n), Native.unsigned(k)).doubleValue();
+        return Native.call("rm_special_bessel_y_zero", false, Native.unsigned(n), Native.unsigned(k, "k", 1)).doubleValue();
     }
 
     /** Calculate {@code bessel_y_zero} in float precision.
@@ -2970,7 +2970,7 @@ public final class Special {
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static float besselYZeroFloat(long n, long k) {
-        return Native.call("rm_special_bessel_y_zero_f32", true, Native.unsigned(n), Native.unsigned(k)).floatValue();
+        return Native.call("rm_special_bessel_y_zero_f32", true, Native.unsigned(n), Native.unsigned(k, "k", 1)).floatValue();
     }
 
     /** Calculate {@code bessel_j_prime_zero} in double precision.
@@ -2980,7 +2980,7 @@ public final class Special {
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static double besselJPrimeZero(long n, long k) {
-        return Native.call("rm_special_bessel_j_prime_zero", false, Native.unsigned(n), Native.unsigned(k)).doubleValue();
+        return Native.call("rm_special_bessel_j_prime_zero", false, Native.unsigned(n), Native.unsigned(k, "k", 1)).doubleValue();
     }
 
     /** Calculate {@code bessel_j_prime_zero} in float precision.
@@ -2990,7 +2990,7 @@ public final class Special {
      * @throws SpecialException if the C library rejects an input or cannot return a value
      */
     public static float besselJPrimeZeroFloat(long n, long k) {
-        return Native.call("rm_special_bessel_j_prime_zero_f32", true, Native.unsigned(n), Native.unsigned(k)).floatValue();
+        return Native.call("rm_special_bessel_j_prime_zero_f32", true, Native.unsigned(n), Native.unsigned(k, "k", 1)).floatValue();
     }
 
     /** Calculate {@code bessel_j_zeros} in double precision.

@@ -98,7 +98,8 @@ public final class SpecialException extends RuntimeException {
         return new SpecialException(Kind.INVALID_INPUT, field, reason);
     }
 
-    static SpecialException unsignedRange() {
-        return new SpecialException(257, 0, 0, 0, 0, 0, 0, "n", "must be an unsigned 32-bit integer");
+    static SpecialException unsignedRange(String field, int position) {
+        return new SpecialException(((position + 1) << 8) + 1, 0, 0, 0, 0, 0, 0,
+                field, "must be an unsigned 32-bit integer");
     }
 }

@@ -216,7 +216,7 @@ public final class BindingTest {
             }
             count++;
         }
-        require(count >= 192, "incomplete C reference");
+        require(count >= 228, "incomplete C reference");
         System.out.println("C reference: " + count + " calls");
     }
 
@@ -431,6 +431,82 @@ public final class BindingTest {
         System.out.println("distributions: " + count + " rows, " + errors + " errors");
     }
 
+    // Given real-order and zero wrappers, when called, then values, pair order and errors match C.
+    private static void besselRealZeros() throws Exception {
+        for (String name : new String[] {"bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu",
+                "bessel_i_nu_scaled", "bessel_k_nu_scaled"}) {
+            for (boolean single : new boolean[] {false, true}) {
+                for (String[] values : new String[][] {{"201", "1"}, {"0.5", "-1"}, {"nan", "1"}, {"0.5", "nan"}}) {
+                    try { invoke(name, single, values); throw new AssertionError("expected invalid " + name); }
+                    catch (SpecialException error) {
+                        int position = values[1].equals("1") ? 0 : 1;
+                        require(error.kind == SpecialException.Kind.INVALID_INPUT, "real-order kind");
+                        require(error.argumentPosition == position, "real-order position");
+                        require(error.field.equals(position == 0 ? "nu" : "x"), "real-order field");
+                    }
+                }
+            }
+        }
+        double[][] pairs = {Special.besselJyNu(0.5, 1.0), Special.besselIkNu(0.5, 1.0)};
+        double[][] scalar = {{Special.besselJNu(0.5, 1.0), Special.besselYNu(0.5, 1.0)},
+                {Special.besselINu(0.5, 1.0), Special.besselKNu(0.5, 1.0)}};
+        float[][] pairs32 = {Special.besselJyNu(0.5f, 1.0f), Special.besselIkNu(0.5f, 1.0f)};
+        float[][] scalar32 = {{Special.besselJNu(0.5f, 1.0f), Special.besselYNu(0.5f, 1.0f)},
+                {Special.besselINu(0.5f, 1.0f), Special.besselKNu(0.5f, 1.0f)}};
+        for (int i = 0; i < pairs.length; i++) {
+            require(pairs[i].length == 2 && pairs32[i].length == 2, "pair length");
+            for (int j = 0; j < 2; j++) {
+                require(Double.doubleToRawLongBits(pairs[i][j]) == Double.doubleToRawLongBits(scalar[i][j]), "pair bits");
+                require(Float.floatToRawIntBits(pairs32[i][j]) == Float.floatToRawIntBits(scalar32[i][j]), "float pair bits");
+            }
+        }
+        double[] out = new double[4];
+        float[] out32 = new float[4];
+        require(Special.besselJZeros(2, out) == out, "zero array identity");
+        require(Special.besselJZeros(2, out32) == out32, "float zero array identity");
+        for (int i = 0; i < out.length; i++) {
+            require(out[i] == Special.besselJZero(2, i + 1), "zero array value");
+            require(out32[i] == Special.besselJZeroFloat(2, i + 1), "float zero array value");
+            if (i > 0) require(out[i] > out[i - 1], "zero order");
+        }
+        require(Special.besselJZeros(0, new double[0]).length == 0, "empty zeros");
+        require(Special.besselJZeros(0, new float[0]).length == 0, "empty float zeros");
+        for (String name : new String[] {"bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero"}) {
+            for (boolean single : new boolean[] {false, true}) {
+                for (String[] values : new String[][] {{"101", "1"}, {"-1", "1"}, {"4294967296", "1"},
+                        {"2", "0"}, {"2", "1001"}, {"2", "-1"}, {"2", "4294967296"}, {"2", "4294967297"}}) {
+                    try { invoke(name, single, values); throw new AssertionError("expected zero error"); }
+                    catch (SpecialException error) {
+                        int position = values[0].equals("2") ? 1 : 0;
+                        require(error.kind == SpecialException.Kind.INVALID_INPUT, "zero error kind");
+                        require(error.argumentPosition == position, "zero error position");
+                        require(error.field.equals(position == 0 ? "n" : "k"), "zero error field");
+                    }
+                }
+            }
+        }
+        for (boolean single : new boolean[] {false, true}) {
+            Object sentinel = single ? new float[] {123.0f, 456.0f} : new double[] {123.0, 456.0};
+            try {
+                if (single) Special.besselJZeros(101, (float[]) sentinel);
+                else Special.besselJZeros(101, (double[]) sentinel);
+                throw new AssertionError("expected fill error");
+            } catch (SpecialException error) {
+                require(error.field.equals("n"), "fill error field");
+                require(single ? ((float[]) sentinel)[0] == 123.0f && ((float[]) sentinel)[1] == 456.0f
+                        : ((double[]) sentinel)[0] == 123.0 && ((double[]) sentinel)[1] == 456.0, "fill atomicity");
+            }
+            try {
+                if (single) Special.besselJZeros(0, new float[1001]);
+                else Special.besselJZeros(0, new double[1001]);
+                throw new AssertionError("expected count error");
+            } catch (SpecialException error) {
+                require(error.kind == SpecialException.Kind.INVALID_INPUT, "count error kind");
+            }
+        }
+        System.out.println("real-order bessel and zeros: pair bits, fills and errors");
+    }
+
     private static void zetaFamily() {
         double[] z = Special.zetaComplex(2.0, 0.0);
         require(Math.abs(z[0] - Math.PI * Math.PI / 6.0) < 1e-12 && Math.abs(z[1]) < 1e-12, "zeta(2)");
@@ -467,6 +543,7 @@ public final class BindingTest {
         stable(false);
         stable(true);
         bessel();
+        besselRealZeros();
         errors();
         threads();
     }
