@@ -7,19 +7,18 @@ use std::fs;
 use std::path::Path;
 
 /// Forms outside the Go API's domain, each with its reason. "Not written yet" is not a reason.
-/// The Go Bessel API accepts integer orders only (`go/bessel.go`); casting a real order would
-/// change the function. `docs/go.md` and `go/README.md` document the real-order exclusion.
+/// The native real-order functions accept plain numbers. Their measured adapter is excluded
+/// by name in `docs/go.md`; integer-order measured forms remain covered.
 const EXEMPT: &[(&str, &str)] = &[
-    ("bessel_j_nu_u", INTEGER_ORDER_ONLY),
-    ("bessel_y_nu_u", INTEGER_ORDER_ONLY),
-    ("bessel_i_nu_u", INTEGER_ORDER_ONLY),
-    ("bessel_k_nu_u", INTEGER_ORDER_ONLY),
-    ("bessel_i_nu_scaled_u", INTEGER_ORDER_ONLY),
-    ("bessel_k_nu_scaled_u", INTEGER_ORDER_ONLY),
+    ("bessel_j_nu_u", REAL_ORDER_PLAIN_ONLY),
+    ("bessel_y_nu_u", REAL_ORDER_PLAIN_ONLY),
+    ("bessel_i_nu_u", REAL_ORDER_PLAIN_ONLY),
+    ("bessel_k_nu_u", REAL_ORDER_PLAIN_ONLY),
+    ("bessel_i_nu_scaled_u", REAL_ORDER_PLAIN_ONLY),
+    ("bessel_k_nu_scaled_u", REAL_ORDER_PLAIN_ONLY),
 ];
 
-const INTEGER_ORDER_ONLY: &str =
-    "Go's Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).";
+const REAL_ORDER_PLAIN_ONLY: &str = "Go's real-order Bessel API accepts plain numbers; it has no exact-order/measured-x adapter (docs/go.md).";
 
 /// Key of a form: lower case, no underscore, so `gamma_p_u` and `GammaPU` agree.
 fn key(name: &str) -> String {
