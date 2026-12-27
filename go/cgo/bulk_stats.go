@@ -56,12 +56,12 @@ type HistogramValues struct {
 
 // StatsOptions says which statistics a bulk call counts. The zero value asks for nothing.
 type StatsOptions struct {
-	Summary bool      // the summary of all rows
-	Limits  []float64 // up to 16 limits
-	Bins    int       // 1 to 256 histogram bins between HistLow and HistHigh; 0 for no histogram
-	HistLow float64
+	Summary  bool      // the summary of all rows
+	Limits   []float64 // up to 16 limits
+	Bins     int       // 1 to 256 histogram bins between HistLow and HistHigh; 0 for no histogram
+	HistLow  float64
 	HistHigh float64
-	Groups  []uint32 // one group number for each row of the whole file
+	Groups   []uint32 // one group number for each row of the whole file
 }
 
 // Statistics holds the statistics of a bulk call. The C library calculates every number. Pass the
