@@ -582,11 +582,13 @@ fn given_parent_contracts_when_called_then_details_and_exact_values_hold() {
         };
         // SAFETY: outputs are writable and detail may be null.
         assert_eq!(
+            // SAFETY: output is writable and detail may be null.
             unsafe { plain(exact.value, x.value, &raw mut value, core::ptr::null_mut()) },
             0
         );
         // SAFETY: output is writable and detail may be null.
         assert_eq!(
+            // SAFETY: output is writable and detail may be null.
             unsafe { measured(exact, x, &raw mut out, core::ptr::null_mut()) },
             0
         );
