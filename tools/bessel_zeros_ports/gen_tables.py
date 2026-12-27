@@ -32,7 +32,7 @@ def main() -> None:
             message = f"{rust}: {len(vals)} values"
             raise SystemExit(message)
         lines.append(f"var {go} = [101]float64{{")
-        lines += [f"\t{v}," for v in vals]
+        lines += ["\t" + " ".join(f"{v}," for v in vals[i : i + 4]) for i in range(0, COUNT, 4)]
         lines.append("}\n")
     Path(sys.argv[1]).write_text("\n".join(lines) + "\n")
 
