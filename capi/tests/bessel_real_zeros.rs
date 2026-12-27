@@ -554,11 +554,11 @@ mod parent_reference_suite {
     pair_adapter!(rm_special_bessel_jy_nu_f32, f32);
     pair_adapter!(rm_special_bessel_ik_nu_f32, f32);
     macro_rules! measured_adapter {
-        ($name:ident) => {
+        ($name:ident, $ty:ty) => {
             unsafe extern "C" fn $name(
-                nu: f64,
-                x: RmMeasured<f64>,
-                out: *mut RmMeasuredOut<f64>,
+                nu: $ty,
+                x: RmMeasured<$ty>,
+                out: *mut RmMeasuredOut<$ty>,
                 detail: *mut RmSpecialErrorDetail,
             ) -> i32 {
                 // SAFETY: pointers retain the caller's contracts; order is exact.
@@ -576,12 +576,18 @@ mod parent_reference_suite {
             }
         };
     }
-    measured_adapter!(rm_special_bessel_j_nu_u);
-    measured_adapter!(rm_special_bessel_y_nu_u);
-    measured_adapter!(rm_special_bessel_i_nu_u);
-    measured_adapter!(rm_special_bessel_k_nu_u);
-    measured_adapter!(rm_special_bessel_i_nu_scaled_u);
-    measured_adapter!(rm_special_bessel_k_nu_scaled_u);
+    measured_adapter!(rm_special_bessel_j_nu_u, f64);
+    measured_adapter!(rm_special_bessel_j_nu_u_f32, f32);
+    measured_adapter!(rm_special_bessel_y_nu_u, f64);
+    measured_adapter!(rm_special_bessel_y_nu_u_f32, f32);
+    measured_adapter!(rm_special_bessel_i_nu_u, f64);
+    measured_adapter!(rm_special_bessel_i_nu_u_f32, f32);
+    measured_adapter!(rm_special_bessel_k_nu_u, f64);
+    measured_adapter!(rm_special_bessel_k_nu_u_f32, f32);
+    measured_adapter!(rm_special_bessel_i_nu_scaled_u, f64);
+    measured_adapter!(rm_special_bessel_i_nu_scaled_u_f32, f32);
+    measured_adapter!(rm_special_bessel_k_nu_scaled_u, f64);
+    measured_adapter!(rm_special_bessel_k_nu_scaled_u_f32, f32);
 
     type TestResult = Result<(), Box<dyn core::error::Error>>;
     type Real = unsafe extern "C" fn(f64, f64, *mut f64, *mut RmSpecialErrorDetail) -> i32;
