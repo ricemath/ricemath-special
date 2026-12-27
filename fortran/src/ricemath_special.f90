@@ -2967,6 +2967,56 @@ module ricemath_special
     end function c_note_text
   end interface
 
+  ! Bessel functions of real order and Bessel zeros.
+  interface rm_bessel_j_nu
+    module procedure rm_bessel_j_nu_f64, rm_bessel_j_nu_f32
+  end interface rm_bessel_j_nu
+  public :: rm_bessel_j_nu, rm_bessel_j_nu_f64, rm_bessel_j_nu_f32
+  interface rm_bessel_y_nu
+    module procedure rm_bessel_y_nu_f64, rm_bessel_y_nu_f32
+  end interface rm_bessel_y_nu
+  public :: rm_bessel_y_nu, rm_bessel_y_nu_f64, rm_bessel_y_nu_f32
+  interface rm_bessel_i_nu
+    module procedure rm_bessel_i_nu_f64, rm_bessel_i_nu_f32
+  end interface rm_bessel_i_nu
+  public :: rm_bessel_i_nu, rm_bessel_i_nu_f64, rm_bessel_i_nu_f32
+  interface rm_bessel_k_nu
+    module procedure rm_bessel_k_nu_f64, rm_bessel_k_nu_f32
+  end interface rm_bessel_k_nu
+  public :: rm_bessel_k_nu, rm_bessel_k_nu_f64, rm_bessel_k_nu_f32
+  interface rm_bessel_i_nu_scaled
+    module procedure rm_bessel_i_nu_scaled_f64, rm_bessel_i_nu_scaled_f32
+  end interface rm_bessel_i_nu_scaled
+  public :: rm_bessel_i_nu_scaled, rm_bessel_i_nu_scaled_f64, rm_bessel_i_nu_scaled_f32
+  interface rm_bessel_k_nu_scaled
+    module procedure rm_bessel_k_nu_scaled_f64, rm_bessel_k_nu_scaled_f32
+  end interface rm_bessel_k_nu_scaled
+  public :: rm_bessel_k_nu_scaled, rm_bessel_k_nu_scaled_f64, rm_bessel_k_nu_scaled_f32
+  interface rm_bessel_jy_nu
+    module procedure rm_bessel_jy_nu_f64, rm_bessel_jy_nu_f32
+  end interface rm_bessel_jy_nu
+  public :: rm_bessel_jy_nu, rm_bessel_jy_nu_f64, rm_bessel_jy_nu_f32
+  interface rm_bessel_ik_nu
+    module procedure rm_bessel_ik_nu_f64, rm_bessel_ik_nu_f32
+  end interface rm_bessel_ik_nu
+  public :: rm_bessel_ik_nu, rm_bessel_ik_nu_f64, rm_bessel_ik_nu_f32
+  interface rm_bessel_j_zero
+    module procedure rm_bessel_j_zero_f64, rm_bessel_j_zero_f32
+  end interface rm_bessel_j_zero
+  public :: rm_bessel_j_zero, rm_bessel_j_zero_f64, rm_bessel_j_zero_f32
+  interface rm_bessel_y_zero
+    module procedure rm_bessel_y_zero_f64, rm_bessel_y_zero_f32
+  end interface rm_bessel_y_zero
+  public :: rm_bessel_y_zero, rm_bessel_y_zero_f64, rm_bessel_y_zero_f32
+  interface rm_bessel_j_prime_zero
+    module procedure rm_bessel_j_prime_zero_f64, rm_bessel_j_prime_zero_f32
+  end interface rm_bessel_j_prime_zero
+  public :: rm_bessel_j_prime_zero, rm_bessel_j_prime_zero_f64, rm_bessel_j_prime_zero_f32
+  interface rm_bessel_j_zeros
+    module procedure rm_bessel_j_zeros_f64, rm_bessel_j_zeros_f32
+  end interface rm_bessel_j_zeros
+  public :: rm_bessel_j_zeros, rm_bessel_j_zeros_f64, rm_bessel_j_zeros_f32
+
   ! The measured forms join the generic names of the plain procedures.
   interface rm_gamma; module procedure rm_gamma_u; end interface rm_gamma
   interface rm_ln_gamma; module procedure rm_ln_gamma_u; end interface rm_ln_gamma
