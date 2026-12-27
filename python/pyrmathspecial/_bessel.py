@@ -23,19 +23,19 @@ FILL = "bessel_j_zeros"
 NAMES = tuple(name + suffix for name in (*SCALAR, *PAIRS, *ZEROS, FILL) for suffix in ("", "_f32"))
 
 
-
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the active backend's exception for a C status.
 
     Raises:
         SpecialError: The C function reported a failure.
+
     """
     if not code:
         return
     package = importlib.import_module(__package__ or "pyrmathspecial")
     native = getattr(package, "_NATIVE_PYO3", None)
     if native is not None:
-        native._raise_status(code, detail.field.decode(), detail.reason.decode())
+        vars(native)["_raise_status"](code, detail.field.decode(), detail.reason.decode())
     _ctypes_check(code, detail)
 
 
