@@ -113,6 +113,7 @@ The table lists each function. Each name links to its section. Every function wo
 
 The complex functions `faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`, `zeta_complex`, `hurwitz_zeta_complex`, `dirichlet_l` and `dirichlet_character_value` are not offered here. Each returns a real part and an imaginary part, and the one-value call of this package cannot return two values. The function `dirichlet_character_info` is not offered because it returns four values. Use the C library for them.
 The function `ln_hyp1f1` is not offered here. It returns two values, the log of the absolute value of M and its sign, and the one-value call of this package cannot return two values. Use the C library for it.
+The pair functions `bessel_jy_nu` and `bessel_ik_nu` are not offered here because the gateway returns one value. Call `bessel_j_nu` and `bessel_y_nu`, or `bessel_i_nu` and `bessel_k_nu`, separately. The buffer function `bessel_j_zeros` is not offered because the vector gateway has no order argument. Call `bessel_j_zero(n, k)` for each index instead.
 
 | Function | Call |
 |---|---|
