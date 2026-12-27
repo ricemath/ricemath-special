@@ -66,9 +66,66 @@ module ricemath_special
     integer(c_int32_t) :: note
   end type c_measured_out
 
+  !> The state of one running summary. The layout is that of rm_special_summary.
+  type, bind(c), public :: rm_summary
+    integer(c_int64_t) :: state(10)
+  end type rm_summary
+
+  !> The numbers of one summary (named fields). mean is NaN when count is 0, std_dev when count is below 2.
+  type, bind(c), public :: rm_summary_values
+    integer(c_int64_t) :: count
+    integer(c_int64_t) :: failed
+    real(c_double) :: mean
+    real(c_double) :: std_dev
+    integer(c_int64_t) :: min_row
+    real(c_double) :: min
+    integer(c_int64_t) :: max_row
+    real(c_double) :: max
+  end type rm_summary_values
+
+  !> The counts on each side of one limit.
+  type, bind(c), public :: rm_limit_count
+    real(c_double) :: limit
+    integer(c_int64_t) :: below
+    integer(c_int64_t) :: at_or_above
+  end type rm_limit_count
+
+  !> The statistics of bulk calls. Set it with rm_bulk_stats_init, give it to rm_call_array, read the
+  !> summaries with rm_summary_get. The numbers are made in the C library.
+  type, public :: rm_bulk_stats
+    type(rm_summary) :: summary
+    type(rm_limit_count), allocatable :: limits(:)
+    integer(c_int64_t), allocatable :: bin_counts(:)
+    real(c_double) :: hist_low = 0
+    real(c_double) :: hist_high = 0
+    integer(c_int64_t) :: hist_below = 0
+    integer(c_int64_t) :: hist_above = 0
+    type(rm_summary), allocatable :: groups(:)
+  end type rm_bulk_stats
+
+  ! The layout of rm_special_bulk_stats.
+  type, bind(c) :: c_bulk_stats
+    integer(c_size_t) :: size
+    type(c_ptr) :: summary
+    integer(c_size_t) :: n_limits
+    type(c_ptr) :: limits
+    integer(c_size_t) :: n_bins
+    real(c_double) :: hist_low
+    real(c_double) :: hist_high
+    type(c_ptr) :: bin_counts
+    integer(c_int64_t) :: hist_below
+    integer(c_int64_t) :: hist_above
+    integer(c_size_t) :: n_groups
+    type(c_ptr) :: groups
+    integer(c_size_t) :: n_group_ids
+    type(c_ptr) :: group_ids
+  end type c_bulk_stats
+
   public :: rm_note_text
   ! Bulk call: one call into the C library for a whole column.
   public :: rm_call_array
+  ! Bulk statistics: set, read and join.
+  public :: rm_bulk_stats_init, rm_bulk_stats_merge, rm_summary_get
 
   interface
     function c_error_kind(code) bind(c, name='rm_special_error_kind') result(kind)
@@ -2138,6 +2195,36 @@ module ricemath_special
       integer(c_int32_t), intent(out) :: row_status(*)
       integer(c_int32_t) :: code
     end function c_call_batch
+    function c_call_batch_stats(id, rows, first_row, n_inputs, inputs, output, row_status, stats) &
+        bind(c, name='rm_special_call_batch_stats') result(code)
+      import :: c_int32_t, c_int64_t, c_size_t, c_ptr, c_bulk_stats
+      integer(c_int32_t), value :: id
+      integer(c_size_t), value :: rows, n_inputs
+      integer(c_int64_t), value :: first_row
+      type(c_ptr), intent(in) :: inputs(*)
+      type(c_ptr), value :: output
+      integer(c_int32_t), intent(out) :: row_status(*)
+      type(c_bulk_stats), intent(inout) :: stats
+      integer(c_int32_t) :: code
+    end function c_call_batch_stats
+    function c_summary_init(summaries, n) bind(c, name='rm_special_summary_init') result(code)
+      import :: c_int32_t, c_size_t, c_ptr
+      type(c_ptr), value :: summaries
+      integer(c_size_t), value :: n
+      integer(c_int32_t) :: code
+    end function c_summary_init
+    function c_summary_values_get(summary, values) bind(c, name='rm_special_summary_values_get') result(code)
+      import :: c_int32_t, rm_summary, rm_summary_values
+      type(rm_summary), intent(in) :: summary
+      type(rm_summary_values), intent(out) :: values
+      integer(c_int32_t) :: code
+    end function c_summary_values_get
+    function c_bulk_stats_merge(into, other) bind(c, name='rm_special_bulk_stats_merge') result(code)
+      import :: c_int32_t, c_bulk_stats
+      type(c_bulk_stats), intent(inout) :: into
+      type(c_bulk_stats), intent(in) :: other
+      integer(c_int32_t) :: code
+    end function c_bulk_stats_merge
   end interface
 
   interface rm_gamma
@@ -3031,7 +3118,11 @@ contains
   !> in value and a status that is not 0 (1 invalid input, 2 no value, 3 no convergence).
   !> call_status is 0, or 1 when the call itself is wrong (unknown name, wrong number of columns,
   !> columns or results of other lengths); then nothing is written.
-  subroutine rm_call_array(name, value, status, call_status, x1, x2)
+  !> Bulk call. With the optional stats (set by rm_bulk_stats_init) the statistics of the results are
+  !> added to it by the C library; first_row is the row number of x1(1) in the whole file (default 0)
+  !> and group_ids has one group number (0 up to the number of groups minus 1) for each row of the
+  !> whole file. A call without these arguments is the plain call.
+  subroutine rm_call_array(name, value, status, call_status, x1, x2, stats, first_row, group_ids)
     use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
     character(len=*), intent(in) :: name
     real(c_double), intent(out), target :: value(:)
@@ -3039,9 +3130,14 @@ contains
     integer, intent(out) :: call_status
     real(c_double), intent(in) :: x1(:)
     real(c_double), intent(in), optional :: x2(:)
+    type(rm_bulk_stats), intent(inout), target, optional :: stats
+    integer(c_int64_t), intent(in), optional :: first_row
+    integer(c_int32_t), intent(in), target, optional :: group_ids(:)
     real(c_double), allocatable, target :: wide1(:), wide2(:)
     type(c_ptr) :: inputs(2), outputs(1)
+    type(c_bulk_stats) :: cstats
     integer(c_int32_t) :: id
+    integer(c_int64_t) :: first
     integer :: rows, n_inputs, i
 
     call_status = 1
@@ -3073,12 +3169,123 @@ contains
     inputs(1) = c_loc(wide1)
     inputs(2) = c_loc(wide2)
     outputs(1) = c_loc(value)
-    if (c_call_batch(id, int(rows, c_size_t), int(n_inputs, c_size_t), inputs, 1_c_size_t, outputs, status) /= 0) return
+    if (present(stats)) then
+      first = 0_c_int64_t
+      if (present(first_row)) first = first_row
+      call stats_to_c(stats, group_ids, cstats)
+      if (c_call_batch_stats(id, int(rows, c_size_t), first, &
+                             int(n_inputs, c_size_t), inputs, outputs(1), status, cstats) /= 0) return
+      stats%hist_below = cstats%hist_below
+      stats%hist_above = cstats%hist_above
+    else if (c_call_batch(id, int(rows, c_size_t), int(n_inputs, c_size_t), inputs, 1_c_size_t, outputs, status) /= 0) then
+      return
+    end if
     do i = 1, rows
       if (status(i) /= 0) value(i) = ieee_value(1.0_c_double, ieee_quiet_nan)
     end do
     call_status = 0
   end subroutine rm_call_array
+
+  ! The C view of a statistics object (the pointers point into stats and ids).
+  subroutine stats_to_c(stats, ids, c)
+    type(rm_bulk_stats), intent(inout), target :: stats
+    integer(c_int32_t), intent(in), target, optional :: ids(:)
+    type(c_bulk_stats), intent(out) :: c
+    c%size = int(c_sizeof(c), c_size_t)
+    c%summary = c_loc(stats%summary)
+    c%n_limits = 0
+    c%limits = c_null_ptr
+    if (allocated(stats%limits)) then
+      c%n_limits = size(stats%limits, kind=c_size_t)
+      if (c%n_limits > 0) c%limits = c_loc(stats%limits(1))
+    end if
+    c%n_bins = 0
+    c%bin_counts = c_null_ptr
+    if (allocated(stats%bin_counts)) then
+      c%n_bins = size(stats%bin_counts, kind=c_size_t)
+      if (c%n_bins > 0) c%bin_counts = c_loc(stats%bin_counts(1))
+    end if
+    c%hist_low = stats%hist_low
+    c%hist_high = stats%hist_high
+    c%hist_below = stats%hist_below
+    c%hist_above = stats%hist_above
+    c%n_groups = 0
+    c%groups = c_null_ptr
+    if (allocated(stats%groups)) then
+      c%n_groups = size(stats%groups, kind=c_size_t)
+      if (c%n_groups > 0) c%groups = c_loc(stats%groups(1))
+    end if
+    c%n_group_ids = 0
+    c%group_ids = c_null_ptr
+    if (present(ids)) then
+      c%n_group_ids = size(ids, kind=c_size_t)
+      if (c%n_group_ids > 0) c%group_ids = c_loc(ids(1))
+    end if
+  end subroutine stats_to_c
+
+  !> Sets a statistics object to empty. limits: the limits to count; bins, low, high: a histogram of
+  !> bins equal bins over [low, high); groups: the number of groups. Each part is optional.
+  subroutine rm_bulk_stats_init(stats, limits, bins, low, high, groups)
+    type(rm_bulk_stats), intent(inout), target :: stats
+    real(c_double), intent(in), optional :: limits(:)
+    integer, intent(in), optional :: bins, groups
+    real(c_double), intent(in), optional :: low, high
+    integer :: i, code
+    type(c_ptr) :: p
+
+    code = c_summary_init(c_loc(stats%summary), 1_c_size_t)
+    if (allocated(stats%limits)) deallocate (stats%limits)
+    if (allocated(stats%bin_counts)) deallocate (stats%bin_counts)
+    if (allocated(stats%groups)) deallocate (stats%groups)
+    stats%hist_low = 0
+    stats%hist_high = 0
+    stats%hist_below = 0
+    stats%hist_above = 0
+    if (present(limits)) then
+      allocate (stats%limits(size(limits)))
+      do i = 1, size(limits)
+        stats%limits(i) = rm_limit_count(limits(i), 0_c_int64_t, 0_c_int64_t)
+      end do
+    end if
+    if (present(bins)) then
+      if (bins > 0) then
+        allocate (stats%bin_counts(bins))
+        stats%bin_counts = 0
+        if (present(low)) stats%hist_low = low
+        if (present(high)) stats%hist_high = high
+      end if
+    end if
+    if (present(groups)) then
+      if (groups > 0) then
+        allocate (stats%groups(groups))
+        p = c_loc(stats%groups(1))
+        code = c_summary_init(p, int(groups, c_size_t))
+      end if
+    end if
+  end subroutine rm_bulk_stats_init
+
+  !> Joins other into into (both set with the same options). call_status is 0, or 1 when the shapes differ.
+  subroutine rm_bulk_stats_merge(into, other, call_status)
+    type(rm_bulk_stats), intent(inout), target :: into
+    type(rm_bulk_stats), intent(inout), target :: other
+    integer, intent(out) :: call_status
+    type(c_bulk_stats) :: a, b
+    call stats_to_c(into, c=a)
+    call stats_to_c(other, c=b)
+    call_status = int(c_bulk_stats_merge(a, b))
+    if (call_status == 0) then
+      into%hist_below = a%hist_below
+      into%hist_above = a%hist_above
+    end if
+  end subroutine rm_bulk_stats_merge
+
+  !> The named numbers of one summary (the summary of stats, or one of stats%groups).
+  subroutine rm_summary_get(summary, values, call_status)
+    type(rm_summary), intent(in) :: summary
+    type(rm_summary_values), intent(out) :: values
+    integer, intent(out) :: call_status
+    call_status = int(c_summary_values_get(summary, values))
+  end subroutine rm_summary_get
 
   !> The name of the argument that an error names.
   function rm_detail_field(detail) result(s)

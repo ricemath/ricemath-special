@@ -499,6 +499,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/measured.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/bulk.mjs target/wasm/ricemath_special_wasm.wasm
+node wasm/tests/bulk-stats.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/airy-bessel.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/stable.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/distributions.mjs target/wasm/ricemath_special_wasm.wasm
