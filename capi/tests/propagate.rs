@@ -136,7 +136,8 @@ fn headers_are_generated_and_plain_header_has_no_propagation() -> TestResult {
     let measured = fs::read_to_string(root.join("capi/src/measured.rs"))?
         .matches("meas!(rm_special_")
         .count();
-    assert_eq!(measured, 47);
+    // The six real-order Bessel measured forms have no core propagation forms.
+    assert_eq!(measured, 53);
     assert_eq!(
         header
             .lines()

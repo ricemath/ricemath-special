@@ -435,6 +435,12 @@ fn given_single_precision_when_compound_called_then_outputs_and_errors_match() {
         0
     );
     assert!(zeros.windows(2).all(|p| p[0] < p[1]));
+}
+
+// Given single precision measured inputs, when C propagates them, then reference deviations and errors match.
+#[test]
+fn given_single_precision_when_measured_called_then_reference_and_errors_match() {
+    let mut d = detail();
     let functions: [MeasuredCall<f32>; 6] = [
         rm_special_bessel_j_nu_u_f32,
         rm_special_bessel_y_nu_u_f32,
