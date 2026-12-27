@@ -117,7 +117,7 @@ These functions have no uncertain form in the C library, so COBOL has none. No f
 
 ## Not in this language
 
-Not in this language: `call_array`, `call_array_stats`, `gamma_sign`, `hyp1f1`, `hyp1f1_regularized`, `ln_hyp1f1`, `hyperu`, `hyp1f1_u`, `hyperu_u`, `hyp1f1_f32`, `hyp1f1_regularized_f32`, `ln_hyp1f1_f32`, `hyperu_f32`, `expint_ei`, `expint_ein`, `expint_ei_scaled`, `log_integral`, `log_integral_offset`, `bessel_jn`, `bessel_yn`, `bessel_in`, `bessel_ine`, `bessel_kn`, `bessel_kne`, `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`, `lambert_w0`, `lambert_wm1`, `wright_omega`, `lambert_w0_prime`, `lambert_wm1_prime`, `wright_omega_prime`, `lambert_w0_branch`, `lambert_wm1_branch`, `lambert_w0_prime_branch`, `lambert_wm1_prime_branch`, `lambert_w0_u`, `lambert_wm1_u`, `wright_omega_u`, `faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`, `voigt_profile`, `voigt_profile_dx`, `voigt_profile_dsigma`, `voigt_profile_dgamma`, `voigt_profile_u`, `hyp2f1`, `hyp2f1_regularized`, `bessel_j_zeros`, `bessel_jy_nu`, `bessel_ik_nu`, `chi2_sf`, `chi_square_quantile`, `chi_square_quantile_upper`, `gamma_dist_cdf`, `gamma_dist_sf`, `gamma_dist_quantile`, `poisson_cdf`, `poisson_sf`, `student_t_sf`, `student_t_ppf`, `student_t_two_sided_quantile`, `f_quantile`, `f_quantile_upper`, `binomial_sf`, `neg_binomial_cdf`, `polylog`, `fermi_dirac`, `fermi_dirac_minus_half`, `fermi_dirac_half`, `fermi_dirac_three_halves`, `bose_einstein`, `fresnel_c`, `fresnel_s`, `fresnel`, `fresnel_f`, `fresnel_g`, `sin_integral`, `sin_integral_si`, `cos_integral`, `cos_integral_cin`, `sinh_integral`, `cosh_integral`, `sin_cos_integral`, `trig_integral_f`, `trig_integral_g`, `zeta_complex`, `hurwitz_zeta_complex`, `riemann_siegel_theta`, `hardy_z`, `gram_point`, `zeta_zero`, `stieltjes_gamma`, `dirichlet_l`, `entr`, `call_batch_stats`, `call_batch_stats_f32`, `rm_special_call_batch_stats`
+Not in this language: `call_array`, `call_array_stats`, `hyp1f1`, `hyp1f1_regularized`, `ln_hyp1f1`, `hyperu`, `hyp1f1_u`, `hyperu_u`, `hyp1f1_f32`, `hyp1f1_regularized_f32`, `ln_hyp1f1_f32`, `hyperu_f32`, `expint_ei`, `expint_ein`, `expint_ei_scaled`, `log_integral`, `log_integral_offset`, `bessel_jn`, `bessel_yn`, `bessel_in`, `bessel_ine`, `bessel_kn`, `bessel_kne`, `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`, `lambert_w0`, `lambert_wm1`, `wright_omega`, `lambert_w0_prime`, `lambert_wm1_prime`, `wright_omega_prime`, `lambert_w0_branch`, `lambert_wm1_branch`, `lambert_w0_prime_branch`, `lambert_wm1_prime_branch`, `lambert_w0_u`, `lambert_wm1_u`, `wright_omega_u`, `faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`, `voigt_profile`, `voigt_profile_dx`, `voigt_profile_dsigma`, `voigt_profile_dgamma`, `voigt_profile_u`, `hyp2f1`, `hyp2f1_regularized`, `bessel_j_zeros`, `bessel_jy_nu`, `bessel_ik_nu`, `polylog`, `fermi_dirac`, `fermi_dirac_minus_half`, `fermi_dirac_half`, `fermi_dirac_three_halves`, `bose_einstein`, `fresnel_c`, `fresnel_s`, `fresnel`, `fresnel_f`, `fresnel_g`, `sin_integral`, `sin_integral_si`, `cos_integral`, `cos_integral_cin`, `sinh_integral`, `cosh_integral`, `sin_cos_integral`, `trig_integral_f`, `trig_integral_g`, `zeta_complex`, `hurwitz_zeta_complex`, `riemann_siegel_theta`, `hardy_z`, `gram_point`, `zeta_zero`, `stieltjes_gamma`, `dirichlet_l`, `entr`, `call_batch_stats`, `call_batch_stats_f32`, `rm_special_call_batch_stats`
 
 The bulk call (`call_array`) is not in COBOL yet.
 
@@ -184,6 +184,20 @@ Each function of this package has a section below. The order is the order of the
                BY REFERENCE WS-R BY REFERENCE RM-DETAIL RETURNING WS-RC
       *> WS-RC is 0 and WS-R is 359.1342053695754
 ```
+
+
+### `gamma_sign`
+
+**In plain words:** Tells you if gamma is positive or negative at a point. Use it with `ln_gamma` when you need the full signed value.
+
+**Call:** `CALL "rm_special_gamma_sign" USING BY VALUE x BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_gamma_sign_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `x`: a real number, no unit. It must be finite.
+
+**Result:** `1` if gamma(x) is positive, `-1` if it is negative.
+
+**Errors:** `x` is not finite (invalid input). `x` is 0 or a negative whole number (no value). `RM-DETAIL` names the input.
 
 
 ### `digamma`
@@ -1114,6 +1128,238 @@ Each function of this package has a section below. The order is the order of the
 **Inputs:**
 - `x`: COMP-2, by value. No unit.
 - `k`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `chi2_sf`
+
+**In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
+
+**Call:** `CALL "rm_special_chi2_sf" USING BY VALUE x BY VALUE k BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_chi2_sf_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `x`: COMP-2, by value. No unit.
+- `k`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `chi_square_quantile`
+
+**In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
+
+**Call:** `CALL "rm_special_chi_square_quantile" USING BY VALUE p BY VALUE k BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_chi_square_quantile_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `p`: COMP-2, by value. No unit.
+- `k`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `chi_square_quantile_upper`
+
+**In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
+
+**Call:** `CALL "rm_special_chi_square_quantile_upper" USING BY VALUE q BY VALUE k BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_chi_square_quantile_upper_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `q`: COMP-2, by value. No unit.
+- `k`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `gamma_dist_cdf`
+
+**In plain words:** Chance that a gamma value is at most `x`.
+
+**Call:** `CALL "rm_special_gamma_dist_cdf" USING BY VALUE x BY VALUE shape BY VALUE scale BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_gamma_dist_cdf_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `x`: COMP-2, by value. No unit.
+- `shape`: COMP-2, by value. No unit.
+- `scale`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `gamma_dist_sf`
+
+**In plain words:** Chance that a gamma value is above `x`.
+
+**Call:** `CALL "rm_special_gamma_dist_sf" USING BY VALUE x BY VALUE shape BY VALUE scale BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_gamma_dist_sf_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `x`: COMP-2, by value. No unit.
+- `shape`: COMP-2, by value. No unit.
+- `scale`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `gamma_dist_quantile`
+
+**In plain words:** The `x` where the gamma chance of at most `x` is `p`.
+
+**Call:** `CALL "rm_special_gamma_dist_quantile" USING BY VALUE p BY VALUE shape BY VALUE scale BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_gamma_dist_quantile_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `p`: COMP-2, by value. No unit.
+- `shape`: COMP-2, by value. No unit.
+- `scale`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `poisson_cdf`
+
+**In plain words:** Chance of at most `k` events when `mean` events are expected.
+
+**Call:** `CALL "rm_special_poisson_cdf" USING BY VALUE k BY VALUE mean BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_poisson_cdf_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `k`: COMP-2, by value. No unit.
+- `mean`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `poisson_sf`
+
+**In plain words:** Chance of more than `k` events when `mean` events are expected.
+
+**Call:** `CALL "rm_special_poisson_sf" USING BY VALUE k BY VALUE mean BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_poisson_sf_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `k`: COMP-2, by value. No unit.
+- `mean`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `student_t_sf`
+
+**In plain words:** Chance that a Student t value is above `t`.
+
+**Call:** `CALL "rm_special_student_t_sf" USING BY VALUE t BY VALUE df BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_student_t_sf_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `t`: COMP-2, by value. No unit.
+- `df`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `student_t_ppf`
+
+**In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
+
+**Call:** `CALL "rm_special_student_t_ppf" USING BY VALUE p BY VALUE df BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_student_t_ppf_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `p`: COMP-2, by value. No unit.
+- `df`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `student_t_two_sided_quantile`
+
+**In plain words:** Critical value of a two-sided Student t interval.
+
+**Call:** `CALL "rm_special_student_t_two_sided_quantile" USING BY VALUE confidence BY VALUE df BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_student_t_two_sided_quantile_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `confidence`: COMP-2, by value. No unit.
+- `df`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `f_quantile`
+
+**In plain words:** The `x` where the F chance of at most `x` is `p`.
+
+**Call:** `CALL "rm_special_f_quantile" USING BY VALUE p BY VALUE d1 BY VALUE d2 BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_f_quantile_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `p`: COMP-2, by value. No unit.
+- `d1`: COMP-2, by value. No unit.
+- `d2`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `f_quantile_upper`
+
+**In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
+
+**Call:** `CALL "rm_special_f_quantile_upper" USING BY VALUE q BY VALUE d1 BY VALUE d2 BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_f_quantile_upper_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `q`: COMP-2, by value. No unit.
+- `d1`: COMP-2, by value. No unit.
+- `d2`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `binomial_sf`
+
+**In plain words:** Chance of more than `k` successes in `n` trials.
+
+**Call:** `CALL "rm_special_binomial_sf" USING BY VALUE k BY VALUE n BY VALUE p BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_binomial_sf_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `k`: COMP-2, by value. No unit.
+- `n`: COMP-2, by value. No unit.
+- `p`: COMP-2, by value. No unit.
+
+**Result:** A real number; for a chance, from 0 to 1.
+
+**Errors:** an input is not valid (invalid input, naming the argument), or the result is not finite (no value). `RM-DETAIL` names the input.
+
+
+### `neg_binomial_cdf`
+
+**In plain words:** Chance of at most `k` failures before the `r`-th success.
+
+**Call:** `CALL "rm_special_neg_binomial_cdf" USING BY VALUE k BY VALUE r BY VALUE p BY REFERENCE out BY REFERENCE RM-DETAIL RETURNING status`. The status is `BINARY-LONG`. The status is 0 when the call works. The `_f32` form is `CALL "rm_special_neg_binomial_cdf_f32"` with `COMP-1` in place of each `COMP-2`.
+
+**Inputs:**
+- `k`: COMP-2, by value. No unit.
+- `r`: COMP-2, by value. No unit.
+- `p`: COMP-2, by value. No unit.
 
 **Result:** A real number; for a chance, from 0 to 1.
 
