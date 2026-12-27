@@ -70,18 +70,12 @@ GROUPS = {
     "bessel_j_zero": "zeros of J_n, Y_n and J_n' (n <= 100, 1 <= k <= 1000, else not supported)",
 }
 PAIRS = {
-<<<<<<< HEAD
     "fresnel": "S, C",
     "sin_cos_integral": "Si, Ci",
     "bessel_jy_nu": "J_nu, Y_nu",
     "bessel_ik_nu": "I_nu, K_nu",
 }
 KINDS = "_order|_int|_fill|_pair_nu|_zero_nk|_zeros_n|_zeros|_quad|_pair|_cpair_a|_cpair|_idx"
-=======
-    "fresnel": "S, C", "sin_cos_integral": "Si, Ci",
-    "bessel_jy_nu": "J, Y", "bessel_ik_nu": "I, K",
-}
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
 ORDER_TYPES = {"_order": "uint32_t", "_int": "int32_t"}
 REAL_BESSEL = ["j_nu", "y_nu", "i_nu", "k_nu", "i_nu_scaled", "k_nu_scaled", "jy_nu", "ik_nu"]
 
@@ -381,19 +375,9 @@ def export(line: str, number: int) -> str:
         "$name(re: $ty, im: $ty, a: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
         "$name($arg: $argty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
     )
-<<<<<<< HEAD
-    if signature in (*extra, *MORE_SIGNATURES):
-=======
-    if signature in extra:
-        return ""
-    if signature == (
-        "$name($($arg: $ty,)+ out_a: *mut $ty, out_b: *mut $ty, "
-        "detail: *mut RmSpecialErrorDetail) -> i32"
+    if signature in (*extra, *MORE_SIGNATURES,
+        "$name($($arg: $ty,)+ out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32",
     ):
-        return ""
-    ordered = "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
-    if signature == ordered:
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
         return ""
     fail(number, line + " (expected final argument detail)")
     return ""
@@ -454,12 +438,7 @@ def functions(line: str, number: int) -> list[str]:
     if split is not None:
         return split
     pattern = (
-<<<<<<< HEAD
         r"f([1234]|" + KINDS + r'|_ok[123])!\("(?:[^"\\]|\\.)*", '
-=======
-        r'f([1234]|_order_zeros|_zero|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok[123])'
-        r'!\("(?:[^"\\]|\\.)*", '
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
         r"(\w+, \w+, [\w:]+(?:, \w+)*)\);"
     )
     match = re.fullmatch(pattern, line)
@@ -488,16 +467,10 @@ def functions(line: str, number: int) -> list[str]:
         "_fill": 1,
         "_zeros": 1,
         "_quad": 1,
-<<<<<<< HEAD
         "_pair": 1,
         "_pair_nu": 2,
         "_zero_nk": 2,
         "_zeros_n": 1,
-=======
-        "_pair": 2 if short.startswith("bessel_") else 1,
-        "_zero": 2,
-        "_order_zeros": 1,
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
     }
     wanted = counts[match[1]] if match[1] in counts else int(match[1])
     if (
@@ -600,12 +573,7 @@ def generate(source: str) -> str:
             output.extend(filter(None, [export(line, number)]))
             pending_export = False
         elif re.match(
-<<<<<<< HEAD
             r"fs?(?:\d+(?:_pair)?|" + KINDS + r"|_ok\d)!\((?!@)", line
-=======
-            r"fs?(?:\d+(?:_pair)?|_order_zeros|_zero|_order|_int|_fill|_zeros|_quad|_pair|_cpair_a|_cpair|_idx|_ok\d)!\((?!@)",
-            line,
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
         ):
             output.extend(functions(line, number))
     return "\n".join([*output, BULK, "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])

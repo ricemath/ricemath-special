@@ -30,10 +30,8 @@ typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
 #define ARITY_binary 2
 #define ARITY_ternary 3
 #define ARITY_order 2
-<<<<<<< HEAD
 #define ARITY_zero 2
 #define ARITY_nu_x 2
-=======
 /* List functions (udf_list_array.h): each core fills a buffer of `count` values, the same call as the UDF. */
 #define CALLL_airy(name, a, out, count) ((void)(count), rm_special_##name((a)[0], (out), NULL))
 #define CALLL_zeros(name, a, out, count) ((void)(a), rm_special_##name((out), (count), NULL))
@@ -46,7 +44,6 @@ typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
         return CALLL_##kind(name, args, out, count); }
 #include "udf_list_array.h"
 #undef LIST
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
 typedef int (WINAPI *auto_fn)(void);
 typedef XLOPER12 * (WINAPI *info_fn)(const XLOPER12 *);
 static struct {
@@ -295,12 +292,8 @@ static void exercise(HMODULE library, unsigned index) {
     if (strcmp(name, "poisson_cdf") == 0 || strcmp(name, "poisson_sf") == 0) { args[0] = 1.0; args[1] = 2.0; }
     if (strcmp(name, "ln_normal_quantile") == 0) { args[0] = -1.0; }
     if (strcmp(name, "hurwitz_zeta") == 0) { args[0] = 2.0; }
-<<<<<<< HEAD
-    if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0) { args[0] = 1.0; }
-    if (strstr(name, "bessel_") == name && strstr(name, "_zero") != NULL) { args[0] = 1.0; args[1] = 2.0; }
-=======
     if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0 || strncmp(name, "spherical_bessel_", 17) == 0) { args[0] = 1.0; }
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
+    if (strstr(name, "bessel_") == name && strstr(name, "_zero") != NULL) { args[0] = 1.0; args[1] = 2.0; }
     double expected = 0.0;
     check(entries[index].core(args, &expected) == 0);
     const XLOPER12 *actual = invoke(library, index, args);

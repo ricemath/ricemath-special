@@ -93,7 +93,6 @@ UDF(struve_h0, STRUVE_H0, unary, "Struve function H0. Dimensionless arguments an
 UDF(struve_h1, STRUVE_H1, unary, "Struve function H1. Dimensionless arguments and result.")
 UDF(struve_l0, STRUVE_L0, unary, "Modified Struve function L0. Dimensionless arguments and result.")
 UDF(struve_l1, STRUVE_L1, unary, "Modified Struve function L1. Dimensionless arguments and result.")
-<<<<<<< HEAD
 UDF(bessel_j_nu, BESSEL_J_NU, nu_x, "Bessel function J of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
 UDF(bessel_y_nu, BESSEL_Y_NU, nu_x, "Bessel function Y of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
 UDF(bessel_i_nu, BESSEL_I_NU, nu_x, "Modified Bessel function I of real order nu; arguments are the order nu and x. Dimensionless arguments and result.")
@@ -103,7 +102,6 @@ UDF(bessel_k_nu_scaled, BESSEL_K_NU_SCALED, nu_x, "Exponentially scaled modified
 UDF(bessel_j_zero, BESSEL_J_ZERO, zero, "The k-th positive zero of the Bessel function J of whole order n; n is at most 100 and k is from 1 to 1000. Dimensionless arguments and result.")
 UDF(bessel_y_zero, BESSEL_Y_ZERO, zero, "The k-th positive zero of the Bessel function Y of whole order n; n is at most 100 and k is from 1 to 1000. Dimensionless arguments and result.")
 UDF(bessel_j_prime_zero, BESSEL_J_PRIME_ZERO, zero, "The k-th positive zero of the derivative of the Bessel function J of whole order n; n is at most 100 and k is from 1 to 1000. Dimensionless arguments and result.")
-=======
 UDF(airy_ai, AIRY_AI, unary, "Airy function Ai. Dimensionless arguments and result.")
 UDF(airy_aip, AIRY_AIP, unary, "Derivative of the Airy function Ai. Dimensionless arguments and result.")
 UDF(airy_bi, AIRY_BI, unary, "Airy function Bi. Dimensionless arguments and result.")
@@ -145,4 +143,3 @@ UDF(sinc_pi, SINC_PI, unary, "Normalized sinc sin(pi x) / (pi x). Dimensionless 
 UDF(sqrt1pm1, SQRT1PM1, unary, "sqrt(1 + x) - 1 without cancellation. Dimensionless arguments and result.")
 UDF(xlog1py, XLOG1PY, binary, "x ln(1 + y), with 0 when x is 0. Dimensionless arguments and result.")
 UDF(xlogy, XLOGY, binary, "x ln(y), with 0 when x is 0. Dimensionless arguments and result.")
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f

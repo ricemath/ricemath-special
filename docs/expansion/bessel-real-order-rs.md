@@ -158,7 +158,6 @@ test compares 1349 values of the I and K table with `f32` result at most 5.7e-8 
 `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled`, `bessel_k_nu_scaled`, `bessel_jy_nu` and
 `bessel_ik_nu` all exist in `src/bessel_real.rs` with the signatures and the measured accuracy above.
 
-<<<<<<< HEAD
 ## Languages (SPECIAL-BESSEL-REAL-ORDER-AND-ZEROS-C-BINDINGS)
 
 The eight functions above and the four of `docs/expansion/bessel-zeros-rs.md` are now in the C library
@@ -168,7 +167,6 @@ generators read one result pointer; the R shapes do not cover two whole-number a
 them yet (its wrappers are written by hand and are not part of this step); the XLL does not have the two pairs and `bessel_j_zeros` (a cell holds one value). The six `_u` forms are not exported to C:
 the generators of C#, R and MATLAB pair every `_u` function with a `_propagate` function, and this module has none.
 The reference tables are replayed in place by `capi/tests/bessel_real_zeros.rs`, `python/tests/test_bessel_real.py` `r/tests/testthat/test-bessel-real.R`, `fortran/test/bessel_real.f90` and `cobol/tests/bessel_real.cob`.
-=======
 ## C binding availability
 
 C now exports every function listed in this note in double and float precision.
@@ -176,4 +174,3 @@ The scalar uncertainty calls take measured nu with zero deviation and measured x
 See docs/c-api.md for domains, errors and checked examples.
 C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL wrappers
 for these functions remain to be added; their current wrappers cover earlier families.
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f

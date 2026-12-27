@@ -859,14 +859,11 @@ target/langs/cobol/replay target/langs/fixture_results.tsv | tee target/langs/co
 grep -q "replay: ok" target/langs/cobol/replay.out
 target/langs/cobol/uncertain tests/data/uncertain_reference.tsv | tee target/langs/cobol/uncertain.out
 grep -q "uncertain: ok" target/langs/cobol/uncertain.out
-<<<<<<< HEAD
 target/langs/cobol/bessel_real tests/data | tee target/langs/cobol/bessel_real.out
 grep -q "bessel_real: ok" target/langs/cobol/bessel_real.out
-=======
 cobc -x -Wall -fstatic-call -I cobol/copy -o target/langs/cobol/special_extra cobol/tests/special_extra.cob "$LANG_LIB/libricemath_special_capi.a" -lpthread -ldl -lm
 target/langs/cobol/special_extra tests/data/airy/airy.tsv tests/data/bessel/bessel.tsv tests/data/stable.dat | tee target/langs/cobol/special_extra.out
 grep -q "specialx: ok" target/langs/cobol/special_extra.out
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
 
 step "user text: no plan row, task name or Row/task before a task name (standard-library check)"
 python3 -I tools/check_user_text.py --self-test

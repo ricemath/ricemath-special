@@ -121,7 +121,6 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.STRUVE_H1` | `x` | `rm_special_struve_h1` |
 | `SPECIAL.STRUVE_L0` | `x` | `rm_special_struve_l0` |
 | `SPECIAL.STRUVE_L1` | `x` | `rm_special_struve_l1` |
-<<<<<<< HEAD
 | `SPECIAL.BESSEL_J_NU` | `nu, x` | `rm_special_bessel_j_nu` |
 | `SPECIAL.BESSEL_Y_NU` | `nu, x` | `rm_special_bessel_y_nu` |
 | `SPECIAL.BESSEL_I_NU` | `nu, x` | `rm_special_bessel_i_nu` |
@@ -131,7 +130,6 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.BESSEL_J_ZERO` | `n, k` | `rm_special_bessel_j_zero` |
 | `SPECIAL.BESSEL_Y_ZERO` | `n, k` | `rm_special_bessel_y_zero` |
 | `SPECIAL.BESSEL_J_PRIME_ZERO` | `n, k` | `rm_special_bessel_j_prime_zero` |
-=======
 | `SPECIAL.AIRY_AI` | `x` | `rm_special_airy_ai` |
 | `SPECIAL.AIRY_AIP` | `x` | `rm_special_airy_aip` |
 | `SPECIAL.AIRY_BI` | `x` | `rm_special_airy_bi` |
@@ -203,7 +201,6 @@ first `len` zeros; the six `SPECIAL.BESSEL_*_FILL` functions give one column of 
 `len` - 1. `len` is a whole number from 1 to 4096; another value gives `#NUM!`. The C functions
 `bessel_jn`, `bessel_yn`, `bessel_in`, `bessel_ine`, `bessel_kn` and `bessel_kne` take a signed
 order; use the `_FILL` functions here, or the C library.
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
 
 `p` and `q` are probabilities, except `ERF_INV` accepts `p` in [-1, 1] and
 `ERFC_INV` accepts `q` in [0, 2]. `ln_p` is a natural log probability. `df`, `d1`

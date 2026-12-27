@@ -834,7 +834,6 @@ is
            Extra_2 => Interfaces.C.double (N));
    end Binomial_Cdf;
 
-<<<<<<< HEAD
    function Sin_Integral (X : Measured) return Result is
       Plain : constant Ft.R.Result := Ft.Sin_Integral (X.Value);
    begin
@@ -1020,7 +1019,6 @@ is
    begin
       return Finish (F_Xlogy, "x,y", [X, Y], True, Plain, Nothing);
    end Xlogy;
-=======
    function Bessel_Result (Id : Bessel_Id; Nu, X : Measured) return Result;
 
    function Bessel_Result (Id : Bessel_Id; Nu, X : Measured) return Result is
@@ -1092,6 +1090,5 @@ is
 
    function Bessel_K_Nu_Scaled (Nu, X : Measured) return Result
    is (Bessel_Result (F_Bessel_K_Nu_Scaled, Nu, X));
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
 
 end Ricemath_Special.Uncertain;

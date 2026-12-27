@@ -214,7 +214,6 @@ is
    function Binomial_Cdf (K, N : Real; P : Measured) return Result;
    --  Measured form of the plain Binomial_Cdf.
 
-<<<<<<< HEAD
    function Sin_Integral (X : Measured) return Result;
    --  Measured form of the plain Sin_Integral.
 
@@ -265,7 +264,6 @@ is
 
    function Xlogy (X, Y : Measured) return Result;
    --  Measured form of the plain Xlogy.
-=======
    --  Real-order Bessel forms: Nu must have zero deviation. Only X carries
    --  uncertainty. Count is zero because these C calls return no gradient.
    function Bessel_J_Nu (Nu, X : Measured) return Result;
@@ -279,6 +277,5 @@ is
    function Bessel_I_Nu_Scaled (Nu, X : Measured) return Result;
 
    function Bessel_K_Nu_Scaled (Nu, X : Measured) return Result;
->>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
 
 end Ricemath_Special.Uncertain;
