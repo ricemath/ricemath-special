@@ -308,6 +308,62 @@ def uncertain_decls() -> list[tuple[str, list[tuple[str, str]], int]]:
     return found
 
 
+def measured_only_decls() -> list[tuple[str, list[tuple[str, str]]]]:
+    """Return (base name, plain parameters) for each double `_u` call that has no `_propagate` call."""
+    text = UNCERTAIN_HEADER.read_text(encoding="utf-8")
+    with_propagate = {m.group(1) for m in PROPAGATE.finditer(text)}
+    found = []
+    for match in MEASURED_CALL.finditer(text):
+        base = match.group(1)
+        if base.endswith("_f32") or base in with_propagate:
+            continue
+        params = []
+        for raw in match.group(2).split(","):
+            if "*" in raw:
+                break
+            kind, pname = raw.strip().rsplit(" ", 1)
+            params.append((kind.strip(), pname))
+        if all(kind == "rm_measured" for kind, _ in params):
+            found.append((base, params))
+    return found
+
+
+def measured_only_native(decls: list) -> str:
+    """Text of the Native part for the `_u` calls: the inputs go by value as RmMeasured pairs."""
+    out = []
+    for base, params in decls:
+        args = "".join(f"RmMeasured {n}, " for _, n in params)
+        out.append(
+            f'\n    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_{base}_u")]\n'
+            f"    internal static partial int {pascal(base)}U({args}ref RmMeasuredOut output, ref ErrorDetail detail);\n"
+        )
+    return "".join(out)
+
+
+def measured_only_file(decls: list) -> str:
+    """Text of the public methods for the `_u` calls: the C library gives value and std_dev, no gradient."""
+    out = []
+    for base, params in decls:
+        name = pascal(base)
+        names = ", ".join(f'"{n}"' for _, n in params)
+        sig = ", ".join(f"Measured {n}" for _, n in params)
+        pack = ", ".join(f"new RmMeasured {{ Value = {n}.Value, StdDev = {n}.StdDev }}" for _, n in params)
+        out.append(
+            f"\n    private static readonly string[] {name}Names = [{names}];\n\n"
+            f"    /// <summary>Calculates <c>{name}</c> with measured inputs through the C call <c>rm_special_{base}_u</c>. The plain overloads do not change. The gradient is empty.</summary>\n"
+        )
+        out.extend(f'    /// <param name="{n}">The measured input.</param>\n' for _, n in params)
+        out.append(
+            "    /// <returns>The value, the standard deviation and the warnings.</returns>\n"
+            '    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>\n'
+            f"    public static MeasuredResult {name}({sig})\n    {{\n"
+            "        RmMeasuredOut output = default;\n        ErrorDetail detail = default;\n"
+            f"        int code = Native.{name}U({pack}, ref output, ref detail);\n"
+            f"        return Propagation.Finish(code, in detail, in output, [], {name}Names);\n    }}\n"
+        )
+    return "".join(out)
+
+
 def uncertain_native(decls: list) -> str:
     """Text of Native.Uncertain.g.cs."""
     out = [
@@ -324,6 +380,7 @@ def uncertain_native(decls: list) -> str:
             f"    internal static partial int {pascal(base)}Propagate({lead_args}ReadOnlySpan<RmMeasured> input, "
             "ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);\n"
         )
+    out.append(measured_only_native(measured_only_decls()))
     out.append("}\n")
     return "".join(out)
 
@@ -396,6 +453,7 @@ def uncertain_file(decls: list) -> str:
         out.append(f"    public static MeasuredResult {name}({sig})\n    {{\n")
         out.extend(body)
         out.append(f"        return {name}Propagate({call}){tail};\n    }}\n")
+    out.append(measured_only_file(measured_only_decls()))
     out.append("}\n")
     return "".join(out)
 
