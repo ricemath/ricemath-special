@@ -1,5 +1,5 @@
 function [y, err] = bessel_j_nu(nu, x)
-%BESSEL_J_NU Special function bessel_j_nu (group: props points to four values: 1 if principal, 1 if even, the order, the conductor), element by element.
+%BESSEL_J_NU Special function bessel_j_nu (group: Bessel functions of real order), element by element.
 %   Y = ricemath.special.bessel_j_nu(nu, x) calls the ricemath special C library.
 %
 %   Inputs (real arrays, dimensionless; scalars broadcast, other sizes must agree):

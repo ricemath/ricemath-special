@@ -6,9 +6,8 @@ use ricemath_special_capi as capi;
 fn given_invalid_order_when_called_then_output_is_preserved() {
     let mut output = 17.0;
     // SAFETY: output is writable and aligned; a null detail is allowed.
-    let code = unsafe {
-        capi::rm_special_bessel_j_nu(201.0, 1.0, &raw mut output, core::ptr::null_mut())
-    };
+    let code =
+        unsafe { capi::rm_special_bessel_j_nu(201.0, 1.0, &raw mut output, core::ptr::null_mut()) };
     assert_eq!(code, capi::RM_SPECIAL_INVALID_INPUT + 256);
     assert_eq!(output, 17.0);
 }
@@ -17,16 +16,38 @@ type F64 = unsafe extern "C" fn(f64, f64, *mut f64, *mut capi::RmSpecialErrorDet
 type F32 = unsafe extern "C" fn(f32, f32, *mut f32, *mut capi::RmSpecialErrorDetail) -> i32;
 
 const FUNCTIONS: [(F64, F32); 6] = [
-    (capi::rm_special_bessel_j_nu, capi::rm_special_bessel_j_nu_f32),
-    (capi::rm_special_bessel_y_nu, capi::rm_special_bessel_y_nu_f32),
-    (capi::rm_special_bessel_i_nu, capi::rm_special_bessel_i_nu_f32),
-    (capi::rm_special_bessel_k_nu, capi::rm_special_bessel_k_nu_f32),
-    (capi::rm_special_bessel_i_nu_scaled, capi::rm_special_bessel_i_nu_scaled_f32),
-    (capi::rm_special_bessel_k_nu_scaled, capi::rm_special_bessel_k_nu_scaled_f32),
+    (
+        capi::rm_special_bessel_j_nu,
+        capi::rm_special_bessel_j_nu_f32,
+    ),
+    (
+        capi::rm_special_bessel_y_nu,
+        capi::rm_special_bessel_y_nu_f32,
+    ),
+    (
+        capi::rm_special_bessel_i_nu,
+        capi::rm_special_bessel_i_nu_f32,
+    ),
+    (
+        capi::rm_special_bessel_k_nu,
+        capi::rm_special_bessel_k_nu_f32,
+    ),
+    (
+        capi::rm_special_bessel_i_nu_scaled,
+        capi::rm_special_bessel_i_nu_scaled_f32,
+    ),
+    (
+        capi::rm_special_bessel_k_nu_scaled,
+        capi::rm_special_bessel_k_nu_scaled_f32,
+    ),
 ];
 
 fn detail() -> capi::RmSpecialErrorDetail {
-    capi::fault_of(&ricemath_special::Error::NoValue { reason: "sentinel" }, &[]).detail()
+    capi::fault_of(
+        &ricemath_special::Error::NoValue { reason: "sentinel" },
+        &[],
+    )
+    .detail()
 }
 
 fn replay(table: &str, offset: usize) {
@@ -37,10 +58,19 @@ fn replay(table: &str, offset: usize) {
         let x: f64 = columns[2].parse().unwrap();
         let whole = (nu - nu.round()).abs() < 1e-12;
         let transition = nu.abs() >= 1.0 && x >= 0.5 * nu.abs() && x <= 2.0 * nu.abs();
-        let relative = if offset == 0 && whole { 1e-14 } else if transition { 1e-13 }
-            else if offset == 0 { 2.2e-15 } else { 5e-15 };
+        let relative = if offset == 0 && whole {
+            1e-14
+        } else if transition {
+            1e-13
+        } else if offset == 0 {
+            2.2e-15
+        } else {
+            5e-15
+        };
         for (index, value) in columns[3..].iter().enumerate() {
-            let Ok(want) = value.parse::<f64>() else { continue };
+            let Ok(want) = value.parse::<f64>() else {
+                continue;
+            };
             let (double, single) = FUNCTIONS[offset + index];
             let mut got = 17.0;
             let mut d = detail();
@@ -60,11 +90,15 @@ fn replay(table: &str, offset: usize) {
             assert_eq!(d.code, 0);
             assert_eq!(d.reason[0], 0);
             let error = (got - want).abs();
-            assert!(error <= relative * want.abs() || (offset == 0 && error <= 1e-15), "{line}: {got}");
+            assert!(
+                error <= relative * want.abs() || (offset == 0 && error <= 1e-15),
+                "{line}: {got}"
+            );
             checked[offset + index] += 1;
             let nu32 = <f32 as ricemath_special::Float>::from_f64(nu);
             let x32 = <f32 as ricemath_special::Float>::from_f64(x);
-            if f64::from(nu32) == nu && f64::from(x32) == x && (1e-30..=1e37).contains(&want.abs()) {
+            if f64::from(nu32) == nu && f64::from(x32) == x && (1e-30..=1e37).contains(&want.abs())
+            {
                 let mut out = 17.0_f32;
                 // SAFETY: output and detail are writable, aligned and disjoint.
                 let status = unsafe { single(nu32, x32, &raw mut out, &raw mut d) };
@@ -73,7 +107,11 @@ fn replay(table: &str, offset: usize) {
             }
         }
     }
-    assert!(checked[offset..offset + if offset == 0 { 2 } else { 4 }].iter().all(|n| *n > 100));
+    assert!(
+        checked[offset..offset + if offset == 0 { 2 } else { 4 }]
+            .iter()
+            .all(|n| *n > 100)
+    );
 }
 
 #[test]
@@ -98,7 +136,14 @@ fn given_invalid_inputs_when_each_precision_runs_then_detail_and_outputs_are_cor
             assert_eq!((d.expected_value, d.found_value), (0.0, 0.0));
             let mut out32 = 17.0_f32;
             // SAFETY: output and detail are writable, aligned and disjoint.
-            let status = unsafe { single(<f32 as ricemath_special::Float>::from_f64(nu), <f32 as ricemath_special::Float>::from_f64(x), &raw mut out32, &raw mut d) };
+            let status = unsafe {
+                single(
+                    <f32 as ricemath_special::Float>::from_f64(nu),
+                    <f32 as ricemath_special::Float>::from_f64(x),
+                    &raw mut out32,
+                    &raw mut d,
+                )
+            };
             assert_eq!(status, code);
             assert_eq!(out32, 17.0);
         }
