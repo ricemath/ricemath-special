@@ -167,7 +167,6 @@ func TestBesselZerosFillAndInvalid(t *testing.T) {
 	if err := BesselJZeros(0, make([]float64, 1001)); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("len 1001: %v", err)
 	}
-
 }
 
 func ExampleBesselJZero() {
