@@ -42,3 +42,11 @@ The McMahon and Olver expansions were not written (no copy of DLMF 10.21 in `doc
 - Order above 100 or index above 1000: not supported (the guaranteed region of the task).
 - Real (non-whole) order: not in this task.
 - `capi/` and the language folders: the next tasks.
+
+## C bindings
+
+The C library exports these functions in double and single precision, with
+caller-owned error details. See `docs/c-api.md`. C reference replay and invalid
+input checks are in `capi/tests/bessel_real_zeros.rs`.
+The C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL
+wrappers for this expansion remain to be implemented.

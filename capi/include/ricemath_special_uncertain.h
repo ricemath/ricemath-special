@@ -50,7 +50,8 @@ const char *rm_special_note_text(int32_t note);
 /* Measured calls: int32_t rm_special_<name>_u(measured x, ..., rm_measured_out *out,
  * rm_special_error_detail *detail), and the _u_f32 form with float types. Each real
  * parameter of the plain function is a rm_measured value (value and std_dev) in the
- * plain order; an integer order n stays uint32_t. out is one rm_measured_out. The
+ * plain order; an integer order n stays uint32_t. Real-order Bessel calls keep nu
+ * plain and measure only x. out is one rm_measured_out. The
  * error detail stays last. A deviation is in the unit of its value, and a temperature
  * deviation is a difference. A negative, infinite or NaN std_dev gives kind 1 at the
  * position of its input with the detail field std_dev. binomial_cdf takes k and n as
@@ -247,6 +248,18 @@ int32_t rm_special_struve_l0_u(rm_measured x, rm_measured_out *out, rm_special_e
 int32_t rm_special_struve_l0_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
 int32_t rm_special_struve_l1_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
 int32_t rm_special_struve_l1_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_nu_u(double nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_nu_u_f32(float nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_y_nu_u(double nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_y_nu_u_f32(float nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_u(double nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_u_f32(float nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_u(double nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_u_f32(float nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_scaled_u(double nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_scaled_u_f32(float nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_scaled_u(double nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_scaled_u_f32(float nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
 
 #ifdef __cplusplus
 }

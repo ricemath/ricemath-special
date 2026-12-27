@@ -61,7 +61,8 @@ const char *rm_special_note_text(int32_t note);
 /* Measured calls: int32_t rm_special_<name>_u(measured x, ..., rm_measured_out *out,
  * rm_special_error_detail *detail), and the _u_f32 form with float types. Each real
  * parameter of the plain function is a rm_measured value (value and std_dev) in the
- * plain order; an integer order n stays uint32_t. out is one rm_measured_out. The
+ * plain order; an integer order n stays uint32_t. Real-order Bessel calls keep nu
+ * plain and measure only x. out is one rm_measured_out. The
  * error detail stays last. A deviation is in the unit of its value, and a temperature
  * deviation is a difference. A negative, infinite or NaN std_dev gives kind 1 at the
  * position of its input with the detail field std_dev. binomial_cdf takes k and n as
@@ -89,7 +90,11 @@ def measured_lines(source: str) -> list[str]:
         shape = match[3]
         for name, suffix in ((match[1], ""), (match[2], "_f32")):
             mtype, otype = f"rm_measured{suffix}", f"rm_measured_out{suffix}"
-            if shape.startswith("u32"):
+            if shape.startswith("scalar"):
+                names = re.findall(r"\w+", shape[6:])
+                kind = "float" if suffix else "double"
+                params = [f"{kind} {names[0]}", f"{mtype} {names[1]}"]
+            elif shape.startswith("u32"):
                 names = re.findall(r"\w+", shape[3:])
                 params = [f"uint32_t {names[0]}"] + [f"{mtype} {n}" for n in names[1:]]
             else:

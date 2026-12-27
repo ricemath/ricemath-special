@@ -82,6 +82,12 @@ macro_rules! meas {
             ($($a: RmMeasured<$ty>),+),
             { $(let $a = measure(&N, stringify!($a), $a)?;)+ $core($($a),+).map_err(|e| fault_u(&e, &N)) });
     };
+    (@one $name:ident, $ty:ty, $core:path, scalar [$n:ident; $a:ident]) => {
+        meas!(@fn N, $name, $ty, [$n, $a], [stringify!($n), stringify!($a)],
+            ($n: $ty, $a: RmMeasured<$ty>),
+            { let $a = measure(&N, stringify!($a), $a)?;
+              $core($n, $a).map_err(|e| fault_u(&e, &N)) });
+    };
     (@one $name:ident, $ty:ty, $core:path, u32 [$n:ident; $($a:ident),+]) => {
         meas!(@fn N, $name, $ty, [$n, $($a),+], [stringify!($n), $(stringify!($a)),+],
             ($n: u32, $($a: RmMeasured<$ty>),+),
@@ -169,4 +175,10 @@ pub mod measured_exports {
     meas!(rm_special_struve_h1_u, rm_special_struve_h1_u_f32, struve::struve_h1_u, [x]);
     meas!(rm_special_struve_l0_u, rm_special_struve_l0_u_f32, struve::struve_l0_u, [x]);
     meas!(rm_special_struve_l1_u, rm_special_struve_l1_u_f32, struve::struve_l1_u, [x]);
+    meas!(rm_special_bessel_j_nu_u, rm_special_bessel_j_nu_u_f32, ricemath_special::bessel_real::bessel_j_nu_u, scalar [nu; x]);
+    meas!(rm_special_bessel_y_nu_u, rm_special_bessel_y_nu_u_f32, ricemath_special::bessel_real::bessel_y_nu_u, scalar [nu; x]);
+    meas!(rm_special_bessel_i_nu_u, rm_special_bessel_i_nu_u_f32, ricemath_special::bessel_real::bessel_i_nu_u, scalar [nu; x]);
+    meas!(rm_special_bessel_k_nu_u, rm_special_bessel_k_nu_u_f32, ricemath_special::bessel_real::bessel_k_nu_u, scalar [nu; x]);
+    meas!(rm_special_bessel_i_nu_scaled_u, rm_special_bessel_i_nu_scaled_u_f32, ricemath_special::bessel_real::bessel_i_nu_scaled_u, scalar [nu; x]);
+    meas!(rm_special_bessel_k_nu_scaled_u, rm_special_bessel_k_nu_scaled_u_f32, ricemath_special::bessel_real::bessel_k_nu_scaled_u, scalar [nu; x]);
 }

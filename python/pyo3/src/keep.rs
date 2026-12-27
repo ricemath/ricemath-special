@@ -5,7 +5,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer per exported C function: the linker keeps the symbols.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 593] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 605] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_airy as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_airy_ai as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_airy_ai_f32 as *mut ()),
@@ -48,6 +48,10 @@ pub(crate) static KEEP: [AtomicPtr<()>; 593] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_i_nu_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_i_nu_scaled as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_i_nu_scaled_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bessel_i_nu_scaled_u as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bessel_i_nu_scaled_u_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bessel_i_nu_u as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bessel_i_nu_u_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_ie_fill as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_ie_fill_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_ik_nu as *mut ()),
@@ -64,6 +68,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 593] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_j_fill_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_j_nu as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_j_nu_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bessel_j_nu_u as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bessel_j_nu_u_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_j_prime_zero as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_j_prime_zero_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_j_zero as *mut ()),
@@ -88,6 +94,10 @@ pub(crate) static KEEP: [AtomicPtr<()>; 593] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_k_nu_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_k_nu_scaled as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_k_nu_scaled_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bessel_k_nu_scaled_u as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bessel_k_nu_scaled_u_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bessel_k_nu_u as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bessel_k_nu_u_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_ke_fill as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_ke_fill_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_kn as *mut ()),
@@ -102,6 +112,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 593] = [
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_y_fill_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_y_nu as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_y_nu_f32 as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bessel_y_nu_u as *mut ()),
+    AtomicPtr::new(ricemath_special_capi::rm_special_bessel_y_nu_u_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_y_zero as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_y_zero_f32 as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_bessel_yn as *mut ()),
