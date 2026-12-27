@@ -1,4 +1,4 @@
---  Binding of the C functions with the ending _propagate (library
+--  Binding of the C functions with the ending _propagate or _u (library
 --  ricemath_special_capi). The generic package Ricemath_Special.Uncertain
 --  is the user view; this unit holds only the foreign declarations.
 
@@ -72,7 +72,7 @@ is
       Value   : Interfaces.C.double;
       Std_Dev : Interfaces.C.double;
    end record
-   with Convention => C;
+   with Convention => C_Pass_By_Copy;
 
    type C_Measured_Array is array (Positive range <>) of aliased C_Measured
    with Convention => C;
@@ -109,8 +109,9 @@ is
       Extra_1  : Interfaces.C.double := 0.0;
       Extra_2  : Interfaces.C.double := 0.0) return Interfaces.C.int;
    --  Extra_1 and Extra_2 hold the exact leading arguments of polygamma,
-   --  expint_en and binomial_cdf. Calls rm_special_<name>_propagate with
-   --  independent inputs.
+   --  expint_en, binomial_cdf and real-order Bessel functions. Calls
+   --  rm_special_<name>_propagate with independent inputs, or the Bessel
+   --  _u form with exact order and one measured input.
    --  Returns the status of the C function (0 is success).
 
    function Note_Text (Note : Interfaces.C.int) return String;
