@@ -542,6 +542,7 @@ mod parent_reference_suite {
                 let second = if out.is_null() {
                     out
                 } else {
+                    // SAFETY: the caller supplies two writable array elements.
                     unsafe { out.add(1) }
                 };
                 // SAFETY: both pointers follow the caller's array contract.
