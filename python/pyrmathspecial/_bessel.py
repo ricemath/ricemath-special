@@ -125,6 +125,7 @@ for _name in NAMES:
     _function = globals()[_name]
     _precision = "f32" if _name.endswith("_f32") else "f64"
     _describe(
-        _function, _name,
+        _function,
+        _name,
         f"Call the Rust function `{_name.removesuffix('_f32')}` in {_precision}.",
     )

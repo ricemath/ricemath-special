@@ -77,8 +77,11 @@ _declare()
 
 
 def _make_scalar(
-    name: str, arguments: tuple[str, ...], suffix: str,
-    *, status_check: Callable[[int, ErrorDetail], None] = check,
+    name: str,
+    arguments: tuple[str, ...],
+    suffix: str,
+    *,
+    status_check: Callable[[int, ErrorDetail], None] = check,
 ) -> Callable[..., float]:
     scalar = ctypes.c_float if suffix else ctypes.c_double
     native = getattr(LIB, f"rm_special_{name}{suffix}")
