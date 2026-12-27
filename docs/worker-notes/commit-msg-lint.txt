@@ -1,3 +1,0 @@
-wasm: shorten bulk_stats run() to satisfy clippy too_many_lines
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
