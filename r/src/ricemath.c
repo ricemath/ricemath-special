@@ -165,10 +165,10 @@ static const struct entry TABLE[] = {
     E(lambert_wm1_branch, D1),
     E(lambert_w0_prime_branch, D1),
     E(lambert_wm1_prime_branch, D1),
-    E(faddeeva_w, D2),
-    E(erf_complex, D2),
-    E(erfc_complex, D2),
-    E(erfi_complex, D2),
+    E(faddeeva_w, C2),
+    E(erf_complex, C2),
+    E(erfc_complex, C2),
+    E(erfi_complex, C2),
     E(voigt_profile, D3),
     E(voigt_profile_dx, D3),
     E(voigt_profile_dsigma, D3),
@@ -190,12 +190,6 @@ static const struct entry TABLE[] = {
     E(expint_ei_scaled, D1),
     E(log_integral, D1),
     E(log_integral_offset, D1),
-    E(bessel_j_nu, D2),
-    E(bessel_y_nu, D2),
-    E(bessel_i_nu, D2),
-    E(bessel_k_nu, D2),
-    E(bessel_i_nu_scaled, D2),
-    E(bessel_k_nu_scaled, D2),
     E(zeta_complex, C2),
     E(hurwitz_zeta_complex, C3),
     E(riemann_siegel_theta, D1),
@@ -205,6 +199,12 @@ static const struct entry TABLE[] = {
     E(stieltjes_gamma, U1),
     E(dirichlet_l, CL),
     E(dirichlet_character_value, U3),
+    E(bessel_j_nu, D2),
+    E(bessel_y_nu, D2),
+    E(bessel_i_nu, D2),
+    E(bessel_k_nu, D2),
+    E(bessel_i_nu_scaled, D2),
+    E(bessel_k_nu_scaled, D2),
 };
 
 static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, size_t n, size_t m, detail_t *d)
@@ -356,7 +356,7 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
     }
     }
     for (size_t i = 0; i < n; i++) {
-        vals[i] = (double)out[i];
+        vals[i] = (float)out[i];
     }
     return code;
 }

@@ -426,6 +426,8 @@ test_that("Given the header, when the package is loaded, then each function is c
   exported <- setdiff(getNamespaceExports("ricemathspecial"), c("rm_version", "rm_call_array", "rm_bulk_stats", "rm_bulk_stats_merge"))
   # R has no call with four inputs or with two results: the README names these functions.
   not_offered <- c("ln_hyp1f1", "ln_hyp1f1_f32", "hyp2f1", "hyp2f1_f32", "hyp2f1_regularized", "hyp2f1_regularized_f32")
+  zero_names <- c("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_j_zeros")
+  not_offered <- c(not_offered, zero_names, paste0(zero_names, "_f32"))
   expect_setequal(exported, paste0("rm_", setdiff(declared, not_offered)))
   seen <- c(
     vapply(replayed, function(row) paste0("rm_", row[[3]], if (row[[2]] == "f32") "_f32" else ""), ""),
@@ -444,6 +446,9 @@ test_that("Given the header, when the package is loaded, then each function is c
     paste0("rm_", rep(c("zeta_complex", "hurwitz_zeta_complex", "riemann_siegel_theta", "hardy_z", "gram_point",
                         "zeta_zero", "stieltjes_gamma", "dirichlet_l", "dirichlet_character_value"), each = 2L),
            c("", "_f32")),
+    # Replayed in both precisions by test-bessel-real.R.
+    paste0("rm_", rep(c("bessel_j_nu", "bessel_y_nu", "bessel_i_nu", "bessel_k_nu",
+                         "bessel_i_nu_scaled", "bessel_k_nu_scaled"), each = 2L), c("", "_f32")),
     weighted_checked
   )
   expect_identical(setdiff(exported, seen), character(0))
