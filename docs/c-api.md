@@ -25648,7 +25648,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `chi2_cdf`
 
-- **In plain words:** Gives the chance that a chi-square random value with `k` degrees of freedom is at most `x`.
+- **In plain words:** Chance that a chi-square value with `k` degrees of freedom is at most `x`.
 
 - **Call:** 
 
@@ -25687,7 +25687,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `chi2_sf`
 
-- **In plain words:** Gives the chance that a chi-square random value with `k` degrees of freedom is more than `x`. Use it for a p-value.
+- **In plain words:** Chance that a chi-square value is above `x`: the p-value of a chi-square test.
 
 - **Call:** 
 
@@ -25726,7 +25726,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `chi_square_quantile`
 
-- **In plain words:** Answers this question: which `x` gives `chi2_cdf(x, k) = p`?
+- **In plain words:** The `x` where the chi-square chance of at most `x` is `p`.
 
 - **Call:** 
 
@@ -25765,7 +25765,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `chi_square_quantile_upper`
 
-- **In plain words:** Answers this question: which `x` gives `chi2_sf(x, k) = q`? Use it for a critical value from a small upper-tail chance.
+- **In plain words:** The `x` where the chi-square chance of more than `x` is `q`: a critical value from a p-value.
 
 - **Call:** 
 
@@ -25804,7 +25804,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `gamma_dist_cdf`
 
-- **In plain words:** Gives the chance that a gamma-distributed random value with the given `shape` and `scale` is at most `x`.
+- **In plain words:** Chance that a gamma value is at most `x`.
 
 - **Call:** 
 
@@ -25844,7 +25844,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `gamma_dist_sf`
 
-- **In plain words:** Gives the chance that a gamma-distributed random value with the given `shape` and `scale` is more than `x`.
+- **In plain words:** Chance that a gamma value is above `x`.
 
 - **Call:** 
 
@@ -25884,7 +25884,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `gamma_dist_quantile`
 
-- **In plain words:** Answers this question: which `x` gives a gamma lower-tail chance of `p`?
+- **In plain words:** The `x` where the gamma chance of at most `x` is `p`.
 
 - **Call:** 
 
@@ -25924,7 +25924,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `poisson_cdf`
 
-- **In plain words:** Gives the chance of `k` events or fewer when the mean is `mean`.
+- **In plain words:** Chance of at most `k` events when `mean` events are expected.
 
 - **Call:** 
 
@@ -25963,7 +25963,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `poisson_sf`
 
-- **In plain words:** Gives the chance of more than `k` events when the mean is `mean`.
+- **In plain words:** Chance of more than `k` events when `mean` events are expected.
 
 - **Call:** 
 
@@ -26002,7 +26002,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `student_t_sf`
 
-- **In plain words:** Gives the upper-tail chance of Student's t distribution with `df` degrees of freedom: the chance of a value above `t`.
+- **In plain words:** Chance that a Student t value is above `t`.
 
 - **Call:** 
 
@@ -26041,7 +26041,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `student_t_ppf`
 
-- **In plain words:** Answers this question: which `t` has a lower-tail chance of `p` in Student's t distribution?
+- **In plain words:** The `t` where the chance of at most `t` is `p` (the Student t quantile; `student_t_quantile` of the task text).
 
 - **Call:** 
 
@@ -26080,7 +26080,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `student_t_two_sided_quantile`
 
-- **In plain words:** Gives the critical value `t` such that a chance of `confidence` lies between `-t` and `t`.
+- **In plain words:** Critical value of a two-sided Student t interval.
 
 - **Call:** 
 
@@ -26119,7 +26119,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `f_quantile`
 
-- **In plain words:** Answers this question: which `x` gives `f_cdf(x, d1, d2) = p`?
+- **In plain words:** The `x` where the F chance of at most `x` is `p`.
 
 - **Call:** 
 
@@ -26159,7 +26159,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `f_quantile_upper`
 
-- **In plain words:** Answers this question: which `x` gives `f_sf(x, d1, d2) = q`? Use it for a critical value.
+- **In plain words:** The `x` where the F chance of more than `x` is `q` (an F critical value).
 
 - **Call:** 
 
@@ -26199,7 +26199,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `binomial_sf`
 
-- **In plain words:** Gives the chance of more than `k` successes in `n` tries when each try succeeds with chance `p`.
+- **In plain words:** Chance of more than `k` successes in `n` trials.
 
 - **Call:** 
 
@@ -26239,7 +26239,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 ### `neg_binomial_cdf`
 
-- **In plain words:** Gives the chance of `k` failures or fewer before the `r`-th success, when each try succeeds with chance `p`.
+- **In plain words:** Chance of at most `k` failures before the `r`-th success.
 
 - **Call:** 
 

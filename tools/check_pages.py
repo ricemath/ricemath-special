@@ -38,6 +38,8 @@ BANNED = [
     "route O", "route X", "not yet published", "names no overlap",
 ]
 REF = "docs/pages/functions.md"
+# These pages must name every function of functions.md: a section or the "Not in this language" line.
+STRICT_PAGES = ("python/README.md", "docs/c-api.md")
 SKIP_NOTES = ("functions.md", "under-construction.md")
 NO_FUNCS = ("numbers-with-an-uncertainty.md",)
 NAME = r"[A-Za-z_][A-Za-z0-9_]*"
@@ -113,9 +115,21 @@ def check_functions(name: str, text: str, funcs: list[str], ref: dict[str, str])
         if key in secs:
             if secs[key] != ref.get(key):
                 errs.append(f"{name}: the In plain words paragraph of {func} differs")
+        elif func.endswith("_f32") and norm(func[:-4]) in secs:
+            continue  # the f32 form is named in the section of its base function
         elif key not in left:
             errs.append(f"{name}: no section for {func} and no 'Not in this language' line")
     return errs
+
+
+def all_functions(text: str) -> list[str]:
+    """Return every ### name of functions.md, in page order."""
+    found = []
+    for part in re.split(r"^### ", text, flags=FLAGS)[1:]:
+        match = re.match(NAME, part.partition("\n")[0].strip("`"))
+        if match:
+            found.append(match.group(0))
+    return found
 
 
 def check_page(name: str, text: str, funcs: list[str], ref: dict[str, str]) -> list[str]:
@@ -134,6 +148,7 @@ def run(root: Path) -> list[str]:
     ftext = (root / REF).read_text(encoding="utf-8")
     errs = check_reference(ftext, funcs)
     ref = sections(ftext)
+    every = all_functions(ftext)
     pages = [
         "java/README.md", "README.md", "python/README.md", "wasm/js/README.md",
         "go/README.md", "r/README.md", "csharp/README.md",
@@ -143,7 +158,8 @@ def run(root: Path) -> list[str]:
     for page in dict.fromkeys(pages):
         path = root / page
         if path.exists():
-            errs += check_page(page, path.read_text(encoding="utf-8"), funcs, ref)
+            names = every if page in STRICT_PAGES else funcs
+            errs += check_page(page, path.read_text(encoding="utf-8"), names, ref)
     return errs
 
 
@@ -173,6 +189,11 @@ def self_test() -> None:
     assert not check_page("go.md", good.replace("### slope", "### NewSlope"), funcs, ref)
     left = good.replace("### slope", "### x").replace("**In plain words:** Tells the slope.", "")
     assert not check_page("a.md", left + "\nNot in this language: slope\n", funcs, ref)
+    both = good.replace("### slope", "### x").replace("**In plain words:** Tells the slope.", "")
+    assert check_page("py.md", both, funcs, ref), "strict: a function with no section and no line"
+    f32 = good + "\n"
+    assert not check_page("a.md", f32, funcs + ["slope_f32"], ref), "f32 form of a documented function"
+    assert all_functions("### `a`\n\n### b_c\n\ntext") == ["a", "b_c"]
     tech = good.replace(FOOTER, f"## Technical notes\n\nSee PLAN.md.\n\n{FOOTER}")
     assert not check_page("a.md", tech, funcs, ref)
     print("check_pages: self-test ok")
