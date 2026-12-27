@@ -9,3 +9,5 @@ Focused Rust checks now pass: gate_checkers (8), XLL family coverage (3), uncert
 C/Python builds continue with two-job limits; checking both merged Fortran/COBOL test paths next. No remaining conflict markers were found.
 Fortran/COBOL focused gate steps are running. Reviewing XLL merged declarations before the Windows harness; the launcher snapshots explain why the unstaged diff is small.
 ctypes suite passed (208 passed, 5 optional pyo3 skips); C Bessel ABI suite passed all 8 tests. Built the abi3 wheel; now running installed-wheel API, replay, Bessel and pyo3 tests, plus strict XLL compilation and analysis.
+Fortran fpm tests and all four COBOL executables passed, including both Bessel and incoming special-extra replays. pyo3 clippy passed; strict XLL compilation/static analysis passed so far; starting Wine harness.
+Installed wheel API/stub regression passed, but additional Bessel wheel replay found 3 exception-class failures (621 passed). Shared ctypes Bessel errors must use the advertised pyo3 classes when that backend is active; fixing this before final rerun.
