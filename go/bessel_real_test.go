@@ -40,7 +40,6 @@ func TestBesselRealIKReference(t *testing.T) {
 	if len(rows) < 1000 {
 		t.Fatalf("rows %d", len(rows))
 	}
-	bad := 0
 	for _, r := range rows {
 		nu, _ := besselNum(r[1])
 		x, _ := besselNum(r[2])
@@ -56,10 +55,7 @@ func TestBesselRealIKReference(t *testing.T) {
 			}
 			y, err := f(nu, x)
 			if err != nil || math.Abs((y-o)/o) > b {
-				bad++
-				if bad < 10 {
-					t.Errorf("col %d nu %g x %g: %g vs %g (%v)", k, nu, x, y, o, err)
-				}
+				t.Errorf("col %d nu %g x %g: %g vs %g (%v)", k, nu, x, y, o, err)
 			}
 		}
 		if p, err := BesselIKNu(nu, x); err == nil {
@@ -70,14 +66,11 @@ func TestBesselRealIKReference(t *testing.T) {
 			}
 		}
 	}
-	if bad > 0 {
-		t.Fatalf("%d values outside the bound", bad)
-	}
 }
 
 func TestBesselRealJYReference(t *testing.T) {
 	rows := besselTable(t, "tests/data/bessel_real/jy.tsv")
-	okCount, bad := 0, 0
+	okCount := 0
 	for _, r := range rows {
 		nu, _ := besselNum(r[1])
 		x, _ := besselNum(r[2])
@@ -101,7 +94,6 @@ func TestBesselRealJYReference(t *testing.T) {
 			case err == nil:
 				okCount++
 				if !(math.Abs((y-o)/o) <= b || math.Abs(y-o) <= 1e-15) {
-					bad++
 					t.Errorf("col %d nu %g x %g: %g vs %g", k, nu, x, y, o)
 				}
 				if perr == nil {
@@ -111,13 +103,12 @@ func TestBesselRealJYReference(t *testing.T) {
 				}
 			case errors.Is(err, ErrNoValue) && strings.Contains(err.Error(), "not supported") && !listed:
 			default:
-				bad++
 				t.Errorf("col %d nu %g x %g: %v", k, nu, x, err)
 			}
 		}
 	}
-	if okCount < 800 || bad > 0 {
-		t.Fatalf("ok %d bad %d", okCount, bad)
+	if okCount < 800 {
+		t.Fatalf("only %d successful calls", okCount)
 	}
 }
 
