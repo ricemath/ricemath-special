@@ -370,8 +370,8 @@ fn dispatch_u<T: Float>(
     };
     let bad = |r: &str| Box::new(text_detail(RM_SPECIAL_WASM_BAD_CALL, "", r));
     macro_rules! g {
-        ($f:expr) => {
-            go(names, v, s, out, $f)
+        ($f:path) => {
+            go(names, v, s, out, |a, b, c| $f::<T>(a, b, c))
         };
     }
     match function {
