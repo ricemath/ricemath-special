@@ -491,3 +491,31 @@ fn given_single_precision_when_measured_called_then_reference_and_errors_match()
         assert!((f64::from(out.std_dev) - want).abs() <= 1e-6 * want);
     }
 }
+
+#[test]
+fn given_documented_zero_example_when_called_then_output_matches() {
+    let mut zeros = [0.0; 3];
+    let mut d = detail();
+    let code = c_call!(
+        rm_special_bessel_j_zeros,
+        0,
+        zeros.as_mut_ptr(),
+        3,
+        &raw mut d
+    );
+    let increasing = i32::from(code == 0 && zeros[0] < zeros[1] && zeros[1] < zeros[2]);
+    let output = format!("status={code}, increasing={increasing}\n");
+    let document = include_str!("../../docs/c-api.md");
+    let section = document
+        .split("## Real-order Bessel functions and positive zeros")
+        .nth(1)
+        .unwrap();
+    let expected = section
+        .split("```text\n")
+        .nth(1)
+        .unwrap()
+        .split("```")
+        .next()
+        .unwrap();
+    assert_eq!(output, expected);
+}

@@ -4,6 +4,8 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- 2026-12-27: Add C exports for real-order Bessel functions, uncertainty in x, and positive Bessel zeros in double and single precision.
+
 - Go and Java: a second bulk function with statistics, Go `specialcgo.CallArrayStats` (with `NewStatistics`, named fields and `Merge`) and Java `Special.callArrayStats` (with `BulkStatistics`, accessors and `merge`). The present `CallArray` and `callArray` do not change. The library calculates the statistics (`rm_special_call_batch_stats`); the tests replay the rows of BULK-4. R, MATLAB, C#, JavaScript (wasm) and Fortran have the statistics in the bulk call from earlier changes; the guide, the pages and the README now name all of them. Ada, Perl, COBOL and Excel list `call_array_stats` as missing.
 - Build: the library builds with the minimum Rust version of `Cargo.toml` (1.85). Three spots used newer syntax (a `let` chain in `src/bessel.rs`, `_` for a const generic argument in `wasm/src/lib.rs`); they are rewritten with the same results. `tools/gate.sh` runs `cargo check --lib` with that toolchain (it is a fault in CI when the toolchain is missing).
 - COBOL: 12 more functions of the C library are called with `CALL` (`logsubexp`, `logsumexp`, `logsumexp_weighted`, `powm1`, `rel_entr`, `sinc`, `sinc_pi`, `spherical_bessel_j`, `spherical_bessel_y`, `sqrt1pm1`, `xlog1py`, `xlogy`); `cobol/tests/special_extra.cob` replays their reference rows and `tests/cobol_special_coverage.rs` now requires all 54

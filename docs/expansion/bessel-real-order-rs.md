@@ -164,4 +164,6 @@ The C library exports these functions in double and single precision, with
 caller-owned error details. See `docs/c-api.md`. C reference replay and invalid
 input checks are in `capi/tests/bessel_real_zeros.rs`.
 The C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL
-wrappers for this expansion remain to be implemented.
+bindings and their reference tests for this expansion remain to be completed.
+The header generator supplies preliminary MATLAB/Octave scalar wrappers;
+the pair, buffer and measured forms still need language integration.
