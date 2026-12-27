@@ -29,7 +29,7 @@ typedef rm_special_error_detail detail_t;
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
    int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
    (joined in one vector, 2 * len values) and gives a value and a sign. */
-enum shape { D1, D2, D3, U2, I2, V2, V4, FILL, ZEROS, VEC, WEIGHTED };
+enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, C2, VEC, I1, U1, C3, CL, U3, WEIGHTED };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
 
@@ -50,7 +50,7 @@ C_INVOKE = (
         code = ((int32_t (*)(@T@, @T@ *, detail_t *))e->@S@)((@T@)a[0], out, d);
         break;
     case D2:
-    case V2:
+    case C2:
         code = ((int32_t (*)(@T@, @T@, @T@ *, detail_t *))e->@S@)((@T@)a[0], (@T@)a[1], out, d);
         break;
     case D3:
@@ -64,6 +64,23 @@ C_INVOKE = (
     case I2:
         code = ((int32_t (*)(int32_t, @T@, @T@ *, detail_t *))e->@S@)((int32_t)a[0], (@T@)a[1],
                                                                       out, d);
+        break;
+    case I1:
+        code = ((int32_t (*)(int32_t, @T@ *, detail_t *))e->@S@)((int32_t)a[0], out, d);
+        break;
+    case U1:
+        code = ((int32_t (*)(uint32_t, @T@ *, detail_t *))e->@S@)((uint32_t)a[0], out, d);
+        break;
+    case C3:
+        code = ((int32_t (*)(@T@, @T@, @T@, @T@ *, detail_t *))e->@S@)((@T@)a[0], (@T@)a[1], (@T@)a[2], out, d);
+        break;
+    case CL:
+        code = ((int32_t (*)(@T@, @T@, uint32_t, uint32_t, @T@ *, detail_t *))e->@S@)((@T@)a[0], (@T@)a[1],
+                                                                          (uint32_t)a[2], (uint32_t)a[3], out, d);
+        break;
+    case U3:
+        code = ((int32_t (*)(uint32_t, uint32_t, uint32_t, @T@ *, detail_t *))e->@S@)((uint32_t)a[0], (uint32_t)a[1],
+                                                                          (uint32_t)a[2], out, d);
         break;
     case FILL:
         code = ((int32_t (*)(@T@, @T@ *, uint64_t, detail_t *))e->@S@)((@T@)a[0], out,
@@ -234,12 +251,13 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
     if (e->shape == WEIGHTED) {
         m /= 2;
     }
-    int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS) ? 1 : e->shape == D3 ? 3 : 2;
+    int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS || e->shape == I1 || e->shape == U1) ? 1
+               : (e->shape == D3 || e->shape == C3 || e->shape == U3) ? 3 : e->shape == CL ? 4 : 2;
     if (TYPEOF(args) != REALSXP || (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
-    int vector = e->shape == V2 || e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
-    double count = e->shape == V2 ? 2 : e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
+    int vector = (e->shape == C2 || e->shape == C3 || e->shape == CL || e->shape == U3) || e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
+    double count = (e->shape == C2 || e->shape == C3 || e->shape == CL || e->shape == U3) ? 2 : e->shape == V4 ? 4 : e->shape == WEIGHTED ? 2 : e->shape == FILL ? REAL(args)[1]
                  : e->shape == ZEROS ? REAL(args)[0] : 1;
     if (!(count >= 0 && count <= 10000000 && count == floor(count))) {
         Rf_error("wrong length");
@@ -963,12 +981,24 @@ def read_propagated() -> list[tuple[str, int]]:
 
 def shape(name: str, types: list[str]) -> str:
     """Return the C shape name of a function."""
+    if name == "zeta_complex":
+        return "C2"
+    if name == "hurwitz_zeta_complex":
+        return "C3"
+    if name == "dirichlet_l":
+        return "CL"
+    if name == "dirichlet_character_value":
+        return "U3"
+    if types == ["int32_t"]:
+        return "I1"
+    if types == ["uint32_t"]:
+        return "U1"
     if types == ["const*"]:
         return "VEC"
     if types == ["const*", "const*"]:
         return "WEIGHTED"
     if name in ("faddeeva_w", "erf_complex", "erfc_complex", "erfcx_complex", "erfi_complex", "dawson_complex"):
-        return "V2"
+        return "C2"
     if name in ("airy", "airy_scaled"):
         return "V4"
     if types[-1:] == ["uint64_t"]:

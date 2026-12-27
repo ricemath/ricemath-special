@@ -13,7 +13,7 @@ typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
-   int32_t. C2 takes two reals and gives two values (real and imaginary part), I1 and U1 take one integer, C3 takes three reals and CL two reals and two uint32_t (CL and C3 give two values), U3 takes three uint32_t and gives two values, V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
+   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
    (joined in one vector, 2 * len values) and gives a value and a sign. */
 enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, C2, VEC, I1, U1, C3, CL, U3, WEIGHTED };
 
@@ -165,10 +165,10 @@ static const struct entry TABLE[] = {
     E(lambert_wm1_branch, D1),
     E(lambert_w0_prime_branch, D1),
     E(lambert_wm1_prime_branch, D1),
-    E(faddeeva_w, D2),
-    E(erf_complex, D2),
-    E(erfc_complex, D2),
-    E(erfi_complex, D2),
+    E(faddeeva_w, C2),
+    E(erf_complex, C2),
+    E(erfc_complex, C2),
+    E(erfi_complex, C2),
     E(voigt_profile, D3),
     E(voigt_profile_dx, D3),
     E(voigt_profile_dsigma, D3),
@@ -190,12 +190,6 @@ static const struct entry TABLE[] = {
     E(expint_ei_scaled, D1),
     E(log_integral, D1),
     E(log_integral_offset, D1),
-    E(bessel_j_nu, D2),
-    E(bessel_y_nu, D2),
-    E(bessel_i_nu, D2),
-    E(bessel_k_nu, D2),
-    E(bessel_i_nu_scaled, D2),
-    E(bessel_k_nu_scaled, D2),
     E(zeta_complex, C2),
     E(hurwitz_zeta_complex, C3),
     E(riemann_siegel_theta, D1),
@@ -205,6 +199,12 @@ static const struct entry TABLE[] = {
     E(stieltjes_gamma, U1),
     E(dirichlet_l, CL),
     E(dirichlet_character_value, U3),
+    E(bessel_j_nu, D2),
+    E(bessel_y_nu, D2),
+    E(bessel_i_nu, D2),
+    E(bessel_k_nu, D2),
+    E(bessel_i_nu_scaled, D2),
+    E(bessel_k_nu_scaled, D2),
 };
 
 static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, size_t n, size_t m, detail_t *d)
@@ -217,8 +217,8 @@ static int32_t invoke_f64(const struct entry *e, const double *a, double *vals, 
     case V4:
         code = ((int32_t (*)(double, double *, detail_t *))e->f64)((double)a[0], out, d);
         break;
-    case C2:
     case D2:
+    case C2:
         code = ((int32_t (*)(double, double, double *, detail_t *))e->f64)((double)a[0], (double)a[1], out, d);
         break;
     case D3:
@@ -294,8 +294,8 @@ static int32_t invoke_f32(const struct entry *e, const double *a, double *vals, 
     case V4:
         code = ((int32_t (*)(float, float *, detail_t *))e->f32)((float)a[0], out, d);
         break;
-    case C2:
     case D2:
+    case C2:
         code = ((int32_t (*)(float, float, float *, detail_t *))e->f32)((float)a[0], (float)a[1], out, d);
         break;
     case D3:
