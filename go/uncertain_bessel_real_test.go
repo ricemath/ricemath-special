@@ -129,3 +129,35 @@ func TestRealBesselUncertaintyErrors(t *testing.T) {
 		})
 	}
 }
+
+// Given half-integer orders in the supported region, when all six forms run,
+// then their gradients agree with differences of the independently evaluated values.
+func TestRealBesselUncertaintyNonWhole(t *testing.T) {
+	for kind, form := range realBesselForms() {
+		for _, nu := range []float64{-0.5, 0.5, 2.5} {
+			x, h := 0.5, 1e-5
+			r := form.call(nu, Measured{x, 0.01})
+			require(t, r.Err == nil, form.name, nu, r)
+			plus, ep := realBesselValue(kind, nu, x+h)
+			minus, em := realBesselValue(kind, nu, x-h)
+			require(t, ep == nil && em == nil, ep, em)
+			want := (plus - minus) / (2 * h)
+			require(t, math.Abs(r.Gradient[0]-want) < 1e-7*math.Max(1, math.Abs(want)), form.name, nu, r, want)
+		}
+	}
+}
+
+// Given a large argument, when scaled and unscaled forms run, then scaling
+// preserves finite uncertainties while unscaled I reports overflow.
+func TestRealBesselUncertaintyScaling(t *testing.T) {
+	for _, nu := range []float64{-0.5, 0.5, 20, 200} {
+		x := Measured{10000, 0.01}
+		for _, call := range []func(float64, Measured) Result{BesselINuScaledU, BesselKNuScaledU} {
+			r := call(nu, x)
+			require(t, r.Err == nil && r.Value > 0 && r.StdDev > 0 && !math.IsInf(r.Value, 0) && !math.IsInf(r.StdDev, 0), nu, r)
+		}
+		require(t, errors.Is(BesselINuU(nu, x).Err, ErrNoValue), nu)
+		r := BesselKNuU(nu, x)
+		require(t, r.Err == nil && r.Value == 0 && r.StdDev == 0, nu, r)
+	}
+}
