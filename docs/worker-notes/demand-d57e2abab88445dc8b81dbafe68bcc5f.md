@@ -8,3 +8,4 @@ Ada formatting, test build and all 25 AUnit tests pass; no Ada edits needed. Run
 Perl Bessel replay passes: 6329 tests in 7 seconds. Ada SPARK proof passes all 30 checks. Running the complete Perl prove step to cover consumers of the Bessel module.
 Full Perl tests exposed missing Bessel module/test entries in existing distribution MANIFEST; add both so packaged distributions include the implemented binding and replay. No API changes.
 First complete Perl run: 13993 assertions, only MANIFEST equality failed; added the two missing Bessel distribution entries and rerun suite. All Perl source syntax/format checks passed.
+Final checks: full Perl prove passes 13995 tests across 15 files in 8 seconds; perlcritic, syntax, POD and tidy checks pass. Bessel generator gate remains enabled; Ada formatting/lint/build, 25 AUnit tests and 30 SPARK checks pass. Full gate deferred to factory as required by session budget.
