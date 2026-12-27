@@ -3,3 +3,5 @@ Check Cargo package exclusions against the declared source head and owner author
 Correct Go formatting and run affected gate steps; the factory runs the complete gate.
 Reproduced gofumpt failure in go/cgo/bulk_stats.go; applied gofumpt without changing behavior.
 Cargo.toml contains only the three owner-authorized package exclusions; all statistics tests remain in the repository and gate.
+Both Go formatters now report no files. All 22 focused Rust statistics tests pass; page checks and fixture integrity pass.
+Building the C library for Go race tests and Java statistics replay; checking crate package exclusions next.
