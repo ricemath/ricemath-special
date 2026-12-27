@@ -83,16 +83,19 @@ macro_rules! meas {
             { $(let $a = measure(&N, stringify!($a), $a)?;)+ $core($($a),+).map_err(|e| fault_u(&e, &N)) });
     };
     (@one $name:ident, $ty:ty, $core:path, u32 [$n:ident; $($a:ident),+]) => {
+        meas!(@fn N, $name, $ty, [$n, $($a),+], [stringify!($n), $(stringify!($a)),+],
             ($n: u32, $($a: RmMeasured<$ty>),+),
             { $(let $a = measure(&N, stringify!($a), $a)?;)+ $core($n, $($a),+).map_err(|e| fault_u(&e, &N)) });
     };
     (@one $name:ident, $ty:ty, $core:path, exact [$($e:ident),+] [$($a:ident),+]) => {
+        meas!(@fn N, $name, $ty, [$($e),+, $($a),+], [$(stringify!($e)),+, $(stringify!($a)),+],
             ($($e: RmMeasured<$ty>,)+ $($a: RmMeasured<$ty>),+),
             { $(let $e = exact(&N, stringify!($e), $e)?;)+
               $(let $a = measure(&N, stringify!($a), $a)?;)+
               $core($($e,)+ $($a),+).map_err(|e| fault_u(&e, &N)) });
     };
     (@one $name:ident, $ty:ty, $core:path, wide [$($e:ident),+] [$a:ident]) => {
+        meas!(@fn N, $name, $ty, [$($e),+, $a], [$(stringify!($e)),+, stringify!($a)],
             ($($e: RmMeasured<$ty>,)+ $a: RmMeasured<$ty>),
             { $(let $e = exact(&N, stringify!($e), $e)?.to_f64();)+
               let $a = measure(&N, stringify!($a), $a)?;
@@ -133,7 +136,7 @@ pub mod measured_exports {
     use ricemath_special::{
         beta, beta_inc_inv as bii, erf, erf_inv, erfcx, gamma, gamma_inv, gamma_ratio,
         incomplete_beta as ib, incomplete_gamma as ig, polygamma, struve,
-        bessel_real as br, expint_ei as ei, faddeeva as fa, fresnel as fr, hyp1f1 as hy,
+        expint_ei as ei, faddeeva as fa, fresnel as fr, hyp1f1 as hy,
         lambert_w as lw, polylog as pl, stable as st, trig_integrals as ti,
     };
     meas!(rm_special_bessel_j_nu_u, rm_special_bessel_j_nu_u_f32, ricemath_special::bessel_real::bessel_j_nu_u, exact [nu] [x]);
@@ -201,18 +204,4 @@ pub mod measured_exports {
     meas!(rm_special_fresnel_c_u, rm_special_fresnel_c_u_f32, fr::fresnel_c_u, [x]);
     meas!(rm_special_fresnel_s_u, rm_special_fresnel_s_u_f32, fr::fresnel_s_u, [x]);
     meas!(rm_special_log1pexp_u, rm_special_log1pexp_u_f32, st::log1pexp_u, [x]);
-    meas!(rm_special_logit_u, rm_special_logit_u_f32, st::logit_u, [p]);
-    meas!(rm_special_expit_u, rm_special_expit_u_f32, st::expit_u, [x]);
-    meas!(rm_special_sinc_u, rm_special_sinc_u_f32, st::sinc_u, [x]);
-    meas!(rm_special_exprel_u, rm_special_exprel_u_f32, st::exprel_u, [x]);
-    meas!(rm_special_xlogy_u, rm_special_xlogy_u_f32, st::xlogy_u, [x, y]);
-    meas!(rm_special_polylog_u, rm_special_polylog_u_f32, pl::polylog_u, [s, x]);
-    meas!(rm_special_fermi_dirac_u, rm_special_fermi_dirac_u_f32, pl::fermi_dirac_u, [s, x]);
-    meas!(rm_special_bose_einstein_u, rm_special_bose_einstein_u_f32, pl::bose_einstein_u, [s, x]);
-    meas!(rm_special_hyp1f1_u, rm_special_hyp1f1_u_f32, hy::hyp1f1_u, wide [a, b] [x]);
-    meas!(rm_special_hyperu_u, rm_special_hyperu_u_f32, hy::hyperu_u, wide [a, b] [x]);
-    meas!(rm_special_lambert_w0_u, rm_special_lambert_w0_u_f32, lw::lambert_w0_u, [x]);
-    meas!(rm_special_lambert_wm1_u, rm_special_lambert_wm1_u_f32, lw::lambert_wm1_u, [x]);
-    meas!(rm_special_wright_omega_u, rm_special_wright_omega_u_f32, lw::wright_omega_u, [x]);
-    meas!(rm_special_voigt_profile_u, rm_special_voigt_profile_u_f32, fa::voigt_profile_u, [x, sigma, gamma]);
-}
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1861 bytes)
