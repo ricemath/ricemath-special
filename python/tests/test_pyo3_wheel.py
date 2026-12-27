@@ -106,7 +106,7 @@ def test_public_api_and_stubs_match() -> None:
     stub = ast.parse((Path(_functions.__file__).parent / "__init__.pyi").read_text("utf-8"))
     stubbed = {node.name for node in stub.body if isinstance(node, ast.FunctionDef)}
     _equal(stubbed, set(_functions.NAMES) | set(_stable.NAMES) | set(_bessel.NAMES))
-    # The stable and Bessel helpers come from the ctypes layer in both backends, so pyo3 need not hold them.
+    # The stable and Bessel helpers come from the ctypes layer in both backends.
     ctypes_only = set(_stable.NAMES) | set(_bessel.NAMES)
     _equal({name for name in stubbed - ctypes_only if not hasattr(native, name)}, set())
 

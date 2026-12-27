@@ -19,9 +19,7 @@ SCALAR = (
 PAIRS = ("bessel_jy_nu", "bessel_ik_nu")
 ZEROS = ("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero")
 FILL = "bessel_j_zeros"
-NAMES = tuple(
-    name + suffix for name in (*SCALAR, *PAIRS, *ZEROS, FILL) for suffix in ("", "_f32")
-)
+NAMES = tuple(name + suffix for name in (*SCALAR, *PAIRS, *ZEROS, FILL) for suffix in ("", "_f32"))
 
 
 def _declare() -> None:
@@ -81,9 +79,7 @@ def _pair(name: str, suffix: str) -> Callable[[float, float], tuple[float, float
 
     def function(nu: float, x: float) -> tuple[float, float]:
         first, second, detail = scalar(), scalar(), ErrorDetail()
-        code = native(
-            nu, x, ctypes.byref(first), ctypes.byref(second), ctypes.byref(detail)
-        )
+        code = native(nu, x, ctypes.byref(first), ctypes.byref(second), ctypes.byref(detail))
         check(code, detail)
         return first.value, second.value
 
