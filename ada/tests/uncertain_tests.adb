@@ -835,17 +835,19 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
    begin
       --  Given each moved dispatch branch, when exact and measured inputs
       --  are called, then the value is preserved and spread follows slope.
-      for Op of Operations loop
+      for Index in Operations'Range loop
          declare
-            Y     : constant M.Result := Op ((0.5, H));
-            Exact : constant M.Result := Op ((0.5, 0.0));
-            Left  : constant M.Result := Op ((0.5 - H, 0.0));
-            Right : constant M.Result := Op ((0.5 + H, 0.0));
+            Op    : constant Operation := Operations (Index);
+            X     : constant Real := (if Index in 10 .. 11 then 3.0 else 0.5);
+            Y     : constant M.Result := Op ((X, H));
+            Exact : constant M.Result := Op ((X, 0.0));
+            Left  : constant M.Result := Op ((X - H, 0.0));
+            Right : constant M.Result := Op ((X + H, 0.0));
             Slope : Real;
          begin
             Check
               (Y.Ok and Exact.Ok and Left.Ok and Right.Ok,
-               "newer dispatch: supported inputs succeed");
+               "newer dispatch: supported inputs succeed" & Index'Image);
             Check
               (M.Value (Y.Item) = M.Value (Exact.Item)
                and M.Std_Dev (Exact.Item) = 0.0
