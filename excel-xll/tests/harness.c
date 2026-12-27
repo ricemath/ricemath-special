@@ -277,7 +277,12 @@ static void check_list_good(HMODULE library, unsigned index, const double *args,
     const XLOPER12 *actual = invoke_list(library, index, args);
     check(actual != NULL);
     if (actual == NULL) { return; }
-    if (code != 0) { check(actual->xltype == xltypeErr); return; }
+    if (code != 0) {
+        const int32_t kind_code = rm_special_error_kind(code);
+        const int32_t error = kind_code == RM_SPECIAL_INVALID_INPUT || kind_code == RM_SPECIAL_NO_VALUE ? xlerrNum : xlerrValue;
+        check(actual->xltype == xltypeErr && actual->val.err == error);
+        return;
+    }
     check(actual->xltype == xltypeMulti);
     if (actual->xltype == xltypeMulti) { check_list_cells(actual, expected, kind, count); }
 }
@@ -314,9 +319,9 @@ static void exercise_list(HMODULE library, unsigned index) {
     if (kind == 3) {
         const double args[] = {0.5, 0.5};
         check_list_good(library, index, args, kind);
-        const double invalid[][2] = {{0.5, 0.0}, {0.5, -1.0}, {NAN, 1.0}, {0.5, INFINITY}};
-        for (unsigned j = 0; j < sizeof(invalid) / sizeof(invalid[0]); ++j) {
-            check_error(invoke_list(library, index, invalid[j]));
+        const double boundary[][2] = {{0.5, 0.0}, {0.5, -1.0}, {NAN, 1.0}, {0.5, INFINITY}};
+        for (unsigned j = 0; j < sizeof(boundary) / sizeof(boundary[0]); ++j) {
+            check_list_good(library, index, boundary[j], kind);
         }
     }
     if (kind == 0 || kind == 3) { check_list_nan(library, index); return; }

@@ -12,3 +12,4 @@ The exact XLL gate block now cross-builds with -Werror and is running clang-tidy
 Clang found the same dispatcher width issue in scalar-zero tests and rejected two nested conditional expressions. Padded scalar arguments and replaced nested expressions with simple assignments; rerunning the XLL block.
 Final source and documentation checks find no conflict markers or whitespace errors. Rebuilt the Windows DLL and harness; waiting for lint and Wine runtime results before final handoff.
 XLL build, clang-tidy, cppcheck, coverage and all fixture replays pass. Wine harness reports two assertion failures in new checks; added assertion line diagnostics to locate and correct them.
+Both failures came from assuming all pair boundary cases return #NUM!. Replaced those assumptions with exact C-result comparisons, including the C error-kind mapping; running the complete focused XLL gate block again.
