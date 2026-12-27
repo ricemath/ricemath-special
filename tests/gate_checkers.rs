@@ -206,3 +206,18 @@ fn given_repository_when_checkers_run_then_specs_and_fixture_digests_pass() {
          runpy.run_path('tools/check_fixtures.py', run_name='__main__')",
     );
 }
+
+#[test]
+fn given_consolidated_c_exports_when_bessel_generator_checked_then_headers_are_current() {
+    let output = Command::new("python3")
+        .args(["-I", "tools/gen_capi_bessel.py", "--check"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 must start");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
