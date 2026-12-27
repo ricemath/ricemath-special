@@ -1891,3 +1891,19 @@ note = "uncertainty or shortcut form: the plain function it names"
 kind = "same-as"
 of = "xlogy"
 note = "uncertainty or shortcut form: the plain function it names"
+
+["call_batch_stats"]
+kind = "derived"
+method = "docs/methods/bulk.md#call_batch_stats"
+refs = [
+  { work = "welford1962", locator = "missing", read = "none", role = "algorithm" },
+  { work = "chan1983", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["call_batch_stats_f32"]
+kind = "derived"
+method = "docs/methods/bulk.md#call_batch_stats_f32"
+refs = [
+  { work = "welford1962", locator = "missing", read = "none", role = "algorithm" },
+  { work = "chan1983", locator = "missing", read = "none", role = "algorithm" },
+]

@@ -32,7 +32,8 @@ include = [
     "!/tests/uncertainty_guide.rs", "!/tests/validation_report_coverage.rs",
     "!/tests/xll_uncertain_coverage.rs", "!/tests/repo_hyp2f1_transform_docs.rs",
     # Support files that only the tests above use.
-    "!/tests/support/**", "!/tests/tool_present/**", "!/tests/sverif/**",
+    "!/tests/support/**", "!/tests/sverif/**",
+    # The bibliography test (in the package) uses this helper; the other tests that use it are excluded.
     "!/tests/data/plain_api.txt",
     # Runs tools/bibliography.py, which the package does not contain.
     "!/tests/bibliography/**",

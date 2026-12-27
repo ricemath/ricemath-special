@@ -121,6 +121,77 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 | `SPECIAL.STRUVE_H1` | `x` | `rm_special_struve_h1` |
 | `SPECIAL.STRUVE_L0` | `x` | `rm_special_struve_l0` |
 | `SPECIAL.STRUVE_L1` | `x` | `rm_special_struve_l1` |
+| `SPECIAL.AIRY_AI` | `x` | `rm_special_airy_ai` |
+| `SPECIAL.AIRY_AIP` | `x` | `rm_special_airy_aip` |
+| `SPECIAL.AIRY_BI` | `x` | `rm_special_airy_bi` |
+| `SPECIAL.AIRY_BIP` | `x` | `rm_special_airy_bip` |
+| `SPECIAL.AIRY_AIE` | `x` | `rm_special_airy_aie` |
+| `SPECIAL.AIRY_AIPE` | `x` | `rm_special_airy_aipe` |
+| `SPECIAL.AIRY_BIE` | `x` | `rm_special_airy_bie` |
+| `SPECIAL.AIRY_BIPE` | `x` | `rm_special_airy_bipe` |
+| `SPECIAL.BESSEL_J0` | `x` | `rm_special_bessel_j0` |
+| `SPECIAL.BESSEL_J1` | `x` | `rm_special_bessel_j1` |
+| `SPECIAL.BESSEL_Y0` | `x` | `rm_special_bessel_y0` |
+| `SPECIAL.BESSEL_Y1` | `x` | `rm_special_bessel_y1` |
+| `SPECIAL.BESSEL_I0` | `x` | `rm_special_bessel_i0` |
+| `SPECIAL.BESSEL_I1` | `x` | `rm_special_bessel_i1` |
+| `SPECIAL.BESSEL_I0E` | `x` | `rm_special_bessel_i0e` |
+| `SPECIAL.BESSEL_I1E` | `x` | `rm_special_bessel_i1e` |
+| `SPECIAL.BESSEL_K0` | `x` | `rm_special_bessel_k0` |
+| `SPECIAL.BESSEL_K1` | `x` | `rm_special_bessel_k1` |
+| `SPECIAL.BESSEL_K0E` | `x` | `rm_special_bessel_k0e` |
+| `SPECIAL.BESSEL_K1E` | `x` | `rm_special_bessel_k1e` |
+| `SPECIAL.COSM1` | `x` | `rm_special_cosm1` |
+| `SPECIAL.ENTR` | `x` | `rm_special_entr` |
+| `SPECIAL.EXPIT` | `x` | `rm_special_expit` |
+| `SPECIAL.EXPREL` | `x` | `rm_special_exprel` |
+| `SPECIAL.HYPOT3` | `a`, `b`, `c` | `rm_special_hypot3` |
+| `SPECIAL.LOG1MEXP` | `x` | `rm_special_log1mexp` |
+| `SPECIAL.LOG1PEXP` | `x` | `rm_special_log1pexp` |
+| `SPECIAL.LOG1PMX` | `x` | `rm_special_log1pmx` |
+| `SPECIAL.LOG_EXPIT` | `x` | `rm_special_log_expit` |
+| `SPECIAL.LOGADDEXP` | `a`, `b` | `rm_special_logaddexp` |
+| `SPECIAL.LOGIT` | `p` | `rm_special_logit` |
+| `SPECIAL.SPHERICAL_BESSEL_J` | `n, x` | `rm_special_spherical_bessel_j` |
+| `SPECIAL.SPHERICAL_BESSEL_Y` | `n, x` | `rm_special_spherical_bessel_y` |
+| `SPECIAL.LOGSUBEXP` | `a`, `b` | `rm_special_logsubexp` |
+| `SPECIAL.POWM1` | `a`, `b` | `rm_special_powm1` |
+| `SPECIAL.REL_ENTR` | `a`, `b` | `rm_special_rel_entr` |
+| `SPECIAL.SINC` | `x` | `rm_special_sinc` |
+| `SPECIAL.SINC_PI` | `x` | `rm_special_sinc_pi` |
+| `SPECIAL.SQRT1PM1` | `x` | `rm_special_sqrt1pm1` |
+| `SPECIAL.XLOG1PY` | `a`, `b` | `rm_special_xlog1py` |
+| `SPECIAL.XLOGY` | `a`, `b` | `rm_special_xlogy` |
+| `SPECIAL.AIRY` | `x` | `rm_special_airy` |
+| `SPECIAL.AIRY_SCALED` | `x` | `rm_special_airy_scaled` |
+| `SPECIAL.AIRY_AI_ZEROS` | `len` | `rm_special_airy_ai_zeros` |
+| `SPECIAL.AIRY_AIP_ZEROS` | `len` | `rm_special_airy_aip_zeros` |
+| `SPECIAL.AIRY_BI_ZEROS` | `len` | `rm_special_airy_bi_zeros` |
+| `SPECIAL.AIRY_BIP_ZEROS` | `len` | `rm_special_airy_bip_zeros` |
+| `SPECIAL.BESSEL_J_FILL` | `x`, `len` | `rm_special_bessel_j_fill` |
+| `SPECIAL.BESSEL_Y_FILL` | `x`, `len` | `rm_special_bessel_y_fill` |
+| `SPECIAL.BESSEL_I_FILL` | `x`, `len` | `rm_special_bessel_i_fill` |
+| `SPECIAL.BESSEL_IE_FILL` | `x`, `len` | `rm_special_bessel_ie_fill` |
+| `SPECIAL.BESSEL_K_FILL` | `x`, `len` | `rm_special_bessel_k_fill` |
+| `SPECIAL.BESSEL_KE_FILL` | `x`, `len` | `rm_special_bessel_ke_fill` |
+
+The Airy, Bessel and stable helper functions follow the same rules. `SPECIAL.LOGIT` takes a
+probability `p` in [0, 1]; `SPECIAL.LOG1MEXP` takes `x` below 0. These functions have no `_U`
+form, because the C library has none for them.
+
+Eight more stable helper functions have a row: `SPECIAL.LOGSUBEXP`, `SPECIAL.POWM1`,
+`SPECIAL.REL_ENTR`, `SPECIAL.SINC`, `SPECIAL.SINC_PI`, `SPECIAL.SQRT1PM1`, `SPECIAL.XLOG1PY` and
+`SPECIAL.XLOGY`. An input outside the domain gives `#NUM!`, for example `SPECIAL.SQRT1PM1(-2)`, `SPECIAL.LOGSUBEXP(0, 1)` and `SPECIAL.POWM1(-2, 0.5)`.
+`SPECIAL.LOGSUMEXP` and `SPECIAL.LOGSUMEXP_WEIGHTED` are not in the XLL: they take a vector of
+values (and a vector of weights), and each XLL row takes scalar numbers. Use `SPECIAL.LOGADDEXP`
+for two values, or the C library for a vector.
+
+Six rows return a list that Excel spills: `SPECIAL.AIRY` and `SPECIAL.AIRY_SCALED` give one row
+of 4 cells (Ai, Ai', Bi, Bi'); the four `SPECIAL.AIRY_*_ZEROS` functions give one column of the
+first `len` zeros; the six `SPECIAL.BESSEL_*_FILL` functions give one column of the orders 0 to
+`len` - 1. `len` is a whole number from 1 to 4096; another value gives `#NUM!`. The C functions
+`bessel_jn`, `bessel_yn`, `bessel_in`, `bessel_ine`, `bessel_kn` and `bessel_kne` take a signed
+order; use the `_FILL` functions here, or the C library.
 
 `p` and `q` are probabilities, except `ERF_INV` accepts `p` in [-1, 1] and
 `ERFC_INV` accepts `q` in [0, 2]. `ln_p` is a natural log probability. `df`, `d1`
