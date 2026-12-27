@@ -250,6 +250,12 @@ fn positive<T: Float>(x: T) -> Result<f64, Error> {
 ///
 /// - [`sin_integral_si`]: `Si(x) - pi/2` without cancellation.
 /// - [`cos_integral`]: the cosine integral.
+///
+/// # References
+///
+/// Method: `docs/methods/trig_integrals.md#sin_integral`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.9-6.2.18; read through another work; role: formula)
 pub fn sin_integral<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let v = x.to_f64();
@@ -277,6 +283,12 @@ pub fn sin_integral<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`sin_integral`]: the sine integral itself.
+///
+/// # References
+///
+/// Method: `docs/methods/trig_integrals.md#sin_integral_si`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.9-6.2.18; read through another work; role: formula)
 pub fn sin_integral_si<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let v = x.to_f64();
@@ -312,6 +324,12 @@ pub fn sin_integral_si<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`cos_integral_cin`]: the entire function `Cin`, defined for all `x`.
 /// - [`sin_cos_integral`]: `Si` and `Ci` together.
+///
+/// # References
+///
+/// Method: `docs/methods/trig_integrals.md#cos_integral`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.9-6.2.18; read through another work; role: formula)
 pub fn cos_integral<T: Float>(x: T) -> Result<T, Error> {
     Ok(T::from_f64(ci_pos(positive(x)?)))
 }
@@ -338,6 +356,12 @@ pub fn cos_integral<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`cos_integral`]: the cosine integral for positive `x`.
+///
+/// # References
+///
+/// Method: `docs/methods/trig_integrals.md#cos_integral_cin`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.9-6.2.18; read through another work; role: formula)
 pub fn cos_integral_cin<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let v = x.to_f64().abs();
@@ -367,6 +391,12 @@ pub fn cos_integral_cin<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`cosh_integral`]: the hyperbolic cosine integral.
+///
+/// # References
+///
+/// Method: `docs/methods/trig_integrals.md#sinh_integral`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.9-6.2.18; read through another work; role: formula)
 pub fn sinh_integral<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let v = x.to_f64();
@@ -396,6 +426,12 @@ pub fn sinh_integral<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`sinh_integral`]: the hyperbolic sine integral.
+///
+/// # References
+///
+/// Method: `docs/methods/trig_integrals.md#cosh_integral`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.9-6.2.18; read through another work; role: formula)
 pub fn cosh_integral<T: Float>(x: T) -> Result<T, Error> {
     value(T::from_f64(chi_pos(positive(x)?)))
 }
@@ -423,6 +459,12 @@ pub fn cosh_integral<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`sin_integral`]: `Si` alone.
 /// - [`cos_integral`]: `Ci` alone.
+///
+/// # References
+///
+/// Method: `docs/methods/trig_integrals.md#sin_cos_integral`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.9-6.2.18; read through another work; role: formula)
 pub fn sin_cos_integral<T: Float>(x: T) -> Result<(T, T), Error> {
     let v = positive(x)?;
     Ok((T::from_f64(si_pos(v)), T::from_f64(ci_pos(v))))
@@ -449,6 +491,12 @@ pub fn sin_cos_integral<T: Float>(x: T) -> Result<(T, T), Error> {
 /// # See also
 ///
 /// - [`trig_integral_g`]: the companion `g`.
+///
+/// # References
+///
+/// Method: `docs/methods/trig_integrals.md#trig_integral_f`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.17-6.2.18; read through another work; role: formula)
 pub fn trig_integral_f<T: Float>(x: T) -> Result<T, Error> {
     let v = positive(x)?;
     let r = if v >= AUX_START {
@@ -480,6 +528,12 @@ pub fn trig_integral_f<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`trig_integral_f`]: the companion `f`.
+///
+/// # References
+///
+/// Method: `docs/methods/trig_integrals.md#trig_integral_g`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 6.2.17-6.2.18; read through another work; role: formula)
 pub fn trig_integral_g<T: Float>(x: T) -> Result<T, Error> {
     let v = positive(x)?;
     let r = if v >= AUX_START {
@@ -560,6 +614,10 @@ fn chi_slope(x: f64) -> f64 {
 ///
 /// - [`sin_integral`]: the plain call.
 /// - [`sin_integral_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`sin_integral`]; method: `docs/methods/trig_integrals.md#sin_integral`.
 pub fn sin_integral_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, sin_integral::<T>, &SIN_INTEGRAL_RULE)
 }
@@ -588,6 +646,10 @@ pub fn sin_integral_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, Uncertai
 /// # See also
 ///
 /// - [`sin_integral_u`]: the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`sin_integral`]; method: `docs/methods/trig_integrals.md#sin_integral`.
 pub fn sin_integral_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -628,6 +690,10 @@ pub fn sin_integral_propagate<T: Float>(
 ///
 /// - [`cos_integral`]: the plain call.
 /// - [`cos_integral_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`cos_integral`]; method: `docs/methods/trig_integrals.md#cos_integral`.
 pub fn cos_integral_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, cos_integral::<T>, &COS_INTEGRAL_RULE)
 }
@@ -656,6 +722,10 @@ pub fn cos_integral_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, Uncertai
 /// # See also
 ///
 /// - [`cos_integral_u`]: the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`cos_integral`]; method: `docs/methods/trig_integrals.md#cos_integral`.
 pub fn cos_integral_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -696,6 +766,10 @@ pub fn cos_integral_propagate<T: Float>(
 ///
 /// - [`sinh_integral`]: the plain call.
 /// - [`sinh_integral_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`sinh_integral`]; method: `docs/methods/trig_integrals.md#sinh_integral`.
 pub fn sinh_integral_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, sinh_integral::<T>, &SINH_INTEGRAL_RULE)
 }
@@ -724,6 +798,10 @@ pub fn sinh_integral_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, Uncerta
 /// # See also
 ///
 /// - [`sinh_integral_u`]: the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`sinh_integral`]; method: `docs/methods/trig_integrals.md#sinh_integral`.
 pub fn sinh_integral_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -764,6 +842,10 @@ pub fn sinh_integral_propagate<T: Float>(
 ///
 /// - [`cosh_integral`]: the plain call.
 /// - [`cosh_integral_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`cosh_integral`]; method: `docs/methods/trig_integrals.md#cosh_integral`.
 pub fn cosh_integral_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, cosh_integral::<T>, &COSH_INTEGRAL_RULE)
 }
@@ -792,6 +874,10 @@ pub fn cosh_integral_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, Uncerta
 /// # See also
 ///
 /// - [`cosh_integral_u`]: the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`cosh_integral`]; method: `docs/methods/trig_integrals.md#cosh_integral`.
 pub fn cosh_integral_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],

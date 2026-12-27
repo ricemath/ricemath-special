@@ -122,6 +122,12 @@ fn small_g(x: f64) -> f64 {
 ///
 /// - [`fresnel_s`]: the sine integral.
 /// - [`fresnel`]: both together.
+///
+/// # References
+///
+/// Method: `docs/methods/fresnel.md#fresnel_c`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 7.2.7-7.2.11; read through another work; role: formula)
 pub fn fresnel_c<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let v = x.to_f64();
@@ -150,6 +156,12 @@ pub fn fresnel_c<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`fresnel_c`]: the cosine integral.
 /// - [`fresnel`]: both together.
+///
+/// # References
+///
+/// Method: `docs/methods/fresnel.md#fresnel_s`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 7.2.7-7.2.11; read through another work; role: formula)
 pub fn fresnel_s<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let v = x.to_f64();
@@ -180,6 +192,12 @@ pub fn fresnel_s<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`fresnel_c`]: `C` alone.
 /// - [`fresnel_s`]: `S` alone.
+///
+/// # References
+///
+/// Method: `docs/methods/fresnel.md#fresnel`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 7.2.7-7.2.11; read through another work; role: formula)
 pub fn fresnel<T: Float>(x: T) -> Result<(T, T), Error> {
     check_finite("x", x)?;
     let v = x.to_f64();
@@ -209,6 +227,12 @@ pub fn fresnel<T: Float>(x: T) -> Result<(T, T), Error> {
 /// # See also
 ///
 /// - [`fresnel_g`]: the companion `g`.
+///
+/// # References
+///
+/// Method: `docs/methods/fresnel.md#fresnel_f`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 7.2.7-7.2.11; read through another work; role: formula)
 pub fn fresnel_f<T: Float>(x: T) -> Result<T, Error> {
     check_non_negative("x", x)?;
     let v = x.to_f64();
@@ -240,6 +264,12 @@ pub fn fresnel_f<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`fresnel_f`]: the companion `f`.
+///
+/// # References
+///
+/// Method: `docs/methods/fresnel.md#fresnel_g`. Sources (a locator is written only if it was read):
+///
+/// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 7.2.7-7.2.11; read through another work; role: formula)
 pub fn fresnel_g<T: Float>(x: T) -> Result<T, Error> {
     check_non_negative("x", x)?;
     let v = x.to_f64();
@@ -291,6 +321,10 @@ const FRESNEL_S_RULE: Rule = Rule {
 ///
 /// - [`fresnel_c`]: the plain call.
 /// - [`fresnel_c_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`fresnel_c`]; method: `docs/methods/fresnel.md#fresnel_c`.
 pub fn fresnel_c_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, fresnel_c::<T>, &FRESNEL_C_RULE)
 }
@@ -319,6 +353,10 @@ pub fn fresnel_c_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 /// # See also
 ///
 /// - [`fresnel_c_u`]: the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`fresnel_c`]; method: `docs/methods/fresnel.md#fresnel_c`.
 pub fn fresnel_c_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -353,6 +391,10 @@ pub fn fresnel_c_propagate<T: Float>(
 ///
 /// - [`fresnel_s`]: the plain call.
 /// - [`fresnel_s_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`fresnel_s`]; method: `docs/methods/fresnel.md#fresnel_s`.
 pub fn fresnel_s_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, fresnel_s::<T>, &FRESNEL_S_RULE)
 }
@@ -381,6 +423,10 @@ pub fn fresnel_s_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 /// # See also
 ///
 /// - [`fresnel_s_u`]: the form with a `Measured` argument.
+///
+/// # References
+///
+/// Same method and sources as [`fresnel_s`]; method: `docs/methods/fresnel.md#fresnel_s`.
 pub fn fresnel_s_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],

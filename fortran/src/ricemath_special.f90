@@ -1884,6 +1884,210 @@ module ricemath_special
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_airy_bip_zeros_f32
+    function c_sinc(x, out, detail) bind(c, name='rm_special_sinc') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sinc
+    function c_sinc_f32(x, out, detail) bind(c, name='rm_special_sinc_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sinc_f32
+    function c_sinc_pi(x, out, detail) bind(c, name='rm_special_sinc_pi') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sinc_pi
+    function c_sinc_pi_f32(x, out, detail) bind(c, name='rm_special_sinc_pi_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sinc_pi_f32
+    function c_sqrt1pm1(x, out, detail) bind(c, name='rm_special_sqrt1pm1') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sqrt1pm1
+    function c_sqrt1pm1_f32(x, out, detail) bind(c, name='rm_special_sqrt1pm1_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sqrt1pm1_f32
+    function c_entr(x, out, detail) bind(c, name='rm_special_entr') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_entr
+    function c_entr_f32(x, out, detail) bind(c, name='rm_special_entr_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_entr_f32
+    function c_logsubexp(a, b, out, detail) bind(c, name='rm_special_logsubexp') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_logsubexp
+    function c_logsubexp_f32(a, b, out, detail) bind(c, name='rm_special_logsubexp_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: a
+      real(c_float), value :: b
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_logsubexp_f32
+    function c_xlogy(x, y, out, detail) bind(c, name='rm_special_xlogy') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: y
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_xlogy
+    function c_xlogy_f32(x, y, out, detail) bind(c, name='rm_special_xlogy_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: y
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_xlogy_f32
+    function c_xlog1py(x, y, out, detail) bind(c, name='rm_special_xlog1py') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: y
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_xlog1py
+    function c_xlog1py_f32(x, y, out, detail) bind(c, name='rm_special_xlog1py_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: y
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_xlog1py_f32
+    function c_rel_entr(x, y, out, detail) bind(c, name='rm_special_rel_entr') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: y
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_rel_entr
+    function c_rel_entr_f32(x, y, out, detail) bind(c, name='rm_special_rel_entr_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: y
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_rel_entr_f32
+    function c_powm1(x, y, out, detail) bind(c, name='rm_special_powm1') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: y
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_powm1
+    function c_powm1_f32(x, y, out, detail) bind(c, name='rm_special_powm1_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: y
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_powm1_f32
+    function c_spherical_bessel_j(n, x, out, detail) bind(c, name='rm_special_spherical_bessel_j') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_spherical_bessel_j
+    function c_spherical_bessel_j_f32(n, x, out, detail) bind(c, name='rm_special_spherical_bessel_j_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_spherical_bessel_j_f32
+    function c_spherical_bessel_y(n, x, out, detail) bind(c, name='rm_special_spherical_bessel_y') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_spherical_bessel_y
+    function c_spherical_bessel_y_f32(n, x, out, detail) bind(c, name='rm_special_spherical_bessel_y_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_spherical_bessel_y_f32
+    function c_logsumexp(x, len, out, detail) bind(c, name='rm_special_logsumexp') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), intent(in) :: x(*)
+      integer(c_int64_t), value :: len
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_logsumexp
+    function c_logsumexp_f32(x, len, out, detail) bind(c, name='rm_special_logsumexp_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), intent(in) :: x(*)
+      integer(c_int64_t), value :: len
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_logsumexp_f32
+    function c_logsumexp_weighted(x, w, len, out, sign, detail) bind(c, name='rm_special_logsumexp_weighted') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_double), intent(in) :: x(*)
+      real(c_double), intent(in) :: w(*)
+      integer(c_int64_t), value :: len
+      real(c_double), intent(out) :: out
+      real(c_double), intent(out) :: sign
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_logsumexp_weighted
+    function c_logsumexp_weighted_f32(x, w, len, out, sign, detail) bind(c, name='rm_special_logsumexp_weighted_f32') result(code)
+      import :: c_int32_t, c_int64_t, c_double, c_float, rm_error_detail
+      real(c_float), intent(in) :: x(*)
+      real(c_float), intent(in) :: w(*)
+      integer(c_int64_t), value :: len
+      real(c_float), intent(out) :: out
+      real(c_float), intent(out) :: sign
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_logsumexp_weighted_f32
   end interface
 
   ! airy, bessel and stable helpers
@@ -2055,6 +2259,59 @@ module ricemath_special
     module procedure rm_airy_bip_zeros_f64, rm_airy_bip_zeros_f32
   end interface rm_airy_bip_zeros
   public :: rm_airy_bip_zeros, rm_airy_bip_zeros_f64, rm_airy_bip_zeros_f32
+  ! stable helpers, part 2
+  interface rm_sinc
+    module procedure rm_sinc_f64, rm_sinc_f32
+  end interface rm_sinc
+  public :: rm_sinc, rm_sinc_f64, rm_sinc_f32
+  interface rm_sinc_pi
+    module procedure rm_sinc_pi_f64, rm_sinc_pi_f32
+  end interface rm_sinc_pi
+  public :: rm_sinc_pi, rm_sinc_pi_f64, rm_sinc_pi_f32
+  interface rm_sqrt1pm1
+    module procedure rm_sqrt1pm1_f64, rm_sqrt1pm1_f32
+  end interface rm_sqrt1pm1
+  public :: rm_sqrt1pm1, rm_sqrt1pm1_f64, rm_sqrt1pm1_f32
+  interface rm_entr
+    module procedure rm_entr_f64, rm_entr_f32
+  end interface rm_entr
+  public :: rm_entr, rm_entr_f64, rm_entr_f32
+  interface rm_logsubexp
+    module procedure rm_logsubexp_f64, rm_logsubexp_f32
+  end interface rm_logsubexp
+  public :: rm_logsubexp, rm_logsubexp_f64, rm_logsubexp_f32
+  interface rm_xlogy
+    module procedure rm_xlogy_f64, rm_xlogy_f32
+  end interface rm_xlogy
+  public :: rm_xlogy, rm_xlogy_f64, rm_xlogy_f32
+  interface rm_xlog1py
+    module procedure rm_xlog1py_f64, rm_xlog1py_f32
+  end interface rm_xlog1py
+  public :: rm_xlog1py, rm_xlog1py_f64, rm_xlog1py_f32
+  interface rm_rel_entr
+    module procedure rm_rel_entr_f64, rm_rel_entr_f32
+  end interface rm_rel_entr
+  public :: rm_rel_entr, rm_rel_entr_f64, rm_rel_entr_f32
+  interface rm_powm1
+    module procedure rm_powm1_f64, rm_powm1_f32
+  end interface rm_powm1
+  public :: rm_powm1, rm_powm1_f64, rm_powm1_f32
+  interface rm_spherical_bessel_j
+    module procedure rm_spherical_bessel_j_f64, rm_spherical_bessel_j_f32
+  end interface rm_spherical_bessel_j
+  public :: rm_spherical_bessel_j, rm_spherical_bessel_j_f64, rm_spherical_bessel_j_f32
+  interface rm_spherical_bessel_y
+    module procedure rm_spherical_bessel_y_f64, rm_spherical_bessel_y_f32
+  end interface rm_spherical_bessel_y
+  public :: rm_spherical_bessel_y, rm_spherical_bessel_y_f64, rm_spherical_bessel_y_f32
+  interface rm_logsumexp
+    module procedure rm_logsumexp_f64, rm_logsumexp_f32
+  end interface rm_logsumexp
+  public :: rm_logsumexp, rm_logsumexp_f64, rm_logsumexp_f32
+  interface rm_logsumexp_weighted
+    module procedure rm_logsumexp_weighted_f64, rm_logsumexp_weighted_f32
+  end interface rm_logsumexp_weighted
+  public :: rm_logsumexp_weighted, rm_logsumexp_weighted_f64, rm_logsumexp_weighted_f32
 
   interface
     function c_function_id(name, id) bind(c, name='rm_special_function_id') result(code)
@@ -2349,6 +2606,29 @@ module ricemath_special
     end function c_prop_t
   end interface
 
+  abstract interface
+    function c_prop_n_t(n, i, c, o, g, d) bind(c) result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      integer(c_int32_t), value :: n
+      type(c_measured) :: i(*)
+      type(c_ptr), value :: c
+      type(c_measured_out) :: o
+      real(c_double) :: g(*)
+      type(rm_error_detail) :: d
+      integer(c_int32_t) :: code
+    end function c_prop_n_t
+    function c_prop_kn_t(k, n, i, c, o, g, d) bind(c) result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      real(c_double), value :: k, n
+      type(c_measured) :: i(*)
+      type(c_ptr), value :: c
+      type(c_measured_out) :: o
+      real(c_double) :: g(*)
+      type(rm_error_detail) :: d
+      integer(c_int32_t) :: code
+    end function c_prop_kn_t
+  end interface
+
   interface
     function c_p_gamma(i, c, o, g, d) bind(c, name='rm_special_gamma_propagate') result(code)
       import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
@@ -2440,6 +2720,155 @@ module ricemath_special
       type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
       real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
     end function c_p_beta_inc_inv
+    function c_p_binomial(i, c, o, g, d) bind(c, name='rm_special_binomial_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_binomial
+    function c_p_binomial_cdf(k, n, i, c, o, g, d) bind(c, name='rm_special_binomial_cdf_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      real(c_double), value :: k
+      real(c_double), value :: n
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_binomial_cdf
+    function c_p_dilog(i, c, o, g, d) bind(c, name='rm_special_dilog_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_dilog
+    function c_p_dirichlet_eta(i, c, o, g, d) bind(c, name='rm_special_dirichlet_eta_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_dirichlet_eta
+    function c_p_erfc_inv(i, c, o, g, d) bind(c, name='rm_special_erfc_inv_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_erfc_inv
+    function c_p_expint_en(n, i, c, o, g, d) bind(c, name='rm_special_expint_en_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      integer(c_int32_t), value :: n
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_expint_en
+    function c_p_f_cdf(i, c, o, g, d) bind(c, name='rm_special_f_cdf_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_f_cdf
+    function c_p_f_sf(i, c, o, g, d) bind(c, name='rm_special_f_sf_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_f_sf
+    function c_p_hurwitz_zeta(i, c, o, g, d) bind(c, name='rm_special_hurwitz_zeta_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_hurwitz_zeta
+    function c_p_ln_binomial(i, c, o, g, d) bind(c, name='rm_special_ln_binomial_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_ln_binomial
+    function c_p_ln_erfc(i, c, o, g, d) bind(c, name='rm_special_ln_erfc_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_ln_erfc
+    function c_p_ln_normal_cdf(i, c, o, g, d) bind(c, name='rm_special_ln_normal_cdf_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_ln_normal_cdf
+    function c_p_ln_normal_quantile(i, c, o, g, d) bind(c, name='rm_special_ln_normal_quantile_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_ln_normal_quantile
+    function c_p_ln_pochhammer(i, c, o, g, d) bind(c, name='rm_special_ln_pochhammer_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_ln_pochhammer
+    function c_p_normal_cdf(i, c, o, g, d) bind(c, name='rm_special_normal_cdf_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_normal_cdf
+    function c_p_normal_quantile(i, c, o, g, d) bind(c, name='rm_special_normal_quantile_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_normal_quantile
+    function c_p_normal_quantile_upper(i, c, o, g, d) bind(c, name='rm_special_normal_quantile_upper_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_normal_quantile_upper
+    function c_p_polygamma(n, i, c, o, g, d) bind(c, name='rm_special_polygamma_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      integer(c_int32_t), value :: n
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_polygamma
+    function c_p_struve_h0(i, c, o, g, d) bind(c, name='rm_special_struve_h0_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_struve_h0
+    function c_p_struve_h1(i, c, o, g, d) bind(c, name='rm_special_struve_h1_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_struve_h1
+    function c_p_struve_l0(i, c, o, g, d) bind(c, name='rm_special_struve_l0_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_struve_l0
+    function c_p_struve_l1(i, c, o, g, d) bind(c, name='rm_special_struve_l1_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_struve_l1
+    function c_p_student_t_cdf(i, c, o, g, d) bind(c, name='rm_special_student_t_cdf_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_student_t_cdf
+    function c_p_zetac(i, c, o, g, d) bind(c, name='rm_special_zetac_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_zetac
+    function c_p_beta_inc_c(i, c, o, g, d) bind(c, name='rm_special_beta_inc_c_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_beta_inc_c
+    function c_p_erfi(i, c, o, g, d) bind(c, name='rm_special_erfi_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_erfi
+    function c_p_erf_inv(i, c, o, g, d) bind(c, name='rm_special_erf_inv_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_erf_inv
+    function c_p_expint_e1(i, c, o, g, d) bind(c, name='rm_special_expint_e1_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_expint_e1
+    function c_p_zeta(i, c, o, g, d) bind(c, name='rm_special_zeta_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_zeta
     function c_note_text(note) bind(c, name='rm_special_note_text') result(p)
       import :: c_int32_t, c_ptr
       integer(c_int32_t), value :: note
@@ -2516,12 +2945,46 @@ module ricemath_special
   interface rm_gamma_q_inv; module procedure rm_gamma_q_inv_u; end interface rm_gamma_q_inv
   interface rm_beta_inc; module procedure rm_beta_inc_u; end interface rm_beta_inc
   interface rm_beta_inc_inv; module procedure rm_beta_inc_inv_u; end interface rm_beta_inc_inv
+  ! measured forms, part 2
+  interface rm_binomial; module procedure rm_binomial_u; end interface rm_binomial
+  interface rm_binomial_cdf; module procedure rm_binomial_cdf_u; end interface rm_binomial_cdf
+  interface rm_dilog; module procedure rm_dilog_u; end interface rm_dilog
+  interface rm_dirichlet_eta; module procedure rm_dirichlet_eta_u; end interface rm_dirichlet_eta
+  interface rm_erfc_inv; module procedure rm_erfc_inv_u; end interface rm_erfc_inv
+  interface rm_expint_en; module procedure rm_expint_en_u; end interface rm_expint_en
+  interface rm_f_cdf; module procedure rm_f_cdf_u; end interface rm_f_cdf
+  interface rm_f_sf; module procedure rm_f_sf_u; end interface rm_f_sf
+  interface rm_hurwitz_zeta; module procedure rm_hurwitz_zeta_u; end interface rm_hurwitz_zeta
+  interface rm_ln_binomial; module procedure rm_ln_binomial_u; end interface rm_ln_binomial
+  interface rm_ln_erfc; module procedure rm_ln_erfc_u; end interface rm_ln_erfc
+  interface rm_ln_normal_cdf; module procedure rm_ln_normal_cdf_u; end interface rm_ln_normal_cdf
+  interface rm_ln_normal_quantile; module procedure rm_ln_normal_quantile_u; end interface rm_ln_normal_quantile
+  interface rm_ln_pochhammer; module procedure rm_ln_pochhammer_u; end interface rm_ln_pochhammer
+  interface rm_normal_cdf; module procedure rm_normal_cdf_u; end interface rm_normal_cdf
+  interface rm_normal_quantile; module procedure rm_normal_quantile_u; end interface rm_normal_quantile
+  interface rm_normal_quantile_upper; module procedure rm_normal_quantile_upper_u; end interface rm_normal_quantile_upper
+  interface rm_polygamma; module procedure rm_polygamma_u; end interface rm_polygamma
+  interface rm_struve_h0; module procedure rm_struve_h0_u; end interface rm_struve_h0
+  interface rm_struve_h1; module procedure rm_struve_h1_u; end interface rm_struve_h1
+  interface rm_struve_l0; module procedure rm_struve_l0_u; end interface rm_struve_l0
+  interface rm_struve_l1; module procedure rm_struve_l1_u; end interface rm_struve_l1
+  interface rm_student_t_cdf; module procedure rm_student_t_cdf_u; end interface rm_student_t_cdf
+  interface rm_zetac; module procedure rm_zetac_u; end interface rm_zetac
+  interface rm_beta_inc_c; module procedure rm_beta_inc_c_u; end interface rm_beta_inc_c
+  interface rm_erfi; module procedure rm_erfi_u; end interface rm_erfi
+  interface rm_erf_inv; module procedure rm_erf_inv_u; end interface rm_erf_inv
+  interface rm_expint_e1; module procedure rm_expint_e1_u; end interface rm_expint_e1
+  interface rm_zeta; module procedure rm_zeta_u; end interface rm_zeta
 
 contains
 
   ! Runs one C function with the ending _propagate and fills the result.
-  subroutine run_u(f, names, inp, res, status, correlation, detail)
-    procedure(c_prop_t) :: f
+  subroutine run_u(f, names, inp, res, status, correlation, detail, fn, fkn, n_lead, k_lead, n2_lead)
+    procedure(c_prop_t), optional :: f
+    procedure(c_prop_n_t), optional :: fn
+    procedure(c_prop_kn_t), optional :: fkn
+    integer(c_int32_t), intent(in), optional :: n_lead
+    real(c_double), intent(in), optional :: k_lead, n2_lead
     character(len=*), intent(in) :: names(:)
     type(measured), intent(in) :: inp(:)
     type(measured_result), intent(out) :: res
@@ -2556,7 +3019,13 @@ contains
     det%field(1) = c_null_char
     det%reason(1) = c_null_char
     grad = 0
-    status = int(f(cin, cptr, cout, grad, det))
+    if (present(fn)) then
+      status = int(fn(n_lead, cin, cptr, cout, grad, det))
+    else if (present(fkn)) then
+      status = int(fkn(k_lead, n2_lead, cin, cptr, cout, grad, det))
+    else
+      status = int(f(cin, cptr, cout, grad, det))
+    end if
     if (present(detail)) detail = det
     if (status /= 0) return
     res%value = cout%value
@@ -6554,5 +7023,743 @@ contains
     end if
     status = int(code)
   end subroutine rm_airy_bip_zeros_f32
+
+  subroutine rm_sinc_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sinc(x, result, detail)
+    else
+      code = c_sinc(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_sinc_f64
+
+  subroutine rm_sinc_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sinc_f32(x, result, detail)
+    else
+      code = c_sinc_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_sinc_f32
+
+  subroutine rm_sinc_pi_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sinc_pi(x, result, detail)
+    else
+      code = c_sinc_pi(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_sinc_pi_f64
+
+  subroutine rm_sinc_pi_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sinc_pi_f32(x, result, detail)
+    else
+      code = c_sinc_pi_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_sinc_pi_f32
+
+  subroutine rm_sqrt1pm1_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sqrt1pm1(x, result, detail)
+    else
+      code = c_sqrt1pm1(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_sqrt1pm1_f64
+
+  subroutine rm_sqrt1pm1_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sqrt1pm1_f32(x, result, detail)
+    else
+      code = c_sqrt1pm1_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_sqrt1pm1_f32
+
+  subroutine rm_entr_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_entr(x, result, detail)
+    else
+      code = c_entr(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_entr_f64
+
+  subroutine rm_entr_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_entr_f32(x, result, detail)
+    else
+      code = c_entr_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_entr_f32
+
+  subroutine rm_logsubexp_f64(a, b, result, status, detail)
+    real(c_double), intent(in) :: a
+    real(c_double), intent(in) :: b
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_logsubexp(a, b, result, detail)
+    else
+      code = c_logsubexp(a, b, result)
+    end if
+    status = int(code)
+  end subroutine rm_logsubexp_f64
+
+  subroutine rm_logsubexp_f32(a, b, result, status, detail)
+    real(c_float), intent(in) :: a
+    real(c_float), intent(in) :: b
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_logsubexp_f32(a, b, result, detail)
+    else
+      code = c_logsubexp_f32(a, b, result)
+    end if
+    status = int(code)
+  end subroutine rm_logsubexp_f32
+
+  subroutine rm_xlogy_f64(x, y, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: y
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_xlogy(x, y, result, detail)
+    else
+      code = c_xlogy(x, y, result)
+    end if
+    status = int(code)
+  end subroutine rm_xlogy_f64
+
+  subroutine rm_xlogy_f32(x, y, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: y
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_xlogy_f32(x, y, result, detail)
+    else
+      code = c_xlogy_f32(x, y, result)
+    end if
+    status = int(code)
+  end subroutine rm_xlogy_f32
+
+  subroutine rm_xlog1py_f64(x, y, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: y
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_xlog1py(x, y, result, detail)
+    else
+      code = c_xlog1py(x, y, result)
+    end if
+    status = int(code)
+  end subroutine rm_xlog1py_f64
+
+  subroutine rm_xlog1py_f32(x, y, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: y
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_xlog1py_f32(x, y, result, detail)
+    else
+      code = c_xlog1py_f32(x, y, result)
+    end if
+    status = int(code)
+  end subroutine rm_xlog1py_f32
+
+  subroutine rm_rel_entr_f64(x, y, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: y
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_rel_entr(x, y, result, detail)
+    else
+      code = c_rel_entr(x, y, result)
+    end if
+    status = int(code)
+  end subroutine rm_rel_entr_f64
+
+  subroutine rm_rel_entr_f32(x, y, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: y
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_rel_entr_f32(x, y, result, detail)
+    else
+      code = c_rel_entr_f32(x, y, result)
+    end if
+    status = int(code)
+  end subroutine rm_rel_entr_f32
+
+  subroutine rm_powm1_f64(x, y, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: y
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_powm1(x, y, result, detail)
+    else
+      code = c_powm1(x, y, result)
+    end if
+    status = int(code)
+  end subroutine rm_powm1_f64
+
+  subroutine rm_powm1_f32(x, y, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: y
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_powm1_f32(x, y, result, detail)
+    else
+      code = c_powm1_f32(x, y, result)
+    end if
+    status = int(code)
+  end subroutine rm_powm1_f32
+
+  subroutine rm_spherical_bessel_j_f64(n, x, result, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (n < 0) then
+      status = rm_invalid_input + 256 * 1
+      return
+    end if
+    if (present(detail)) then
+      code = c_spherical_bessel_j(n, x, result, detail)
+    else
+      code = c_spherical_bessel_j(n, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_spherical_bessel_j_f64
+
+  subroutine rm_spherical_bessel_j_f32(n, x, result, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (n < 0) then
+      status = rm_invalid_input + 256 * 1
+      return
+    end if
+    if (present(detail)) then
+      code = c_spherical_bessel_j_f32(n, x, result, detail)
+    else
+      code = c_spherical_bessel_j_f32(n, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_spherical_bessel_j_f32
+
+  subroutine rm_spherical_bessel_y_f64(n, x, result, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (n < 0) then
+      status = rm_invalid_input + 256 * 1
+      return
+    end if
+    if (present(detail)) then
+      code = c_spherical_bessel_y(n, x, result, detail)
+    else
+      code = c_spherical_bessel_y(n, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_spherical_bessel_y_f64
+
+  subroutine rm_spherical_bessel_y_f32(n, x, result, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (n < 0) then
+      status = rm_invalid_input + 256 * 1
+      return
+    end if
+    if (present(detail)) then
+      code = c_spherical_bessel_y_f32(n, x, result, detail)
+    else
+      code = c_spherical_bessel_y_f32(n, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_spherical_bessel_y_f32
+
+  subroutine rm_logsumexp_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_logsumexp(x, int(size(x), c_int64_t), result, detail)
+    else
+      code = c_logsumexp(x, int(size(x), c_int64_t), result)
+    end if
+    status = int(code)
+  end subroutine rm_logsumexp_f64
+
+  subroutine rm_logsumexp_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x(:)
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_logsumexp_f32(x, int(size(x), c_int64_t), result, detail)
+    else
+      code = c_logsumexp_f32(x, int(size(x), c_int64_t), result)
+    end if
+    status = int(code)
+  end subroutine rm_logsumexp_f32
+
+  subroutine rm_logsumexp_weighted_f64(x, w, result, sign, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: w(:)
+    real(c_double), intent(out) :: result
+    real(c_double), intent(out) :: sign
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    sign = 0
+    if (size(w) /= size(x)) then
+      status = rm_invalid_input + 256 * 2
+      return
+    end if
+    if (present(detail)) then
+      code = c_logsumexp_weighted(x, w, int(size(x), c_int64_t), result, sign, detail)
+    else
+      code = c_logsumexp_weighted(x, w, int(size(x), c_int64_t), result, sign)
+    end if
+    status = int(code)
+  end subroutine rm_logsumexp_weighted_f64
+
+  subroutine rm_logsumexp_weighted_f32(x, w, result, sign, status, detail)
+    real(c_float), intent(in) :: x(:)
+    real(c_float), intent(in) :: w(:)
+    real(c_float), intent(out) :: result
+    real(c_float), intent(out) :: sign
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    sign = 0
+    if (size(w) /= size(x)) then
+      status = rm_invalid_input + 256 * 2
+      return
+    end if
+    if (present(detail)) then
+      code = c_logsumexp_weighted_f32(x, w, int(size(x), c_int64_t), result, sign, detail)
+    else
+      code = c_logsumexp_weighted_f32(x, w, int(size(x), c_int64_t), result, sign)
+    end if
+    status = int(code)
+  end subroutine rm_logsumexp_weighted_f32
+
+  subroutine rm_binomial_u(n, k, result, status, correlation, detail)
+    type(measured), intent(in) :: n, k
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'n', 'k'], inp=[n, k], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_binomial)
+  end subroutine rm_binomial_u
+
+  subroutine rm_binomial_cdf_u(k, n, p, result, status, correlation, detail)
+    real(c_double), intent(in) :: k
+    real(c_double), intent(in) :: n
+    type(measured), intent(in) :: p
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'p'], inp=[p], res=result, &
+               status=status, correlation=correlation, detail=detail, fkn=c_p_binomial_cdf, k_lead=k, n2_lead=n)
+  end subroutine rm_binomial_cdf_u
+
+  subroutine rm_dilog_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_dilog)
+  end subroutine rm_dilog_u
+
+  subroutine rm_dirichlet_eta_u(s, result, status, correlation, detail)
+    type(measured), intent(in) :: s
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 's'], inp=[s], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_dirichlet_eta)
+  end subroutine rm_dirichlet_eta_u
+
+  subroutine rm_erfc_inv_u(q, result, status, correlation, detail)
+    type(measured), intent(in) :: q
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'q'], inp=[q], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_erfc_inv)
+  end subroutine rm_erfc_inv_u
+
+  subroutine rm_expint_en_u(n, x, result, status, correlation, detail)
+    integer(c_int32_t), intent(in) :: n
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    result%n_inputs = 1
+    if (n < 0) then
+      status = rm_invalid_input + 256 * 1
+      return
+    end if
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, fn=c_p_expint_en, n_lead=n)
+  end subroutine rm_expint_en_u
+
+  subroutine rm_f_cdf_u(d1, d2, x, result, status, correlation, detail)
+    type(measured), intent(in) :: d1, d2, x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'd1', 'd2', 'x'], inp=[d1, d2, x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_f_cdf)
+  end subroutine rm_f_cdf_u
+
+  subroutine rm_f_sf_u(d1, d2, x, result, status, correlation, detail)
+    type(measured), intent(in) :: d1, d2, x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'd1', 'd2', 'x'], inp=[d1, d2, x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_f_sf)
+  end subroutine rm_f_sf_u
+
+  subroutine rm_hurwitz_zeta_u(s, q, result, status, correlation, detail)
+    type(measured), intent(in) :: s, q
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 's', 'q'], inp=[s, q], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_hurwitz_zeta)
+  end subroutine rm_hurwitz_zeta_u
+
+  subroutine rm_ln_binomial_u(n, k, result, status, correlation, detail)
+    type(measured), intent(in) :: n, k
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'n', 'k'], inp=[n, k], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_ln_binomial)
+  end subroutine rm_ln_binomial_u
+
+  subroutine rm_ln_erfc_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_ln_erfc)
+  end subroutine rm_ln_erfc_u
+
+  subroutine rm_ln_normal_cdf_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_ln_normal_cdf)
+  end subroutine rm_ln_normal_cdf_u
+
+  subroutine rm_ln_normal_quantile_u(ln_p, result, status, correlation, detail)
+    type(measured), intent(in) :: ln_p
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'ln_p'], inp=[ln_p], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_ln_normal_quantile)
+  end subroutine rm_ln_normal_quantile_u
+
+  subroutine rm_ln_pochhammer_u(x, n, result, status, correlation, detail)
+    type(measured), intent(in) :: x, n
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x', 'n'], inp=[x, n], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_ln_pochhammer)
+  end subroutine rm_ln_pochhammer_u
+
+  subroutine rm_normal_cdf_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_normal_cdf)
+  end subroutine rm_normal_cdf_u
+
+  subroutine rm_normal_quantile_u(p, result, status, correlation, detail)
+    type(measured), intent(in) :: p
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'p'], inp=[p], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_normal_quantile)
+  end subroutine rm_normal_quantile_u
+
+  subroutine rm_normal_quantile_upper_u(q, result, status, correlation, detail)
+    type(measured), intent(in) :: q
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'q'], inp=[q], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_normal_quantile_upper)
+  end subroutine rm_normal_quantile_upper_u
+
+  subroutine rm_polygamma_u(n, x, result, status, correlation, detail)
+    integer(c_int32_t), intent(in) :: n
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    result%n_inputs = 1
+    if (n < 0) then
+      status = rm_invalid_input + 256 * 1
+      return
+    end if
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, fn=c_p_polygamma, n_lead=n)
+  end subroutine rm_polygamma_u
+
+  subroutine rm_struve_h0_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_struve_h0)
+  end subroutine rm_struve_h0_u
+
+  subroutine rm_struve_h1_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_struve_h1)
+  end subroutine rm_struve_h1_u
+
+  subroutine rm_struve_l0_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_struve_l0)
+  end subroutine rm_struve_l0_u
+
+  subroutine rm_struve_l1_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_struve_l1)
+  end subroutine rm_struve_l1_u
+
+  subroutine rm_student_t_cdf_u(df, t, result, status, correlation, detail)
+    type(measured), intent(in) :: df, t
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'df', 't'], inp=[df, t], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_student_t_cdf)
+  end subroutine rm_student_t_cdf_u
+
+  subroutine rm_zetac_u(s, result, status, correlation, detail)
+    type(measured), intent(in) :: s
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 's'], inp=[s], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_zetac)
+  end subroutine rm_zetac_u
+
+  subroutine rm_beta_inc_c_u(a, b, x, result, status, correlation, detail)
+    type(measured), intent(in) :: a, b, x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'a', 'b', 'x'], inp=[a, b, x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_beta_inc_c)
+  end subroutine rm_beta_inc_c_u
+
+  subroutine rm_erfi_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_erfi)
+  end subroutine rm_erfi_u
+
+  subroutine rm_erf_inv_u(p, result, status, correlation, detail)
+    type(measured), intent(in) :: p
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'p'], inp=[p], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_erf_inv)
+  end subroutine rm_erf_inv_u
+
+  subroutine rm_expint_e1_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_expint_e1)
+  end subroutine rm_expint_e1_u
+
+  subroutine rm_zeta_u(s, result, status, correlation, detail)
+    type(measured), intent(in) :: s
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 's'], inp=[s], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_zeta)
+  end subroutine rm_zeta_u
 
 end module ricemath_special

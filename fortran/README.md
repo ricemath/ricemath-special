@@ -21,6 +21,8 @@ If the status is not 0, `rm_error_kind(status)` tells the kind of the error, and
 
 The module has the Airy functions (`rm_airy`, `rm_airy_scaled`, `rm_airy_ai`, `rm_airy_aip`, `rm_airy_bi`, `rm_airy_bip`, the scaled forms `rm_airy_aie`, `rm_airy_aipe`, `rm_airy_bie`, `rm_airy_bipe`, and the zeros `rm_airy_ai_zeros`, `rm_airy_aip_zeros`, `rm_airy_bi_zeros`, `rm_airy_bip_zeros`), the Bessel functions of order 0 and 1 (`rm_bessel_j0`, `rm_bessel_j1`, `rm_bessel_y0`, `rm_bessel_y1`, `rm_bessel_i0`, `rm_bessel_i1`, `rm_bessel_i0e`, `rm_bessel_i1e`, `rm_bessel_k0`, `rm_bessel_k1`, `rm_bessel_k0e`, `rm_bessel_k1e`), the fill subroutines (`rm_bessel_j_fill`, `rm_bessel_y_fill`, `rm_bessel_i_fill`, `rm_bessel_ie_fill`, `rm_bessel_k_fill`, `rm_bessel_ke_fill`) and the stable helpers (`rm_cosm1`, `rm_expit`, `rm_exprel`, `rm_hypot3`, `rm_log1mexp`, `rm_log1pexp`, `rm_log1pmx`, `rm_log_expit`, `rm_logaddexp`, `rm_logit`). Each has a double and a single precision form under one generic name. These calls give a plain number only.
 
+The module also has the stable and spherical Bessel functions `rm_logsubexp`, `rm_logsumexp`, `rm_logsumexp_weighted`, `rm_powm1`, `rm_rel_entr`, `rm_sinc`, `rm_sinc_pi`, `rm_spherical_bessel_j`, `rm_spherical_bessel_y`, `rm_sqrt1pm1`, `rm_xlog1py` and `rm_xlogy`. `rm_logsumexp(x, result, status)` takes an array. `rm_logsumexp_weighted(x, w, result, sign, status)` also gives the sign of the sum. An array of different length for `x` and `w` gives `rm_invalid_input`.
+
 - `call rm_airy(x, v, status)` writes Ai, Ai', Bi and Bi' to `v(4)`.
 - A fill subroutine writes the values of order 0 to `size(result) - 1` to `result(:)`. A zeros subroutine writes the first `size(result)` zeros.
 - An invalid input gives `rm_invalid_input` in `status`; a pole or an overflow gives `rm_no_value`.
@@ -118,7 +120,7 @@ A result can carry a note. Read it with `rm_note_text(res)`.
 
 Plain calls do not change: their names, arguments, errors and results are the same as before.
 
-Functions with a measured call: `rm_gamma`, `rm_ln_gamma`, `rm_digamma`, `rm_trigamma`, `rm_erf`, `rm_erfc`, `rm_erfcx`, `rm_dawson`, `rm_beta`, `rm_ln_beta`, `rm_gamma_ratio`, `rm_pochhammer`, `rm_gamma_p`, `rm_gamma_q`, `rm_gamma_p_inv`, `rm_gamma_q_inv`, `rm_beta_inc`, `rm_beta_inc_inv`.
+Functions with a measured call: `rm_gamma`, `rm_ln_gamma`, `rm_digamma`, `rm_trigamma`, `rm_erf`, `rm_erfc`, `rm_erfcx`, `rm_dawson`, `rm_beta`, `rm_ln_beta`, `rm_gamma_ratio`, `rm_pochhammer`, `rm_gamma_p`, `rm_gamma_q`, `rm_gamma_p_inv`, `rm_gamma_q_inv`, `rm_beta_inc`, `rm_beta_inc_inv`, `rm_binomial`, `rm_binomial_cdf`, `rm_dilog`, `rm_dirichlet_eta`, `rm_erfc_inv`, `rm_expint_en`, `rm_f_cdf`, `rm_f_sf`, `rm_hurwitz_zeta`, `rm_ln_binomial`, `rm_ln_erfc`, `rm_ln_normal_cdf`, `rm_ln_normal_quantile`, `rm_ln_pochhammer`, `rm_normal_cdf`, `rm_normal_quantile`, `rm_normal_quantile_upper`, `rm_polygamma`, `rm_struve_h0`, `rm_struve_h1`, `rm_struve_l0`, `rm_struve_l1`, `rm_student_t_cdf`, `rm_zetac`.
 
 The module also reaches the C functions with the ending `_propagate` through these calls.
 

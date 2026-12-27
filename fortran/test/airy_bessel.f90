@@ -92,6 +92,11 @@ contains
         x = num(f(2))
         call eval(trim(f(1)), is32, n, x, got, status, ierr)
         call finish(trim(f(1)), trim(line), ierr, status, got, eps, f(3), f(4), f(6), f(7))
+      else if (f(1)(1:9) == 'spherical') then
+        n = nint(num(f(2)))
+        x = num(f(3))
+        call eval(trim(f(1)), is32, n, x, got, status, ierr)
+        call finish(trim(f(1)), trim(line), ierr, status, got, eps, f(4), f(5), f(7), f(8))
       else if (f(1)(1:6) == 'bessel') then
         if (index(f(1), 'fill') == 0 .and. f(1)(8:8) /= '0' .and. f(1)(8:8) /= '1' .and. &
             index(f(1), 'i0e') == 0 .and. index(f(1), 'i1e') == 0 .and. index(f(1), 'k0e') == 0 .and. &
@@ -397,6 +402,20 @@ contains
         r = b64(nint(x))
       end if
       deallocate (b64, b32)
+    case ('spherical_bessel_j')
+      if (is32) then
+        call rm_spherical_bessel_j(int(n, c_int32_t), real(x, c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_spherical_bessel_j(int(n, c_int32_t), x, r, status)
+      end if
+    case ('spherical_bessel_y')
+      if (is32) then
+        call rm_spherical_bessel_y(int(n, c_int32_t), real(x, c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_spherical_bessel_y(int(n, c_int32_t), x, r, status)
+      end if
     case default
       ierr = 1
     end select
@@ -420,6 +439,12 @@ contains
     call check(rm_error_kind(status) == rm_invalid_input, 'single bessel_j0(nan) is invalid_input')
     call rm_bessel_j_fill(nan, b, status)
     call check(rm_error_kind(status) == rm_invalid_input, 'bessel_j_fill(nan) is invalid_input')
+    ! Given a negative order or NaN, when a spherical Bessel function is called, then the status
+    ! is invalid_input.
+    call rm_spherical_bessel_j(-1_c_int32_t, 1.0_c_double, r, status)
+    call check(rm_error_kind(status) == rm_invalid_input, 'spherical_bessel_j(-1) is invalid_input')
+    call rm_spherical_bessel_y(2_c_int32_t, nan, r, status)
+    call check(rm_error_kind(status) == rm_invalid_input, 'spherical_bessel_y(nan) is invalid_input')
     ! Given a good input, when a result is read, then status is 0.
     call rm_airy_ai_zeros(b, status)
     call check(status == 0 .and. abs(b(1) + 2.338107410459767_c_double) < 1.0e-14_c_double, 'first zero of Ai')

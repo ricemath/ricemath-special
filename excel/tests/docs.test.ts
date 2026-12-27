@@ -76,7 +76,7 @@ await test("Given function metadata, when documented, then every Excel name has 
   }
 });
 
-await test("Given the user document, when read, then required sections and owner steps are present", (): void => {
+await test("Given the user document, when read, then required sections are present", (): void => {
   const document = readFileSync(documentUrl, "utf8");
   for (const heading of [
     "In plain words",
@@ -93,8 +93,7 @@ await test("Given the user document, when read, then required sections and owner
     assert.ok(document.includes(`## ${heading}\n`), `Missing section: ${heading}`);
   for (const heading of ["Build and sideload", "How it works", "Lint and tests"])
     assert.ok(document.includes(`### ${heading}\n`), `Missing section: ${heading}`);
-  assert.match(document, /Owner steps/u);
-  assert.match(document, /not run by the gate/u);
+  assert.doesNotMatch(document, /owner step|not run by the gate/iu);
   assert.doesNotMatch(document, /TODO/u);
 });
 

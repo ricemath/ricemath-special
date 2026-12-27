@@ -32,6 +32,8 @@ use crate::generated::consts::EULER_GAMMA;
 pub const MAX_ORDER: u32 = 100_000;
 /// Largest `x` of the power series.
 const SERIES_LIMIT: f64 = 25.0;
+/// Above this `x`, the orders of `I` fill with the Hankel series (no backward run) when `n^2 <= 3x`.
+const HANKEL_FILL_LIMIT: f64 = 1.0e4;
 /// Rescale step of the backward recurrence is 2^-500.
 const RESCALE_BITS: i32 = 500;
 
@@ -199,7 +201,13 @@ fn jy_hankel(n: u32, x: f64) -> Option<(f64, f64)> {
 /// `e^-x I_n(x)` for `x > 25` and `n^2 <= 3x`.
 fn i_hankel(n: u32, x: f64) -> Option<f64> {
     let (_, _, a) = hankel_sums(n, x)?;
-    Some(a / libm::sqrt(2.0 * core::f64::consts::PI * x))
+    let two_pi_x = 2.0 * core::f64::consts::PI * x;
+    if two_pi_x.is_finite() {
+        Some(a / libm::sqrt(two_pi_x))
+    } else {
+        // `2 pi x` overflows for `x` near the largest finite value: the product of the roots.
+        Some(a / (libm::sqrt(2.0 * core::f64::consts::PI) * libm::sqrt(x)))
+    }
 }
 
 fn small_order(n: u32, x: f64) -> bool {
@@ -472,6 +480,14 @@ fn finish<T: Float>(v: f64) -> Result<T, Error> {
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
 /// - [`bessel_kn`]: `K` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#bessel_jn`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_jn<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
     check_finite("x", x)?;
@@ -504,9 +520,11 @@ pub fn bessel_jn<T: Float>(n: i32, x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel.md#bessel_j0`. Sources (a locator is written only if it was read):
 ///
-/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_j0<T: Float>(x: T) -> Result<T, Error> {
@@ -538,9 +556,11 @@ pub fn bessel_j0<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel.md#bessel_j1`. Sources (a locator is written only if it was read):
 ///
-/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_j1<T: Float>(x: T) -> Result<T, Error> {
@@ -572,6 +592,14 @@ pub fn bessel_j1<T: Float>(x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
 /// - [`bessel_kn`]: `K` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#bessel_yn`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_yn<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
     let xf = check_open_positive(x)?;
@@ -604,9 +632,11 @@ pub fn bessel_yn<T: Float>(n: i32, x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel.md#bessel_y0`. Sources (a locator is written only if it was read):
 ///
-/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_y0<T: Float>(x: T) -> Result<T, Error> {
@@ -638,9 +668,11 @@ pub fn bessel_y0<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel.md#bessel_y1`. Sources (a locator is written only if it was read):
 ///
-/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_y1<T: Float>(x: T) -> Result<T, Error> {
@@ -683,6 +715,14 @@ fn i_sign(m: u32, x: f64) -> f64 {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_kn`]: `K` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#bessel_in`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_in<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
     check_finite("x", x)?;
@@ -712,6 +752,14 @@ pub fn bessel_in<T: Float>(n: i32, x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#bessel_ine`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_ine<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
     check_finite("x", x)?;
@@ -744,9 +792,11 @@ pub fn bessel_ine<T: Float>(n: i32, x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel.md#bessel_i0`. Sources (a locator is written only if it was read):
 ///
-/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_i0<T: Float>(x: T) -> Result<T, Error> {
@@ -778,9 +828,11 @@ pub fn bessel_i0<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel.md#bessel_i1`. Sources (a locator is written only if it was read):
 ///
-/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_i1<T: Float>(x: T) -> Result<T, Error> {
@@ -812,9 +864,11 @@ pub fn bessel_i1<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel.md#bessel_i0e`. Sources (a locator is written only if it was read):
 ///
-/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_i0e<T: Float>(x: T) -> Result<T, Error> {
@@ -846,9 +900,11 @@ pub fn bessel_i0e<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel.md#bessel_i1e`. Sources (a locator is written only if it was read):
 ///
-/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_i1e<T: Float>(x: T) -> Result<T, Error> {
@@ -883,6 +939,14 @@ fn kn_value(m: u32, x: f64, scaled: bool) -> f64 {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#bessel_kn`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_kn<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
     let xf = check_open_positive(x)?;
@@ -911,6 +975,14 @@ pub fn bessel_kn<T: Float>(n: i32, x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#bessel_kne`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_kne<T: Float>(n: i32, x: T) -> Result<T, Error> {
     let m = check_order(n)?;
     let xf = check_open_positive(x)?;
@@ -942,9 +1014,11 @@ pub fn bessel_kne<T: Float>(n: i32, x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel.md#bessel_k0`. Sources (a locator is written only if it was read):
 ///
-/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_k0<T: Float>(x: T) -> Result<T, Error> {
@@ -976,9 +1050,11 @@ pub fn bessel_k0<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel.md#bessel_k1`. Sources (a locator is written only if it was read):
 ///
-/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_k1<T: Float>(x: T) -> Result<T, Error> {
@@ -1010,9 +1086,11 @@ pub fn bessel_k1<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel.md#bessel_k0e`. Sources (a locator is written only if it was read):
 ///
-/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_k0e<T: Float>(x: T) -> Result<T, Error> {
@@ -1044,9 +1122,11 @@ pub fn bessel_k0e<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Sources of the method, from `spec/bessel.yaml` (a locator is written only if it was read):
+/// Method: `docs/methods/bessel.md#bessel_k1e`. Sources (a locator is written only if it was read):
 ///
-/// - Definitions, power series, recurrences, Hankel asymptotic series and the integral for K as the handbooks give them; mpmath and scipy.special reference values only; no source text read or code ported (locator: missing; read: none).
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn bessel_k1e<T: Float>(x: T) -> Result<T, Error> {
@@ -1125,6 +1205,14 @@ fn sph_y_pos(n: u32, x: f64) -> f64 {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#spherical_bessel_j`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn spherical_bessel_j<T: Float>(n: u32, x: T) -> Result<T, Error> {
     let m = check_order(i32::try_from(n).unwrap_or(i32::MAX))?;
     check_finite("x", x)?;
@@ -1156,6 +1244,14 @@ pub fn spherical_bessel_j<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#spherical_bessel_y`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn spherical_bessel_y<T: Float>(n: u32, x: T) -> Result<T, Error> {
     let m = check_order(i32::try_from(n).unwrap_or(i32::MAX))?;
     let xf = check_open_positive(x)?;
@@ -1250,6 +1346,14 @@ fn fill_backward<T: Float>(
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#bessel_j_fill`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_j_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_fill(x, out.len())?;
     let xf = x.to_f64();
@@ -1315,6 +1419,14 @@ pub fn bessel_j_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#bessel_y_fill`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_y_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     check_fill(x, out.len())?;
     let xf = check_open_positive(x)?;
@@ -1367,6 +1479,21 @@ fn i_fill<T: Float>(x: T, out: &mut [T], scaled: bool) -> Result<(), Error> {
                 put(slot, exp_up(slot.to_f64(), ax))?;
             }
         }
+    } else if ax > HANKEL_FILL_LIMIT && small_order(order_of(out.len().saturating_sub(1)), ax) {
+        // Large `x`: the Hankel series of each order (error below its last term, which is
+        // under 1e-16 relative for `x > 1e4` and `n^2 <= 3x`). The backward run would start at
+        // `sqrt(80 x)` terms, which is capped at 4e9 steps and takes seconds.
+        for (k, slot) in out.iter_mut().enumerate() {
+            let Some(v) = i_hankel(order_of(k), ax) else {
+                return finish::<T>(f64::NAN).map(|_| ());
+            };
+            put(slot, v)?;
+        }
+        if !scaled {
+            for slot in out.iter_mut() {
+                put(slot, post(slot.to_f64()))?;
+            }
+        }
     } else {
         let (Some(a), Some(b)) = (i_hankel(0, ax), i_hankel(1, ax)) else {
             return finish::<T>(f64::NAN).map(|_| ());
@@ -1404,11 +1531,22 @@ fn i_fill<T: Float>(x: T, out: &mut [T], scaled: bool) -> Result<(), Error> {
 /// assert!((out[2] - 0.135_747_669_767_038_3).abs() < 1e-14);
 /// ```
 ///
+/// For `x > 1e4` and `n^2 <= 3x` each order is the Hankel series (no backward run), so the cost
+/// is linear in the order count; the unscaled form returns its overflow error at once for large `x`.
+///
 /// # See also
 ///
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#bessel_i_fill`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_i_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     i_fill(x, out, false)
 }
@@ -1436,6 +1574,14 @@ pub fn bessel_i_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#bessel_ie_fill`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_ie_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     i_fill(x, out, true)
 }
@@ -1475,6 +1621,14 @@ fn k_fill<T: Float>(x: T, out: &mut [T], scaled: bool) -> Result<(), Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#bessel_k_fill`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_k_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     k_fill(x, out, false)
 }
@@ -1502,6 +1656,14 @@ pub fn bessel_k_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 /// - [`bessel_jn`]: `J` of any integer order.
 /// - [`bessel_yn`]: `Y` of any integer order.
 /// - [`bessel_in`]: `I` of any integer order.
+///
+/// # References
+///
+/// Method: `docs/methods/bessel.md#bessel_ke_fill`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn bessel_ke_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     k_fill(x, out, true)
 }

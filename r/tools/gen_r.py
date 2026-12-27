@@ -331,6 +331,313 @@ static SEXP rmr_batch(SEXP name, SEXP columns)
     return result;
 }
 
+/* Bulk statistics. The numbers are calculated by the C library; this part moves the fields of an
+   R list to the C structure and back. The R object has named fields and a hidden state. */
+typedef struct {
+    rm_special_bulk_stats s;
+    rm_special_summary sum;
+    int has_sum;
+    uint32_t *ids;
+} stats_ctx;
+
+static SEXP field(SEXP list, const char *name)
+{
+    SEXP names = Rf_getAttrib(list, R_NamesSymbol);
+    if (TYPEOF(list) != VECSXP || TYPEOF(names) != STRSXP) {
+        return R_NilValue;
+    }
+    for (R_xlen_t i = 0; i < Rf_xlength(list); i++) {
+        if (strcmp(CHAR(STRING_ELT(names, i)), name) == 0) {
+            return VECTOR_ELT(list, i);
+        }
+    }
+    return R_NilValue;
+}
+
+static SEXP summary_list(const rm_special_summary *s)
+{
+    rm_special_summary_values v;
+    rm_special_summary_values_get(s, &v);
+    const char *names[] = { "count", "failed", "mean", "std_dev", "min_row", "min", "max_row", "max", "" };
+    SEXP r = PROTECT(Rf_mkNamed(VECSXP, names));
+    SET_VECTOR_ELT(r, 0, Rf_ScalarReal((double)v.count));
+    SET_VECTOR_ELT(r, 1, Rf_ScalarReal((double)v.failed));
+    SET_VECTOR_ELT(r, 2, Rf_ScalarReal(v.mean));
+    SET_VECTOR_ELT(r, 3, Rf_ScalarReal(v.std_dev));
+    SET_VECTOR_ELT(r, 4, Rf_ScalarReal((double)v.min_row));
+    SET_VECTOR_ELT(r, 5, Rf_ScalarReal(v.min));
+    SET_VECTOR_ELT(r, 6, Rf_ScalarReal((double)v.max_row));
+    SET_VECTOR_ELT(r, 7, Rf_ScalarReal(v.max));
+    UNPROTECT(1);
+    return r;
+}
+
+/* Copies the state of the R object into C memory. */
+static void stats_load(SEXP obj, stats_ctx *c)
+{
+    memset(c, 0, sizeof *c);
+    c->s.size = sizeof(rm_special_bulk_stats);
+    SEXP st = field(obj, ".state");
+    SEXP sraw = field(st, "summary");
+    if (TYPEOF(sraw) == RAWSXP && Rf_xlength(sraw) == (R_xlen_t)sizeof c->sum) {
+        memcpy(&c->sum, RAW(sraw), sizeof c->sum);
+        c->s.summary = &c->sum;
+        c->has_sum = 1;
+    }
+    SEXP lim = field(obj, "limits");
+    if (TYPEOF(lim) == REALSXP) {
+        size_t n = (size_t)Rf_nrows(lim);
+        rm_special_limit *l = (rm_special_limit *)R_alloc(n ? n : 1, sizeof *l);
+        for (size_t i = 0; i < n; i++) {
+            l[i].limit = REAL(lim)[i];
+            l[i].below = (uint64_t)REAL(lim)[n + i];
+            l[i].at_or_above = (uint64_t)REAL(lim)[2 * n + i];
+        }
+        c->s.n_limits = n;
+        c->s.limits = l;
+    }
+    SEXP hist = field(obj, "histogram");
+    if (TYPEOF(hist) == VECSXP) {
+        SEXP counts = field(hist, "counts");
+        size_t n = (size_t)Rf_xlength(counts);
+        uint64_t *b = (uint64_t *)R_alloc(n ? n : 1, sizeof *b);
+        for (size_t i = 0; i < n; i++) {
+            b[i] = (uint64_t)REAL(counts)[i];
+        }
+        c->s.n_bins = n;
+        c->s.bin_counts = b;
+        c->s.hist_low = Rf_asReal(field(hist, "low"));
+        c->s.hist_high = Rf_asReal(field(hist, "high"));
+        c->s.hist_below = (uint64_t)Rf_asReal(field(hist, "below"));
+        c->s.hist_above = (uint64_t)Rf_asReal(field(hist, "above"));
+    }
+    SEXP graw = field(st, "groups");
+    if (TYPEOF(graw) == RAWSXP) {
+        size_t n = (size_t)Rf_xlength(graw) / sizeof(rm_special_summary);
+        rm_special_summary *g = (rm_special_summary *)R_alloc(n ? n : 1, sizeof *g);
+        memcpy(g, RAW(graw), n * sizeof *g);
+        c->s.n_groups = n;
+        c->s.groups = g;
+    }
+    SEXP ids = field(obj, "group_ids");
+    if (TYPEOF(ids) == INTSXP) {
+        size_t n = (size_t)Rf_xlength(ids);
+        c->ids = (uint32_t *)R_alloc(n ? n : 1, sizeof(uint32_t));
+        for (size_t i = 0; i < n; i++) {
+            if (INTEGER(ids)[i] < 0) {
+                Rf_error("a group number must not be negative");
+            }
+            c->ids[i] = (uint32_t)INTEGER(ids)[i];
+        }
+        c->s.n_group_ids = n;
+        c->s.group_ids = c->ids;
+    }
+}
+
+/* Makes a new R object from the C memory, with the group numbers of `old`. */
+static SEXP stats_store(const stats_ctx *c, SEXP old)
+{
+    const char *names[] = { "summary", "limits", "histogram", "groups", "group_ids", ".state", "" };
+    SEXP r = PROTECT(Rf_mkNamed(VECSXP, names));
+    const char *snames[] = { "summary", "groups", "" };
+    SEXP st = PROTECT(Rf_mkNamed(VECSXP, snames));
+    SET_VECTOR_ELT(r, 5, st);
+    if (c->has_sum) {
+        SET_VECTOR_ELT(r, 0, summary_list(&c->sum));
+        SEXP raw = Rf_allocVector(RAWSXP, (R_xlen_t)sizeof c->sum);
+        SET_VECTOR_ELT(st, 0, raw);
+        memcpy(RAW(raw), &c->sum, sizeof c->sum);
+    }
+    size_t nl = c->s.n_limits;
+    if (nl > 0) {
+        SEXP m = PROTECT(Rf_allocMatrix(REALSXP, (int)nl, 3));
+        for (size_t i = 0; i < nl; i++) {
+            REAL(m)[i] = c->s.limits[i].limit;
+            REAL(m)[nl + i] = (double)c->s.limits[i].below;
+            REAL(m)[2 * nl + i] = (double)c->s.limits[i].at_or_above;
+        }
+        SEXP dn = PROTECT(Rf_allocVector(VECSXP, 2));
+        SEXP cn = PROTECT(Rf_allocVector(STRSXP, 3));
+        SET_STRING_ELT(cn, 0, Rf_mkChar("limit"));
+        SET_STRING_ELT(cn, 1, Rf_mkChar("below"));
+        SET_STRING_ELT(cn, 2, Rf_mkChar("at_or_above"));
+        SET_VECTOR_ELT(dn, 1, cn);
+        Rf_setAttrib(m, R_DimNamesSymbol, dn);
+        SET_VECTOR_ELT(r, 1, m);
+        UNPROTECT(3);
+    }
+    if (c->s.n_bins > 0) {
+        const char *hn[] = { "low", "high", "counts", "below", "above", "" };
+        SEXP h = PROTECT(Rf_mkNamed(VECSXP, hn));
+        SEXP counts = Rf_allocVector(REALSXP, (R_xlen_t)c->s.n_bins);
+        SET_VECTOR_ELT(h, 2, counts);
+        for (size_t i = 0; i < c->s.n_bins; i++) {
+            REAL(counts)[i] = (double)c->s.bin_counts[i];
+        }
+        SET_VECTOR_ELT(h, 0, Rf_ScalarReal(c->s.hist_low));
+        SET_VECTOR_ELT(h, 1, Rf_ScalarReal(c->s.hist_high));
+        SET_VECTOR_ELT(h, 3, Rf_ScalarReal((double)c->s.hist_below));
+        SET_VECTOR_ELT(h, 4, Rf_ScalarReal((double)c->s.hist_above));
+        SET_VECTOR_ELT(r, 2, h);
+        UNPROTECT(1);
+    }
+    if (c->s.n_groups > 0) {
+        SEXP g = PROTECT(Rf_allocVector(VECSXP, (R_xlen_t)c->s.n_groups));
+        SEXP raw = Rf_allocVector(RAWSXP, (R_xlen_t)(c->s.n_groups * sizeof(rm_special_summary)));
+        SET_VECTOR_ELT(st, 1, raw);
+        memcpy(RAW(raw), c->s.groups, c->s.n_groups * sizeof(rm_special_summary));
+        for (size_t i = 0; i < c->s.n_groups; i++) {
+            SET_VECTOR_ELT(g, (R_xlen_t)i, summary_list(&c->s.groups[i]));
+        }
+        SET_VECTOR_ELT(r, 3, g);
+        UNPROTECT(1);
+    }
+    SEXP ids = field(old, "group_ids");
+    if (TYPEOF(ids) == INTSXP) {
+        SET_VECTOR_ELT(r, 4, ids);
+    }
+    UNPROTECT(2);
+    return r;
+}
+
+/* An empty statistics object: summary flag, limits (numeric), histogram (low, high, bins; or
+   NULL), group numbers (integer; or NULL). */
+static SEXP rmr_stats_new(SEXP summary, SEXP limits, SEXP hist, SEXP ids)
+{
+    stats_ctx c;
+    memset(&c, 0, sizeof c);
+    c.s.size = sizeof(rm_special_bulk_stats);
+    if (Rf_asLogical(summary) == 1) {
+        rm_special_summary_init(&c.sum, 1);
+        c.has_sum = 1;
+    }
+    size_t nl = (size_t)Rf_xlength(limits);
+    if (nl > 16) {
+        Rf_error("at most 16 limits");
+    }
+    rm_special_limit lim[16];
+    for (size_t i = 0; i < nl; i++) {
+        lim[i].limit = REAL(limits)[i];
+        lim[i].below = 0;
+        lim[i].at_or_above = 0;
+    }
+    c.s.n_limits = nl;
+    c.s.limits = lim;
+    uint64_t bins[256];
+    memset(bins, 0, sizeof bins);
+    if (TYPEOF(hist) == REALSXP && Rf_xlength(hist) == 3) {
+        double nb = REAL(hist)[2];
+        if (!(nb >= 1 && nb <= 256) || !(REAL(hist)[0] < REAL(hist)[1])) {
+            Rf_error("histogram needs low < high and 1 to 256 bins");
+        }
+        c.s.n_bins = (size_t)nb;
+        c.s.hist_low = REAL(hist)[0];
+        c.s.hist_high = REAL(hist)[1];
+        c.s.bin_counts = bins;
+    }
+    int has_ids = 0;
+    if (TYPEOF(ids) == INTSXP && Rf_xlength(ids) > 0) {
+        int top = 0;
+        for (R_xlen_t i = 0; i < Rf_xlength(ids); i++) {
+            if (INTEGER(ids)[i] < 0) {
+                Rf_error("a group number must not be negative");
+            }
+            if (INTEGER(ids)[i] > top) {
+                top = INTEGER(ids)[i];
+            }
+        }
+        size_t n = (size_t)top + 1;
+        rm_special_summary *g = (rm_special_summary *)R_alloc(n, sizeof *g);
+        rm_special_summary_init(g, n);
+        c.s.n_groups = n;
+        c.s.groups = g;
+        has_ids = 1;
+    }
+    SEXP r = PROTECT(stats_store(&c, R_NilValue));
+    if (has_ids) {
+        SET_VECTOR_ELT(r, 4, ids);
+    }
+    UNPROTECT(1);
+    return r;
+}
+
+/* The bulk call with statistics: name, columns, statistics object, first row, and a flag for the
+   value column. The result has value, status and a new statistics object. */
+static SEXP rmr_batch_stats(SEXP name, SEXP columns, SEXP obj, SEXP first_row, SEXP want_values)
+{
+    int32_t id = 0;
+    if (rm_special_function_id(CHAR(STRING_ELT(name, 0)), &id) != 0) {
+        Rf_error("no bulk function with this name");
+    }
+    int32_t arity = rm_special_function_arity(id);
+    if (arity < 1 || TYPEOF(columns) != VECSXP || Rf_length(columns) != arity) {
+        Rf_error("wrong number of columns");
+    }
+    size_t rows = 1;
+    for (int k = 0; k < arity; k++) {
+        size_t len = (size_t)Rf_xlength(VECTOR_ELT(columns, k));
+        if (len != 1 && rows != 1 && len != rows) {
+            Rf_error("columns have different lengths");
+        }
+        if (len != 1) {
+            rows = len;
+        }
+    }
+    const double *inputs[2] = { NULL, NULL };
+    for (int k = 0; k < arity; k++) {
+        SEXP col = VECTOR_ELT(columns, k);
+        if ((size_t)Rf_xlength(col) == rows) {
+            inputs[k] = REAL(col);
+        } else {
+            double *wide = (double *)R_alloc(rows ? rows : 1, sizeof(double));
+            for (size_t i = 0; i < rows; i++) {
+                wide[i] = REAL(col)[0];
+            }
+            inputs[k] = wide;
+        }
+    }
+    double first = Rf_asReal(first_row);
+    if (!(first >= 0)) {
+        Rf_error("first_row must not be negative");
+    }
+    stats_ctx c;
+    stats_load(obj, &c);
+    int values = Rf_asLogical(want_values) == 1;
+    SEXP value = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(values ? rows : 0)));
+    SEXP status = PROTECT(Rf_allocVector(INTSXP, (R_xlen_t)rows));
+    int32_t code = rm_special_call_batch_stats(id, rows, (uint64_t)first, (size_t)arity, inputs,
+                                               values ? REAL(value) : NULL, INTEGER(status), &c.s);
+    if (code != 0) {
+        Rf_error("bulk call failed with code %d", (int)code);
+    }
+    if (values) {
+        for (size_t i = 0; i < rows; i++) {
+            if (INTEGER(status)[i] != 0) {
+                REAL(value)[i] = NA_REAL;
+            }
+        }
+    }
+    const char *names[] = { "value", "status", "stats", "" };
+    SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+    SET_VECTOR_ELT(result, 0, value);
+    SET_VECTOR_ELT(result, 1, status);
+    SET_VECTOR_ELT(result, 2, stats_store(&c, obj));
+    UNPROTECT(3);
+    return result;
+}
+
+/* Joins two statistics objects: a new object with the counts of both. */
+static SEXP rmr_stats_merge(SEXP a, SEXP b)
+{
+    stats_ctx x, y;
+    stats_load(a, &x);
+    stats_load(b, &y);
+    if (rm_special_bulk_stats_merge(&x.s, &y.s) != 0) {
+        Rf_error("the statistics have different parts and cannot be merged");
+    }
+    return stats_store(&x, a);
+}
+
 static SEXP rmr_version(void)
 {
     return Rf_mkString(rm_special_version());
@@ -340,6 +647,9 @@ static const R_CallMethodDef CALLS[] = {
     { "rmr_call", (DL_FUNC)&rmr_call, 3 },
     { "rmr_propagate", (DL_FUNC)&rmr_propagate, 5 },
     { "rmr_batch", (DL_FUNC)&rmr_batch, 2 },
+    { "rmr_batch_stats", (DL_FUNC)&rmr_batch_stats, 5 },
+    { "rmr_stats_new", (DL_FUNC)&rmr_stats_new, 4 },
+    { "rmr_stats_merge", (DL_FUNC)&rmr_stats_merge, 2 },
     { "rmr_version", (DL_FUNC)&rmr_version, 0 },
     { NULL, NULL, 0 }
 };
@@ -363,15 +673,35 @@ R_BATCH = '''
 # One C call for a whole column. Give the function name and one numeric vector (or data frame
 # column) for each input; a vector of length 1 is used for every row. The result is a list with
 # value (NA for a bad row) and status (0 for a good row, else the code of the bulk table).
-rm_call_array <- function(name, ...) {
+# With the named argument stats (made by rm_bulk_stats, or the stats of an earlier result) the
+# C library also counts the results: the result list then has a third field, stats, with the
+# named fields summary, limits, histogram and groups. first_row is the number of the first row
+# in the whole file, and values = FALSE leaves out the value column. A call with no stats
+# argument gives exactly what it gave before.
+rm_call_array <- function(name, ..., stats = NULL, first_row = 0, values = TRUE) {
   columns <- lapply(list(...), function(item) {
     if (!is.numeric(item) && !is.logical(item)) {
       .fail("invalid_input", "columns must be numeric vectors", NA_integer_, "x", "not numeric")
     }
     as.double(item)
   })
-  .Call(rmr_batch, as.character(name)[1L], columns)
+  if (is.null(stats)) {
+    return(.Call(rmr_batch, as.character(name)[1L], columns))
+  }
+  .Call(rmr_batch_stats, as.character(name)[1L], columns, stats, as.double(first_row)[1L], isTRUE(values))
 }
+
+# Empty statistics for rm_call_array. summary: TRUE or FALSE. limits: up to 16 numbers, each
+# counted as below and at or above. histogram: c(low, high, bins) with 1 to 256 bins. groups: one
+# non-negative whole number for each row of the whole file, for a summary of each group.
+rm_bulk_stats <- function(summary = TRUE, limits = numeric(), histogram = NULL, groups = NULL) {
+  if (!is.null(histogram)) histogram <- as.double(histogram)
+  if (!is.null(groups)) groups <- as.integer(groups)
+  .Call(rmr_stats_new, isTRUE(summary), as.double(limits), histogram, groups)
+}
+
+# Join two statistics objects with the same parts: the result has the counts of both.
+rm_bulk_stats_merge <- function(a, b) .Call(rmr_stats_merge, a, b)
 '''
 
 R_BODY = """
@@ -707,15 +1037,16 @@ def main() -> None:
         "man/ricemathspecial-functions.Rd",
         "\\name{ricemathspecial-functions}\n\\alias{ricemathspecial-functions}\n"
         + aliases
-        + "\\alias{rm_call_array}\n\\alias{rm_version}\n\\title{Special functions}\n\\description{\n"
+        + "\\alias{rm_call_array}\n\\alias{rm_bulk_stats}\n\\alias{rm_bulk_stats_merge}\n\\alias{rm_version}\n\\title{Special functions}\n\\description{\n"
         "Special functions on real numbers. The names with \\code{_f32} calculate in single\n"
         "precision. The file README.md of this package says what each function does.\n}\n"
-        "\\usage{\n" + usage + "rm_version()\nrm_call_array(name, ...)\n}\n\\arguments{\n" + items +
+        "\\usage{\n" + usage + "rm_version()\nrm_call_array(name, ..., stats = NULL, first_row = 0, values = TRUE)\nrm_bulk_stats(summary = TRUE, limits = numeric(), histogram = NULL, groups = NULL)\nrm_bulk_stats_merge(a, b)\n}\n\\arguments{\n" + items +
         "\\item{name}{The name of a function of the bulk table, for \\code{rm_call_array}.}\n"
+        "\\item{stats, first_row, values, summary, limits, histogram, groups, a, b}{Statistics of the bulk call, see the comments in the source: \\code{stats} comes from \\code{rm_bulk_stats}; \\code{histogram} is c(low, high, bins).}\n"
         "\\item{\\dots}{One numeric vector or data frame column for each input of \\code{rm_call_array}; a vector of length 1 is used for every row.}\n"
         "}\n"
         "\\value{\nOne number, except for the Airy functions (four numbers) and the functions with a\n"
-        "\\code{len} argument (\\code{len} numbers). \\code{rm_version} gives the version text of the C library. \\code{rm_call_array} gives a list with \\code{value} (NA for a bad row) and \\code{status} (0, or 1, 2, 3 for a bad row).\n}\n"
+        "\\code{len} argument (\\code{len} numbers). \\code{rm_version} gives the version text of the C library. \\code{rm_call_array} (with the optional named argument \\code{stats} from \\code{rm_bulk_stats}; \\code{rm_bulk_stats_merge} joins two) gives a list with \\code{value} (NA for a bad row) and \\code{status} (0, or 1, 2, 3 for a bad row).\n}\n"
         "\\section{Errors}{\nA rejected input raises a condition of class \\code{ricemath_error}\n"
         "and of one of \\code{ricemath_invalid_input}, \\code{ricemath_no_value} or\n"
         "\\code{ricemath_no_convergence}.\n}\n"
