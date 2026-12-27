@@ -10,3 +10,7 @@ Go lint found excessive complexity and a signed-to-unsigned conversion in the re
 Verified Cargo.toml against raw declared-base blob: only the three explicitly authorized repository-test exclusions differ. No dependency or implementation change.
 Subtests still counted toward gocyclo complexity, so moved histogram and statistics-only assertions to a test helper; no assertion was removed.
 Offline crate packaging passes; running the packaged core-statistics test and final Go checks.
+Packaged core-statistics tests pass (10 tests). Replaced the element comparison loop with standard-library slice comparisons, retaining bitwise value and exact status equality.
+Final checks pass: gofumpt, goimports, go vet, staticcheck, golangci-lint (0 issues), all Go race tests and one-iteration benchmarks.
+Java compilation/Javadoc and bulk/statistics/plain-call tests, Rust statistics tests, packaged statistics replay, page checks and fixture integrity pass.
+Complete: formatting and lint findings resolved; owner-authorized Cargo exclusions preserved. Full tools/gate.sh intentionally deferred to the factory under the session instruction.
