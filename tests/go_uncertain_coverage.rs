@@ -10,27 +10,27 @@ use std::path::Path;
 const EXEMPT: &[(&str, &str)] = &[
     (
         "besselinuscaledu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
+        "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).",
     ),
     (
         "besselinuu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
+        "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).",
     ),
     (
         "besseljnuu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
+        "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).",
     ),
     (
         "besselknuscaledu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
+        "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).",
     ),
     (
         "besselknuu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
+        "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).",
     ),
     (
         "besselynuu",
-        "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library",
+        "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).",
     ),
     (
         "boseeinsteinpropagate",
