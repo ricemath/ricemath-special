@@ -537,6 +537,7 @@ fn given_parent_contracts_when_called_then_details_and_exact_values_hold() {
         assert_eq!(out, 42.0);
         // SAFETY: null output is checked before invalid input.
         assert_eq!(
+            // SAFETY: null output is checked before invalid input.
             unsafe { plain(f64::NAN, 1.0, core::ptr::null_mut(), &raw mut error) },
             772
         );
