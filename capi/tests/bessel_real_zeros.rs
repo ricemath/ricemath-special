@@ -105,8 +105,8 @@ fn given_jy_reference_when_c_called_then_values_or_named_refusal() -> TestResult
                 assert_eq!(rm_special_error_kind(status), RM_SPECIAL_NO_VALUE);
                 assert!(text(&error.reason).starts_with("not supported"));
                 assert!(
-                    !whole
-                        && !((nu - nu.round()).abs() >= 0.25 && x <= 1.5 * (nu.abs() + 1.0).sqrt()),
+                    !(whole
+                        || (nu - nu.round()).abs() >= 0.25 && x <= 1.5 * (nu.abs() + 1.0).sqrt()),
                     "{line}"
                 );
                 assert_eq!(output.to_bits(), 42.0_f64.to_bits());
@@ -141,16 +141,16 @@ fn given_zero_reference_when_c_called_then_four_ulp_and_f32_rounding() -> TestRe
         let k = fields.next().ok_or("k")?.parse()?;
         let expected: f64 = fields.next().ok_or("expected")?.parse()?;
         let mut output = 0.0;
-        // SAFETY: output is writable and null detail is allowed.
         assert_eq!(
+            // SAFETY: output is writable and null detail is allowed.
             unsafe { function(n, k, &raw mut output, ptr::null_mut()) },
             0
         );
         let ulp = f64::from_bits(expected.to_bits() + 1) - expected;
         assert!((output - expected).abs() <= 4.0 * ulp, "{line}");
         let mut output32 = 0.0;
-        // SAFETY: output32 is writable and null detail is allowed.
         assert_eq!(
+            // SAFETY: output32 is writable and null detail is allowed.
             unsafe { single(n, k, &raw mut output32, ptr::null_mut()) },
             0
         );
@@ -163,51 +163,52 @@ fn given_zero_reference_when_c_called_then_four_ulp_and_f32_rounding() -> TestRe
 
 #[test]
 fn given_pairs_and_buffers_when_called_then_match_reference_and_preserve_errors() -> TestResult {
-    for (pair, a, b) in [
+    let pairs: [(Real, Real, Real); 2] = [
         (
-            rm_special_bessel_jy_nu as Real,
-            rm_special_bessel_j_nu as Real,
-            rm_special_bessel_y_nu as Real,
+            rm_special_bessel_jy_nu,
+            rm_special_bessel_j_nu,
+            rm_special_bessel_y_nu,
         ),
         (
-            rm_special_bessel_ik_nu as Real,
-            rm_special_bessel_i_nu as Real,
-            rm_special_bessel_k_nu as Real,
+            rm_special_bessel_ik_nu,
+            rm_special_bessel_i_nu,
+            rm_special_bessel_k_nu,
         ),
-    ] {
+    ];
+    for (pair, a, b) in pairs {
         let mut actual = [0.0; 2];
-        // SAFETY: actual holds two writable values; detail may be null.
         assert_eq!(
+            // SAFETY: actual holds two writable values; detail may be null.
             unsafe { pair(0.5, 1.0, actual.as_mut_ptr(), ptr::null_mut()) },
             0
         );
         for (value, function) in actual.into_iter().zip([a, b]) {
             let mut expected = 0.0;
-            // SAFETY: expected is writable and detail may be null.
             assert_eq!(
+                // SAFETY: expected is writable and detail may be null.
                 unsafe { function(0.5, 1.0, &raw mut expected, ptr::null_mut()) },
                 0
             );
             assert_eq!(value.to_bits(), expected.to_bits());
         }
         let saved = actual;
-        // SAFETY: actual holds two writable values; detail may be null.
         assert_ne!(
+            // SAFETY: actual holds two writable values; detail may be null.
             unsafe { pair(201.0, 1.0, actual.as_mut_ptr(), ptr::null_mut()) },
             0
         );
         assert_eq!(actual.map(f64::to_bits), saved.map(f64::to_bits));
     }
     let mut values = [0.0; 8];
-    // SAFETY: values has eight writable elements; detail may be null.
     assert_eq!(
+        // SAFETY: values has eight writable elements; detail may be null.
         unsafe { rm_special_bessel_j_zeros(2, values.as_mut_ptr(), 8, ptr::null_mut()) },
         0
     );
     for (index, value) in values.into_iter().enumerate() {
         let mut expected = 0.0;
-        // SAFETY: expected is writable; detail may be null.
         assert_eq!(
+            // SAFETY: expected is writable; detail may be null.
             unsafe {
                 rm_special_bessel_j_zero(
                     2,
@@ -227,13 +228,13 @@ fn given_pairs_and_buffers_when_called_then_match_reference_and_preserve_errors(
     assert_eq!(status, RM_SPECIAL_INVALID_INPUT + 3 * 256);
     assert!(output.iter().all(|x| x.to_bits() == 42.0_f64.to_bits()));
     assert!(text(&error.reason).contains("not supported"));
-    // SAFETY: null is permitted for checked rejection; error is writable.
     assert_eq!(
+        // SAFETY: null is permitted for checked rejection; error is writable.
         unsafe { rm_special_bessel_j_zeros(0, ptr::null_mut(), 0, &raw mut error) },
         516
     );
-    // SAFETY: a nonnull writable pointer is valid for an empty buffer.
     assert_eq!(
+        // SAFETY: a nonnull writable pointer is valid for an empty buffer.
         unsafe { rm_special_bessel_j_zeros(0, output.as_mut_ptr(), 0, ptr::null_mut()) },
         0
     );
@@ -308,8 +309,8 @@ fn given_derivative_reference_when_measured_called_then_tolerance_holds() -> Tes
 
 #[test]
 fn given_invalid_inputs_when_called_then_details_and_outputs_are_preserved() {
-    for function in [
-        rm_special_bessel_j_nu as Real,
+    let functions: [Real; 8] = [
+        rm_special_bessel_j_nu,
         rm_special_bessel_y_nu,
         rm_special_bessel_i_nu,
         rm_special_bessel_k_nu,
@@ -317,7 +318,8 @@ fn given_invalid_inputs_when_called_then_details_and_outputs_are_preserved() {
         rm_special_bessel_k_nu_scaled,
         rm_special_bessel_jy_nu,
         rm_special_bessel_ik_nu,
-    ] {
+    ];
+    for function in functions {
         let mut out = [42.0; 2];
         let mut error = detail();
         // SAFETY: out is large enough for either result shape, and error is disjoint.
@@ -326,17 +328,18 @@ fn given_invalid_inputs_when_called_then_details_and_outputs_are_preserved() {
         assert_eq!(text(&error.field), "nu");
         assert_eq!(error.code, status);
         assert!(out.iter().all(|x| x.to_bits() == 42.0_f64.to_bits()));
-        // SAFETY: null output is explicitly accepted for rejection before the core call.
         assert_eq!(
+            // SAFETY: null output is explicitly accepted for rejection before the core call.
             unsafe { function(f64::NAN, 1.0, ptr::null_mut(), &raw mut error) },
             772
         );
     }
-    for function in [
-        rm_special_bessel_j_zero as Zero,
+    let zeros: [Zero; 3] = [
+        rm_special_bessel_j_zero,
         rm_special_bessel_y_zero,
         rm_special_bessel_j_prime_zero,
-    ] {
+    ];
+    for function in zeros {
         let mut out = 42.0;
         let mut error = detail();
         // SAFETY: out and error are writable and disjoint.
@@ -344,22 +347,23 @@ fn given_invalid_inputs_when_called_then_details_and_outputs_are_preserved() {
         assert_eq!(out.to_bits(), 42.0_f64.to_bits());
         assert!(text(&error.reason).contains("not supported"));
     }
-    for function in [
-        rm_special_bessel_j_nu_u as Measured,
+    let measured: [Measured; 6] = [
+        rm_special_bessel_j_nu_u,
         rm_special_bessel_y_nu_u,
         rm_special_bessel_i_nu_u,
         rm_special_bessel_k_nu_u,
         rm_special_bessel_i_nu_scaled_u,
         rm_special_bessel_k_nu_scaled_u,
-    ] {
+    ];
+    for function in measured {
         let mut out = RmMeasuredOut {
             value: 42.0,
             std_dev: 42.0,
             note: -1,
         };
         let mut error = detail();
-        // SAFETY: out and error are writable and disjoint.
         assert_eq!(
+            // SAFETY: out and error are writable and disjoint.
             unsafe {
                 function(
                     0.5,
