@@ -51,13 +51,11 @@ func TestCallArrayStatsFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Run("plain values", func(t *testing.T) {
-		for i := range plain {
-			if math.Float64bits(value[i]) != math.Float64bits(plain[i]) || status[i] != plainStatus[i] {
-				t.Fatalf("row %d differs from the plain call", i)
-			}
+	for i := range plain {
+		if math.Float64bits(value[i]) != math.Float64bits(plain[i]) || status[i] != plainStatus[i] {
+			t.Fatalf("row %d differs from the plain call", i)
 		}
-	})
+	}
 	var sum float64
 	lo, hi := math.Inf(1), math.Inf(-1)
 	var below0, atOrAbove int
@@ -90,22 +88,25 @@ func TestCallArrayStatsFields(t *testing.T) {
 	if len(st.Limits) != 2 || st.Limits[0].Below != uint64(below0) || st.Limits[1].AtOrAbove != uint64(atOrAbove) {
 		t.Errorf("limits %v", st.Limits)
 	}
-	t.Run("histogram and statistics only", func(t *testing.T) {
-		h := st.Histogram
-		total := h.Below + h.Above
-		for _, c := range h.Counts {
-			total += c
-		}
-		if total != uint64(len(good)) {
-			t.Errorf("histogram total %d", total)
-		}
-		// With values false only the statistics are wanted.
-		st2 := newStats(t, StatsOptions{Summary: true})
-		v2, _, err := CallArrayStats("erf", st2, 0, false, x)
-		if err != nil || len(v2) != 0 || st2.Summary.Count != sm.Count {
-			t.Errorf("values false: %v %v", len(v2), err)
-		}
-	})
+	checkHistogramAndStatisticsOnly(t, st, x, good)
+}
+
+func checkHistogramAndStatisticsOnly(t *testing.T, st *Statistics, x, good []float64) {
+	t.Helper()
+	h := st.Histogram
+	total := h.Below + h.Above
+	for _, c := range h.Counts {
+		total += c
+	}
+	if total != uint64(len(good)) {
+		t.Errorf("histogram total %d", total)
+	}
+	// With values false only the statistics are wanted.
+	st2 := newStats(t, StatsOptions{Summary: true})
+	v2, _, err := CallArrayStats("erf", st2, 0, false, x)
+	if err != nil || len(v2) != 0 || st2.Summary.Count != st.Summary.Count {
+		t.Errorf("values false: %v %v", len(v2), err)
+	}
 }
 
 // Given two partial results, when Merge joins them, then the result equals the statistics of the

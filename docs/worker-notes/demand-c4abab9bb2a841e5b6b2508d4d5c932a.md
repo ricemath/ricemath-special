@@ -7,3 +7,4 @@ Both Go formatters now report no files. All 22 focused Rust statistics tests pas
 Building the C library for Go race tests and Java statistics replay; checking crate package exclusions next.
 Java bulk/statistics/plain-overload tests pass. Staticcheck hit a read-only home cache; rerunning with a workspace cache.
 Go lint found excessive complexity and a signed-to-unsigned conversion in the retained statistics test. Split assertions into subtests and subtract unsigned counts; all assertions remain.
+Verified Cargo.toml against raw declared-base blob: only the three explicitly authorized repository-test exclusions differ. No dependency or implementation change.
