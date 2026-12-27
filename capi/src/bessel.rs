@@ -63,7 +63,7 @@ macro_rules! zeros {
         zeros!(@emit $single, f32);
     };
     (@emit $name:ident, $ty:ty) => {
-        /// Fills `len` positive zeros of J_n, excluding zero itself.
+        /// Fills `len` positive zeros of `J_n`, excluding zero itself.
         ///
         /// # Safety
         /// `out` is null or writable for `len` values. `detail` is null or writable
