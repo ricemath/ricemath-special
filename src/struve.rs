@@ -204,6 +204,15 @@ fn l<T: Float>(x: T, order: u32) -> Result<T, Error> {
 ///
 /// - [`struve_h1`]: order 1.
 /// - [`struve_l0`]: modified Struve function of order 0.
+///
+/// # References
+///
+/// Method: `docs/methods/struve.md#struve_h0`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn struve_h0<T: Float>(x: T) -> Result<T, Error> {
     h(x, 0)
 }
@@ -237,6 +246,15 @@ pub fn struve_h0<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`struve_h0`]: order 0.
 /// - [`struve_l1`]: modified Struve function of order 1.
+///
+/// # References
+///
+/// Method: `docs/methods/struve.md#struve_h1`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn struve_h1<T: Float>(x: T) -> Result<T, Error> {
     h(x, 1)
 }
@@ -272,6 +290,15 @@ pub fn struve_h1<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`struve_l1`]: order 1.
 /// - [`struve_h0`]: ordinary Struve function of order 0.
+///
+/// # References
+///
+/// Method: `docs/methods/struve.md#struve_l0`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn struve_l0<T: Float>(x: T) -> Result<T, Error> {
     l(x, 0)
 }
@@ -307,6 +334,15 @@ pub fn struve_l0<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`struve_l0`]: order 0.
 /// - [`struve_h1`]: ordinary Struve function of order 1.
+///
+/// # References
+///
+/// Method: `docs/methods/struve.md#struve_l1`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+/// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn struve_l1<T: Float>(x: T) -> Result<T, Error> {
     l(x, 1)
 }
@@ -383,6 +419,10 @@ const STRUVE_L1_RULE: Rule = Rule {
 ///
 /// - [`struve_h0`]: the plain call.
 /// - [`struve_h0_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`struve_h0`]; method: `docs/methods/struve.md#struve_h0`.
 pub fn struve_h0_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, struve_h0::<T>, &STRUVE_H0_RULE)
 }
@@ -411,6 +451,10 @@ pub fn struve_h0_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 /// # See also
 ///
 /// - [`struve_h0_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`struve_h0`]; method: `docs/methods/struve.md#struve_h0`.
 pub fn struve_h0_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -446,6 +490,10 @@ pub fn struve_h0_propagate<T: Float>(
 ///
 /// - [`struve_h1`]: the plain call.
 /// - [`struve_h1_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`struve_h1`]; method: `docs/methods/struve.md#struve_h1`.
 pub fn struve_h1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, struve_h1::<T>, &STRUVE_H1_RULE)
 }
@@ -474,6 +522,10 @@ pub fn struve_h1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 /// # See also
 ///
 /// - [`struve_h1_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`struve_h1`]; method: `docs/methods/struve.md#struve_h1`.
 pub fn struve_h1_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -509,6 +561,10 @@ pub fn struve_h1_propagate<T: Float>(
 ///
 /// - [`struve_l0`]: the plain call.
 /// - [`struve_l0_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`struve_l0`]; method: `docs/methods/struve.md#struve_l0`.
 pub fn struve_l0_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, struve_l0::<T>, &STRUVE_L0_RULE)
 }
@@ -537,6 +593,10 @@ pub fn struve_l0_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 /// # See also
 ///
 /// - [`struve_l0_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`struve_l0`]; method: `docs/methods/struve.md#struve_l0`.
 pub fn struve_l0_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -572,6 +632,10 @@ pub fn struve_l0_propagate<T: Float>(
 ///
 /// - [`struve_l1`]: the plain call.
 /// - [`struve_l1_propagate`]: arrays, correlation and gradient.
+///
+/// # References
+///
+/// Same method and sources as [`struve_l1`]; method: `docs/methods/struve.md#struve_l1`.
 pub fn struve_l1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, struve_l1::<T>, &STRUVE_L1_RULE)
 }
@@ -600,6 +664,10 @@ pub fn struve_l1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 /// # See also
 ///
 /// - [`struve_l1_u`]: the form with `Measured` arguments.
+///
+/// # References
+///
+/// Same method and sources as [`struve_l1`]; method: `docs/methods/struve.md#struve_l1`.
 pub fn struve_l1_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],

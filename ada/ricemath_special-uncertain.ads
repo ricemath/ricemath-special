@@ -3,7 +3,7 @@
 --  this package only when an input carries an uncertainty.
 --
 --  The value of a result has the same bits as the plain result. The
---  standard deviation and the gradient come from the C functions with the
+--  standard deviation and, where available, the gradient come from C with the
 --  ending _propagate, linked from the library ricemath_special_capi.
 
 generic
@@ -45,7 +45,9 @@ is
       Number   : Real := 0.0;
       Spread   : Real := 0.0;
    end record;
-   --  Count is the number of inputs; Gradient (1 .. Count) holds the partial
+   --  Bessel calls use the C _u forms and return Count = 0 (no gradient).
+   --  Otherwise Count is the number of inputs; Gradient (1 .. Count) holds
+   --  the partial
    --  derivatives of the value in input order. Read the value and the
    --  deviation with Value and Std_Dev, not through Number and Spread.
 
@@ -212,6 +214,7 @@ is
    function Binomial_Cdf (K, N : Real; P : Measured) return Result;
    --  Measured form of the plain Binomial_Cdf.
 
+<<<<<<< HEAD
    function Sin_Integral (X : Measured) return Result;
    --  Measured form of the plain Sin_Integral.
 
@@ -262,5 +265,20 @@ is
 
    function Xlogy (X, Y : Measured) return Result;
    --  Measured form of the plain Xlogy.
+=======
+   --  Real-order Bessel forms: Nu must have zero deviation. Only X carries
+   --  uncertainty. Count is zero because these C calls return no gradient.
+   function Bessel_J_Nu (Nu, X : Measured) return Result;
+
+   function Bessel_Y_Nu (Nu, X : Measured) return Result;
+
+   function Bessel_I_Nu (Nu, X : Measured) return Result;
+
+   function Bessel_K_Nu (Nu, X : Measured) return Result;
+
+   function Bessel_I_Nu_Scaled (Nu, X : Measured) return Result;
+
+   function Bessel_K_Nu_Scaled (Nu, X : Measured) return Result;
+>>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
 
 end Ricemath_Special.Uncertain;

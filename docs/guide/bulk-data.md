@@ -10,7 +10,7 @@ The bulk call is in Rust (`ricemath_special::bulk`), in the C library (`rm_speci
 Python (`call_batch` and `call_array`), in R (`rm_call_array`), in MATLAB (`ricemath.special.call_array`),
 in Go (`special.CallArray`), in JavaScript with wasm (`callArray`), in Java (`Special.callArray`), in C#
 (`SpecialFunctions.CallArray`) and in Fortran (`rm_call_array`).
-Ada, Perl, COBOL and Excel have no bulk call yet.
+Ada, Perl, COBOL and Excel have no bulk call yet, and no statistics call (`call_array_stats`): they list it as missing.
 
 ## Rules
 
@@ -235,7 +235,7 @@ for (a, b) in whole.iter().zip(&parts) {
 Python releases the interpreter lock during the call, so the same cut works with
 `threading.Thread` and `memoryview` slices.
 
-## Statistics of the results (Rust)
+## Statistics of the results
 
 With a very large table you may want only an answer about the results, not the results. In Rust,
 `call_batch_stats` (and `call_batch_stats_f32`) gives statistics in the same pass. Pass `None` for the
@@ -260,7 +260,70 @@ call_batch_stats(id, &[&x], x.len(), 0, None, None, &mut stats).unwrap();
 assert_eq!((summary.count(), summary.failed()), (3, 1));
 ```
 
-The statistics describe the results of the formula, not the uncertainty of the inputs. A percentile
+### Python
+
+`call_array` and `call_batch` take the same parts as optional keyword parameters: `summary=True`,
+`limits=[...]`, `histogram=(low, high, bins)` and `groups=ids` (a group number for each row of the
+whole file). They then return a `BulkStatistics` with the named fields `summary`, `limits`,
+`histogram` and `groups`, and the method `merge`. `values=False` gives the statistics only: no result
+array is made. `first_row=` is the number of the first row of the call in the whole file, and
+`stats=` continues the statistics of an earlier chunk. The calculation is in the library, not in a
+Python loop. With no such parameter the return value is the same as before.
+
+```python
+import numpy as np
+from pyrmathspecial import call_array
+
+x = np.array([0.0, 0.5, np.nan, 2.0])
+_values, _status, stats = call_array("erf", [x], summary=True, values=False)
+assert (stats.summary.count, stats.summary.failed) == (3, 1)
+```
+
+For threads, give each thread its own call and join the objects with `merge`. The C form is
+`rm_special_call_batch_stats` (see the [C bulk calls](../c-api.md#bulk-calls)).
+
+### R, MATLAB, C#, JavaScript and Fortran
+
+These languages take the statistics through an optional or named parameter of the bulk call, and keep the
+call without statistics as it was. R: `rm_call_array(name, ..., stats = rm_bulk_stats(...))` and
+`rm_bulk_stats_merge`. MATLAB: `ricemath.special.call_array` with a statistics struct from
+`ricemath.special.bulk_stats`, and `ricemath.special.bulk_stats_merge`. C#: `SpecialFunctions.CallArray(name,
+columns, statistics)` with a `BulkStatistics` object and its method `Merge`. JavaScript (wasm): `callArray(name,
+...columns, options)` with an options object as the last argument, and `mergeStats`. Fortran: `rm_call_array`
+with optional arguments of the type `rm_bulk_stats`, with `rm_bulk_stats_init` and `rm_bulk_stats_merge`.
+
+### Go and Java
+
+Go and Java have no optional or named parameters, so each has a second function. The first function does not
+change, and present user code works with no change. The statistics are calculated in the C library.
+
+Go (package `specialcgo`, tag `ricemath_capi`): `specialcgo.NewStatistics(StatsOptions{...})` makes a
+`*Statistics` with the named fields `Summary`, `Limits`, `Histogram` and `Groups`, and
+`specialcgo.CallArrayStats(name, stats, firstRow, values, columns...)` is the second function. The method
+`Merge` joins two statistics, and `Close` frees the C memory. The pure Go package `special` has no C library
+and so no statistics call.
+
+```go
+st, _ := specialcgo.NewStatistics(specialcgo.StatsOptions{Summary: true})
+defer st.Close()
+_, _, err := specialcgo.CallArrayStats("erf", st, 0, false, []float64{0, 0.5, math.NaN(), 2})
+// st.Summary.Count is 3 and st.Summary.Failed is 1
+```
+
+Java: `new BulkStatistics(withSummary, limits, bins, low, high, groupIds)` (or `BulkStatistics.summaryOnly()`)
+has the accessors `summary()`, `limits()`, `histogram()` and `groups()` and the method `merge`.
+`Special.callArrayStats(name, stats, firstRow, values, columns...)` is the second function. Close the object.
+
+```java
+try (BulkStatistics stats = BulkStatistics.summaryOnly()) {
+    Special.callArrayStats("erf", stats, 0, false, new double[] {0, 0.5, Double.NaN, 2});
+    // stats.summary().count() is 3 and stats.summary().failed() is 1
+}
+```
+
+### What the statistics mean
+
+The statistics describe the results of the formula, not the uncertainty of the inputs. A failed row is counted and left out. A percentile
 from a histogram is a range between two bin edges, not one number. Sources: Welford (1962) for the
 running mean and variance and Chan, Golub and LeVeque (1983) for the merge; see `spec/bulk.yaml`.
 

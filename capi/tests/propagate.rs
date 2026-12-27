@@ -136,7 +136,11 @@ fn headers_are_generated_and_plain_header_has_no_propagation() -> TestResult {
     let measured = fs::read_to_string(root.join("capi/src/measured.rs"))?
         .matches("meas!(rm_special_")
         .count();
+<<<<<<< HEAD
     assert_eq!(measured, 79);
+=======
+    assert_eq!(measured, 53);
+>>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
     assert_eq!(
         header
             .lines()

@@ -193,6 +193,18 @@ int32_t rm_special_expint_en_propagate(uint32_t n, const rm_measured *in, const 
 int32_t rm_special_expint_en_propagate_f32(uint32_t n, const rm_measured_f32 *in, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_special_error_detail *detail);
 int32_t rm_special_polygamma_propagate(uint32_t n, const rm_measured *in, const double *correlation, rm_measured_out *out, double *gradient, rm_special_error_detail *detail);
 int32_t rm_special_polygamma_propagate_f32(uint32_t n, const rm_measured_f32 *in, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_nu_u(rm_measured nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_nu_u_f32(rm_measured_f32 nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_y_nu_u(rm_measured nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_y_nu_u_f32(rm_measured_f32 nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_u(rm_measured nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_u_f32(rm_measured_f32 nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_u(rm_measured nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_u_f32(rm_measured_f32 nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_scaled_u(rm_measured nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_scaled_u_f32(rm_measured_f32 nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_scaled_u(rm_measured nu, rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_scaled_u_f32(rm_measured_f32 nu, rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
 int32_t rm_special_gamma_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);
 int32_t rm_special_gamma_u_f32(rm_measured_f32 x, rm_measured_out_f32 *out, rm_special_error_detail *detail);
 int32_t rm_special_ln_gamma_u(rm_measured x, rm_measured_out *out, rm_special_error_detail *detail);

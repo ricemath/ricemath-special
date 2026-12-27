@@ -948,6 +948,70 @@ is
       end case;
    end Call;
 
+   function U_Bessel_J_Nu
+     (Nu, X : C_Measured; Output : out C_Out; Detail : out C_Detail)
+      return Interfaces.C.int
+   with Import, Convention => C, External_Name => "rm_special_bessel_j_nu_u";
+
+   function U_Bessel_Y_Nu
+     (Nu, X : C_Measured; Output : out C_Out; Detail : out C_Detail)
+      return Interfaces.C.int
+   with Import, Convention => C, External_Name => "rm_special_bessel_y_nu_u";
+
+   function U_Bessel_I_Nu
+     (Nu, X : C_Measured; Output : out C_Out; Detail : out C_Detail)
+      return Interfaces.C.int
+   with Import, Convention => C, External_Name => "rm_special_bessel_i_nu_u";
+
+   function U_Bessel_K_Nu
+     (Nu, X : C_Measured; Output : out C_Out; Detail : out C_Detail)
+      return Interfaces.C.int
+   with Import, Convention => C, External_Name => "rm_special_bessel_k_nu_u";
+
+   function U_Bessel_I_Nu_Scaled
+     (Nu, X : C_Measured; Output : out C_Out; Detail : out C_Detail)
+      return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_bessel_i_nu_scaled_u";
+
+   function U_Bessel_K_Nu_Scaled
+     (Nu, X : C_Measured; Output : out C_Out; Detail : out C_Detail)
+      return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_bessel_k_nu_scaled_u";
+
+   function Call_Bessel
+     (Id     : Bessel_Id;
+      Nu, X  : C_Measured;
+      Output : out C_Out;
+      Detail : out C_Detail) return Interfaces.C.int is
+   begin
+      case Id is
+         when F_Bessel_J_Nu        =>
+            return U_Bessel_J_Nu (Nu, X, Output, Detail);
+
+         when F_Bessel_Y_Nu        =>
+            return U_Bessel_Y_Nu (Nu, X, Output, Detail);
+
+         when F_Bessel_I_Nu        =>
+            return U_Bessel_I_Nu (Nu, X, Output, Detail);
+
+         when F_Bessel_K_Nu        =>
+            return U_Bessel_K_Nu (Nu, X, Output, Detail);
+
+         when F_Bessel_I_Nu_Scaled =>
+            return U_Bessel_I_Nu_Scaled (Nu, X, Output, Detail);
+
+         when F_Bessel_K_Nu_Scaled =>
+            return U_Bessel_K_Nu_Scaled (Nu, X, Output, Detail);
+
+      end case;
+   end Call_Bessel;
+
    function Note_Text (Note : Interfaces.C.int) return String is
       function Text_Of
         (Note : Interfaces.C.int) return Interfaces.C.Strings.chars_ptr

@@ -297,6 +297,14 @@ fn run<T: Float>(x: T, scaled: bool) -> Result<Quad, Error> {
 ///
 /// - [`airy_aip`]: the derivative `Ai'(x)`.
 /// - [`airy`]: all four values in one call.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_ai`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_ai<T: Float>(x: T) -> Result<T, Error> {
     finish(run(x, false)?.ai)
 }
@@ -322,6 +330,14 @@ pub fn airy_ai<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`airy_ai`]: the function itself.
 /// - [`airy`]: all four values in one call.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_aip`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_aip<T: Float>(x: T) -> Result<T, Error> {
     finish(run(x, false)?.aip)
 }
@@ -348,6 +364,14 @@ pub fn airy_aip<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`airy_bip`]: the derivative `Bi'(x)`.
 /// - [`airy`]: all four values in one call.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_bi`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_bi<T: Float>(x: T) -> Result<T, Error> {
     finish(run(x, false)?.bi)
 }
@@ -373,6 +397,14 @@ pub fn airy_bi<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`airy_bi`]: the function itself.
 /// - [`airy`]: all four values in one call.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_bip`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_bip<T: Float>(x: T) -> Result<T, Error> {
     finish(run(x, false)?.bip)
 }
@@ -399,6 +431,14 @@ pub fn airy_bip<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`airy_ai`]: the unscaled function.
 /// - [`airy_aipe`]: the scaled derivative.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_aie`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_aie<T: Float>(x: T) -> Result<T, Error> {
     finish(run(x, true)?.ai)
 }
@@ -424,6 +464,14 @@ pub fn airy_aie<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`airy_aie`]: the scaled function.
 /// - [`airy_aip`]: the unscaled derivative.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_aipe`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_aipe<T: Float>(x: T) -> Result<T, Error> {
     finish(run(x, true)?.aip)
 }
@@ -450,6 +498,14 @@ pub fn airy_aipe<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`airy_bi`]: the unscaled function.
 /// - [`airy_bipe`]: the scaled derivative.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_bie`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_bie<T: Float>(x: T) -> Result<T, Error> {
     finish(run(x, true)?.bi)
 }
@@ -475,6 +531,14 @@ pub fn airy_bie<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`airy_bie`]: the scaled function.
 /// - [`airy_bip`]: the unscaled derivative.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_bipe`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_bipe<T: Float>(x: T) -> Result<T, Error> {
     finish(run(x, true)?.bip)
 }
@@ -502,6 +566,14 @@ pub fn airy_bipe<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// - [`airy_scaled`]: the same four values, scaled, for `x >= 0`.
 /// - [`airy_ai`]: one value.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy<T: Float>(x: T) -> Result<(T, T, T, T), Error> {
     let q = run(x, false)?;
     Ok((finish(q.ai)?, finish(q.aip)?, finish(q.bi)?, finish(q.bip)?))
@@ -529,6 +601,14 @@ pub fn airy<T: Float>(x: T) -> Result<(T, T, T, T), Error> {
 ///
 /// - [`airy`]: the unscaled values.
 /// - [`airy_aie`]: one scaled value.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_scaled`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_scaled<T: Float>(x: T) -> Result<(T, T, T, T), Error> {
     let q = run(x, true)?;
     Ok((finish(q.ai)?, finish(q.aip)?, finish(q.bi)?, finish(q.bip)?))
@@ -605,6 +685,14 @@ fn zeros<T: Float>(kind: Kind, out: &mut [T]) -> Result<(), Error> {
 ///
 /// - [`airy_aip_zeros`]: the zeros of `Ai'`.
 /// - [`airy_ai`]: the function.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_ai_zeros`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_ai_zeros<T: Float>(out: &mut [T]) -> Result<(), Error> {
     zeros(Kind::Ai, out)
 }
@@ -631,6 +719,14 @@ pub fn airy_ai_zeros<T: Float>(out: &mut [T]) -> Result<(), Error> {
 ///
 /// - [`airy_ai_zeros`]: the zeros of `Ai`.
 /// - [`airy_aip`]: the function.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_aip_zeros`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_aip_zeros<T: Float>(out: &mut [T]) -> Result<(), Error> {
     zeros(Kind::Aip, out)
 }
@@ -657,6 +753,14 @@ pub fn airy_aip_zeros<T: Float>(out: &mut [T]) -> Result<(), Error> {
 ///
 /// - [`airy_bip_zeros`]: the zeros of `Bi'`.
 /// - [`airy_bi`]: the function.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_bi_zeros`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_bi_zeros<T: Float>(out: &mut [T]) -> Result<(), Error> {
     zeros(Kind::Bi, out)
 }
@@ -683,6 +787,14 @@ pub fn airy_bi_zeros<T: Float>(out: &mut [T]) -> Result<(), Error> {
 ///
 /// - [`airy_bi_zeros`]: the zeros of `Bi`.
 /// - [`airy_bip`]: the function.
+///
+/// # References
+///
+/// Method: `docs/methods/airy.md#airy_bip_zeros`. Sources (a locator is written only if it was read):
+///
+/// - no author named (0), Handbooks of special functions, no title named in the spec (nothing was read) (locator: missing; not read; role: formula)
+///
+/// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 pub fn airy_bip_zeros<T: Float>(out: &mut [T]) -> Result<(), Error> {
     zeros(Kind::Bip, out)
 }

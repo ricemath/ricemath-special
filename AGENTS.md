@@ -7,8 +7,10 @@
 1. Read only the sources in `PROVENANCE.md` (today: mpmath, numpy and scipy for the oracle; no text source
    was read for the formulas). To add a source: check its licence, then add a row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL, the Cephes library as GPL repackagings ship it, and any other GPL or LGPL code. Papers and
-   books may be read.
+   text), GSL, the Cephes library as GPL repackagings ship it, and any other GPL or LGPL code.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+   Write "the formula is published in ..."; never write that a paper makes a work public domain.
+   A new public function comes with its entry in `docs/bibliography/functions.toml` and its section in `docs/methods/<module>.md` (or a line in `docs/missing-citations.txt`); `python3 -I tools/bibliography.py --check` fails otherwise.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names scipy's `xsf` code (BSD) and the Boost.Math test tables (BSL-1.0) as sources: neither was
    read or copied for the seed, and a row does not write `xsf`, Cephes, Boost or other library code from

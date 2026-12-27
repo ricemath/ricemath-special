@@ -101,9 +101,23 @@ After each `-U` call, `RM-U-NOTE-KIND` and `RM-U-NOTE-TEXT` hold the note. `RM-N
 
 Plain calls do not change: their names, arguments, errors and results are the same as before.
 
+## Airy, Bessel and stable helper functions
+
+COBOL calls these 42 functions of the C library directly. No wrapper is needed. Each takes its inputs by value. The result and the detail record go by reference, and the return value is the status, as in "Call a function". The C names are `rm_special_<name>`: `airy`, `airy_ai`, `airy_ai_zeros`, `airy_aie`, `airy_aip`, `airy_aip_zeros`, `airy_aipe`, `airy_bi`, `airy_bi_zeros`, `airy_bie`, `airy_bip`, `airy_bip_zeros`, `airy_bipe`, `airy_scaled`, `bessel_i0`, `bessel_i0e`, `bessel_i1`, `bessel_i1e`, `bessel_i_fill`, `bessel_ie_fill`, `bessel_j0`, `bessel_j1`, `bessel_j_fill`, `bessel_k0`, `bessel_k0e`, `bessel_k1`, `bessel_k1e`, `bessel_k_fill`, `bessel_ke_fill`, `bessel_y0`, `bessel_y1`, `bessel_y_fill`, `cosm1`, `expit`, `exprel`, `hypot3`, `log1mexp`, `log1pexp`, `log1pmx`, `log_expit`, `logaddexp`, `logit`. Part 2 adds 12 more: `logsubexp`, `logsumexp`, `logsumexp_weighted`, `powm1`, `rel_entr`, `sinc`, `sinc_pi`, `spherical_bessel_j`, `spherical_bessel_y`, `sqrt1pm1`, `xlog1py`, `xlogy`. `rm_special_logsumexp` takes a pointer to the values and their count; `rm_special_logsumexp_weighted` takes the values, the weights, the count and a second result for the sign. The spherical Bessel functions take the order `n` (a 32-bit unsigned whole number) first. The test program replays the reference rows of these functions, including the error rows, and checks `logsumexp_weighted` (which has no reference rows) with one sum and one invalid input.
+
+- Scalar functions (for example `rm_special_airy_ai`, `rm_special_bessel_j0`, `rm_special_logit`): `CALL "rm_special_bessel_j0" USING BY VALUE WS-X BY REFERENCE WS-R BY REFERENCE RM-DETAIL RETURNING WS-RC`.
+- `rm_special_logaddexp` takes two inputs by value. `rm_special_hypot3` takes three.
+- `rm_special_airy` and `rm_special_airy_scaled` write four `COMP-2` values (Ai, Ai', Bi, Bi'). Give a table `OCCURS 4` as the result.
+- The `_fill` functions (`rm_special_bessel_j_fill` and the five others) take `x`, then a table of `COMP-2` by reference, then its length by value (`BINARY-DOUBLE UNSIGNED`). They write the orders 0 up to the length minus 1. The `_zeros` functions take the table and the length. They write the first zeros.
+- An input that is NaN, infinite or outside the domain gives the status kind `RM-INVALID-INPUT`. A pole or an overflow gives `RM-NO-VALUE`. `RM-DETAIL` names the input.
+
+The test `cobol/tests/special_extra.cob` replays the reference files `tests/data/airy/airy.tsv`, `tests/data/bessel/bessel.tsv` and `tests/data/stable.dat` (read in place) for these functions, at the tolerance of the Rust tests. It also checks the error rows. The Rust test `tests/cobol_special_coverage.rs` runs it, and fails when one of the 54 functions is not called in `cobol/`.
+
+These functions have no uncertain form in the C library, so COBOL has none. No function of the list is left out.
+
 ## Not in this language
 
-Not in this language: call_array
+Not in this language: call_array, call_array_stats
 
 The bulk call (`call_array`) is not in COBOL yet.
 

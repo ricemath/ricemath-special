@@ -45,6 +45,10 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "user package install lines do not pin registry versions"
+python3 -I tools/check_install_lines.py --self-test
+python3 -I tools/check_install_lines.py
+
 step "workflows name no retired macOS runner (macos-13, macos-14)"
 if grep -rnE 'macos-1[34]([^0-9]|$)' .github/workflows; then
   fail "a workflow under .github/workflows names a retired macOS runner (macos-13 or macos-14); use macos-15-intel or macos-15"
@@ -172,7 +176,7 @@ FIXED = (
 )
 FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Paths outside the fixed list that a test or the build reads (the include key of Cargo.toml).
-EXTRA = ()
+EXTRA = ("docs/guide/bulk-data.md",)
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
 
@@ -214,15 +218,66 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: tests of the unpacked package, with only cargo, rustc and the C tool chain on PATH"
+# A user who downloads the crate and runs `cargo test` in it must see green tests. ricemath-core 0.1.3
+# is not on crates.io yet and cargo ignores [patch.crates-io] of a packaged manifest, so each call gets
+# the patch with --config. The copy of vendor/generated/num-core into the unpacked folder is only for this test.
+pkg_patch='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+pkg_version=
+while IFS= read -r pkg_line; do
+  case "$pkg_line" in
+    'version = "'*) pkg_version=${pkg_line#'version = "'}; pkg_version=${pkg_version%'"'}; break ;;
+  esac
+done < Cargo.toml
+test -n "$pkg_version" || fail "cannot read the version of Cargo.toml"
+cargo package --no-verify --allow-dirty --offline $J --config "$pkg_patch"
+pkg_file="target/package/ricemath-special-$pkg_version.crate"
+test -f "$pkg_file" || fail "$pkg_file was not made"
+pkg_tmp=$(mktemp -d)
+tar -xzf "$pkg_file" -C "$pkg_tmp"
+pkg_dir="$pkg_tmp/ricemath-special-$pkg_version"
+test -f "$pkg_dir/Cargo.toml" || fail "the unpacked package has no Cargo.toml"
+mkdir -p "$pkg_dir/vendor/generated"
+cp -R vendor/generated/num-core "$pkg_dir/vendor/generated/num-core"
+mkdir "$pkg_tmp/bin"
+for pkg_tool in cargo rustc cc gcc ld as ar; do
+  case "$pkg_tool" in
+    cargo | rustc) pkg_real=$(rustup which "$pkg_tool") ;;
+    *) pkg_real=$(command -v "$pkg_tool") ;;
+  esac
+  test -n "$pkg_real" || fail "cannot find $pkg_tool for the package test"
+  ln -s "$pkg_real" "$pkg_tmp/bin/$pkg_tool"
+done
+pkg_log="$pkg_tmp/test.log"
+pkg_root=$PWD
+# The target folder is named by the compiler version: build output of another compiler gives E0514.
+pkg_rustc_id=$("$(rustup which rustc)" -vV | awk '/^(release|commit-hash):/ { printf "%s-", $2 }')
+pkg_rustc_id=${pkg_rustc_id%-}
+test -n "$pkg_rustc_id" || fail "cannot read the rustc version for the package test"
+(
+  cd "$pkg_dir"
+  env PATH="$pkg_tmp/bin" CARGO_TARGET_DIR="$pkg_root/target/package-test-$pkg_rustc_id" RUSTDOC="$(rustup which rustdoc)" \
+    cargo test --offline $J --config "$pkg_patch"
+) 2>&1 | tee "$pkg_log"
+awk '/^test result: ok\./ { n += $4 } END { exit !(n > 0) }' "$pkg_log" \
+  || fail "the unpacked package ran no test"
+rm -rf "$pkg_tmp"
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "NOTICE holds the licence texts of the crates in the compiled packages (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+
 step "bulk table: every fitting function is in it, every entry has a citation or a listed gap (standard-library check)"
 python3 -I tools/check_bulk.py
 python3 -I tools/check_bulk.py --self-test
+
+step "bibliography: register of sources and methods (standard-library check)"
+python3 -I tools/bibliography.py --check
 
 step "user pages: plain words, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
@@ -269,6 +324,19 @@ step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
+
+step "cargo check at the minimum Rust version (rust-version of Cargo.toml)"
+# The version is read from Cargo.toml; it is not written here a second time.
+msrv=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+[ -n "$msrv" ] || fail "Cargo.toml has no rust-version"
+if rustup toolchain list | awk '{print $1}' | grep -Eq "^${msrv}(\.[0-9]+)?-"; then
+  RUSTUP_TOOLCHAIN="$msrv" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
+  echo "minimum Rust version $msrv: cargo check was run"
+elif [ "${CI:-}" = "true" ]; then
+  fail "Rust toolchain $msrv (rust-version of Cargo.toml) is not installed; CI requires it"
+else
+  echo "minimum Rust version $msrv: toolchain not installed, cargo check was NOT run"
+fi
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
@@ -337,6 +405,7 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/rele
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.PlainAmbiguityTest
 step "Java: bulk call, bad row, constant column"
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BulkTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib="$PWD/target/release/libricemath_special_capi.so" -cp target/java/classes com.ricemath.special.BulkStatisticsTest
 step "Java: loader precedence, packed jar, system path and missing-library diagnostics"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.special.LoaderTest "$PWD/target/release/libricemath_special_capi.so"
 step "Java: Maven metadata and jar replay without loader overrides"
@@ -436,6 +505,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_special_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/measured.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/bulk.mjs target/wasm/ricemath_special_wasm.wasm
+node wasm/tests/bulk-stats.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/airy-bessel.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/stable.mjs target/wasm/ricemath_special_wasm.wasm
 node wasm/tests/distributions.mjs target/wasm/ricemath_special_wasm.wasm
@@ -468,7 +538,9 @@ rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathspecial/_l
 cargo build --offline --locked $J --quiet --release -p ricemath-special-capi
 mkdir -p python/pyrmathspecial/_lib
 cp target/release/libricemath_special_capi.so python/pyrmathspecial/_lib/
+cp NOTICE python/NOTICE
 (cd python && maturin build --quiet --release --offline --locked $J --target-dir "$WHEEL_ROOT/target/pyo3" --out "$WHEEL_ROOT/target/wheels")
+rm -f python/NOTICE
 rm -rf python/pyrmathspecial/_lib
 WHEELS=$(find target/wheels -name 'pyrmathspecial-0.1.2-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathspecial abi3 wheel, found: $WHEELS"
@@ -477,6 +549,19 @@ WHEEL_LIST=$(python3 -m zipfile -l "$WHEELS")
 printf '%s\n' "$WHEEL_LIST" | grep '^pyrmathspecial/_lib/libricemath_special_capi' >/dev/null || fail "wheel has no pyrmathspecial/_lib/ C library"
 printf '%s\n' "$WHEEL_LIST" | grep '^pyrmathspecial/_native_pyo3\.abi3\.so ' >/dev/null || fail "wheel has no pyo3 module"
 printf '%s\n' "$WHEEL_LIST" | grep '^pyrmathspecial/_functions\.py ' >/dev/null || fail "wheel has no ctypes layer"
+python3 -I - "$WHEELS" <<'PY' || fail "wheel licence files differ from the root files"
+import sys
+import zipfile
+from pathlib import Path
+
+archive = zipfile.ZipFile(sys.argv[1])
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    hits = [n for n in archive.namelist() if n.endswith(".dist-info/licenses/" + name)]
+    if len(hits) != 1:
+        sys.exit(f"wheel has no licenses/{name}")
+    if archive.read(hits[0]) != Path(name).read_bytes():
+        sys.exit(f"wheel {name} differs from the root file")
+PY
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEELS"
 mkdir -p target/wheel-run
@@ -774,8 +859,14 @@ target/langs/cobol/replay target/langs/fixture_results.tsv | tee target/langs/co
 grep -q "replay: ok" target/langs/cobol/replay.out
 target/langs/cobol/uncertain tests/data/uncertain_reference.tsv | tee target/langs/cobol/uncertain.out
 grep -q "uncertain: ok" target/langs/cobol/uncertain.out
+<<<<<<< HEAD
 target/langs/cobol/bessel_real tests/data | tee target/langs/cobol/bessel_real.out
 grep -q "bessel_real: ok" target/langs/cobol/bessel_real.out
+=======
+cobc -x -Wall -fstatic-call -I cobol/copy -o target/langs/cobol/special_extra cobol/tests/special_extra.cob "$LANG_LIB/libricemath_special_capi.a" -lpthread -ldl -lm
+target/langs/cobol/special_extra tests/data/airy/airy.tsv tests/data/bessel/bessel.tsv tests/data/stable.dat | tee target/langs/cobol/special_extra.out
+grep -q "specialx: ok" target/langs/cobol/special_extra.out
+>>>>>>> 63b2ba3e3133c8a6215fe4d6cf31f9f83326955f
 
 step "user text: no plan row, task name or Row/task before a task name (standard-library check)"
 python3 -I tools/check_user_text.py --self-test

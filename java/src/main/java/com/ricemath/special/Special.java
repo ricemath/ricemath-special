@@ -4677,4 +4677,19 @@ public final class Special {
     public static BulkResult callArray(String name, double[]... columns) {
         return Native.callBatch(name, columns);
     }
+
+    /** The second bulk call: {@link #callArray} with statistics. The C library calls the function for
+     * every row and counts the results into {@code stats}, in one call. {@link #callArray} does not change.
+     * @param name the C name of the function, for example {@code "erf"}
+     * @param stats the statistics to count into; pass the same object to continue over chunks
+     * @param firstRow the number of the first row of this call in the whole file
+     * @param values false leaves the value column empty when only the statistics are wanted
+     * @param columns one column for each input of the function
+     * @return the value column and the status column
+     * @throws SpecialException if the call itself is wrong
+     */
+    public static BulkResult callArrayStats(String name, BulkStatistics stats, long firstRow, boolean values,
+            double[]... columns) {
+        return Native.callBatchStats(name, columns, stats, firstRow, values);
+    }
 }
