@@ -82,12 +82,17 @@ func TestRealBesselUncertaintyValues(t *testing.T) {
 				if col(column) == "-" {
 					continue
 				}
+				want := num(col(column))
 				r := forms[data.base+i].call(nu, Exact(x))
 				if r.Err != nil {
+					var unavailable *UnavailableError
+					if errors.As(r.Err, &unavailable) {
+						require(t, math.IsInf(math.Abs(nu/x)*math.Abs(want), 0), row, r.Err)
+						continue
+					}
 					require(t, data.base == 0 && errors.Is(r.Err, ErrNoValue), row, r.Err)
 					continue
 				}
-				want := num(col(column))
 				diff := math.Abs(r.Value - want)
 				require(t, diff <= 1e-13*math.Abs(want) || (data.base == 0 && diff <= 1e-15), row, r)
 				checked++

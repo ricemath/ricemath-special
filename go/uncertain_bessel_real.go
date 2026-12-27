@@ -21,7 +21,7 @@ func realBesselKBase(v, x float64) float64 {
 		e := 2 * x * s * s
 		term := math.Exp(-e) * math.Cosh(v*t)
 		sum += term
-		if (e > v*t+3 && term < 1e-20*sum) || k > 1e6 {
+		if (e > float64(v*t)+3 && term < 1e-20*sum) || k > 1e6 {
 			return h * sum
 		}
 	}
@@ -137,7 +137,7 @@ func realBesselIScaled(nu, x, ks, ks1 float64) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
-	ip := 1 / (x * (ks1 + r*ks))
+	ip := 1 / (x * (ks1 + float64(r*ks)))
 	if nu < 0 {
 		ip += (2 / math.Pi) * sinPi(a) * math.Exp(-2*x) * ks
 	}
@@ -146,7 +146,7 @@ func realBesselIScaled(nu, x, ks, ks1 float64) (float64, error) {
 
 func realBesselDDInv(a dd) dd {
 	q := 1 / a.hi
-	r := math.FMA(-q, a.hi, 1) - q*a.lo
+	r := math.FMA(-q, a.hi, 1) - float64(q*a.lo)
 	return dd{q, r * q}
 }
 
@@ -225,8 +225,8 @@ func realBesselJY(kind int, nu, x float64) (float64, error) {
 	}
 	jn, bn := realBesselJSeries(-nu, x)
 	s, c := sinPi(nu), cosPi(nu)
-	y := (j*c - jn) / s
-	yerr := seriesErr * (big*math.Abs(c) + bn) / math.Abs(s)
+	y := (float64(j*c) - jn) / s
+	yerr := seriesErr * (float64(big*math.Abs(c)) + bn) / math.Abs(s)
 	if !(yerr <= 2e-15*math.Abs(y) || yerr <= 2e-15) {
 		return 0, realBesselUnsupported()
 	}
@@ -265,14 +265,14 @@ func realBesselU(kind int, nu float64, x Measured) Result {
 		return Result{Err: realBesselUnsupported()}
 	}
 	r := nu / x.Value
-	g := b - r*a
+	g := b - float64(r*a)
 	switch kind {
 	case 3:
-		g = -b - r*a
+		g = -b - float64(r*a)
 	case 4:
-		g = b - (r+1)*a
+		g = b - float64((r+1)*a)
 	case 5:
-		g = (1-r)*a - b
+		g = float64((1-r)*a) - b
 	}
 	if math.IsNaN(g) || math.IsInf(g, 0) {
 		return Result{Err: &UnavailableError{Reason: noSlopeX}}
