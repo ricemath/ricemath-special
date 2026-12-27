@@ -91,36 +91,26 @@ exit 73
   for (const missingComponent of ['fmt', 'clippy']) {
     test(`missing component: ${missingComponent}`, () => gateCase({ missingComponent }));
   }
-  // Each tool of the gate comes from the setup script or from the runner image.
-  const fromSetup = {
-    gnat: 'gnat', gprbuild: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck', gnatprove: 'gnatprove',
-    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@', goimports: 'cmd/goimports@',
-    'golangci-lint': 'cmd/golangci-lint@', mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
-    mkoctfile: 'octave-dev', octave: ' octave ', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
-    prove: 'libtest2-suite-perl', ruff: 'ruff==', staticcheck: 'staticcheck@', tsc: 'typescript@', wine: ' wine ',
-    'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', maturin: 'maturin==', pytest: 'pytest==',
-    'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'libtest2-suite-perl', eslint: ' eslint ', prettier: ' prettier ',
-    'thumbv7em-none-eabihf': 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown': 'wasm32-unknown-unknown',
-    'x86_64-pc-windows-gnu': 'x86_64-pc-windows-gnu', 'python/pyo3/Cargo.lock': '--manifest-path python/pyo3/Cargo.toml',
-    'Cargo.lock': 'cargo fetch --locked\n',
-  };
-  const image = new Set('c++ cargo cc g++ gcc go node perl python3 rustup'.split(' '));
-  test('the setup script installs every tool that the gate needs', () => {
+  // The gate image of ci.yml carries every tool; gate-setup.sh only fetches crates of this repository.
+  const digest = 'a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+  test('gate-setup.sh installs no tool', () => {
     const setup = readFileSync(join(here, 'gate-setup.sh'), 'utf8');
-    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
-    assert.deepEqual(gate.match(/^for tool in (.*); do$/m)[1].split(' '), tools);
-    assert.match(gate, /command -v maturin/);
-    assert.match(gate, /require_tool eslint\nrequire_tool prettier/);
-    const needed = [...tools, 'maturin', 'pytest', 'eslint', 'prettier', 'FFI::Platypus', 'Test2::V0', ...targets,
-      'Cargo.lock', 'python/pyo3/Cargo.lock'];
-    for (const name of needed) {
-      if (image.has(name)) continue;
-      assert.ok(fromSetup[name], `no setup rule for ${name}`);
-      assert.ok(` ${setup}`.includes(fromSetup[name]), `gate-setup.sh does not install ${name}`);
+    for (const line of setup.split('\n').map((text) => text.trim()).filter((text) => text && !text.startsWith('#'))) {
+      assert.match(line, /^(?:set -euo pipefail|cd "\$\(dirname "\$0"\)\/\.\.\/\.\."|for lock in \$\(git ls-files '\*Cargo\.lock'\); do|folder=\$\(dirname "\$lock"\)|cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"|done|do|#!\/usr\/bin\/env bash)$/, line);
     }
-    for (const name of ['maturin', 'ruff', 'pytest', 'miss_hit']) {
-      assert.match(setup, new RegExp(`${name}==\\d+\\.\\d+\\.\\d+`), `${name} needs a fixed version`);
-    }
+    const commands = setup.split('\n').filter((line) => !line.startsWith('#')).join('\n');
+    assert.doesNotMatch(commands, /apt-get|apt |npm |pip install|python3 -m pip|go install|rustup|sudo|cargo install|curl |wget /);
+    assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
+  });
+  test('the gate job uses the gate image by its sha256 digest', () => {
+    const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
+    assert.match(workflow, new RegExp(`\\n    container:\\n      image: ghcr\\.io/ricemath/ricemath-gate@sha256:${digest}\\n`));
+    assert.doesNotMatch(workflow, /ricemath-gate:|ricemath-gate@sha256:(?!a4e8213b)/);
+  });
+  test('the gate checkout has fetch-depth 0 and marks the workspace safe for git', () => {
+    const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
+    assert.match(workflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0\n/);
+    assert.match(workflow, /- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\n/);
   });
   test('gate and setup have valid shell syntax', () => {
     for (const name of ['tools/gate.sh', '.github/workflows/gate-setup.sh']) {
@@ -288,10 +278,7 @@ with patch('urllib.request.urlopen', respond):
     assert.match(workflow, /^name: gate\non:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n/);
     assert.match(workflow, /permissions:\n  contents: read\n/);
     assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04\n/);
-    assert.match(workflow, /toolchain: 1\.100\.1\n          components: clippy, rustfmt/);
-    assert.match(workflow, /node-version: 22/);
-    assert.match(workflow, /go-version: '1\.26\.11'\n          cache: false/);
-    assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh\n/);
+    assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh\n[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n[\s\S]*run: nice -n 10 tools\/gate\.sh\n$/);
     assert.equal(checkWorkflows(here), 0);
   });
   function releaseFilesCase(change, valid) {
