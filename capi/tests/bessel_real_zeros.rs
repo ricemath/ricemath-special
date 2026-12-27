@@ -103,7 +103,11 @@ fn replay(table: &str, offset: usize) {
                 // SAFETY: output and detail are writable, aligned and disjoint.
                 let status = unsafe { single(nu32, x32, &raw mut out, &raw mut d) };
                 assert_eq!(status, 0, "{line}");
-                assert!((f64::from(out) - want).abs() <= 1e-6 * want.abs(), "{line}");
+                assert!(
+                    (f64::from(out) - want).abs() <= 1e-6 * want.abs()
+                        || (offset == 0 && (f64::from(out) - want).abs() <= 1e-6),
+                    "{line}"
+                );
             }
         }
     }

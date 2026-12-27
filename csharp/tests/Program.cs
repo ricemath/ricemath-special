@@ -21,6 +21,7 @@ internal static class Program
         try
         {
             Coverage();
+            BesselRealTests.Run();
             Fixtures(false);
             Fixtures(true);
             DataTable("tests/data/lambert_w/lambert_w.tsv", true, false);
