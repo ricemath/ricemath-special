@@ -33,8 +33,8 @@ def main() -> None:
             raise SystemExit(message)
         lines.append(f"var {go} = [101]float64{{")
         lines += ["\t" + " ".join(f"{v}," for v in vals[i : i + 4]) for i in range(0, COUNT, 4)]
-        lines.append("}\n")
-    Path(sys.argv[1]).write_text("\n".join(lines) + "\n")
+        lines += ["}", ""]
+    Path(sys.argv[1]).write_text("\n".join(lines).rstrip("\n") + "\n")
 
 
 main()
