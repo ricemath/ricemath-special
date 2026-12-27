@@ -1913,6 +1913,66 @@ Calls the C function `rm_special_sin_cos_integral`. An input that the library ca
 
 **It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
 
+### BesselJNu
+
+`double BesselJNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Bessel function J of real order `nu`. Use it for heat conduction in wedges and Airy-type solutions.
+
+**Result:** J_nu(x). At `x = 0`: 1 for `nu = 0`, 0 for `nu > 0`.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". 
+
+### BesselYNu
+
+`double BesselYNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the Bessel function Y of real order `nu`; it gives `-infinity` at `x = 0` for `nu >= 0`.
+
+**Result:** Y_nu(x).
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; `x = 0` with a negative non-whole `nu` (not supported); a non-whole `nu` where the power series loses digits (`x` above about `1.5 sqrt(|nu| + 1)`, or `nu` within 0.25 of a whole number for `Y`) gives the error "not supported". The result outside the range of `f64` (small `x`, large `nu`) is an error, as for `bessel_yn`.
+
+### BesselINu
+
+`double BesselINu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the modified Bessel function I of real order `nu`. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Result:** I_nu(x); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
+### BesselKNu
+
+`double BesselKNu(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives the modified Bessel function K of real order `nu`; it gives `+infinity` at `x = 0`. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Result:** K_nu(x); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
+### BesselINuScaled
+
+`double BesselINuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives `exp(-x)` times [bessel_i_nu](#bessel_i_nu); it does not overflow for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Result:** exp(-x) I_nu(x); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
+### BesselKNuScaled
+
+`double BesselKNuScaled(double nu, double x)` and an overload with `float` arguments and a `float` result.
+
+**In plain words:** Gives `exp(x)` times [bessel_k_nu](#bessel_k_nu); it does not fall to 0 for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
+
+**Result:** exp(x) K_nu(x); for the pair, a tuple of two numbers.
+
+**It fails when:** `nu` or `x` is NaN, infinite or outside the range; the result is above the largest `f64`; `x = 0` with a negative non-whole `nu` for `I` (not supported).
+
 ### LogSumExp
 
 `double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.

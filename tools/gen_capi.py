@@ -146,6 +146,9 @@ EXTRA_MODULES = (
         ["expint_ein", "expint_ei", "expint_ei_scaled", "log_integral", "log_integral_offset"],
         "expint_ei",
     )
+    | dict.fromkeys(["bessel_" + n for n in
+                     ("j_nu", "y_nu", "i_nu", "k_nu", "i_nu_scaled", "k_nu_scaled")],
+                    "bessel_real")
     | dict.fromkeys(STABLE, "stable")
     | dict.fromkeys(["struve_h0", "struve_h1", "struve_l0", "struve_l1"], "struve")
     | dict.fromkeys(

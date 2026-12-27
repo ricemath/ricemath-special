@@ -1091,6 +1091,42 @@ internal static partial class Native
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_dirichlet_character_value_f32")]
     internal static partial int DirichletCharacterValueF32(uint q, uint n, uint m, out ComplexPairF32 result, ref ErrorDetail detail);
 
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_nu")]
+    internal static partial int BesselJNu(double nu, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_j_nu_f32")]
+    internal static partial int BesselJNuF32(float nu, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_y_nu")]
+    internal static partial int BesselYNu(double nu, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_y_nu_f32")]
+    internal static partial int BesselYNuF32(float nu, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i_nu")]
+    internal static partial int BesselINu(double nu, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i_nu_f32")]
+    internal static partial int BesselINuF32(float nu, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k_nu")]
+    internal static partial int BesselKNu(double nu, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k_nu_f32")]
+    internal static partial int BesselKNuF32(float nu, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i_nu_scaled")]
+    internal static partial int BesselINuScaled(double nu, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_i_nu_scaled_f32")]
+    internal static partial int BesselINuScaledF32(float nu, float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k_nu_scaled")]
+    internal static partial int BesselKNuScaled(double nu, double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_bessel_k_nu_scaled_f32")]
+    internal static partial int BesselKNuScaledF32(float nu, float x, out float result, ref ErrorDetail detail);
+
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind")]
     internal static partial int ErrorKind(int code);
 

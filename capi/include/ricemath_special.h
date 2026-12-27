@@ -462,6 +462,18 @@ int32_t rm_special_dirichlet_character_value(uint32_t q, uint32_t n, uint32_t m,
 int32_t rm_special_dirichlet_character_value_f32(uint32_t q, uint32_t n, uint32_t m, float *out, rm_special_error_detail *detail);
 /* props points to four values: 1 if principal, 1 if even, the order, the conductor */
 int32_t rm_special_dirichlet_character_info(uint32_t q, uint32_t n, uint32_t *props, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_nu(double nu, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_j_nu_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_y_nu(double nu, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_y_nu_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu(double nu, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu(double nu, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_scaled(double nu, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_i_nu_scaled_f32(float nu, float x, float *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_scaled(double nu, double x, double *out, rm_special_error_detail *detail);
+int32_t rm_special_bessel_k_nu_scaled_f32(float nu, float x, float *out, rm_special_error_detail *detail);
 
 /* bulk: one call for a whole array (capi/src/bulk.rs).
  * rm_special_call_batch runs table function `function` for `rows` rows in f64.
