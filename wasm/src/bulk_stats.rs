@@ -80,6 +80,20 @@ fn group_ids(slots: &[f64], n: usize) -> Vec<u32> {
         .collect()
 }
 
+/// The histogram of a call: none when no bins are asked for, an error for bad edges.
+fn make_histogram(
+    nb: usize,
+    edges: [f64; 2],
+    bins: &mut [u64],
+) -> Result<Option<Histogram<'_>>, ()> {
+    if nb == 0 {
+        return Ok(None);
+    }
+    Histogram::new(edges[0], edges[1], bins)
+        .map(Some)
+        .map_err(|_| ())
+}
+
 /// Runs one bulk call with statistics. Arguments: the first column, the second column, the
 /// limits, then the group numbers of the whole file. Results: the values, the status codes
 /// (as f64) and the handle of the statistics. Returns 0 or `RM_SPECIAL_WASM_BAD_CALL`.
@@ -101,13 +115,8 @@ fn run(
         return STATE.with(|s| bad_detail(&mut s.borrow_mut().detail, "function has no bulk call"));
     };
     let arity = bulk::function_info(id).map_or(0, |i| i.inputs.len());
-    let (la, lb, nl) = (len_a as usize, len_b as usize, n_limits as usize);
-    let (nb, ng, ni, n) = (
-        n_bins as usize,
-        n_groups as usize,
-        n_ids as usize,
-        rows as usize,
-    );
+    let [la, lb, nl] = [len_a, len_b, n_limits].map(|v| v as usize);
+    let [nb, ng, ni, n] = [n_bins, n_groups, n_ids, rows].map(|v| v as usize);
     STATE.with(|s| {
         let State {
             args,
@@ -136,13 +145,8 @@ fn run(
         results.clear();
         results.resize(2 * n, 0.0);
         let mut status = vec![0_i32; n];
-        let mut hist = if nb > 0 {
-            match Histogram::new(edges[0], edges[1], &mut bundle.bins) {
-                Ok(h) => Some(h),
-                Err(_) => return bad_detail(detail, "bad histogram edges"),
-            }
-        } else {
-            None
+        let Ok(mut hist) = make_histogram(nb, edges, &mut bundle.bins) else {
+            return bad_detail(detail, "bad histogram edges");
         };
         let (out, codes) = results.split_at_mut(n);
         let mut opts = BulkStatistics {
@@ -173,9 +177,10 @@ fn run(
         if let Some(h) = hist.as_ref() {
             bundle.outside = [h.below(), h.above()];
         }
-        for (slot, code) in codes.iter_mut().zip(&status) {
-            *slot = f64::from(*code);
-        }
+        codes
+            .iter_mut()
+            .zip(&status)
+            .for_each(|(s, c)| *s = f64::from(*c));
         results.push(f64::from(store(bundle)));
         *detail = empty_detail();
         0
