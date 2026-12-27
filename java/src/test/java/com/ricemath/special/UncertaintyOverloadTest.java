@@ -13,17 +13,18 @@ public final class UncertaintyOverloadTest {
         if (!ok) throw new AssertionError(message);
     }
 
-    private static final Map<String, double[]> ARGS = Map.of(
-            "lnNormalQuantile", new double[] {-0.5},
-            "gammaPInv", new double[] {2.0, 0.5},
-            "gammaQInv", new double[] {2.0, 0.5},
-            "binomialCdf", new double[] {2.0, 5.0, 0.5},
-            "binomial", new double[] {5.0, 2.0},
-            "lnBinomial", new double[] {5.0, 2.0},
-            "polygamma", new double[] {1.0, 1.5},
-            "expintEn", new double[] {2.0, 1.5},
-            "zeta", new double[] {2.5},
-            "hurwitzZeta", new double[] {2.5, 1.5});
+    private static final Map<String, double[]> ARGS = Map.ofEntries(
+            Map.entry("lnNormalQuantile", new double[] {-0.5}),
+            Map.entry("boseEinstein", new double[] {1.5, -0.5}),
+            Map.entry("gammaPInv", new double[] {2.0, 0.5}),
+            Map.entry("gammaQInv", new double[] {2.0, 0.5}),
+            Map.entry("binomialCdf", new double[] {2.0, 5.0, 0.5}),
+            Map.entry("binomial", new double[] {5.0, 2.0}),
+            Map.entry("lnBinomial", new double[] {5.0, 2.0}),
+            Map.entry("polygamma", new double[] {1.0, 1.5}),
+            Map.entry("expintEn", new double[] {2.0, 1.5}),
+            Map.entry("zeta", new double[] {2.5}),
+            Map.entry("hurwitzZeta", new double[] {2.5, 1.5}));
 
     // Scenario 'Exact equals plain': every overload, with exact arguments, has the plain bits and stdDev 0.
     private static void exactEqualsPlain() throws Exception {
