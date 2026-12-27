@@ -1944,28 +1944,28 @@ pub unsafe extern "C" fn rm_special_dirichlet_character_info(
 }
 
 #[rustfmt::skip]
-f2!("Real-order Bessel j_nu; dimensionless inputs and result; see bessel_real for supported domains.", rm_special_bessel_j_nu, rm_special_bessel_j_nu_f32, ricemath_special::bessel_real::bessel_j_nu, nu, x);
+f2!("Real-order Bessel `j_nu`; dimensionless inputs and result; see `bessel_real` for supported domains.", rm_special_bessel_j_nu, rm_special_bessel_j_nu_f32, ricemath_special::bessel_real::bessel_j_nu, nu, x);
 
 #[rustfmt::skip]
-f2!("Real-order Bessel y_nu; dimensionless inputs and result; see bessel_real for supported domains.", rm_special_bessel_y_nu, rm_special_bessel_y_nu_f32, ricemath_special::bessel_real::bessel_y_nu, nu, x);
+f2!("Real-order Bessel `y_nu`; dimensionless inputs and result; see `bessel_real` for supported domains.", rm_special_bessel_y_nu, rm_special_bessel_y_nu_f32, ricemath_special::bessel_real::bessel_y_nu, nu, x);
 
 #[rustfmt::skip]
-f2!("Real-order Bessel i_nu; dimensionless inputs and result; see bessel_real for supported domains.", rm_special_bessel_i_nu, rm_special_bessel_i_nu_f32, ricemath_special::bessel_real::bessel_i_nu, nu, x);
+f2!("Real-order Bessel `i_nu`; dimensionless inputs and result; see `bessel_real` for supported domains.", rm_special_bessel_i_nu, rm_special_bessel_i_nu_f32, ricemath_special::bessel_real::bessel_i_nu, nu, x);
 
 #[rustfmt::skip]
-f2!("Real-order Bessel k_nu; dimensionless inputs and result; see bessel_real for supported domains.", rm_special_bessel_k_nu, rm_special_bessel_k_nu_f32, ricemath_special::bessel_real::bessel_k_nu, nu, x);
+f2!("Real-order Bessel `k_nu`; dimensionless inputs and result; see `bessel_real` for supported domains.", rm_special_bessel_k_nu, rm_special_bessel_k_nu_f32, ricemath_special::bessel_real::bessel_k_nu, nu, x);
 
 #[rustfmt::skip]
-f2!("Real-order Bessel i_nu_scaled; dimensionless inputs and result; see bessel_real for supported domains.", rm_special_bessel_i_nu_scaled, rm_special_bessel_i_nu_scaled_f32, ricemath_special::bessel_real::bessel_i_nu_scaled, nu, x);
+f2!("Real-order Bessel `i_nu_scaled`; dimensionless inputs and result; see `bessel_real` for supported domains.", rm_special_bessel_i_nu_scaled, rm_special_bessel_i_nu_scaled_f32, ricemath_special::bessel_real::bessel_i_nu_scaled, nu, x);
 
 #[rustfmt::skip]
-f2!("Real-order Bessel k_nu_scaled; dimensionless inputs and result; see bessel_real for supported domains.", rm_special_bessel_k_nu_scaled, rm_special_bessel_k_nu_scaled_f32, ricemath_special::bessel_real::bessel_k_nu_scaled, nu, x);
+f2!("Real-order Bessel `k_nu_scaled`; dimensionless inputs and result; see `bessel_real` for supported domains.", rm_special_bessel_k_nu_scaled, rm_special_bessel_k_nu_scaled_f32, ricemath_special::bessel_real::bessel_k_nu_scaled, nu, x);
 
 #[rustfmt::skip]
-f_pair!("Real-order Bessel jy_nu; dimensionless inputs and result; see bessel_real for supported domains.", rm_special_bessel_jy_nu, rm_special_bessel_jy_nu_f32, ricemath_special::bessel_real::bessel_jy_nu, nu, x);
+f_pair!("Real-order Bessel `jy_nu`; dimensionless inputs and result; see `bessel_real` for supported domains.", rm_special_bessel_jy_nu, rm_special_bessel_jy_nu_f32, ricemath_special::bessel_real::bessel_jy_nu, nu, x);
 
 #[rustfmt::skip]
-f_pair!("Real-order Bessel ik_nu; dimensionless inputs and result; see bessel_real for supported domains.", rm_special_bessel_ik_nu, rm_special_bessel_ik_nu_f32, ricemath_special::bessel_real::bessel_ik_nu, nu, x);
+f_pair!("Real-order Bessel `ik_nu`; dimensionless inputs and result; see `bessel_real` for supported domains.", rm_special_bessel_ik_nu, rm_special_bessel_ik_nu_f32, ricemath_special::bessel_real::bessel_ik_nu, nu, x);
 
 macro_rules! f_zero {
     ($doc:literal, $name:ident, $f32:ident, $core:path, n, k) => {

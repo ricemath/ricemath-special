@@ -375,3 +375,121 @@ fn given_uncertainty_reference_when_called_then_slope_tolerance_and_errors_hold(
         }
     }
 }
+
+#[test]
+fn given_float_forms_when_called_then_pairs_and_uncertainty_replay() {
+    type Pair32 =
+        unsafe extern "C" fn(f32, f32, *mut f32, *mut f32, *mut RmSpecialErrorDetail) -> i32;
+    type Measured32 = unsafe extern "C" fn(
+        c::RmMeasured<f32>,
+        c::RmMeasured<f32>,
+        *mut c::RmMeasuredOut<f32>,
+        *mut RmSpecialErrorDetail,
+    ) -> i32;
+    let pairs: [Pair32; 2] = [
+        c::rm_special_bessel_jy_nu_f32,
+        c::rm_special_bessel_ik_nu_f32,
+    ];
+    let measured: [Measured32; 6] = [
+        c::rm_special_bessel_j_nu_u_f32,
+        c::rm_special_bessel_y_nu_u_f32,
+        c::rm_special_bessel_i_nu_u_f32,
+        c::rm_special_bessel_k_nu_u_f32,
+        c::rm_special_bessel_i_nu_scaled_u_f32,
+        c::rm_special_bessel_k_nu_scaled_u_f32,
+    ];
+    for (i, pair) in pairs.into_iter().enumerate() {
+        let (mut a, mut b) = (0.0, 0.0);
+        // SAFETY: outputs are writable and disjoint; null detail is allowed.
+        assert_eq!(
+            unsafe { pair(0.5, 1.0, &raw mut a, &raw mut b, core::ptr::null_mut()) },
+            0
+        );
+        for (value, index) in [(a, 2 * i), (b, 2 * i + 1)] {
+            let mut expected = 0.0;
+            // SAFETY: expected is writable; null detail is allowed.
+            assert_eq!(
+                unsafe {
+                    scalar_functions()[index].1(0.5, 1.0, &raw mut expected, core::ptr::null_mut())
+                },
+                0
+            );
+            assert_eq!(value.to_bits(), expected.to_bits());
+        }
+        // SAFETY: the null output must be rejected before validating inputs.
+        assert_eq!(
+            unsafe {
+                pair(
+                    f32::NAN,
+                    1.0,
+                    core::ptr::null_mut(),
+                    &raw mut b,
+                    core::ptr::null_mut(),
+                )
+            },
+            c::RM_SPECIAL_NULL_POINTER + 768
+        );
+    }
+    for (_, f) in scalar_functions() {
+        let mut output = 42.0;
+        let mut error = detail();
+        // SAFETY: output and error are writable and disjoint.
+        let code = unsafe { f(201.0, 1.0, &raw mut output, &raw mut error) };
+        assert_eq!(code, c::RM_SPECIAL_INVALID_INPUT + 256);
+        assert_eq!(output, 42.0);
+        assert_eq!(error.code, code);
+    }
+    let mut answered = 0;
+    for row in rows(DU).filter(|r| r[2] == "1.0") {
+        let nu = c::RmMeasured {
+            value: row[1].parse().unwrap(),
+            std_dev: 0.0,
+        };
+        let x = c::RmMeasured {
+            value: 1.0,
+            std_dev: 0.01,
+        };
+        for (i, f) in measured.iter().enumerate() {
+            let slope: f64 = row[3 + i].parse().unwrap();
+            let mut output = c::RmMeasuredOut {
+                value: 42.0,
+                std_dev: 43.0,
+                note: 44,
+            };
+            // SAFETY: output is writable and detail may be null.
+            let code = unsafe { f(nu, x, &raw mut output, core::ptr::null_mut()) };
+            if code == 0 {
+                let expected = slope.abs() * f64::from(x.std_dev);
+                assert!((f64::from(output.std_dev) - expected).abs() <= 1e-6 * expected);
+                answered += 1;
+            } else {
+                assert_eq!(code, c::RM_SPECIAL_NO_VALUE);
+            }
+        }
+    }
+    assert!(answered >= 50);
+    for f in measured {
+        let nu = c::RmMeasured {
+            value: 0.5,
+            std_dev: 0.0,
+        };
+        let x = c::RmMeasured {
+            value: 1.0,
+            std_dev: -0.1,
+        };
+        let mut output = c::RmMeasuredOut {
+            value: 42.0,
+            std_dev: 43.0,
+            note: 44,
+        };
+        // SAFETY: output is writable and detail may be null.
+        assert_eq!(
+            unsafe { f(nu, x, &raw mut output, core::ptr::null_mut()) },
+            c::RM_SPECIAL_INVALID_INPUT + 512
+        );
+        assert_eq!(
+            (output.value, output.std_dev, output.note),
+            (42.0, 43.0, 44)
+        );
+    }
+}
