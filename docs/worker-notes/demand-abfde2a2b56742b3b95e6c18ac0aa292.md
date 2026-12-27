@@ -6,3 +6,5 @@ Resolved six textual conflicts by preserving both additions; keep.rs will be reg
 Regenerated keep.rs from merged exports; shell syntax passes. Updated API regression to verify shared Bessel exports and stub parameter names; compiling C library and running XLL coverage.
 Python lint/format, page checker, user-text checker, keep generator and shell syntax passed. Initial XLL coverage failed for the three documented pair/vector omissions; added explicit scalar alternatives and reran coverage.
 Focused Rust checks now pass: gate_checkers (8), XLL family coverage (3), uncertainty coverage (3). C ABI replay is passing so far; wheel build and ctypes suite are running.
+C/Python builds continue with two-job limits; checking both merged Fortran/COBOL test paths next. No remaining conflict markers were found.
+Fortran/COBOL focused gate steps are running. Reviewing XLL merged declarations before the Windows harness; the launcher snapshots explain why the unstaged diff is small.
