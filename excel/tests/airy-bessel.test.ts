@@ -120,11 +120,16 @@ function replayReal(
       continue;
     }
     const got = name.endsWith("_zeros") ? [row?.[(args[1] ?? 1) - 1]] : (row ?? []);
-    const size = want.reduce((sum, w) => sum + (Number.isNaN(w) ? 0 : Math.abs(w)), 0);
+    const nu = args[0] ?? NaN;
+    const x = args[1] ?? NaN;
+    const jy = file.includes("/jy.tsv");
+    const whole = Math.abs(nu - Math.round(nu)) < 1e-12;
+    const transition = Math.abs(nu) >= 1 && x >= 0.5 * Math.abs(nu) && x <= 2 * Math.abs(nu);
+    const relative = jy && whole ? 1e-14 : transition ? 1e-13 : jy ? 2.2e-15 : 5e-15;
     outputs(name).forEach((at, i): void => {
       const w = want[at] ?? NaN;
       const g = got[i] ?? NaN;
-      if (!Number.isNaN(w) && !(Math.abs(g - w) <= 1e-9 * Math.abs(w) + 1e-12 * size))
+      if (!Number.isNaN(w) && !(Math.abs(g - w) <= (file.includes("/zeros.tsv") ? 4 * Number.EPSILON : relative) * Math.abs(w) + (jy ? 1e-15 : 0)))
         bad.push(`${line} -> ${String(g)}`);
     });
     checked += 1;
@@ -172,6 +177,9 @@ await test("Given a copy of the folder without one function, when coverage runs,
 
 await test("Given an invalid input, when a new function is called, then the cell shows #NUM!", (): void => {
   for (const [name, args] of [
+    ["bessel_j_nu", [201, 1]],
+    ["bessel_i_nu", [0, -1]],
+    ["bessel_j_zero", [0, 0]],
     ["airy_ai", [NaN]],
     ["bessel_k0", [NaN]],
     ["spherical_bessel_j", [1.5, 1]],

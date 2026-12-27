@@ -2917,7 +2917,7 @@ The single-result calls are `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`,
 `bessel_k_nu`, `bessel_i_nu_scaled` and `bessel_k_nu_scaled`, each with the
 `rm_special_` prefix. The scaled results are `exp(-x) I_nu(x)` and
 `exp(x) K_nu(x)`. They take real order `nu` and argument `x`.
-`bessel_jy_nu` and `bessel_ik_nu` write two values to `out`, in the order of
+`bessel_jy_nu` and `bessel_ik_nu` write values through `out_a` and `out_b`, in the order of
 the letters in their names.
 
 The real-order calls accept `|nu| <= 200` and `0 <= x <= 100000`.
@@ -2934,7 +2934,8 @@ of J. Order `n` and index `k` are unsigned 32-bit integers: `n <= 100` and
 `len <= 1000`. A zero-length buffer still needs a nonnull pointer.
 
 The six single-result real-order calls also have `_u` and `_u_f32` forms.
-Order `nu` stays exact; `x` is an `rm_measured` or `rm_measured_f32` value.
+Order `nu` is an `rm_measured` or `rm_measured_f32` with zero deviation;
+`x` is a measured value of the same precision.
 The output is an `rm_measured_out` of the same precision. These calls propagate
 only the deviation of x. Negative or nonfinite deviations are errors.
 The slope needs `-199 <= nu <= 200`, positive x, and supported adjacent orders.

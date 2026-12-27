@@ -833,7 +833,7 @@ mod parent_reference_suite {
         // SAFETY: output has 1001 writable elements and error is disjoint.
         let status =
             unsafe { rm_special_bessel_j_zeros(0, output.as_mut_ptr(), 1001, &raw mut error) };
-        assert_eq!(status, RM_SPECIAL_INVALID_INPUT + 3 * 256);
+        assert_eq!(status, RM_SPECIAL_INVALID_INPUT + 2 * 256);
         assert!(output.iter().all(|x| x.to_bits() == 42.0_f64.to_bits()));
         assert!(text(&error.reason).contains("not supported"));
         assert_eq!(

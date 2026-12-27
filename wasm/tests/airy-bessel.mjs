@@ -95,10 +95,14 @@ async function replayReal(m, file, argCount, outputs) {
     }
     if (name.endsWith('_zeros')) got = [got[args[1] - 1]];
     else if (!Array.isArray(got)) got = [got];
-    const size = want.reduce((sum, w) => sum + (Number.isNaN(w) ? 0 : Math.abs(w)), 0);
+    const [nu, x] = args;
+    const jy = file.includes('/jy.tsv');
+    const whole = Math.abs(nu - Math.round(nu)) < 1e-12;
+    const transition = Math.abs(nu) >= 1 && x >= 0.5 * Math.abs(nu) && x <= 2 * Math.abs(nu);
+    const relative = jy && whole ? 1e-14 : transition ? 1e-13 : jy ? 2.2e-15 : 5e-15;
     outputs(name).forEach((at, i) => {
       if (Number.isNaN(want[at])) return;
-      if (!(Math.abs(got[i] - want[at]) <= 1e-9 * Math.abs(want[at]) + 1e-12 * size)) {
+      if (!(Math.abs(got[i] - want[at]) <= (file.includes('/zeros.tsv') ? 4 * Number.EPSILON : relative) * Math.abs(want[at]) + (jy ? 1e-15 : 0))) {
         bad.push(`${line} -> ${got[i]}`);
       }
     });
@@ -135,7 +139,8 @@ try {
   const { airyBi: _removed, ...without } = m.f64;
   assert.deepEqual(missingNames(header, without), ['airy_bi'], 'coverage names the missing function');
   // Invalid input: the error object of the folder, kind INVALID_INPUT.
-  for (const [member, args] of [['airyAi', [NaN]], ['besselK0', [NaN]], ['sphericalBesselJ', [1.5, 1]],
+  for (const [member, args] of [['besselJNu', [201, 1]], ['besselINu', [0, -1]], ['besselJZero', [0, 0]],
+    ['airyAi', [NaN]], ['besselK0', [NaN]], ['sphericalBesselJ', [1.5, 1]],
     ['besselJFill', [1, -1]], ['besselJn', [0.5, 1]], ['airyAiZeros', [1.5]]]) {
     assert.throws(() => m.f64[member](...args), (e) => e instanceof SpecialError && e.kind === 1, member);
   }
