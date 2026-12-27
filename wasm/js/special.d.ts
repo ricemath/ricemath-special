@@ -185,6 +185,17 @@ export interface Functions {
    * 3 no convergence).
    */
   callArray(name: string, ...columns: Float64Array[]): { value: Float64Array; status: Int32Array };
+  /**
+   * The same call with statistics: an options object as the last argument. The result has the same
+   * `value` and `status`, and `stats` with named fields. The numbers are made in the library.
+   * `groups.ids` has one group number for each row of the whole file; `firstRow` is the row number
+   * of the first row of this chunk.
+   */
+  callArray(name: string, ...args: [...columns: Float64Array[], options: BulkStatisticsOptions]): {
+    value: Float64Array; status: Int32Array; stats: BulkStatistics;
+  };
+  /** Joins two statistics results made with the same options; equals the statistics of the joined data. */
+  mergeStats(a: BulkStatistics, b: BulkStatistics): BulkStatistics;
   beta(a: number, b: number): number;
   beta(a: number | Measured, b: number | Measured): MeasuredResult;
   betaInc(a: number, b: number, x: number): number;
