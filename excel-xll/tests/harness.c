@@ -194,7 +194,9 @@ static void exercise_family(HMODULE library, unsigned index) {
     const double points[] = {-2.5, -0.5, 0.0, 0.5, 3.0, 40.0, NAN, INFINITY, -INFINITY};
     unsigned successes = 0;
     for (unsigned i = 0; i < sizeof(points) / sizeof(points[0]); ++i) {
-        const double args[] = {points[i], 0.75, 0.25};
+        /* The zero functions take two whole numbers n and k. */
+        const double second = strstr(entries[index].procedure, "_zero") != NULL ? 2.0 : 0.75;
+        const double args[] = {points[i], second, 0.25};
         double expected = 0.0;
         const int32_t code = entries[index].core(args, &expected);
         const XLOPER12 *actual = invoke(library, index, args);
