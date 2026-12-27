@@ -25624,7 +25624,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 - **Inputs:** Real arguments, no unit. `x` must be at least -1/e for `lambert_w0`, and from -1/e up to but not including 0 for `lambert_wm1`. `sigma` and `gamma` must not be negative, and not both 0.
 - **Result:** The return value is the `int32_t` code. A real function writes one number to `*out`. The four complex functions (`faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`) take `re` and `im` and write two numbers: `out[0]` is the real part and `out[1]` is the imaginary part, so `out` must hold two values.
 - **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value, for example `faddeeva_w(0, -30)`). The function returns a non-zero code and leaves `out` unchanged.
-- **Measured forms:** `lambert_w0`, `lambert_wm1`, `wright_omega` and `voigt_profile` have `_u` and `_u_f32` calls in `ricemath_special_uncertain.h` (see "Numbers with an uncertainty"). They have no `_propagate` call. The other functions of this group (`faddeeva_w`, the complex error functions, the `_prime`, `_branch` and `voigt_profile_d*` forms) have no measured form in C.
+- **Measured forms:** `lambert_w0`, `lambert_wm1`, `wright_omega` and `voigt_profile` have `_u` and `_u_f32` calls in the optional uncertainty header (see "Numbers with an uncertainty"). They have no `_propagate` call. The other functions of this group (`faddeeva_w`, the complex error functions, the `_prime`, `_branch` and `voigt_profile_d*` forms) have no measured form in C.
 - **Example:**
 
   ```c
