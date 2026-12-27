@@ -2042,7 +2042,7 @@ Each of these also has an `_f32` form. A function fails with an error when an in
 
 R has no call with four numbers and no call that returns two numbers from one buffer. So R does not offer `hyp2f1`, `hyp2f1_regularized` (four inputs) and `ln_hyp1f1` (two results). Use the C library or another language for them.
 
-Not in this language: `ln_hyp1f1`, `hyp1f1_u`, `hyperu_u`, `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`, `lambert_w0_u`, `lambert_wm1_u`, `wright_omega_u`, `voigt_profile_u`, `hyp2f1`, `hyp2f1_regularized`, `bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`, `bessel_jy_nu`, `bessel_ik_nu`, `fresnel`, `sin_cos_integral`.
+Not in this language: `ln_hyp1f1`, `ln_hyp1f1_f32`, `hyp1f1_u`, `hyperu_u`, `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`, `lambert_w0_u`, `lambert_wm1_u`, `wright_omega_u`, `voigt_profile_u`, `hyp2f1`, `hyp2f1_regularized`, `bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero`, `bessel_j_zeros`, `bessel_jy_nu`, `bessel_ik_nu`, `fresnel`, `sin_cos_integral`.
 
 ## Release notes
 
