@@ -38,7 +38,7 @@ BANNED = [
     "route O", "route X", "not yet published", "names no overlap",
 ]
 REF = "docs/pages/functions.md"
-# These pages must name every function of functions.md: a section or the "Not in this language" line.
+# These pages name every function of functions.md: a section or "Not in this language".
 STRICT_PAGES = ("python/README.md", "docs/c-api.md")
 SKIP_NOTES = ("functions.md", "under-construction.md")
 NO_FUNCS = ("numbers-with-an-uncertainty.md",)
@@ -192,7 +192,8 @@ def self_test() -> None:
     both = good.replace("### slope", "### x").replace("**In plain words:** Tells the slope.", "")
     assert check_page("py.md", both, funcs, ref), "strict: a function with no section and no line"
     f32 = good + "\n"
-    assert not check_page("a.md", f32, funcs + ["slope_f32"], ref), "f32 form of a documented function"
+    more = [*funcs, "slope_f32"]
+    assert not check_page("a.md", f32, more, ref), "f32 form of a documented function"
     assert all_functions("### `a`\n\n### b_c\n\ntext") == ["a", "b_c"]
     tech = good.replace(FOOTER, f"## Technical notes\n\nSee PLAN.md.\n\n{FOOTER}")
     assert not check_page("a.md", tech, funcs, ref)
