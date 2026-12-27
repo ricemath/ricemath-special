@@ -1015,7 +1015,6 @@ A pair has the record type shown in the table; its `Ok` field is `False` for an 
 The tests replay `tests/data/fresnel_trig/fresnel_trig.tsv` and `tests/data/ei/ei.tsv` in place (`ada/tests/fresnel_trig_tests.adb`).
 The Fresnel and trigonometric rows use the relative bound 1.05e-15 of the Rust test plus 5 per cent. The rows of Ei at a
 negative argument use twice the bound of the row, because they call the existing Ada `Expint_E1`.
-`Ricemath_Special.Uncertain` has measured forms of `Sin_Integral`, `Cos_Integral`, `Sinh_Integral`, `Cosh_Integral`, `Fresnel_C`, `Fresnel_S`, `Expint_Ein`, `Expint_Ei`, `Expint_Ei_Scaled`, `Log_Integral` and `Log_Integral_Offset`. Each takes one `Measured` value. The pairs and the auxiliary functions stay plain.
 
 ```ada
 package F is new Ricemath_Special.Fresnel_Trig (Long_Float);
@@ -1095,6 +1094,8 @@ A result can carry a note. `U.Image (Item.Note)` shows it, and `U.Image (Item)` 
 - `unavailable: <reason>` means that the output has no usable value. `U.Value` and `U.Std_Dev` raise the exception `U.Unavailable_Output` for such an output. A function with one output has no output left, and the call returns an error instead.
 
 A nominal value outside the range of the input is an error, as in the plain call.
+
+`Ricemath_Special.Uncertain` has measured forms of `Sin_Integral`, `Cos_Integral`, `Sinh_Integral`, `Cosh_Integral`, `Fresnel_C`, `Fresnel_S`, `Expint_Ein`, `Expint_Ei`, `Expint_Ei_Scaled`, `Log_Integral` and `Log_Integral_Offset`. Each takes one `Measured` value. The pairs and the auxiliary functions stay plain.
 
 ## Limits
 
