@@ -2055,10 +2055,23 @@ A guide for all languages: [numbers with an uncertainty](https://github.com/rice
 An uncertain number is an S3 object for which your session defines `nominal(x)` and `std_dev(x)` and the arithmetic operators. A function accepts it in place of a number, next to plain numbers. The result is built with your operators: `value + g * (x - nominal(x))`, where `value` is the plain result and `g` is the gradient from the C library.
 
 ```r
+library(ricemathspecial)
+
+# Your session defines the uncertain number and its accessors (a minimal sketch).
+uncertain <- function(nominal, std_dev) structure(list(nominal = nominal, std_dev = std_dev), class = "uncertain")
+nominal <- function(x) UseMethod("nominal")
+nominal.uncertain <- function(x) x$nominal
+nominal.default <- function(x) x
+std_dev <- function(x) UseMethod("std_dev")
+std_dev.uncertain <- function(x) x$std_dev
+std_dev.default <- function(x) 0
+Ops.uncertain <- function(e1, e2) get(.Generic)(nominal(e1), nominal(e2))
+
 # Plain call, as before.
 rm_erf(0.5)
 
 # The same function with an uncertain number `x` (nominal 0.5, std_dev 0.01), next to the plain call.
+x <- uncertain(0.5, 0.01)
 rm_erf(0.5)
 rm_erf(x)
 ```
