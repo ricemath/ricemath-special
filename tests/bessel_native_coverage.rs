@@ -10,6 +10,8 @@ fn given_expansion_notes_when_native_apis_checked_then_each_function_or_exclusio
     let js = fs::read_to_string(root.join("wasm/js/special.js")).unwrap();
     let excel = fs::read_to_string(root.join("excel/src/airy_bessel.ts")).unwrap();
     let ada = fs::read_to_string(root.join("docs/ada.md")).unwrap();
+    let ada_src = fs::read_to_string(root.join("ada/ricemath_special-bessel_real.ads")).unwrap()
+        + &fs::read_to_string(root.join("ada/ricemath_special-bessel_zeros.ads")).unwrap();
     for (rust, native) in [
         ("bessel_j_nu", "BesselJNu"),
         ("bessel_y_nu", "BesselYNu"),
@@ -32,7 +34,23 @@ fn given_expansion_notes_when_native_apis_checked_then_each_function_or_exclusio
             excel.contains(&format!("function {rust}(")),
             "Excel: {rust}"
         );
-        assert!(ada.contains(&format!("`{rust}`")), "Ada exclusion: {rust}");
+        assert!(ada.contains(&format!("`{rust}`")), "Ada page: {rust}");
+        let ada_name: String = rust
+            .split('_')
+            .map(|w| match w {
+                "jy" => "JY".to_string(),
+                "ik" => "IK".to_string(),
+                _ => w[..1].to_uppercase() + &w[1..],
+            })
+            .collect::<Vec<_>>()
+            .join("_");
+        assert!(
+            [" (", "\n"]
+                .iter()
+                .any(|e| ada_src.contains(&format!("function {ada_name}{e}"))
+                    || ada_src.contains(&format!("procedure {ada_name}{e}"))),
+            "Ada: {rust} as {ada_name}"
+        );
     }
     for page in ["docs/go.md", "docs/wasm.md", "docs/excel.md", "docs/ada.md"] {
         let text = fs::read_to_string(root.join(page)).unwrap();
