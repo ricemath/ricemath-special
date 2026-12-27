@@ -33,12 +33,11 @@ fn message(d: &c::RmSpecialErrorDetail) -> String {
 }
 
 macro_rules! replay {
-    ($test:ident, $ty:ty, [$($real:path),+], [$($pair:path),+], [$($zero:path),+], $fill:path) => {
+    ($test:ident, $edges:ident, $ty:ty, [$($real:path),+], [$($pair:path),+], [$($zero:path),+], $fill:path) => {
         #[test]
         fn $test() {
             let real: [Real<$ty>; 6] = [$($real),+];
             let pairs: [Pair<$ty>; 2] = [$($pair),+];
-            let zeros: [Zero<$ty>; 3] = [$($zero),+];
             let single = core::mem::size_of::<$ty>() == 4;
             let mut answered = 0;
             for (table, offset) in [(include_str!("../../tests/data/bessel_real/jy.tsv"), 0),
@@ -50,7 +49,7 @@ macro_rules! replay {
                     let nf = f64::from(nu);
                     let xf = f64::from(x);
                     // The f32 reference uses inputs exactly representable in f32, as the Rust test does.
-                    if single && (nf != fields[1].parse::<f64>().unwrap() || xf != fields[2].parse::<f64>().unwrap()) { continue; }
+                    if single && (nf.to_bits() != fields[1].parse::<f64>().unwrap().to_bits() || xf.to_bits() != fields[2].parse::<f64>().unwrap().to_bits()) { continue; }
                     let mut results = Vec::new();
                     for (column, function) in real.iter().skip(offset).take(if offset == 0 { 2 } else { 4 }).enumerate() {
                         let mut out: $ty = 17.0;
@@ -89,6 +88,13 @@ macro_rules! replay {
                 }
             }
             assert!(answered > 1000);
+        }
+
+        #[test]
+        fn $edges() {
+            let real: [Real<$ty>; 6] = [$($real),+];
+            let pairs: [Pair<$ty>; 2] = [$($pair),+];
+            let zeros: [Zero<$ty>; 3] = [$($zero),+];
             for function in real {
                 let mut out: $ty = 17.0;
                 let mut d = detail();
@@ -148,6 +154,7 @@ macro_rules! replay {
 
 replay!(
     reference_f64,
+    zeros_and_errors_f64,
     f64,
     [
         c::rm_special_bessel_j_nu,
@@ -168,6 +175,7 @@ replay!(
 
 replay!(
     reference_f32,
+    zeros_and_errors_f32,
     f32,
     [
         c::rm_special_bessel_j_nu_f32,

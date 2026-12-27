@@ -85,9 +85,11 @@ STABLE = [
 EXTRA_MODULES = (
     dict.fromkeys(["bessel_" + n for n in ("j_nu", "y_nu", "i_nu", "k_nu",
                   "i_nu_scaled", "k_nu_scaled", "jy_nu", "ik_nu")], "bessel_real")
-    | dict.fromkeys(["bessel_" + n for n in ("j_zero", "y_zero", "j_prime_zero", "j_zeros")], "bessel_zeros")
-    |
-    dict.fromkeys(
+    | dict.fromkeys(
+        ["bessel_" + n for n in ("j_zero", "y_zero", "j_prime_zero", "j_zeros")],
+        "bessel_zeros",
+    )
+    | dict.fromkeys(
         ["bessel_" + n for n in BESSEL]
         + ["spherical_bessel_j", "spherical_bessel_y"]
         + ["bessel_" + n + "_fill" for n in ("j", "y", "i", "ie", "k", "ke")],
@@ -334,7 +336,8 @@ def export(line: str, number: int) -> str:
     if signature in extra:
         return ""
     if signature == (
-        "$name($($arg: $ty),+, out_a: *mut $ty, out_b: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
+        "$name($($arg: $ty),+, out_a: *mut $ty, out_b: *mut $ty, "
+        "detail: *mut RmSpecialErrorDetail) -> i32"
     ):
         return ""
     ordered = "$name(n: u32, x: $ty, out: *mut $ty, detail: *mut RmSpecialErrorDetail) -> i32"
@@ -455,10 +458,12 @@ def declare(form: str, symbol: str, kind: str, args: list[str],
         return [head + ctype + " " + args[0] + ", " + tail]
     if form == "_pair":
         return ["/* out_a and out_b receive the pair (" + PAIRS[short] + ") */",
-                head + ", ".join(kind + " " + arg for arg in args) + ", " + kind + " *out_a, " + kind
+                head + ", ".join(kind + " " + arg for arg in args)
+                + ", " + kind + " *out_a, " + kind
                 + " *out_b, rm_special_error_detail *detail);"]
     inputs = ", ".join(
-        ("uint32_t" if form == "_zero" else ORDER_TYPES.get(form, kind) if arg == "n" else kind) + " " + arg for arg in args)
+        ("uint32_t" if form == "_zero" else ORDER_TYPES.get(form, kind) if arg == "n" else kind)
+        + " " + arg for arg in args)
     return [f"{head}{inputs}, {tail}"]
 
 
