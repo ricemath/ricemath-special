@@ -57,7 +57,16 @@ is
       F_Expint_E1,
       F_Expint_En,
       F_Polygamma,
-      F_Binomial_Cdf);
+      F_Binomial_Cdf,
+      F_Bessel_J_Nu,
+      F_Bessel_Y_Nu,
+      F_Bessel_I_Nu,
+      F_Bessel_K_Nu,
+      F_Bessel_I_Nu_Scaled,
+      F_Bessel_K_Nu_Scaled);
+
+   subtype Bessel_Function_Id is
+     Function_Id range F_Bessel_J_Nu .. F_Bessel_K_Nu_Scaled;
 
    type C_Measured is record
       Value   : Interfaces.C.double;

@@ -4,7 +4,8 @@
 --
 --  The value of a result has the same bits as the plain result. The
 --  standard deviation and the gradient come from the C functions with the
---  ending _propagate, linked from the library ricemath_special_capi.
+--  ending _propagate, or _u for real-order Bessel functions, linked from
+--  the library ricemath_special_capi.
 
 generic
    type Real is digits <>;
@@ -211,5 +212,19 @@ is
 
    function Binomial_Cdf (K, N : Real; P : Measured) return Result;
    --  Measured form of the plain Binomial_Cdf.
+
+   --  Real-order Bessel forms keep Nu exact and measure only X.
+   --  Gradient (1) is the derivative with respect to X.
+   function Bessel_J_Nu (Nu : Real; X : Measured) return Result;
+
+   function Bessel_Y_Nu (Nu : Real; X : Measured) return Result;
+
+   function Bessel_I_Nu (Nu : Real; X : Measured) return Result;
+
+   function Bessel_K_Nu (Nu : Real; X : Measured) return Result;
+
+   function Bessel_I_Nu_Scaled (Nu : Real; X : Measured) return Result;
+
+   function Bessel_K_Nu_Scaled (Nu : Real; X : Measured) return Result;
 
 end Ricemath_Special.Uncertain;

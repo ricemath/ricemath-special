@@ -119,7 +119,8 @@ is
       Plain_Item : Real;
       Plain_Fail : Error;
       Extra_1    : Interfaces.C.double := 0.0;
-      Extra_2    : Interfaces.C.double := 0.0) return Result;
+      Extra_2    : Interfaces.C.double := 0.0;
+      C_Value    : Boolean := False) return Result;
 
    function Finish
      (Id         : Ricemath_Special.Uncertain_C.Function_Id;
@@ -129,7 +130,8 @@ is
       Plain_Item : Real;
       Plain_Fail : Error;
       Extra_1    : Interfaces.C.double := 0.0;
-      Extra_2    : Interfaces.C.double := 0.0) return Result
+      Extra_2    : Interfaces.C.double := 0.0;
+      C_Value    : Boolean := False) return Result
    is
       C_In     : C_Measured_Array (Input'Range);
       C_Output : C_Out;
@@ -182,7 +184,8 @@ is
       for Index in 1 .. Input'Length loop
          Item.Gradient (Index) := Real (Long_Float (C_Grad (Index)));
       end loop;
-      Item.Number := Plain_Item;
+      Item.Number :=
+        (if C_Value then Real (Long_Float (C_Output.Value)) else Plain_Item);
       Item.Spread := Real (Long_Float (C_Output.Std_Dev));
       if C_Output.Note /= 0 then
          declare
@@ -827,5 +830,53 @@ is
            Extra_1 => Interfaces.C.double (K),
            Extra_2 => Interfaces.C.double (N));
    end Binomial_Cdf;
+
+   function Bessel_J_Nu (Nu : Real; X : Measured) return Result is
+   begin
+      return
+        Finish
+          (F_Bessel_J_Nu, "x", [1 => X], True, 0.0, Nothing,
+           Extra_1 => Interfaces.C.double (Nu), C_Value => True);
+   end Bessel_J_Nu;
+
+   function Bessel_Y_Nu (Nu : Real; X : Measured) return Result is
+   begin
+      return
+        Finish
+          (F_Bessel_Y_Nu, "x", [1 => X], True, 0.0, Nothing,
+           Extra_1 => Interfaces.C.double (Nu), C_Value => True);
+   end Bessel_Y_Nu;
+
+   function Bessel_I_Nu (Nu : Real; X : Measured) return Result is
+   begin
+      return
+        Finish
+          (F_Bessel_I_Nu, "x", [1 => X], True, 0.0, Nothing,
+           Extra_1 => Interfaces.C.double (Nu), C_Value => True);
+   end Bessel_I_Nu;
+
+   function Bessel_K_Nu (Nu : Real; X : Measured) return Result is
+   begin
+      return
+        Finish
+          (F_Bessel_K_Nu, "x", [1 => X], True, 0.0, Nothing,
+           Extra_1 => Interfaces.C.double (Nu), C_Value => True);
+   end Bessel_K_Nu;
+
+   function Bessel_I_Nu_Scaled (Nu : Real; X : Measured) return Result is
+   begin
+      return
+        Finish
+          (F_Bessel_I_Nu_Scaled, "x", [1 => X], True, 0.0, Nothing,
+           Extra_1 => Interfaces.C.double (Nu), C_Value => True);
+   end Bessel_I_Nu_Scaled;
+
+   function Bessel_K_Nu_Scaled (Nu : Real; X : Measured) return Result is
+   begin
+      return
+        Finish
+          (F_Bessel_K_Nu_Scaled, "x", [1 => X], True, 0.0, Nothing,
+           Extra_1 => Interfaces.C.double (Nu), C_Value => True);
+   end Bessel_K_Nu_Scaled;
 
 end Ricemath_Special.Uncertain;
