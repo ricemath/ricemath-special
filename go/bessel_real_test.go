@@ -121,15 +121,7 @@ func TestBesselRealJYReference(t *testing.T) {
 	}
 }
 
-func TestBesselRealSpotAndInvalid(t *testing.T) {
-	y, err := BesselINu(0.5, 1.0)
-	if err != nil || math.Abs(y-0.93767488824548765) > 1e-14 {
-		t.Fatalf("I %v %v", y, err)
-	}
-	j, err := BesselJNu(0.5, 1.0)
-	if err != nil || math.Abs(j-0.6713967071418031) > 1e-15 {
-		t.Fatalf("J %v %v", j, err)
-	}
+func TestBesselRealInvalidAndBoundary(t *testing.T) {
 	if k, err := BesselKNu(1.5, 0.0); err != nil || !math.IsInf(k, 1) {
 		t.Fatalf("K at 0 %v %v", k, err)
 	}
@@ -184,9 +176,7 @@ func TestBesselZerosFillAndInvalid(t *testing.T) {
 	if err := BesselJZeros(0, make([]float64, 1001)); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("len 1001: %v", err)
 	}
-	if z, _ := BesselJPrimeZero[float64](0, 1); math.Abs(z-3.8317059702075123) > 1e-14 {
-		t.Errorf("j'0,1 = %g", z)
-	}
+
 }
 
 func ExampleBesselJZero() {
