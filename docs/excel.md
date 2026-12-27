@@ -3902,7 +3902,7 @@ The bulk call (`call_array`) is not in Excel yet.
 Newest first.
 
 - **Unreleased:** this page has a plain section for each function. The Excel add-ins are in the repository only, not in a store.
-- **0.1.1 (2026-12-08):** the WebAssembly module and the JavaScript wrapper that the Office add-in uses were released with the C library.
+- The Office add-in uses the WebAssembly module and JavaScript wrapper with the C library.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
 

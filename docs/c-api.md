@@ -2702,8 +2702,7 @@ The 23 added functions have their own tests, but this page gives no largest erro
 Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md) has all notes.
 
 - Unreleased: this page, with a section for each function.
-- 0.1.1 (2026-12-08): the C library `capi/`, with a header, a static and a shared library, every function in `f64` and `f32`, and error details that the caller owns. The results match the Rust results bit for bit.
-- 0.1.0 (2026-12-08): first release of the Rust crate with 21 functions. The C library came with 0.1.1.
+- The C library `capi/` has a header, static and shared libraries, every function in `f64` and `f32`, and caller-owned error details. Results match the Rust results bit for bit.
 
 ## Numbers with an uncertainty
 

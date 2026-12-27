@@ -2553,7 +2553,7 @@ Newest first. Only changes that a Perl user can see are here.
 
 - **Unreleased:** every function accepts `{ value => ..., std_dev => ... }` records; see Measured inputs.
 - **Unreleased:** plain-language descriptions for the library and for each function, in this page.
-- **0.1.1 (2026-12-08):** the C library that the module calls has every function in `f64` and `f32`, with error details. Version 0.1.2 of the module is on CPAN.
+- The C library that the module calls has every function in `f64` and `f32`, with error details.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
 
@@ -2566,7 +2566,7 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 ### Status
 
 Parts 1 to 5 are done: the module, errors, fixture replay, and this document with a checked example.
-Install the dist from CPAN with `cpanm Math::RiceMath::Special` (version 0.1.2). To build it from a checkout, run `make dist`.
+Install the dist from CPAN with `cpanm Math::RiceMath::Special`. To build it from a checkout, run `make dist`.
 
 ### Why this route
 
