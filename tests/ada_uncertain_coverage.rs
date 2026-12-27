@@ -8,26 +8,26 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 
+const NO_PLAIN_ADA_PORT: &str = "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm";
+
 /// Functions that cannot have an Ada form, each with its reason. Each name has no plain Ada
 /// function to wrap.
-const REASON_0: &str = "the Ada units hold no plain function of this name, so a Measured form has no nominal value to wrap; Ada has no port of the algorithm";
-
 const NOT_POSSIBLE: &[(&str, &str)] = &[
-    ("bessel_i_nu", REASON_0),
-    ("bessel_i_nu_scaled", REASON_0),
-    ("bessel_j_nu", REASON_0),
-    ("bessel_k_nu", REASON_0),
-    ("bessel_k_nu_scaled", REASON_0),
-    ("bessel_y_nu", REASON_0),
-    ("bose_einstein", REASON_0),
-    ("fermi_dirac", REASON_0),
-    ("hyp1f1", REASON_0),
-    ("hyperu", REASON_0),
-    ("polylog", REASON_0),
-    ("lambert_w0", REASON_0),
-    ("lambert_wm1", REASON_0),
-    ("voigt_profile", REASON_0),
-    ("wright_omega", REASON_0),
+    ("bessel_i_nu", NO_PLAIN_ADA_PORT),
+    ("bessel_i_nu_scaled", NO_PLAIN_ADA_PORT),
+    ("bessel_j_nu", NO_PLAIN_ADA_PORT),
+    ("bessel_k_nu", NO_PLAIN_ADA_PORT),
+    ("bessel_k_nu_scaled", NO_PLAIN_ADA_PORT),
+    ("bessel_y_nu", NO_PLAIN_ADA_PORT),
+    ("bose_einstein", NO_PLAIN_ADA_PORT),
+    ("fermi_dirac", NO_PLAIN_ADA_PORT),
+    ("hyp1f1", NO_PLAIN_ADA_PORT),
+    ("hyperu", NO_PLAIN_ADA_PORT),
+    ("polylog", NO_PLAIN_ADA_PORT),
+    ("lambert_w0", NO_PLAIN_ADA_PORT),
+    ("lambert_wm1", NO_PLAIN_ADA_PORT),
+    ("voigt_profile", NO_PLAIN_ADA_PORT),
+    ("wright_omega", NO_PLAIN_ADA_PORT),
 ];
 
 fn root() -> PathBuf {
