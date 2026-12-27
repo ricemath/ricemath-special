@@ -4828,3 +4828,51 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 The six scalar functions `bessel_j_nu`, `bessel_y_nu`, `bessel_i_nu`, `bessel_k_nu`, `bessel_i_nu_scaled` and `bessel_k_nu_scaled` take dimensionless `nu` and `x`. Use `|nu| <= 200` and `0 <= x <= 100000`. They return J, Y, I, K, `exp(-x) I` and `exp(x) K`, respectively. A nonfinite input or an input outside the domain is invalid. A region that cannot be evaluated returns an error with the text "not supported".
 
 A plain call raises the usual exception on failure. With `[value, err]`, the value is empty and `err` holds the status and explanation.
+
+<!-- function example -->
+```matlab
+fprintf('%.6f\n', ricemath.special.bessel_j_nu(0.5, 1));
+```
+```text
+0.671397
+```
+
+<!-- function example -->
+```matlab
+fprintf('%.6f\n', ricemath.special.bessel_y_nu(0.5, 1));
+```
+```text
+-0.431099
+```
+
+<!-- function example -->
+```matlab
+fprintf('%.6f\n', ricemath.special.bessel_i_nu(0.5, 1));
+```
+```text
+0.937675
+```
+
+<!-- function example -->
+```matlab
+fprintf('%.6f\n', ricemath.special.bessel_k_nu(0.5, 1));
+```
+```text
+0.461069
+```
+
+<!-- function example -->
+```matlab
+fprintf('%.6f\n', ricemath.special.bessel_i_nu_scaled(0.5, 1));
+```
+```text
+0.344951
+```
+
+<!-- function example -->
+```matlab
+fprintf('%.6f\n', ricemath.special.bessel_k_nu_scaled(0.5, 1));
+```
+```text
+1.253314
+```
