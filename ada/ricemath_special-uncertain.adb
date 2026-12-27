@@ -834,161 +834,70 @@ is
            Extra_2 => Interfaces.C.double (N));
    end Binomial_Cdf;
 
-   function Sin_Integral (X : Measured) return Result is
-      Plain : constant Ft.R.Result := Ft.Sin_Integral (X.Value);
+   generic
+      with package Plain_Results is new Results (Real);
+   function Finish_Unary
+     (Id    : Function_Id;
+      Name  : String;
+      X     : Measured;
+      Plain : Plain_Results.Result) return Result;
+
+   function Finish_Unary
+     (Id    : Function_Id;
+      Name  : String;
+      X     : Measured;
+      Plain : Plain_Results.Result) return Result is
    begin
       return
         Finish
-          (F_Sin_Integral,
-           "x",
+          (Id,
+           Name,
            [X],
            Plain.Ok,
            (if Plain.Ok then Plain.Value else 0.0),
            (if Plain.Ok then Nothing else Plain.Failure));
-   end Sin_Integral;
+   end Finish_Unary;
 
-   function Cos_Integral (X : Measured) return Result is
-      Plain : constant Ft.R.Result := Ft.Cos_Integral (X.Value);
-   begin
-      return
-        Finish
-          (F_Cos_Integral,
-           "x",
-           [X],
-           Plain.Ok,
-           (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure));
-   end Cos_Integral;
+   function Finish_Ft is new Finish_Unary (Ft.R);
+   function Finish_Xe is new Finish_Unary (Xe.R);
+   function Finish_Sb is new Finish_Unary (Sb.R);
 
-   function Sinh_Integral (X : Measured) return Result is
-      Plain : constant Ft.R.Result := Ft.Sinh_Integral (X.Value);
-   begin
-      return
-        Finish
-          (F_Sinh_Integral,
-           "x",
-           [X],
-           Plain.Ok,
-           (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure));
-   end Sinh_Integral;
+   function Sin_Integral (X : Measured) return Result
+   is (Finish_Ft (F_Sin_Integral, "x", X, Ft.Sin_Integral (X.Value)));
 
-   function Cosh_Integral (X : Measured) return Result is
-      Plain : constant Ft.R.Result := Ft.Cosh_Integral (X.Value);
-   begin
-      return
-        Finish
-          (F_Cosh_Integral,
-           "x",
-           [X],
-           Plain.Ok,
-           (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure));
-   end Cosh_Integral;
+   function Cos_Integral (X : Measured) return Result
+   is (Finish_Ft (F_Cos_Integral, "x", X, Ft.Cos_Integral (X.Value)));
 
-   function Fresnel_C (X : Measured) return Result is
-      Plain : constant Ft.R.Result := Ft.Fresnel_C (X.Value);
-   begin
-      return
-        Finish
-          (F_Fresnel_C,
-           "x",
-           [X],
-           Plain.Ok,
-           (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure));
-   end Fresnel_C;
+   function Sinh_Integral (X : Measured) return Result
+   is (Finish_Ft (F_Sinh_Integral, "x", X, Ft.Sinh_Integral (X.Value)));
 
-   function Fresnel_S (X : Measured) return Result is
-      Plain : constant Ft.R.Result := Ft.Fresnel_S (X.Value);
-   begin
-      return
-        Finish
-          (F_Fresnel_S,
-           "x",
-           [X],
-           Plain.Ok,
-           (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure));
-   end Fresnel_S;
+   function Cosh_Integral (X : Measured) return Result
+   is (Finish_Ft (F_Cosh_Integral, "x", X, Ft.Cosh_Integral (X.Value)));
 
-   function Expint_Ei (X : Measured) return Result is
-      Plain : constant Xe.R.Result := Xe.Expint_Ei (X.Value);
-   begin
-      return
-        Finish
-          (F_Expint_Ei,
-           "x",
-           [X],
-           Plain.Ok,
-           (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure));
-   end Expint_Ei;
+   function Fresnel_C (X : Measured) return Result
+   is (Finish_Ft (F_Fresnel_C, "x", X, Ft.Fresnel_C (X.Value)));
 
-   function Expint_Ei_Scaled (X : Measured) return Result is
-      Plain : constant Xe.R.Result := Xe.Expint_Ei_Scaled (X.Value);
-   begin
-      return
-        Finish
-          (F_Expint_Ei_Scaled,
-           "x",
-           [X],
-           Plain.Ok,
-           (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure));
-   end Expint_Ei_Scaled;
+   function Fresnel_S (X : Measured) return Result
+   is (Finish_Ft (F_Fresnel_S, "x", X, Ft.Fresnel_S (X.Value)));
 
-   function Expint_Ein (X : Measured) return Result is
-      Plain : constant Xe.R.Result := Xe.Expint_Ein (X.Value);
-   begin
-      return
-        Finish
-          (F_Expint_Ein,
-           "x",
-           [X],
-           Plain.Ok,
-           (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure));
-   end Expint_Ein;
+   function Expint_Ei (X : Measured) return Result
+   is (Finish_Xe (F_Expint_Ei, "x", X, Xe.Expint_Ei (X.Value)));
 
-   function Log_Integral (X : Measured) return Result is
-      Plain : constant Xe.R.Result := Xe.Log_Integral (X.Value);
-   begin
-      return
-        Finish
-          (F_Log_Integral,
-           "x",
-           [X],
-           Plain.Ok,
-           (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure));
-   end Log_Integral;
+   function Expint_Ei_Scaled (X : Measured) return Result
+   is (Finish_Xe (F_Expint_Ei_Scaled, "x", X, Xe.Expint_Ei_Scaled (X.Value)));
 
-   function Log_Integral_Offset (X : Measured) return Result is
-      Plain : constant Xe.R.Result := Xe.Log_Integral_Offset (X.Value);
-   begin
-      return
-        Finish
-          (F_Log_Integral_Offset,
-           "x",
-           [X],
-           Plain.Ok,
-           (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure));
-   end Log_Integral_Offset;
+   function Expint_Ein (X : Measured) return Result
+   is (Finish_Xe (F_Expint_Ein, "x", X, Xe.Expint_Ein (X.Value)));
 
-   function Logit (P : Measured) return Result is
-      Plain : constant Sb.R.Result := Sb.Logit (P.Value);
-   begin
-      return
-        Finish
-          (F_Logit,
-           "p",
-           [P],
-           Plain.Ok,
-           (if Plain.Ok then Plain.Value else 0.0),
-           (if Plain.Ok then Nothing else Plain.Failure));
-   end Logit;
+   function Log_Integral (X : Measured) return Result
+   is (Finish_Xe (F_Log_Integral, "x", X, Xe.Log_Integral (X.Value)));
+
+   function Log_Integral_Offset (X : Measured) return Result
+   is (Finish_Xe
+         (F_Log_Integral_Offset, "x", X, Xe.Log_Integral_Offset (X.Value)));
+
+   function Logit (P : Measured) return Result
+   is (Finish_Sb (F_Logit, "p", P, Sb.Logit (P.Value)));
 
    function Expit (X : Measured) return Result is
       Plain : constant Real := Sb.Expit (X.Value);
