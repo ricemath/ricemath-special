@@ -3934,6 +3934,8 @@ The package also gives `__version__`, the version of the library, as a `str`.
 - **Method:** see the note `docs/expansion/bessel-zeros-rs.md`. The list equals `bessel_j_zero(n, 1)` to `bessel_j_zero(n, count)`.
 
 
+Not in this language: `hyp1f1_u`, `hyperu_u`, `bessel_jn`, `bessel_j0`, `bessel_j1`, `bessel_yn`, `bessel_y0`, `bessel_y1`, `bessel_in`, `bessel_i0`, `bessel_i1`, `bessel_ine`, `bessel_i0e`, `bessel_i1e`, `bessel_kn`, `bessel_k0`, `bessel_k1`, `bessel_kne`, `bessel_k0e`, `bessel_k1e`, `spherical_bessel_j`, `spherical_bessel_y`, `bessel_j_fill`, `bessel_y_fill`, `bessel_i_fill`, `bessel_ie_fill`, `bessel_k_fill`, `bessel_ke_fill`, `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`, `airy_ai`, `airy_aip`, `airy_bi`, `airy_bip`, `airy_aie`, `airy_aipe`, `airy_bie`, `airy_bipe`, `airy`, `airy_scaled`, `airy_ai_zeros`, `airy_aip_zeros`, `airy_bi_zeros`, `airy_bip_zeros`, `lambert_w0`, `lambert_wm1`, `wright_omega`, `lambert_w0_prime`, `lambert_wm1_prime`, `wright_omega_prime`, `lambert_w0_branch`, `lambert_wm1_branch`, `lambert_w0_prime_branch`, `lambert_wm1_prime_branch`, `lambert_w0_u`, `lambert_wm1_u`, `wright_omega_u`, `faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`, `voigt_profile`, `voigt_profile_dx`, `voigt_profile_dsigma`, `voigt_profile_dgamma`, `voigt_profile_u`, `zeta_complex`, `hurwitz_zeta_complex`, `riemann_siegel_theta`, `hardy_z`, `gram_point`, `zeta_zero`, `stieltjes_gamma`, `dirichlet_l`.
+
 ## Errors
 
 A failed call raises an exception. The function does not return an error value.
@@ -4025,7 +4027,7 @@ and the [Python guide](https://github.com/ricemath/ricemath-special/blob/main/do
 Newest first. The [full changelog](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md) has all notes.
 
 - **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
-- `pyrmathspecial` has the 21 functions below, each in f64 and f32, with error classes and type stubs. Wheels contain compiled code and need no dependency.
+- `pyrmathspecial` has the functions in the list above, each in f64 and f32, with error classes and type stubs. Wheels contain compiled code and need no dependency.
 
 ## Uncertain inputs
 
