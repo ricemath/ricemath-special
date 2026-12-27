@@ -4820,3 +4820,104 @@ MATLAB lint exceptions require a reason and use only
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Real-order Bessel functions and zeros
+
+These scalar wrappers accept dimensionless inputs. Real-order calls take `nu` and `x`,
+with `|nu| <= 200` and `0 <= x <= 100000`. Zero calls take integer order `n <= 100`
+and index `1 <= k <= 1000`, and return a positive dimensionless zero. The scaled
+I and K calls return `exp(-x) I_nu(x)` and `exp(x) K_nu(x)`. Use `single` inputs
+for single precision. Invalid inputs raise an error; unsupported real orders
+raise `no_value` with the C reason. A requested error output carries the same detail.
+
+### bessel_j_nu
+
+<!-- function example -->
+```matlab
+fprintf('%.10g\n', ricemath.special.bessel_j_nu(0.5, 1.0));
+```
+```text
+0.6713967071
+```
+
+### bessel_y_nu
+
+<!-- function example -->
+```matlab
+fprintf('%.10g\n', ricemath.special.bessel_y_nu(0.5, 1.0));
+```
+```text
+-0.431098868
+```
+
+### bessel_i_nu
+
+<!-- function example -->
+```matlab
+fprintf('%.10g\n', ricemath.special.bessel_i_nu(0.5, 1.0));
+```
+```text
+0.9376748882
+```
+
+### bessel_k_nu
+
+<!-- function example -->
+```matlab
+fprintf('%.10g\n', ricemath.special.bessel_k_nu(0.5, 1.0));
+```
+```text
+0.4610685044
+```
+
+### bessel_i_nu_scaled
+
+<!-- function example -->
+```matlab
+fprintf('%.10g\n', ricemath.special.bessel_i_nu_scaled(0.5, 1.0));
+```
+```text
+0.3449513139
+```
+
+### bessel_k_nu_scaled
+
+<!-- function example -->
+```matlab
+fprintf('%.10g\n', ricemath.special.bessel_k_nu_scaled(0.5, 1.0));
+```
+```text
+1.253314137
+```
+
+### bessel_j_zero
+
+<!-- function example -->
+```matlab
+fprintf('%.10g\n', ricemath.special.bessel_j_zero(0, 1));
+```
+```text
+2.404825558
+```
+
+### bessel_y_zero
+
+<!-- function example -->
+```matlab
+fprintf('%.10g\n', ricemath.special.bessel_y_zero(0, 1));
+```
+```text
+0.8935769663
+```
+
+### bessel_j_prime_zero
+
+<!-- function example -->
+```matlab
+fprintf('%.10g\n', ricemath.special.bessel_j_prime_zero(0, 1));
+```
+```text
+3.83170597
+```
+
+`bessel_jy_nu`, `bessel_ik_nu` and `bessel_j_zeros` have no MATLAB wrapper yet: the gateway does not have the real-order pair and ordered zero-buffer shapes. The six scalar `_u` forms (`bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`) are also unavailable: the measured gateway requires a `_propagate` export and these Rust functions only have `_u` exports.
