@@ -3,3 +3,5 @@ Restore missing generator gate coverage if needed; fix affected language lint fa
 Run focused gate steps only, as the packet forbids the full gate in this session.
 Bessel generator gate line already exists; generator and uncertainty self-test pass. Reproduced Perl test lint errors; replace symbolic references with can() calls and add final true value. Ada lint is running.
 Perl critic, syntax and tidy checks now pass after dispatch cleanup. Ada gnatcheck passed; Ada formatting/build and Rust C uncertainty/gate regressions are running.
+All 11 Rust gate-checker regressions pass (0.28s), including retained Bessel gate invocation and stale-header rejection. C newer-function replay passes (0.23s); uncertainty coverage/header checks pass. Release C build is preparing Perl/Ada replay.
+Ada formatting, test build and all 25 AUnit tests pass; no Ada edits needed. Running SPARK proof plus Perl Bessel replay and preparing full Perl dependency tests.
