@@ -50,7 +50,7 @@ fn oracle_rows(name: &str) -> Vec<(Vec<f64>, Vec<f64>)> {
             }
             let parse = |text: &str| {
                 text.split('|')
-                    .map(str::parse)
+                    .map(|s| if s == "-" { Ok(0.0) } else { s.parse() })
                     .collect::<Result<Vec<f64>, _>>()
             };
             Some((parse(args).ok()?, parse(slopes).ok()?))
@@ -288,12 +288,12 @@ fn part_1() -> usize {
 #[rustfmt::skip]
 fn part_2() -> usize {
     let mut n = 0;
-    n += rp!( f64, "polylog", "polylog/polylog.tsv", [0, 1], 0, rm_special_polylog, rm_special_polylog_u, rm_special_polylog_propagate );
-    n += rp!( f32, "polylog", "polylog/polylog.tsv", [0, 1], 0, rm_special_polylog_f32, rm_special_polylog_u_f32, rm_special_polylog_propagate_f32 );
-    n += rp!( f64, "fermi_dirac", "polylog/polylog.tsv", [0, 1], 0, rm_special_fermi_dirac, rm_special_fermi_dirac_u, rm_special_fermi_dirac_propagate );
-    n += rp!( f32, "fermi_dirac", "polylog/polylog.tsv", [0, 1], 0, rm_special_fermi_dirac_f32, rm_special_fermi_dirac_u_f32, rm_special_fermi_dirac_propagate_f32 );
-    n += rp!( f64, "bose_einstein", "polylog/polylog.tsv", [0, 1], 0, rm_special_bose_einstein, rm_special_bose_einstein_u, rm_special_bose_einstein_propagate );
-    n += rp!( f32, "bose_einstein", "polylog/polylog.tsv", [0, 1], 0, rm_special_bose_einstein_f32, rm_special_bose_einstein_u_f32, rm_special_bose_einstein_propagate_f32 );
+    n += rp!( f64, "polylog", "polylog/polylog.tsv", [0, 1], 1, rm_special_polylog, rm_special_polylog_u, rm_special_polylog_propagate );
+    n += rp!( f32, "polylog", "polylog/polylog.tsv", [0, 1], 1, rm_special_polylog_f32, rm_special_polylog_u_f32, rm_special_polylog_propagate_f32 );
+    n += rp!( f64, "fermi_dirac", "polylog/polylog.tsv", [0, 1], 1, rm_special_fermi_dirac, rm_special_fermi_dirac_u, rm_special_fermi_dirac_propagate );
+    n += rp!( f32, "fermi_dirac", "polylog/polylog.tsv", [0, 1], 1, rm_special_fermi_dirac_f32, rm_special_fermi_dirac_u_f32, rm_special_fermi_dirac_propagate_f32 );
+    n += rp!( f64, "bose_einstein", "polylog/polylog.tsv", [0, 1], 1, rm_special_bose_einstein, rm_special_bose_einstein_u, rm_special_bose_einstein_propagate );
+    n += rp!( f32, "bose_einstein", "polylog/polylog.tsv", [0, 1], 1, rm_special_bose_einstein_f32, rm_special_bose_einstein_u_f32, rm_special_bose_einstein_propagate_f32 );
     n += rp!( f64, "bessel_j_nu", "bessel_real/jy.tsv", [0, 1], 1, rm_special_bessel_j_nu, rm_special_bessel_j_nu_u, none );
     n += rp!( f32, "bessel_j_nu", "bessel_real/jy.tsv", [0, 1], 1, rm_special_bessel_j_nu_f32, rm_special_bessel_j_nu_u_f32, none );
     n += rp!( f64, "bessel_y_nu", "bessel_real/jy.tsv", [0, 1], 1, rm_special_bessel_y_nu, rm_special_bessel_y_nu_u, none );

@@ -72,7 +72,12 @@ end
 %!   assert(r.value, expected);
 %!   assert(r.std_dev, 0);
 %!   assert(r.gradient(lead + 1:end), slopes, 1e-8 * max(1, abs(slopes)));
-%!   assert(r.gradient(1:lead), zeros(1, lead));
+%!   if any(strcmp(name, {'polylog', 'fermi_dirac', 'bose_einstein'}))
+%!     % The real order must be exact; the Rust API reports its unavailable slope as NaN.
+%!     assert(all(isnan(r.gradient(1:lead))));
+%!   else
+%!     assert(r.gradient(1:lead), zeros(1, lead));
+%!   end
 %!   % First measured input uncertain, others plain.
 %!   deviations = zeros(size(args));
 %!   deviations(lead + 1) = 1e-6 * max(1, abs(args(lead + 1)));

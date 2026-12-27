@@ -45,16 +45,16 @@ def main() -> None:
     )
     specs["logit"] = (functions["logit"], [(0.25,), (0.75,)], (0,))
     specs["xlogy"] = (lambda x, y: x * mp.log(y), [(0.5, 1.5), (2.0, 3.0)], (0, 1))
-    specs["polylog"] = (mp.polylog, [(2.5, 0.3), (3.5, 0.6)], (0, 1))
+    specs["polylog"] = (mp.polylog, [(2.5, 0.3), (3.5, 0.6)], (1,))
     specs["fermi_dirac"] = (
         lambda s, x: mp.re(-mp.polylog(s + 1, -mp.exp(x))),
         [(0.5, 0.3), (1.5, 0.6)],
-        (0, 1),
+        (1,),
     )
     specs["bose_einstein"] = (
         lambda s, x: mp.polylog(s + 1, mp.exp(x)),
         [(0.5, -0.3), (1.5, -0.6)],
-        (0, 1),
+        (1,),
     )
     lines = [
         (
