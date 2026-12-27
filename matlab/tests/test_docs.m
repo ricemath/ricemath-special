@@ -51,6 +51,7 @@ end
 %! marker = '<!-- expected output of matlab/examples/example.m -->';
 %! start = strfind(document, marker);
 %! first = strfind(document(start:end), sprintf('```text\n'));
+%! first = first(1);
 %! start = start + first + numel(sprintf('```text\n')) - 1;
 %! line = sum(document(1:start - 1) == sprintf('\n')) + 1;
 %! document = [document(1:start - 1) 'changed ' document(start:end)];

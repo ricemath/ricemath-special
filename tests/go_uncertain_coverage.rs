@@ -6,18 +6,17 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-const INTEGER_ORDER_ONLY: &str =
-    "Go\'s Bessel API takes integer orders; it cannot represent arbitrary real nu (go/bessel.go).";
+const REAL_ORDER_PLAIN_ONLY: &str = "Go's real-order Bessel API accepts plain numbers; it has no exact-order/measured-x adapter (docs/go.md).";
 const NO_DERIVATIVE_PORT: &str = "the pure-Go package has no Measured form for this function; a form needs a Go port of its derivative, and the package does not link the C library";
 
 /// Functions that cannot have a Go form, each with its reason. "Not written yet" is not a reason.
 const EXEMPT: &[(&str, &str)] = &[
-    ("besselinuscaledu", INTEGER_ORDER_ONLY),
-    ("besselinuu", INTEGER_ORDER_ONLY),
-    ("besseljnuu", INTEGER_ORDER_ONLY),
-    ("besselknuscaledu", INTEGER_ORDER_ONLY),
-    ("besselknuu", INTEGER_ORDER_ONLY),
-    ("besselynuu", INTEGER_ORDER_ONLY),
+    ("besselinuscaledu", REAL_ORDER_PLAIN_ONLY),
+    ("besselinuu", REAL_ORDER_PLAIN_ONLY),
+    ("besseljnuu", REAL_ORDER_PLAIN_ONLY),
+    ("besselknuscaledu", REAL_ORDER_PLAIN_ONLY),
+    ("besselknuu", REAL_ORDER_PLAIN_ONLY),
+    ("besselynuu", REAL_ORDER_PLAIN_ONLY),
     ("boseeinsteinpropagate", NO_DERIVATIVE_PORT),
     ("boseeinsteinu", NO_DERIVATIVE_PORT),
     ("coshintegralpropagate", NO_DERIVATIVE_PORT),

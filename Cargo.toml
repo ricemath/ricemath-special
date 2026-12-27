@@ -34,6 +34,7 @@ include = [
     "!/tests/uncertainty_guide.rs", "!/tests/validation_report_coverage.rs",
     "!/tests/xll_uncertain_coverage.rs", "!/tests/repo_hyp2f1_transform_docs.rs",
     "!/tests/notice_licence.rs",
+    "!/tests/bessel_native_coverage.rs",
     # Support files that only the tests above use.
     "!/tests/support/**", "!/tests/sverif/**",
     # The bibliography test (in the package) uses this helper; the other tests that use it are excluded.
