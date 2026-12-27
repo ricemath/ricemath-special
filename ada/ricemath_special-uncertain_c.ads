@@ -63,7 +63,7 @@ is
       Value   : Interfaces.C.double;
       Std_Dev : Interfaces.C.double;
    end record
-   with Convention => C;
+   with Convention => C_Pass_By_Copy;
 
    type C_Measured_Array is array (Positive range <>) of aliased C_Measured
    with Convention => C;

@@ -16,3 +16,5 @@ Companion Go and XLL coverage checks fail on the same six new C names; these are
 AUnit initially exceeded the default stack; rerunning with an unlimited stack. Removed unrelated test formatting changes.
 Restored exact test sources via /usr/bin/git: the launcher git shim truncates captured show output, so it cannot restore files safely.
 Only the intended Bessel test additions remain; rerunning the harness under the debugger to locate its runtime storage error.
+Runtime diagnosis found the new C records must use Ada C_Pass_By_Copy; corrected that ABI declaration.
+Rebuilding the harness and repeating runtime tests after the ABI fix.
