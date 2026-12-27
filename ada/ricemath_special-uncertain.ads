@@ -46,7 +46,8 @@ is
       Spread   : Real := 0.0;
    end record;
    --  Bessel calls use the C _u forms and return Count = 0 (no gradient).
-   --  Otherwise Count is the number of inputs; Gradient (1 .. Count) holds the partial
+   --  Otherwise Count is the number of inputs; Gradient (1 .. Count) holds
+   --  the partial
    --  derivatives of the value in input order. Read the value and the
    --  deviation with Value and Std_Dev, not through Number and Spread.
 

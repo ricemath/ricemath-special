@@ -6,3 +6,6 @@ Reproduced all three coverage failures: six Bessel measured declarations are abs
 The new C forms hold order exact and measure x; inspect the existing Ada C bridge before adding matching wrappers.
 Added six working Ada measured wrappers and C _u imports; the original coverage tests now pass (3/3).
 These measured-only C exports provide no gradient; Ada returns Count=0 and documents that contract. Next: runtime regression tests and Ada gate checks.
+Ada library builds cleanly after wrapping an overlong comment; C release library builds successfully.
+Runtime tests now cover all six forms at Float and Long_Float, numerical slopes, exact inputs, invalid inputs, and derivative boundaries.
+AUnit project is not on the default search path; locate the installed project and run the existing harness.

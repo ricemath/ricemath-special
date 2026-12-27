@@ -737,7 +737,68 @@ procedure Uncertain_Tests with SPARK_Mode => Off is
          "Hurwitz_Zeta: two inputs");
    end Check_New_Overloads;
 
+   generic
+      type Real is digits <>;
+   procedure Check_Bessel_Forms;
+
+   procedure Check_Bessel_Forms is
+      package M is new Ricemath_Special.Uncertain (Real);
+      type Operation is access function (Nu, X : M.Measured) return M.Result;
+      Operations : constant array (1 .. 6) of Operation :=
+        [M.Bessel_J_Nu'Access, M.Bessel_Y_Nu'Access,
+         M.Bessel_I_Nu'Access, M.Bessel_K_Nu'Access,
+         M.Bessel_I_Nu_Scaled'Access, M.Bessel_K_Nu_Scaled'Access];
+      Nu : constant M.Measured := (0.5, 0.0);
+      H : constant Real := 0.01;
+   begin
+      --  Given exact order and measured x, when each binding is called,
+      --  then spread follows the numerical slope and exact inputs stay exact.
+      for Op of Operations loop
+         declare
+            Y : constant M.Result := Op (Nu, (1.0, H));
+            Exact : constant M.Result := Op (Nu, (1.0, 0.0));
+            Left : constant M.Result := Op (Nu, (1.0 - H, 0.0));
+            Right : constant M.Result := Op (Nu, (1.0 + H, 0.0));
+            Bad_Order : constant M.Result := Op ((0.5, H), (1.0, H));
+            Bad_Spread : constant M.Result := Op (Nu, (1.0, -H));
+            Bad_X : constant M.Result := Op (Nu, (-1.0, H));
+            Bad_Nu : constant M.Result := Op ((201.0, 0.0), (1.0, H));
+            Slope : Real;
+         begin
+            Check (Y.Ok and Exact.Ok and Left.Ok and Right.Ok,
+                   "Bessel: supported inputs succeed");
+            Check (Y.Item.Count = 0, "Bessel: no gradient from C _u");
+            Check (M.Value (Y.Item) = M.Value (Exact.Item),
+                   "Bessel: deviation preserves nominal value");
+            Check (M.Std_Dev (Exact.Item) = 0.0,
+                   "Bessel: exact x has zero spread");
+            Slope := abs ((M.Value (Right.Item) - M.Value (Left.Item))
+                          / (2.0 * H));
+            Check (abs (M.Std_Dev (Y.Item) - Slope * H)
+                   <= 0.001 * Slope * H,
+                   "Bessel: spread follows numerical slope");
+            Check (not Bad_Order.Ok and not Bad_Spread.Ok
+                   and not Bad_X.Ok and not Bad_Nu.Ok,
+                   "Bessel: invalid order, x, or deviation fails");
+            Check (Ricemath_Special.To_String (Bad_Spread.Failure.Name)
+                   = "std_dev", "Bessel: error field is preserved");
+         end;
+      end loop;
+      --  Given the derivative boundary x = 0, when J is called,
+      --  then the unsupported uncertainty result stays an Ada error value.
+      declare
+         Y : constant M.Result := M.Bessel_J_Nu (Nu, (0.0, 0.1));
+      begin
+         Check (not Y.Ok, "Bessel: derivative boundary is an error value");
+      end;
+   end Check_Bessel_Forms;
+
+   procedure Check_Bessel_Float is new Check_Bessel_Forms (Float);
+   procedure Check_Bessel_Long_Float is new Check_Bessel_Forms (Long_Float);
+
 begin
+   Check_Bessel_Float;
+   Check_Bessel_Long_Float;
    Check_New_Overloads;
    Check_Plain_Literals;
    Check_Float;
