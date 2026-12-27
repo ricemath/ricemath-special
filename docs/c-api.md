@@ -19679,16 +19679,15 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 - **Example:**
 
   ```c
-  double out[2];
+  double out[1];
   int32_t code = rm_special_voigt_profile(0.5, 1.0, 0.5, out, NULL);
-  if (code == 0) for (int i = 0; i < 2; i++) printf("%.10g\n", out[i]);
+  if (code == 0) printf("%.10g\n", out[0]);
   ```
 
   Output:
 
   ```text
   0.2563640941
-  0.2304882314
   ```
 
 - **Method:** `V = Re w((x + i gamma) / (sigma sqrt 2)) / (sigma sqrt(2 pi))` with [faddeeva_w](#faddeeva_w); the Lorentz formula for `sigma = 0` and for `|z| >= 1e9`.
@@ -31906,16 +31905,15 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 - **Example:**
 
   ```c
-  double out[2];
+  double out[1];
   int32_t code = rm_special_riemann_siegel_theta(10.0, out, NULL);
-  if (code == 0) for (int i = 0; i < 2; i++) printf("%.10g\n", out[i]);
+  if (code == 0) printf("%.10g\n", out[0]);
   ```
 
   Output:
 
   ```text
   -3.067074396
-  0
   ```
 
 - **Method:** `Im ln Gamma(1/4 + i t/2) - (t/2) ln pi`; for `|t| >= 50` the asymptotic series.
@@ -33321,15 +33319,16 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 - **Example:**
 
   ```c
-  double out[1];
+  double out[2];
   int32_t code = rm_special_dirichlet_l(2.0, 0.0, 3, 1, out, NULL);
-  if (code == 0) printf("%.10g\n", out[0]);
+  if (code == 0) for (int i = 0; i < 2; i++) printf("%.10g\n", out[i]);
   ```
 
   Output:
 
   ```text
   1.462163615
+  0
   ```
 
 - **Method:** `q^-s Sum chi(a) zeta(s, a/q)`; at `s = 1` for a character that is not principal `-(1/q) Sum chi(a) digamma(a/q)`. The character has the methods `value`, `is_principal`, `is_even`, `order` and `conductor`.
