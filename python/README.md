@@ -2187,7 +2187,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `fresnel_c`
 
-- **In plain words:** Gives the Fresnel cosine integral C(x), the integral of cos(pi t^2 / 2) from 0 to x. It is odd.
+- **In plain words:** Gives the Fresnel cosine integral C(x), the integral of cos(pi t squared / 2) from 0 to x. Use it for diffraction, antenna work and transition curves (clothoids) of roads and rails.
 
 - **Call:** `def fresnel_c(x: float) -> float`. The f32 form is `fresnel_c_f32` with the same argument.
 - **Inputs:**
@@ -2215,7 +2215,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `fresnel_s`
 
-- **In plain words:** Gives the Fresnel sine integral S(x), the integral of sin(pi t^2 / 2) from 0 to x. It is odd.
+- **In plain words:** Gives the Fresnel sine integral S(x), the integral of sin(pi t squared / 2) from 0 to x. Use it with `fresnel_c` for diffraction and clothoid curves.
 
 - **Call:** `def fresnel_s(x: float) -> float`. The f32 form is `fresnel_s_f32` with the same argument.
 - **Inputs:**
@@ -2243,7 +2243,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `fresnel_f`
 
-- **In plain words:** Gives the Fresnel auxiliary function f(x) (DLMF 7.2.10) for the large-argument form of C and S.
+- **In plain words:** Gives the Fresnel auxiliary function f(x). It is smooth, and `fresnel_c` and `fresnel_s` for large `x` are made from it.
 
 - **Call:** `def fresnel_f(x: float) -> float`. The f32 form is `fresnel_f_f32` with the same argument.
 - **Inputs:**
@@ -2271,7 +2271,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `fresnel_g`
 
-- **In plain words:** Gives the Fresnel auxiliary function g(x) (DLMF 7.2.11) for the large-argument form of C and S.
+- **In plain words:** Gives the Fresnel auxiliary function g(x), the companion of `fresnel_f`.
 
 - **Call:** `def fresnel_g(x: float) -> float`. The f32 form is `fresnel_g_f32` with the same argument.
 - **Inputs:**
@@ -2299,7 +2299,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `sin_integral`
 
-- **In plain words:** Gives the sine integral Si(x), the integral of sin(t) / t from 0 to x. It is odd.
+- **In plain words:** Gives the sine integral Si(x), the integral of sin(t)/t from 0 to x. Use it in signal processing (the Gibbs effect) and in diffraction.
 
 - **Call:** `def sin_integral(x: float) -> float`. The f32 form is `sin_integral_f32` with the same argument.
 - **Inputs:**
@@ -2327,7 +2327,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `sin_integral_si`
 
-- **In plain words:** Gives the shifted sine integral si(x) = Si(x) - pi/2.
+- **In plain words:** Gives si(x), which is Si(x) minus pi/2, without the loss of digits that the subtraction has for large `x`.
 
 - **Call:** `def sin_integral_si(x: float) -> float`. The f32 form is `sin_integral_si_f32` with the same argument.
 - **Inputs:**
@@ -2355,7 +2355,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `cos_integral`
 
-- **In plain words:** Gives the cosine integral Ci(x), gamma + ln(x) plus the integral of (cos(t) - 1) / t from 0 to x.
+- **In plain words:** Gives the cosine integral Ci(x) for positive `x`. Use it in signal processing and in the study of oscillating integrals.
 
 - **Call:** `def cos_integral(x: float) -> float`. The f32 form is `cos_integral_f32` with the same argument.
 - **Inputs:**
@@ -2383,7 +2383,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `cos_integral_cin`
 
-- **In plain words:** Gives the entire cosine integral Cin(x), the integral of (1 - cos(t)) / t from 0 to x. It is even.
+- **In plain words:** Gives the entire cosine integral Cin(x), the integral of (1 - cos t)/t from 0 to x. It is defined for all `x`, also at 0 and below.
 
 - **Call:** `def cos_integral_cin(x: float) -> float`. The f32 form is `cos_integral_cin_f32` with the same argument.
 - **Inputs:**
@@ -2411,7 +2411,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `sinh_integral`
 
-- **In plain words:** Gives the hyperbolic sine integral Shi(x), the integral of sinh(t) / t from 0 to x. It is odd.
+- **In plain words:** Gives the hyperbolic sine integral Shi(x), the integral of sinh(t)/t from 0 to x.
 
 - **Call:** `def sinh_integral(x: float) -> float`. The f32 form is `sinh_integral_f32` with the same argument.
 - **Inputs:**
@@ -2440,7 +2440,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `cosh_integral`
 
-- **In plain words:** Gives the hyperbolic cosine integral Chi(x), gamma + ln(x) plus the integral of (cosh(t) - 1) / t from 0 to x.
+- **In plain words:** Gives the hyperbolic cosine integral Chi(x) for positive `x`.
 
 - **Call:** `def cosh_integral(x: float) -> float`. The f32 form is `cosh_integral_f32` with the same argument.
 - **Inputs:**
@@ -2469,7 +2469,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `trig_integral_f`
 
-- **In plain words:** Gives the auxiliary function f(x) (DLMF 6.2.17) of the sine and cosine integrals.
+- **In plain words:** Gives the auxiliary function f(x) = Ci(x) sin x - si(x) cos x for positive `x`. It is smooth, and it is the base of the large-`x` values of Si and Ci.
 
 - **Call:** `def trig_integral_f(x: float) -> float`. The f32 form is `trig_integral_f_f32` with the same argument.
 - **Inputs:**
@@ -2497,7 +2497,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `trig_integral_g`
 
-- **In plain words:** Gives the auxiliary function g(x) (DLMF 6.2.18) of the sine and cosine integrals.
+- **In plain words:** Gives the auxiliary function g(x) = -Ci(x) cos x - si(x) sin x for positive `x`, the companion of `trig_integral_f`.
 
 - **Call:** `def trig_integral_g(x: float) -> float`. The f32 form is `trig_integral_g_f32` with the same argument.
 - **Inputs:**
@@ -2525,7 +2525,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `fresnel`
 
-- **In plain words:** Gives both Fresnel integrals, S(x) and C(x), as a pair in one call. Both are odd.
+- **In plain words:** Gives the pair (S(x), C(x)) of the two Fresnel integrals in one call.
 
 - **Call:** `def fresnel(x: float) -> tuple[float, float]`. The f32 form is `fresnel_f32` with the same argument.
 - **Inputs:**
@@ -2553,7 +2553,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `sin_cos_integral`
 
-- **In plain words:** Gives the sine integral Si(x) and the cosine integral Ci(x) as a pair in one call.
+- **In plain words:** Gives the pair (Si(x), Ci(x)) in one call, for positive `x`.
 
 - **Call:** `def sin_cos_integral(x: float) -> tuple[float, float]`. The f32 form is `sin_cos_integral_f32` with the same argument.
 - **Inputs:**
@@ -2581,7 +2581,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `expint_ein`
 
-- **In plain words:** Gives the entire exponential integral Ein(x), the integral of (1 - exp(-t)) / t from 0 to x.
+- **In plain words:** Gives the entire function `Ein(x)`, the integral of `(1 - e^-t) / t` from 0 to `x`, for every real `x`.
 
 - **Call:** `def expint_ein(x: float) -> float`. The f32 form is `expint_ein_f32` with the same argument.
 - **Inputs:**
@@ -2610,7 +2610,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `expint_ei`
 
-- **In plain words:** Gives the exponential integral Ei(x), the principal value of the integral of exp(t) / t from minus infinity to x. Ei(0) is minus infinity.
+- **In plain words:** Gives the exponential integral `Ei(x)` for a real `x`. For negative `x` it is minus the function `E1` of `-x`.
 
 - **Call:** `def expint_ei(x: float) -> float`. The f32 form is `expint_ei_f32` with the same argument.
 - **Inputs:**
@@ -2639,7 +2639,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `expint_ei_scaled`
 
-- **In plain words:** Gives exp(-x) times Ei(x). It does not overflow for large x.
+- **In plain words:** Gives `e^-x Ei(x)`. Use it for large `x`, where `Ei(x)` itself does not fit in the type.
 
 - **Call:** `def expint_ei_scaled(x: float) -> float`. The f32 form is `expint_ei_scaled_f32` with the same argument.
 - **Inputs:**
@@ -2667,7 +2667,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `log_integral`
 
-- **In plain words:** Gives the logarithmic integral li(x), the integral of 1 / ln(t) from 0 to x. li(1) is minus infinity.
+- **In plain words:** Gives the logarithmic integral `li(x)`, the integral of `1 / ln t` from 0 to `x`. It estimates the number of primes up to `x`.
 
 - **Call:** `def log_integral(x: float) -> float`. The f32 form is `log_integral_f32` with the same argument.
 - **Inputs:**
@@ -2695,7 +2695,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `log_integral_offset`
 
-- **In plain words:** Gives the offset logarithmic integral Li(x) = li(x) - li(2).
+- **In plain words:** Gives `li(x) - li(2)` for `x` of at least 2. Use it as the estimate of the number of primes up to `x`.
 
 - **Call:** `def log_integral_offset(x: float) -> float`. The f32 form is `log_integral_offset_f32` with the same argument.
 - **Inputs:**
@@ -2753,7 +2753,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `hyp1f1`
 
-- **In plain words:** Gives Kummer's confluent hypergeometric function M(a, b, x), also written 1F1.
+- **In plain words:** Gives Kummer's function M(a, b, x), the sum of the series (a)(a+1)... x^s / ((b)(b+1)... s!).
 
 - **Call:** `def hyp1f1(a: float, b: float, x: float) -> float`. The f32 form is `hyp1f1_f32` with the same arguments.
 - **Inputs:**
@@ -2814,7 +2814,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `hyp1f1_regularized`
 
-- **In plain words:** Gives M(a, b, x) divided by gamma(b). It stays finite when b is 0 or a negative whole number.
+- **In plain words:** Gives M(a, b, x) divided by gamma(b). Unlike [hyp1f1](#hyp1f1) it has a finite value also when `b` is 0, -1, -2, ...
 
 - **Call:** `def hyp1f1_regularized(a: float, b: float, x: float) -> float`. The f32 form is `hyp1f1_regularized_f32` with the same arguments.
 - **Inputs:**
@@ -2875,7 +2875,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `hyperu`
 
-- **In plain words:** Gives the Tricomi confluent hypergeometric function U(a, b, x).
+- **In plain words:** Gives Tricomi's function U(a, b, x), the second solution of Kummer's equation, which decays like x^(-a) for large x.
 
 - **Call:** `def hyperu(a: float, b: float, x: float) -> float`. The f32 form is `hyperu_f32` with the same arguments.
 - **Inputs:**
@@ -2936,7 +2936,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `hyp2f1`
 
-- **In plain words:** Gives the Gauss hypergeometric function 2F1(a, b; c; x) for a real `x`.
+- **In plain words:** Gives the Gauss hypergeometric function `F(a, b; c; x)`.
 
 - **Call:** `def hyp2f1(a: float, b: float, c: float, x: float) -> float`. The f32 form is `hyp2f1_f32` with the same arguments.
 - **Inputs:**
@@ -2998,7 +2998,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `hyp2f1_regularized`
 
-- **In plain words:** Gives 2F1(a, b; c; x) divided by gamma(c). It stays finite when c is 0 or a negative whole number.
+- **In plain words:** Gives the regularized Gauss hypergeometric function `F(a, b; c; x) / Gamma(c)`.
 
 - **Call:** `def hyp2f1_regularized(a: float, b: float, c: float, x: float) -> float`. The f32 form is `hyp2f1_regularized_f32` with the same arguments.
 - **Inputs:**
@@ -3060,7 +3060,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `polylog`
 
-- **In plain words:** Gives the polylogarithm Li_s(x) of real order `s`.
+- **In plain words:** Gives the polylogarithm `Li_s(x)` of real order `s` for real `x` up to 1.
 
 - **Call:** `def polylog(s: float, x: float) -> float`. The f32 form is `polylog_f32` with the same arguments.
 - **Inputs:**
@@ -3120,7 +3120,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `fermi_dirac`
 
-- **In plain words:** Gives the complete Fermi-Dirac integral of real order `s`.
+- **In plain words:** Gives the Fermi-Dirac integral `F_s(x)` of order `s`: the integral of `t^s / (e^(t-x) + 1)` from 0 to infinity, divided by `Gamma(s+1)`.
 
 - **Call:** `def fermi_dirac(s: float, x: float) -> float`. The f32 form is `fermi_dirac_f32` with the same arguments.
 - **Inputs:**
@@ -3180,7 +3180,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `fermi_dirac_minus_half`
 
-- **In plain words:** Gives the Fermi-Dirac integral of order -1/2.
+- **In plain words:** Gives the Fermi-Dirac integral of order -1/2, with the factor `1/Gamma(1/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
 
 - **Call:** `def fermi_dirac_minus_half(x: float) -> float`. The f32 form is `fermi_dirac_minus_half_f32` with the same arguments.
 - **Inputs:**
@@ -3239,7 +3239,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `fermi_dirac_half`
 
-- **In plain words:** Gives the Fermi-Dirac integral of order 1/2.
+- **In plain words:** Gives the Fermi-Dirac integral of order 1/2, with the factor `1/Gamma(3/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
 
 - **Call:** `def fermi_dirac_half(x: float) -> float`. The f32 form is `fermi_dirac_half_f32` with the same arguments.
 - **Inputs:**
@@ -3299,7 +3299,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `fermi_dirac_three_halves`
 
-- **In plain words:** Gives the Fermi-Dirac integral of order 3/2.
+- **In plain words:** Gives the Fermi-Dirac integral of order 3/2, with the factor `1/Gamma(5/2)`. Use it for the carrier density of a semiconductor and for a degenerate electron gas.
 
 - **Call:** `def fermi_dirac_three_halves(x: float) -> float`. The f32 form is `fermi_dirac_three_halves_f32` with the same arguments.
 - **Inputs:**
@@ -3359,7 +3359,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bose_einstein`
 
-- **In plain words:** Gives the complete Bose-Einstein integral of real order `s`.
+- **In plain words:** Gives the Bose-Einstein integral `G_s(x)` of order `s`: the integral of `t^s / (e^(t-x) - 1)` from 0 to infinity, divided by `Gamma(s+1)`.
 
 - **Call:** `def bose_einstein(s: float, x: float) -> float`. The f32 form is `bose_einstein_f32` with the same arguments.
 - **Inputs:**
@@ -3420,7 +3420,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `ln_hyp1f1`
 
-- **In plain words:** Gives the natural logarithm of |M(a, b, x)| and the sign of M, as a pair. Use it when M is too big to store.
+- **In plain words:** Gives the natural logarithm of the absolute value of M(a, b, x), and the sign of M.
 
 - **Call:** `def ln_hyp1f1(a: float, b: float, x: float) -> tuple[float, float]`. The f32 form is `ln_hyp1f1_f32` with the same arguments.
 - **Inputs:**
@@ -3575,7 +3575,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bessel_j_nu`
 
-- **In plain words:** Gives the Bessel function of the first kind `J_nu(x)` of real order `nu`.
+- **In plain words:** Gives the Bessel function J of real order `nu`. Use it for heat conduction in wedges and Airy-type solutions.
 
 - **Call:** `def bessel_j_nu(nu: float, x: float) -> float)`. The f32 form is `bessel_j_nu_f32` with the same arguments.
 - **Inputs:**
@@ -3605,7 +3605,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bessel_y_nu`
 
-- **In plain words:** Gives the Bessel function of the second kind `Y_nu(x)` of real order `nu`.
+- **In plain words:** Gives the Bessel function Y of real order `nu`; it gives `-infinity` at `x = 0` for `nu >= 0`.
 
 - **Call:** `def bessel_y_nu(nu: float, x: float) -> float)`. The f32 form is `bessel_y_nu_f32` with the same arguments.
 - **Inputs:**
@@ -3635,7 +3635,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bessel_i_nu`
 
-- **In plain words:** Gives the modified Bessel function of the first kind `I_nu(x)` of real order `nu`.
+- **In plain words:** Gives the modified Bessel function I of real order `nu`. Use it for the Matern covariance and the von Mises-Fisher distribution.
 
 - **Call:** `def bessel_i_nu(nu: float, x: float) -> float)`. The f32 form is `bessel_i_nu_f32` with the same arguments.
 - **Inputs:**
@@ -3665,7 +3665,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bessel_k_nu`
 
-- **In plain words:** Gives the modified Bessel function of the second kind `K_nu(x)` of real order `nu`.
+- **In plain words:** Gives the modified Bessel function K of real order `nu`; it gives `+infinity` at `x = 0`. Use it for the Matern covariance and the von Mises-Fisher distribution.
 
 - **Call:** `def bessel_k_nu(nu: float, x: float) -> float)`. The f32 form is `bessel_k_nu_f32` with the same arguments.
 - **Inputs:**
@@ -3695,7 +3695,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bessel_i_nu_scaled`
 
-- **In plain words:** Gives `exp(-x) * I_nu(x)`, the scaled modified Bessel function of the first kind. Use it when `I_nu(x)` is too big to store.
+- **In plain words:** Gives `exp(-x)` times [bessel_i_nu](#bessel_i_nu); it does not overflow for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
 
 - **Call:** `def bessel_i_nu_scaled(nu: float, x: float) -> float)`. The f32 form is `bessel_i_nu_scaled_f32` with the same arguments.
 - **Inputs:**
@@ -3725,7 +3725,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bessel_k_nu_scaled`
 
-- **In plain words:** Gives `exp(x) * K_nu(x)`, the scaled modified Bessel function of the second kind. Use it when `K_nu(x)` is too small to store.
+- **In plain words:** Gives `exp(x)` times [bessel_k_nu](#bessel_k_nu); it does not fall to 0 for large `x`. Use it for the Matern covariance and the von Mises-Fisher distribution.
 
 - **Call:** `def bessel_k_nu_scaled(nu: float, x: float) -> float)`. The f32 form is `bessel_k_nu_scaled_f32` with the same arguments.
 - **Inputs:**
@@ -3755,7 +3755,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bessel_jy_nu`
 
-- **In plain words:** Gives the pair `(J_nu(x), Y_nu(x))` in one call.
+- **In plain words:** Gives J and Y of real order `nu` in one call.
 
 - **Call:** `def bessel_jy_nu(nu: float, x: float) -> tuple[float, float])`. The f32 form is `bessel_jy_nu_f32` with the same arguments.
 - **Inputs:**
@@ -3785,7 +3785,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bessel_ik_nu`
 
-- **In plain words:** Gives the pair `(I_nu(x), K_nu(x))` in one call.
+- **In plain words:** Gives `I` and `K` of real order in one call. Use it for the Matern covariance and the von Mises-Fisher distribution.
 
 - **Call:** `def bessel_ik_nu(nu: float, x: float) -> tuple[float, float])`. The f32 form is `bessel_ik_nu_f32` with the same arguments.
 - **Inputs:**
@@ -3815,7 +3815,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bessel_j_zero`
 
-- **In plain words:** Gives the `k`-th positive zero of `J_n(x)`.
+- **In plain words:** Gives the k-th positive zero of the Bessel function J of order `n`. Use it for the vibration modes of a round membrane.
 
 - **Call:** `def bessel_j_zero(n: int, k: int) -> float)`. The f32 form is `bessel_j_zero_f32` with the same arguments.
 - **Inputs:**
@@ -3845,7 +3845,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bessel_y_zero`
 
-- **In plain words:** Gives the `k`-th positive zero of `Y_n(x)`.
+- **In plain words:** Gives the k-th positive zero of the Bessel function Y of order `n`.
 
 - **Call:** `def bessel_y_zero(n: int, k: int) -> float)`. The f32 form is `bessel_y_zero_f32` with the same arguments.
 - **Inputs:**
@@ -3875,7 +3875,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bessel_j_prime_zero`
 
-- **In plain words:** Gives the `k`-th positive zero of the derivative `J_n'(x)`.
+- **In plain words:** Gives the k-th positive zero of the derivative of J of order `n`. Use it for the cut-off of the TE modes of a round waveguide.
 
 - **Call:** `def bessel_j_prime_zero(n: int, k: int) -> float)`. The f32 form is `bessel_j_prime_zero_f32` with the same arguments.
 - **Inputs:**
@@ -3905,7 +3905,7 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 ### `bessel_j_zeros`
 
-- **In plain words:** Gives a list of the first `count` positive zeros of `J_n(x)`.
+- **In plain words:** Fills a slice with the first zeros of J of order `n`, in one pass.
 
 - **Call:** `def bessel_j_zeros(n: int, count: int) -> list[float])`. The f32 form is `bessel_j_zeros_f32` with the same arguments.
 - **Inputs:**
@@ -3933,6 +3933,8 @@ The package also gives `__version__`, the version of the library, as a `str`.
 
 - **Method:** see the note `docs/expansion/bessel-zeros-rs.md`. The list equals `bessel_j_zero(n, 1)` to `bessel_j_zero(n, count)`.
 
+
+Not in this language: `hyp1f1_u`, `hyperu_u`, `bessel_jn`, `bessel_j0`, `bessel_j1`, `bessel_yn`, `bessel_y0`, `bessel_y1`, `bessel_in`, `bessel_i0`, `bessel_i1`, `bessel_ine`, `bessel_i0e`, `bessel_i1e`, `bessel_kn`, `bessel_k0`, `bessel_k1`, `bessel_kne`, `bessel_k0e`, `bessel_k1e`, `spherical_bessel_j`, `spherical_bessel_y`, `bessel_j_fill`, `bessel_y_fill`, `bessel_i_fill`, `bessel_ie_fill`, `bessel_k_fill`, `bessel_ke_fill`, `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`, `airy_ai`, `airy_aip`, `airy_bi`, `airy_bip`, `airy_aie`, `airy_aipe`, `airy_bie`, `airy_bipe`, `airy`, `airy_scaled`, `airy_ai_zeros`, `airy_aip_zeros`, `airy_bi_zeros`, `airy_bip_zeros`, `lambert_w0`, `lambert_wm1`, `wright_omega`, `lambert_w0_prime`, `lambert_wm1_prime`, `wright_omega_prime`, `lambert_w0_branch`, `lambert_wm1_branch`, `lambert_w0_prime_branch`, `lambert_wm1_prime_branch`, `lambert_w0_u`, `lambert_wm1_u`, `wright_omega_u`, `faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`, `voigt_profile`, `voigt_profile_dx`, `voigt_profile_dsigma`, `voigt_profile_dgamma`, `voigt_profile_u`, `zeta_complex`, `hurwitz_zeta_complex`, `riemann_siegel_theta`, `hardy_z`, `gram_point`, `zeta_zero`, `stieltjes_gamma`, `dirichlet_l`.
 
 ## Errors
 
@@ -4025,7 +4027,7 @@ and the [Python guide](https://github.com/ricemath/ricemath-special/blob/main/do
 Newest first. The [full changelog](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md) has all notes.
 
 - **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
-- `pyrmathspecial` has the 21 functions below, each in f64 and f32, with error classes and type stubs. Wheels contain compiled code and need no dependency.
+- `pyrmathspecial` has the functions in the list above, each in f64 and f32, with error classes and type stubs. Wheels contain compiled code and need no dependency.
 
 ## Uncertain inputs
 
