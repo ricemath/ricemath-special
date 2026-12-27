@@ -4,3 +4,5 @@ I will run focused gate steps for the changed files; the full gate is reserved f
 No git metadata writes, external sources, fixtures, or live services will be used.
 Resolved six textual conflicts by preserving both additions; keep.rs will be regenerated. Found the wheel API check omits the new shared ctypes Bessel namespace.
 Regenerated keep.rs from merged exports; shell syntax passes. Updated API regression to verify shared Bessel exports and stub parameter names; compiling C library and running XLL coverage.
+Python lint/format, page checker, user-text checker, keep generator and shell syntax passed. Initial XLL coverage failed for the three documented pair/vector omissions; added explicit scalar alternatives and reran coverage.
+Focused Rust checks now pass: gate_checkers (8), XLL family coverage (3), uncertainty coverage (3). C ABI replay is passing so far; wheel build and ctypes suite are running.
