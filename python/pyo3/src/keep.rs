@@ -5,11 +5,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer per exported C function: the linker keeps the symbols.
 #[used]
-<<<<<<< HEAD
 pub(crate) static KEEP: [AtomicPtr<()>; 697] = [
-=======
-pub(crate) static KEEP: [AtomicPtr<()>; 605] = [
->>>>>>> dd2c9aafb7695e1264d017c76a201d041cdb1482
     AtomicPtr::new(ricemath_special_capi::rm_special_airy as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_airy_ai as *mut ()),
     AtomicPtr::new(ricemath_special_capi::rm_special_airy_ai_f32 as *mut ()),

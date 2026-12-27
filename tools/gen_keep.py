@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HEADERS = ("ricemath_special.h", "ricemath_special_uncertain.h", "ricemath_special_bessel.h")
+HEADERS = ("ricemath_special.h", "ricemath_special_uncertain.h")
 TARGET = ROOT / "python" / "pyo3" / "src" / "keep.rs"
 MAX_LINE = 100
 NAME = re.compile(r"\b(rm_special_[a-z0-9_]+)\s*\(")

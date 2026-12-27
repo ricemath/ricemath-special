@@ -43,7 +43,6 @@ The McMahon and Olver expansions were not written (no copy of DLMF 10.21 in `doc
 - Real (non-whole) order: not in this task.
 - `capi/` and the language folders: the next tasks.
 
-<<<<<<< HEAD
 ## C binding availability
 
 C now exports every function listed in this note in double and float precision.
@@ -51,14 +50,3 @@ The scalar uncertainty calls take measured nu with zero deviation and measured x
 See docs/c-api.md for domains, errors and checked examples.
 C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL wrappers
 for these functions remain to be added; their current wrappers cover earlier families.
-=======
-## C binding status
-
-The C extension `capi/include/ricemath_special_bessel.h` exposes every function
-in this note in both precisions, including the real-order measured forms.
-`capi/tests/bessel_real_zeros.rs` replays the common reference tables and checks
-error details, null pointers and unchanged outputs on errors.
-C#, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL and
-Excel XLL wrappers remain to be added. The assigned checkout did not contain
-the earlier language-binding work mentioned in the work packet.
->>>>>>> dd2c9aafb7695e1264d017c76a201d041cdb1482
