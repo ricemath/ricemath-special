@@ -198,15 +198,15 @@ static void exercise_zero(HMODULE library, unsigned index) {
     const double bad[] = {-1.0, 0.5, 4294967296.0, NAN, INFINITY, -INFINITY};
     for (unsigned at = 0; at < 2; ++at) {
         for (unsigned j = 0; j < sizeof(bad) / sizeof(bad[0]); ++j) {
-            double args[2] = {0.0, 1.0};
+            double args[3] = {0.0, 1.0, 0.0};
             args[at] = bad[j];
             check_error(invoke(library, index, args));
         }
     }
-    const double zero_index[] = {0.0, 0.0};
+    const double zero_index[3] = {0.0, 0.0, 0.0};
     check_error(invoke(library, index, zero_index));
     for (unsigned n = 0; n < 2; ++n) {
-        const double args[] = {(double)n, 2.0};
+        const double args[3] = {(double)n, 2.0, 0.0};
         double expected = 0.0;
         check(entries[index].core(args, &expected) == 0);
         const XLOPER12 *actual = invoke(library, index, args);
@@ -266,7 +266,9 @@ static void check_list_cells(const XLOPER12 *actual, const double *expected, uns
 }
 static void check_list_good(HMODULE library, unsigned index, const double *args, unsigned kind) {
     static double expected[LIST_CAPACITY];
-    const uint64_t count = kind == 0 ? 4U : kind == 3 ? 2U : 5U;
+    uint64_t count = 5U;
+    if (kind == 0) { count = 4U; }
+    if (kind == 3) { count = 2U; }
     const int32_t code = lentries[index].core(args, expected, count);
     const XLOPER12 *actual = invoke_list(library, index, args);
     check(actual != NULL);
@@ -295,7 +297,9 @@ static void check_list_nan(HMODULE library, unsigned index) {
 static void check_list_good_set(HMODULE library, unsigned index, unsigned kind) {
     const double x_values[] = {0.5, -1.5, 7.0};
     for (unsigned i = 0; i < 3; ++i) {
-        const double args[2] = {kind == 1 ? 5.0 : kind == 4 ? 1.0 : x_values[i], 5.0};
+        double args[2] = {x_values[i], 5.0};
+        if (kind == 1) { args[0] = 5.0; }
+        if (kind == 4) { args[0] = 1.0; }
         check_list_good(library, index, args, kind);
     }
 }
