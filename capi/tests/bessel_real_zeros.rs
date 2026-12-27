@@ -153,18 +153,19 @@ fn given_bad_inputs_when_scalar_called_then_detail_and_sentinel_are_preserved() 
 // Given paired functions, when one component cannot be returned, then neither output is changed.
 #[test]
 fn given_pairs_when_called_then_results_are_atomic() {
-    for (pair, a, b) in [
+    let functions: [(Real<f64>, Real<f64>, Real<f64>); 2] = [
         (
-            rm_special_bessel_jy_nu as Real<f64>,
-            rm_special_bessel_j_nu as Real<f64>,
-            rm_special_bessel_y_nu as Real<f64>,
+            rm_special_bessel_jy_nu,
+            rm_special_bessel_j_nu,
+            rm_special_bessel_y_nu,
         ),
         (
             rm_special_bessel_ik_nu,
             rm_special_bessel_i_nu,
             rm_special_bessel_k_nu,
         ),
-    ] {
+    ];
+    for (pair, a, b) in functions {
         let (mut first, mut second) = (0.0, 0.0);
         let mut out = [123.0; 2];
         let mut d = detail();
@@ -257,11 +258,12 @@ fn given_zero_buffers_when_called_then_bounds_and_atomicity_hold() {
             );
             assert_eq!(*value, scalar);
         }
-        for function in [
-            rm_special_bessel_j_zero as Zero<f64>,
+        let functions: [Zero<f64>; 3] = [
+            rm_special_bessel_j_zero,
             rm_special_bessel_y_zero,
             rm_special_bessel_j_prime_zero,
-        ] {
+        ];
+        for function in functions {
             let mut value = 123.0;
             assert_eq!(function(0, 0, &raw mut value, &raw mut d), 513);
             assert!(reason(&d).starts_with("not supported"));
