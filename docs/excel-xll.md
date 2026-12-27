@@ -324,7 +324,7 @@ Invalid inputs (including NaN, infinity and invalid orders), poles, infinite end
 and overflow map to `#NUM!`. Other failures, including no convergence and caught panics,
 map to `#VALUE!`. Underflow can round to zero. Errors are worksheet values, not text.
 
-Not in this language: call_array
+Not in this language: call_array, call_array_stats
 
 The bulk call (`call_array`) is not in the Excel add-in yet.
 

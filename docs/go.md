@@ -199,6 +199,8 @@ columns of other lengths) gives an error that wraps `special.ErrBulkCall`. This 
 functions of the table; the six real-order Bessel functions are not in it. The package `specialcgo` has the
 same call and makes one C call for the whole column. See [bulk data](guide/bulk-data.md).
 
+Statistics of the results: `specialcgo.CallArrayStats(name, stats, firstRow, values, columns...)` is a second function with a `*Statistics` from `specialcgo.NewStatistics(StatsOptions{...})` (fields `Summary`, `Limits`, `Histogram`, `Groups`; method `Merge`). `CallArray` does not change.
+
 ```go
 value, status, err := special.CallArray("gamma_p", []float64{2.5}, []float64{0.5, 1, 2, 4})
 ```
