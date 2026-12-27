@@ -93,7 +93,7 @@ test_that("Given existing complex functions, when bindings are regenerated, then
   for (name in c("faddeeva_w", "erf_complex", "erfc_complex", "erfi_complex", "zeta_complex")) {
     for (suffix in c("", "_f32")) {
       f <- getExportedValue("ricemathspecial", paste0("rm_", name, suffix))
-      expect_length(f(0.5, 1), 2L, info = paste0(name, suffix))
+      expect_length(f(0.5, 1), 2L)
     }
   }
 })

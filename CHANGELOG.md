@@ -20,6 +20,8 @@ Release notes for users of ricemath-special.
 - Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `uncertain` are now the shared types of `ricemath-core` (`ricemath_core::measured`), exported again at the same paths, with `Fraction` for `Measured::from_fraction`. `Measured::new` gives the shared `num_core::measured::UncertainError`; `From` makes the error of this library from it, with the same text. `Measured` has no public field. Values, warnings and error texts do not change.
 ### Fixed
 
+- R: regenerating the Bessel bindings preserves both components of complex results and the existing integer argument calls. The replay checks cover the real-order Bessel functions in both precisions.
+
 - Python: the Bessel functions of real order and the Bessel zeros raise the public backend's error classes, with the C status and detail fields preserved, in both installed wheels and the ctypes fallback.
 
 - `fermi_dirac` (and the functions over it) for `f32` no longer loops without end at large `x`: when `x + 4` rounds to `x` in `f32`, the last piece (shorter than one spacing) is added as one midpoint term. `fermi_dirac_minus_half::<f32>(92751079.8)` returns in well under 10 ms.
