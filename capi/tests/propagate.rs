@@ -77,7 +77,7 @@ fn shared_guards_compile_in_either_order() -> TestResult {
     }
     let dir = temp("guards")?;
     let root = root();
-    let other = "#ifndef RM_MEASURED_DEFINED\n#define RM_MEASURED_DEFINED\ntypedef struct { double value, std_dev; } rm_measured;\n#endif\n#ifndef RM_MEASURED_OUT_DEFINED\n#define RM_MEASURED_OUT_DEFINED\ntypedef struct { double value, std_ <<cut 341 chars by kit>>
+    let other = "#ifndef RM_MEASURED_DEFINED\n#define RM_MEASURED_DEFINED\ntypedef struct { double value, std_dev; } rm_measured;\n#endif\n#ifndef RM_MEASURED_OUT_DEFINED\n#define RM_MEASURED_OUT_DEFINED\ntypedef struct { double value, std_dev; int32_t note; } rm_measured_out;\n#endif\n#ifndef RM_MEASURED_F32_DEFINED\n#define RM_MEASURED_F32_DEFINED\ntypedef struct { float value, std_dev; } rm_measured_f32;\n#endif\n#ifndef RM_MEASURED_OUT_F32_DEFINED\n#define RM_MEASURED_OUT_F32_DEFINED\ntypedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;\n#endif\n";
     fs::write(dir.join("other.h"), format!("#include <stdint.h>\n{other}"))?;
     for (i, order) in [
         "#include \"ricemath_special_uncertain.h\"\n#include \"other.h\"\n",
@@ -148,5 +148,3 @@ fn headers_are_generated_and_plain_header_has_no_propagation() -> TestResult {
     assert!(header.contains("rm_special_note_text"));
     Ok(())
 }
-
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 316 bytes)

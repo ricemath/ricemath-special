@@ -350,5 +350,144 @@ fn given_derivatives_when_measured_called_then_reference_bound_holds() {
         let nu = row[1].parse().unwrap();
         let x = row[2].parse().unwrap();
         for (column, function) in functions.iter().enumerate() {
-            let Ok(slope) = row[column + 3].pars
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 4394 bytes)
+            let Ok(slope) = row[column + 3].parse::<f64>() else {
+                continue;
+            };
+            let mut out = RmMeasuredOut {
+                value: 123.0,
+                std_dev: 123.0,
+                note: 123,
+            };
+            let mut d = detail();
+            // SAFETY: output and detail are disjoint and writable.
+            let code = c_call!(
+                function,
+                nu,
+                RmMeasured {
+                    value: x,
+                    std_dev: 0.01,
+                },
+                &raw mut out,
+                &raw mut d,
+            );
+            if code != 0 {
+                assert_eq!(code, RM_SPECIAL_NO_VALUE);
+                assert!(reason(&d).starts_with("not supported"));
+                assert_eq!(out.value, 123.0);
+                continue;
+            }
+            let want = slope.abs() * 0.01;
+            let error = (out.std_dev - want).abs();
+            assert!(error < 1e-12 * want || error < 1e-15);
+            assert_eq!(out.note, 0);
+            checked += 1;
+            // SAFETY: output and detail remain disjoint and writable.
+            assert_eq!(
+                c_call!(
+                    function,
+                    nu,
+                    RmMeasured {
+                        value: x,
+                        std_dev: -0.01,
+                    },
+                    &raw mut out,
+                    &raw mut d,
+                ),
+                513
+            );
+        }
+    }
+    assert!(checked > 200);
+}
+
+// Given single precision exports, when pairs, buffers and measured calls run, then results and errors are preserved.
+#[test]
+fn given_single_precision_when_compound_called_then_outputs_and_errors_match() {
+    let pairs: [Real<f32>; 2] = [rm_special_bessel_jy_nu_f32, rm_special_bessel_ik_nu_f32];
+    let mut d = detail();
+    for pair in pairs {
+        let mut out = [123.0_f32; 2];
+        assert_eq!(c_call!(pair, 201.0, 1.0, out.as_mut_ptr(), &raw mut d), 257);
+        assert_eq!(out, [123.0; 2]);
+        assert_eq!(c_call!(pair, 0.5, 1.0, out.as_mut_ptr(), &raw mut d), 0);
+        assert!(out.into_iter().all(f32::is_finite));
+    }
+    let mut zeros = [123.0_f32; 3];
+    assert_eq!(
+        c_call!(
+            rm_special_bessel_j_zeros_f32,
+            101,
+            zeros.as_mut_ptr(),
+            3,
+            &raw mut d
+        ),
+        257
+    );
+    assert_eq!(zeros, [123.0; 3]);
+    assert_eq!(
+        c_call!(
+            rm_special_bessel_j_zeros_f32,
+            3,
+            zeros.as_mut_ptr(),
+            3,
+            &raw mut d
+        ),
+        0
+    );
+    assert!(zeros.windows(2).all(|p| p[0] < p[1]));
+}
+
+// Given single precision measured inputs, when C propagates them, then reference deviations and errors match.
+#[test]
+fn given_single_precision_when_measured_called_then_reference_and_errors_match() {
+    let mut d = detail();
+    let functions: [MeasuredCall<f32>; 6] = [
+        rm_special_bessel_j_nu_u_f32,
+        rm_special_bessel_y_nu_u_f32,
+        rm_special_bessel_i_nu_u_f32,
+        rm_special_bessel_k_nu_u_f32,
+        rm_special_bessel_i_nu_scaled_u_f32,
+        rm_special_bessel_k_nu_scaled_u_f32,
+    ];
+    let reference = rows(include_str!("../../tests/data/bessel_real/du.tsv"))
+        .find(|row| row[1] == "0.5" && row[2] == "1.0")
+        .unwrap();
+    for (column, function) in functions.into_iter().enumerate() {
+        let mut out = RmMeasuredOut {
+            value: 123.0_f32,
+            std_dev: 123.0_f32,
+            note: 123,
+        };
+        assert_eq!(
+            c_call!(
+                function,
+                0.5,
+                RmMeasured {
+                    value: 1.0,
+                    std_dev: -0.01
+                },
+                &raw mut out,
+                &raw mut d
+            ),
+            513
+        );
+        assert_eq!(out.value, 123.0);
+        assert_eq!(out.std_dev, 123.0);
+        assert_eq!(out.note, 123);
+        assert_eq!(
+            c_call!(
+                function,
+                0.5,
+                RmMeasured {
+                    value: 1.0,
+                    std_dev: 0.01
+                },
+                &raw mut out,
+                &raw mut d
+            ),
+            0
+        );
+        let want = reference[column + 3].parse::<f64>().unwrap().abs() * 0.01;
+        assert!((f64::from(out.std_dev) - want).abs() <= 1e-6 * want);
+    }
+}
