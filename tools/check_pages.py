@@ -41,6 +41,7 @@ REF = "docs/pages/functions.md"
 # These pages name every function of functions.md: a section or "Not in this language".
 STRICT_PAGES = (
     "python/README.md", "docs/c-api.md", "r/README.md", "java/README.md", "csharp/README.md",
+    "docs/matlab.md", "cobol/README.md",
 )
 SKIP_NOTES = ("functions.md", "under-construction.md")
 NO_FUNCS = ("numbers-with-an-uncertainty.md",)
@@ -153,7 +154,7 @@ def run(root: Path) -> list[str]:
     every = all_functions(ftext)
     pages = [
         "java/README.md", "README.md", "python/README.md", "wasm/js/README.md",
-        "go/README.md", "r/README.md", "csharp/README.md",
+        "go/README.md", "r/README.md", "csharp/README.md", "cobol/README.md",
     ]
     for pattern in ("docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"):
         pages += sorted(str(p.relative_to(root)) for p in root.glob(pattern))
@@ -199,7 +200,14 @@ def self_test() -> None:
     assert all_functions("### `a`\n\n### b_c\n\ntext") == ["a", "b_c"]
     tech = good.replace(FOOTER, f"## Technical notes\n\nSee PLAN.md.\n\n{FOOTER}")
     assert not check_page("a.md", tech, funcs, ref)
-    assert {"r/README.md", "java/README.md", "csharp/README.md"} <= set(STRICT_PAGES)
+    wanted = {
+        "r/README.md",
+        "java/README.md",
+        "csharp/README.md",
+        "docs/matlab.md",
+        "cobol/README.md",
+    }
+    assert wanted <= set(STRICT_PAGES)
     print("check_pages: self-test ok")
 
 
