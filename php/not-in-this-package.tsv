@@ -1,0 +1,6 @@
+# function	reason
+call_batch_stats	It needs a C structure with pointers. Use Batch::call and make the statistics in PHP.
+summary_init	It works on a C structure that PHP does not hold. Make the summary in PHP.
+summary_values_get	It works on a C structure that PHP does not hold. Make the summary in PHP.
+summary_merge	It works on a C structure that PHP does not hold. Make the summary in PHP.
+bulk_stats_merge	It works on C structures with pointers. Make the statistics in PHP.
