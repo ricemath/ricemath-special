@@ -84,8 +84,8 @@ def kinds(func: Func) -> list[str]:
 
 def classify(func: Func) -> str:
     """Name the wrapper shape of a function, or 'none'."""
-    shape = " ".join(kinds(func))
-    det = "rm_special_error_detail*"
+    shape = " ".join(kinds(func)) + " "
+    det = r"rm_special_error_detail\* "
     ints = r"(?:u?int32_t )*"
     table = {
         "scalar": rf"^{ints}(?:T )+(?:T\* )+{det}$",
@@ -96,10 +96,8 @@ def classify(func: Func) -> str:
         "fill": rf"^{ints}(?:T )?T\* uint64_t {det}$",
     }
     for key, pattern in table.items():
-        if re.match(pattern, shape + " " if not shape.endswith("*") else shape):
+        if re.match(pattern, shape):
             return key
-    if re.match(rf"^{ints}(?:T )+(?:T\* )+{det}$", shape):
-        return "scalar"
     return "none"
 
 
