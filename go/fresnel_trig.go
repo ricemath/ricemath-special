@@ -55,7 +55,7 @@ func fitted(edges []float64, rows [][]float64, tail []float64, power int, x floa
 	return clenshaw(tail, 2*u/umax-1)
 }
 
-func twoProd(a, b float64) (float64, float64) {
+func twoProd(a, b float64) (prod, errTerm float64) {
 	split := func(x float64) (float64, float64) {
 		c := 134217729.0 * x
 		hi := c - (c - x)
@@ -68,7 +68,7 @@ func twoProd(a, b float64) (float64, float64) {
 }
 
 // sinCosW returns sin(pi x^2/2) and cos(pi x^2/2) for 0 <= x < 1e150.
-func sinCosW(x float64) (float64, float64) {
+func sinCosW(x float64) (sinW, cosW float64) {
 	p, e := twoProd(x, x)
 	hi, lo := 0.5*p, 0.5*e
 	r := hi - 2*math.Floor(0.5*hi)
@@ -76,7 +76,7 @@ func sinCosW(x float64) (float64, float64) {
 	return sinPi(angle), cosPi(angle)
 }
 
-func fresnelSeries(x float64) (float64, float64) {
+func fresnelSeries(x float64) (fresC, fresS float64) {
 	w := math.Pi / 2 * x * x
 	w2 := w * w
 	tc, sc := 1.0, 1.0
@@ -104,7 +104,7 @@ func fresnelAuxG(x float64) float64 {
 }
 
 // fresnelPos returns S and C for x >= 0.
-func fresnelPos(x float64) (float64, float64) {
+func fresnelPos(x float64) (fresC, fresS float64) {
 	if x < fresnelSeriesLimit {
 		return fresnelSeries(x)
 	}

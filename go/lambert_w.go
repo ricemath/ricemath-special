@@ -24,7 +24,7 @@ func lwLog(x float64) float64 {
 	return math.Log(x)
 }
 
-func lwTwoSum(a, b float64) (float64, float64) {
+func lwTwoSum(a, b float64) (sum, errTerm float64) {
 	s := a + b
 	v := s - a
 	return s, (a - (s - v)) + (b - v)

@@ -20,7 +20,7 @@ const (
 
 type kdd struct{ hi, lo float64 }
 
-func kTwoSum(a, b float64) (float64, float64) {
+func kTwoSum(a, b float64) (sum, errTerm float64) {
 	s := a + b
 	bb := s - a
 	return s, (a - (s - bb)) + (b - bb)
@@ -31,7 +31,7 @@ func kQuick(a, b float64) kdd {
 	return kdd{s, b - (s - a)}
 }
 
-func kTwoProd(a, b float64) (float64, float64) {
+func kTwoProd(a, b float64) (prod, errTerm float64) {
 	p := a * b
 	return p, math.FMA(a, b, -p)
 }
@@ -218,7 +218,7 @@ func hyp1f1RegularizedF64(a, b, x float64) (float64, error) {
 	return kFinish(sum, 1/g)
 }
 
-func lnHyp1f1F64(a, b, x float64) (float64, float64, error) {
+func lnHyp1f1F64(a, b, x float64) (lnAbs, sign float64, err error) {
 	if err := kCheckAX(a, x); err != nil {
 		return 0, 0, err
 	}

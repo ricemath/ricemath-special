@@ -214,22 +214,20 @@ func exactFirst(r nRule, exact []float64, value, stdDev []float64, corr [][]floa
 		x = append(x, Measured{value[i], stdDev[i]})
 	}
 	c := make([][]float64, k+n)
-	{
-		for i := range c {
-			c[i] = make([]float64, k+n)
-			c[i][i] = 1
+	for i := range c {
+		c[i] = make([]float64, k+n)
+		c[i][i] = 1
+	}
+	if corr != nil {
+		if len(corr) != n {
+			return Result{Err: &BadCorrelationError{Reason: "has the wrong size"}}
 		}
-		if corr != nil {
-			if len(corr) != n {
+		for i := range corr {
+			if len(corr[i]) != n {
 				return Result{Err: &BadCorrelationError{Reason: "has the wrong size"}}
 			}
-			for i := range corr {
-				if len(corr[i]) != n {
-					return Result{Err: &BadCorrelationError{Reason: "has the wrong size"}}
-				}
-				for j := range corr[i] {
-					c[k+i][k+j] = corr[i][j]
-				}
+			for j := range corr[i] {
+				c[k+i][k+j] = corr[i][j]
 			}
 		}
 	}
