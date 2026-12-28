@@ -36,7 +36,7 @@ fn fenced(section: &str, info: &str) -> String {
 /// Lines with trailing blanks removed; a trailing empty line does not count.
 fn normalized(text: &str) -> Vec<String> {
     let mut lines: Vec<String> = text.lines().map(|l| l.trim_end().to_string()).collect();
-    while lines.last().is_some_and(|l| l.is_empty()) {
+    while lines.last().is_some_and(String::is_empty) {
         lines.pop();
     }
     lines
