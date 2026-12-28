@@ -107,122 +107,106 @@ def camel(snake: str) -> str:
     return head + "".join(part[:1].upper() + part[1:] for part in rest)
 
 
-def php_params(func: Func) -> tuple[list[str], list[str], list[str]]:
-    """Return the PHP parameter list, the set-up lines and the C argument list."""
+def role(par: Param, func: Func) -> str:
+    """Return the role of one parameter."""
+    ctype = par.ctype
+    pointer = "*" in ctype
+    const_arrays = any(q.ctype.startswith("const ") and "rm_measured" not in q.ctype
+                       for q in func.params)
+    result = "scalar"
+    if par.name == "len" and ctype in SCALARS:
+        result = "len_derived" if const_arrays else "len_param"
+    elif not pointer and ctype.startswith("rm_measured"):
+        result = "measured"
+    elif par.name == "in":
+        result = "in_array"
+    elif par.name in ("correlation", "gradient", "props"):
+        result = par.name
+    elif ctype.startswith("rm_measured_out"):
+        result = "out_measured"
+    elif ctype.startswith("const "):
+        result = "array_in"
+    elif pointer:
+        has_len = any(q.name == "len" for q in func.params)
+        result = "buffer" if has_len and not const_arrays else "out_scalar"
+    return result
+
+
+def base_type(par: Param) -> str:
+    """Return the C type of a parameter without const and star."""
+    return par.ctype.replace("const ", "").replace("*", "").strip()
+
+
+def build(func: Func) -> tuple[list[str], list[str], list[str], list[str], list[str]]:
+    """Return the PHP parameters, set-up lines, C arguments, result values and kinds."""
     sig: list[str] = []
     setup: list[str] = []
     args: list[str] = []
-    has_array = any(p.ctype.startswith("const ") and "rm_measured" not in p.ctype
-                    and "*" in p.ctype for p in func.params)
+    values: list[str] = []
     for par in func.params[:-1]:
         var = "$" + camel(par.name)
-        ctype = par.ctype
-        base = ctype.replace("const ", "").replace("*", "").strip()
-        if ctype in SCALARS and par.name == "len" and has_array:
-            args.append("$_len")
-        elif ctype in SCALARS:
-            sig.append(f"{SCALARS[ctype]} {var}")
-            args.append(var)
-        elif ctype.startswith("rm_measured") and "*" not in ctype:
-            setup.append(f"{var}C = Native::measured($_ffi, {var}, '{ctype}');")
+        cvar = var + "C"
+        base = base_type(par)
+        kind = role(par, func)
+        args.append(cvar if kind not in ("scalar", "len_param", "len_derived") else var)
+        if kind == "scalar" or kind == "len_param":
+            sig.append(f"{SCALARS[par.ctype]} {var}")
+        elif kind == "len_derived":
+            args[-1] = "$_len"
+        elif kind == "measured":
             sig.append(f"Measured {var}")
-            args.append(f"{var}C")
-        elif ctype.startswith("const rm_measured") and par.name == "in":
-            setup.append(f"$_count = count({var});")
-            setup.append(f"{var}C = Native::measuredArray($_ffi, {var}, '{base}');")
+            setup.append(f"{cvar} = Native::measured($_ffi, {var}, '{par.ctype}');")
+        elif kind == "in_array":
             sig.append(f"array {var}")
-            args.append(f"{var}C")
-        elif par.name == "correlation":
-            setup.append(f"{var}C = Native::numbers($_ffi, '{base}', {var}, $_count * $_count);")
+            setup += [f"$_count = count({var});",
+                      f"{cvar} = Native::measuredArray($_ffi, {var}, '{base}');"]
+        elif kind == "correlation":
             sig.append(f"?array {var} = null")
-            args.append(f"{var}C")
-        elif ctype.startswith("const "):
-            setup.append(f"$_len = count({var});")
-            setup.append(f"{var}C = Native::numbers($_ffi, '{base}', {var});")
+            setup.append(f"{cvar} = Native::numbers($_ffi, '{base}', {var}, $_count * $_count);")
+        elif kind == "array_in":
             sig.append(f"array {var}")
-            args.append(f"{var}C")
+            setup += [f"$_len = count({var});", f"{cvar} = Native::numbers($_ffi, '{base}', {var});"]
+        elif kind == "gradient":
+            setup.append(f"{cvar} = $_ffi->new('{base}[' . max($_count, 1) . ']');")
+        elif kind == "out_measured":
+            setup.append(f"{cvar} = $_ffi->new('{base}');")
+            args[-1] = f"FFI::addr({cvar})"
+        elif kind == "props":
+            setup.append(f"{cvar} = $_ffi->new('uint32_t[4]');")
+            values.append(f"Native::list({cvar}, 4)")
+        elif kind == "buffer":
+            setup.append(f"{cvar} = $_ffi->new('{base}[' . max($len, 1) . ']');")
+            values.append(f"Native::list({cvar}, $len)")
         else:
-            args.append(f"{var}C")
-    return sig, setup, args
-
-
-def out_lines(func: Func) -> tuple[list[str], str, str]:
-    """Return the output set-up lines, the return type and the return expression."""
-    setup: list[str] = []
-    values: list[str] = []
-    ret = "float"
-    pars = func.params[:-1]
-    names = [p.name for p in pars]
-    for par in pars:
-        var = "$" + camel(par.name)
-        base = par.ctype.replace("const ", "").replace("*", "").strip()
-        if par.ctype.startswith("const ") or "*" not in par.ctype:
-            continue
-        if par.name == "gradient":
-            setup.append(f"{var}C = $_ffi->new('{base}[' . max($_count, 1) . ']');")
-        elif par.ctype.startswith("rm_measured_out"):
-            setup.append(f"{var}C = $_ffi->new('{base}');")
-        elif par.name == "props":
-            setup.append(f"{var}C = $_ffi->new('uint32_t[4]');")
-            values.append(f"Native::list({var}C, 4)")
-        elif par.name == "out" and "len" in names and "x" not in names[:1] + [""] or (
-                par.name == "out" and "len" in names and not any(
-                    p.ctype.startswith("const ") for p in pars)):
-            setup.append(f"{var}C = $_ffi->new('{base}[' . max($len, 1) . ']');")
-            values.append(f"Native::list({var}C, $len)")
-        else:
-            setup.append(f"{var}C = $_ffi->new('{base}[1]');")
-            values.append(f"{var}C[0]")
-    if "gradient" in names:
-        return setup, "PropagateResult", "Native::propagate($outC, $gradientC, $_count)"
-    if any(p.ctype.startswith("rm_measured_out") for p in pars):
-        return setup, "MeasuredResult", "Native::result($outC)"
-    if any(v.startswith("Native::list") for v in values):
-        ret = "array"
-    elif len(values) > 1:
-        ret = "array"
-    return setup, ret, values[0] if len(values) == 1 else "[" + ", ".join(values) + "]"
+            setup.append(f"{cvar} = $_ffi->new('{base}[1]');")
+            values.append(f"{cvar}[0]")
+    return sig, setup, args, values, [role(p, func) for p in func.params[:-1]]
 
 
 def method(func: Func) -> list[str]:
     """Return the PHP source lines of the wrapper of one function."""
-    sig, setup, args = php_params(func)
-    outs, ret, expr = out_lines(func)
-    # An output pointer is passed as its C value; a measured out struct by address.
-    call_args = []
-    for arg, par in zip(args, [p for p in func.params[:-1]
-                               if not (p.name == "len" and p.ctype in SCALARS
-                                       and any(q.ctype.startswith("const ") for q in func.params))
-                               or True], strict=False):
-        call_args.append(arg)
-    out_args = []
-    for par in func.params[:-1]:
-        if par.ctype.startswith("rm_measured_out") and par.name == "out":
-            out_args.append("FFI::addr($outC)")
-        elif par.ctype.endswith("*") and not par.ctype.startswith("const ") \
-                and par.name not in ("in", "correlation"):
-            out_args.append("$" + camel(par.name) + "C")
-        elif par.ctype in SCALARS and par.name == "len" and any(
-                q.ctype.startswith("const ") for q in func.params):
-            out_args.append("$_len")
-        elif par.ctype in SCALARS:
-            out_args.append("$" + camel(par.name))
-        elif par.ctype.startswith("rm_measured") and "*" not in par.ctype:
-            out_args.append("$" + camel(par.name) + "C")
-        else:
-            out_args.append("$" + camel(par.name) + "C")
+    sig, setup, args, values, kinds = build(func)
+    if "gradient" in kinds:
+        ret, expr = "PropagateResult", "Native::propagate($outC, $gradientC, $_count)"
+    elif "out_measured" in kinds:
+        ret, expr = "MeasuredResult", "Native::result($outC)"
+    elif len(values) == 1 and kinds.count("out_scalar") == 1:
+        ret, expr = "float", values[0]
+    else:
+        ret = "array"
+        expr = values[0] if len(values) == 1 else "[" + ", ".join(values) + "]"
     name = camel(func.name.removeprefix(PREFIX))
+    call = ", ".join([*args, "FFI::addr($_detail)"])
     lines = [f"    /** Call `{func.name}`. */",
              f"    public static function {name}({', '.join(sig)}): {ret}",
              "    {",
              "        $_ffi = Native::ffi();",
              "        $_detail = $_ffi->new('rm_special_error_detail');"]
-    lines += [f"        {s}" for s in setup + outs]
-    lines.append(f"        $_code = $_ffi->{func.name}({', '.join([*out_args, 'FFI::addr($_detail)'])});")
-    lines.append("        Native::check($_code, $_detail);")
-    lines.append(f"        return {expr};")
-    lines.append("    }")
-    del call_args
+    lines += [f"        {s}" for s in setup]
+    lines += [f"        $_code = $_ffi->{func.name}({call});",
+              "        Native::check($_code, $_detail);",
+              f"        return {expr};",
+              "    }"]
     return lines
 
 
