@@ -27,7 +27,7 @@ func pairTable() []pairCase {
 	}
 }
 
-func parsePair(t *testing.T, s string) (float64, float64) {
+func parsePair(t *testing.T, s string) (first, second float64) {
 	t.Helper()
 	p := strings.Split(s, "|")
 	a, e1 := strconv.ParseFloat(p[0], 64)

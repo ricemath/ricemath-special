@@ -164,7 +164,7 @@ func TestDirichletLGrid(t *testing.T) {
 }
 
 func TestZetaComplexIdentitiesAndUncertainty(t *testing.T) {
-	if z, _ := ZetaComplex(-2.0, 0.0); z != (Complex[float64]{}) {
+	if z := must1(ZetaComplex(-2.0, 0.0)); z != (Complex[float64]{}) {
 		t.Fatalf("trivial zero %v", z)
 	}
 	m1 := must1(ZetaComplex(-1.0, 0.0))

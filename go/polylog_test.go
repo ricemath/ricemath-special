@@ -69,8 +69,8 @@ func plRowOK(f []string, got float64, err error, skipped *int, worst *float64) b
 	case errors.As(err, &input):
 		return f[3] == "InvalidInput:"+input.Name
 	case (f[3] == "-" || f[3] == "NS-OK") && err == nil:
-		o := mustParseFloat(t, f[4])
-		tol := mustParseFloat(t, f[5])
+		o := must1(strconv.ParseFloat(f[4], 64))
+		tol := must1(strconv.ParseFloat(f[5], 64))
 		rel := math.Abs(got)
 		if o != 0 {
 			rel = math.Abs(got-o) / math.Abs(o)

@@ -149,8 +149,8 @@ func TestSmoothDiagnostics(t *testing.T) {
 	if r.Err != nil || r.Warning == nil || r.Warning.String() != "near_limit: p" {
 		t.Errorf("erf_inv near limit: %v", r)
 	}
-	if r := ErfInvU(Measured{0.1, 0.01}); r.Warning != nil {
-		t.Errorf("unexpected warning: %v", r.Warning)
+	if rw := ErfInvU(Measured{0.1, 0.01}); rw.Warning != nil {
+		t.Errorf("unexpected warning: %v", rw.Warning)
 	}
 	r = DilogU(Measured{0.95, 0.03})
 	if r.Err != nil || r.Warning == nil || r.Warning.Input != "x" {

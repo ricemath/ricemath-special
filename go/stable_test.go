@@ -70,7 +70,7 @@ func stableCallPlain[T Float](name string, a []T) (T, bool) {
 }
 
 // parseStableArgs reads the comma list of inputs and the largest magnitude.
-func parseStableArgs[T Float](t *testing.T, i int, list string) ([]T, float64) {
+func parseStableArgs[T Float](t *testing.T, i int, list string) (args []T, tail float64) {
 	t.Helper()
 	parts := strings.Split(list, ",")
 	a := make([]T, 0, len(parts))
