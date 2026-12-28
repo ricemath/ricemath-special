@@ -1564,7 +1564,7 @@ mod more {
                     }
                     Rule::Logarithm => {
                         let unit = f64::EPSILON * want.abs().max(1.0);
-                        if sign != p[4] {
+                        if differs(sign, p[4]) {
                             t.fail(format!("{at}: sign {sign}, expected {}", p[4]));
                         }
                         t.value(&at, got, want, unit, 1e-13 * want.abs().max(1.0));
