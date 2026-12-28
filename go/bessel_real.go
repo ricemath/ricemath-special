@@ -45,7 +45,7 @@ func besselRealKBase(v, x float64) float64 {
 	return h * sum
 }
 
-func besselRealKPair(nu, x float64) (float64, float64) {
+func besselRealKPair(nu, x float64) (kLow, kHigh float64) {
 	n := math.Round(nu)
 	mu := nu - n
 	a := besselRealKBase(math.Abs(mu), x)
@@ -114,7 +114,7 @@ func besselRealISeries(nu, x float64) float64 {
 
 func besselRealWhole(v float64) bool { return math.Abs(math.Floor(v)-v) < 0x1p-1022 }
 
-func besselRealIKScaled(nu, x float64, wantI bool) (float64, float64, error) {
+func besselRealIKScaled(nu, x float64, wantI bool) (rI, rK float64, rErr error) {
 	a := math.Abs(nu)
 	if besselRealWhole(nu) {
 		n := int32(a)
@@ -291,7 +291,7 @@ func besselRealGamma1p(a float64) float64 {
 	return (r.hi + r.lo) * math.Exp(lnGammaDifference(20.0, a))
 }
 
-func besselRealJSeries(o, x float64) (float64, float64) {
+func besselRealJSeries(o, x float64) (rJ, rJd float64) {
 	h := 0.5 * x
 	ih := brInv(dd{h, 0})
 	var t dd
@@ -338,7 +338,7 @@ func besselRealJSeries(o, x float64) (float64, float64) {
 
 const besselRealSeriesErr = 2 * 0x1p-52
 
-func besselRealJYCore(nu, x float64, wantY bool) (float64, float64, error) {
+func besselRealJYCore(nu, x float64, wantY bool) (rJ, rY float64, rErr error) {
 	if besselRealWhole(nu) {
 		n := int32(nu)
 		j, err := BesselJN(n, x)

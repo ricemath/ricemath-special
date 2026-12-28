@@ -27,8 +27,8 @@ typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
-   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
-   (joined in one vector, 2 * len values) and gives a value and a sign. */
+   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x
+   and w (joined in one vector, 2 * len values) and gives a value and a sign. */
 enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC, WEIGHTED };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
@@ -102,14 +102,16 @@ C_INVOKE = (
 
 C_PROPAGATE = r"""
 /* One propagate export of each form. All take the same arguments. */
-typedef int32_t (*prop64_fn)(const rm_measured *, const double *, rm_measured_out *, double *, detail_t *);
+typedef int32_t (*prop64_fn)(const rm_measured *, const double *, rm_measured_out *, double *,
+                             detail_t *);
 typedef int32_t (*prop32_fn)(const rm_measured_f32 *, const float *, rm_measured_out_f32 *, float *,
                              detail_t *);
 /* Leading plain arguments before the measured inputs: none, one uint32_t order, or two reals. */
 enum lead { L0, LU1, LD2 };
 struct pentry { const char *name; enum lead lead; any_fn f64; any_fn f32; };
 
-#define P(n, l) { #n, l, (any_fn)rm_special_##n##_propagate, (any_fn)rm_special_##n##_propagate_f32 }
+#define P(n, l) { #n, l, (any_fn)rm_special_##n##_propagate, \
+                  (any_fn)rm_special_##n##_propagate_f32 }
 static const struct pentry PTABLE[] = {
 @ROWS@};
 
@@ -131,7 +133,8 @@ static SEXP rmr_propagate(SEXP name, SEXP single, SEXP nominal, SEXP sd, SEXP co
     int lead = e->lead == L0 ? 0 : e->lead == LU1 ? 1 : 2;
     int tail = n - lead;
     int has_corr = corr != R_NilValue;
-    if (TYPEOF(nominal) != REALSXP || TYPEOF(sd) != REALSXP || Rf_length(sd) != n || tail < 1 || tail > 3 ||
+    if (TYPEOF(nominal) != REALSXP || TYPEOF(sd) != REALSXP || Rf_length(sd) != n ||
+        tail < 1 || tail > 3 ||
         (has_corr && (TYPEOF(corr) != REALSXP || Rf_length(corr) != tail * tail))) {
         Rf_error("wrong arguments");
     }
@@ -155,12 +158,14 @@ static SEXP rmr_propagate(SEXP name, SEXP single, SEXP nominal, SEXP sd, SEXP co
         if (e->lead == L0) {
             code = ((prop32_fn)e->f32)(in, cp, &out, g, &d);
         } else if (e->lead == LU1) {
-            code = ((int32_t (*)(uint32_t, const rm_measured_f32 *, const float *, rm_measured_out_f32 *,
-                                 float *, detail_t *))e->f32)((uint32_t)v[0], in, cp, &out, g, &d);
+            code = ((int32_t (*)(uint32_t, const rm_measured_f32 *, const float *,
+                                 rm_measured_out_f32 *, float *,
+                                 detail_t *))e->f32)((uint32_t)v[0], in, cp, &out, g, &d);
         } else {
             code = ((int32_t (*)(float, float, const rm_measured_f32 *, const float *,
-                                 rm_measured_out_f32 *, float *, detail_t *))e->f32)((float)v[0], (float)v[1],
-                                                                                    in, cp, &out, g, &d);
+                                 rm_measured_out_f32 *, float *,
+                                 detail_t *))e->f32)((float)v[0], (float)v[1],
+                                                     in, cp, &out, g, &d);
         }
         value = out.value;
         std_dev = out.std_dev;
@@ -183,11 +188,13 @@ static SEXP rmr_propagate(SEXP name, SEXP single, SEXP nominal, SEXP sd, SEXP co
         if (e->lead == L0) {
             code = ((prop64_fn)e->f64)(in, cp, &out, grad, &d);
         } else if (e->lead == LU1) {
-            code = ((int32_t (*)(uint32_t, const rm_measured *, const double *, rm_measured_out *,
-                                 double *, detail_t *))e->f64)((uint32_t)v[0], in, cp, &out, grad, &d);
+            code = ((int32_t (*)(uint32_t, const rm_measured *, const double *,
+                                 rm_measured_out *, double *,
+                                 detail_t *))e->f64)((uint32_t)v[0], in, cp, &out, grad, &d);
         } else {
-            code = ((int32_t (*)(double, double, const rm_measured *, const double *, rm_measured_out *,
-                                 double *, detail_t *))e->f64)(v[0], v[1], in, cp, &out, grad, &d);
+            code = ((int32_t (*)(double, double, const rm_measured *, const double *,
+                                 rm_measured_out *, double *,
+                                 detail_t *))e->f64)(v[0], v[1], in, cp, &out, grad, &d);
         }
         value = out.value;
         std_dev = out.std_dev;
@@ -196,7 +203,8 @@ static SEXP rmr_propagate(SEXP name, SEXP single, SEXP nominal, SEXP sd, SEXP co
     d.field[sizeof d.field - 1] = '\0';
     d.reason[sizeof d.reason - 1] = '\0';
 
-    const char *names[] = { "code", "value", "std_dev", "note", "gradient", "kind", "field", "reason", "" };
+    const char *names[] = { "code", "value", "std_dev", "note", "gradient", "kind", "field",
+                            "reason", "" };
     SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
     SET_VECTOR_ELT(result, 0, Rf_ScalarInteger(code));
     SET_VECTOR_ELT(result, 1, Rf_ScalarReal(value));
@@ -234,7 +242,8 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
         m /= 2;
     }
     int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS) ? 1 : e->shape == D3 ? 3 : 2;
-    if (TYPEOF(args) != REALSXP || (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
+    if (TYPEOF(args) != REALSXP ||
+        (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
     int vector = e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
@@ -314,7 +323,8 @@ static SEXP rmr_batch(SEXP name, SEXP columns)
     SEXP status = PROTECT(Rf_allocVector(INTSXP, (R_xlen_t)rows));
     double *out = REAL(value);
     double *const outputs[1] = { out };
-    int32_t code = rm_special_call_batch(id, rows, (size_t)arity, inputs, 1, outputs, INTEGER(status));
+    int32_t code = rm_special_call_batch(id, rows, (size_t)arity, inputs, 1, outputs,
+                                         INTEGER(status));
     if (code != 0) {
         Rf_error("bulk call failed with code %d", (int)code);
     }
@@ -358,7 +368,8 @@ static SEXP summary_list(const rm_special_summary *s)
 {
     rm_special_summary_values v;
     rm_special_summary_values_get(s, &v);
-    const char *names[] = { "count", "failed", "mean", "std_dev", "min_row", "min", "max_row", "max", "" };
+    const char *names[] = { "count", "failed", "mean", "std_dev", "min_row", "min", "max_row",
+                            "max", "" };
     SEXP r = PROTECT(Rf_mkNamed(VECSXP, names));
     SET_VECTOR_ELT(r, 0, Rf_ScalarReal((double)v.count));
     SET_VECTOR_ELT(r, 1, Rf_ScalarReal((double)v.failed));
@@ -669,7 +680,7 @@ R_HEAD = """# Generated by python3 -I r/tools/gen_r.py. Do not edit by hand.
 .functions <- list(
 """
 
-R_BATCH = '''
+R_BATCH = """
 # One C call for a whole column. Give the function name and one numeric vector (or data frame
 # column) for each input; a vector of length 1 is used for every row. The result is a list with
 # value (NA for a bad row) and status (0 for a good row, else the code of the bulk table).
@@ -688,7 +699,8 @@ rm_call_array <- function(name, ..., stats = NULL, first_row = 0, values = TRUE)
   if (is.null(stats)) {
     return(.Call(rmr_batch, as.character(name)[1L], columns))
   }
-  .Call(rmr_batch_stats, as.character(name)[1L], columns, stats, as.double(first_row)[1L], isTRUE(values))
+  .Call(rmr_batch_stats, as.character(name)[1L], columns, stats, as.double(first_row)[1L],
+        isTRUE(values))
 }
 
 # Empty statistics for rm_call_array. summary: TRUE or FALSE. limits: up to 16 numbers, each
@@ -702,7 +714,7 @@ rm_bulk_stats <- function(summary = TRUE, limits = numeric(), histogram = NULL, 
 
 # Join two statistics objects with the same parts: the result has the counts of both.
 rm_bulk_stats_merge <- function(a, b) .Call(rmr_stats_merge, a, b)
-'''
+"""
 
 R_BODY = """
 )
@@ -733,8 +745,8 @@ R_BODY = """
 
 .plain <- function(item) length(item) == 1L && (is.numeric(item) || identical(item, NA))
 
-# An argument that is not a plain number but could be an uncertain measurement: a classed object, or a
-# list that holds one (a batch).
+# An argument that is not a plain number but could be an uncertain measurement: a classed
+# object, or a list that holds one (a batch).
 .candidate <- function(item) {
   !.plain(item) && (is.object(item) || (is.list(item) && any(vapply(item, is.object, logical(1L)))))
 }
@@ -748,18 +760,21 @@ R_BODY = """
   }
   batch <- function() {
     .fail("type_error", paste0(name, ": argument ", label,
-                               " must be a number or one uncertain number (batch arrays are not supported)"),
+                               " must be a number or one uncertain number",
+                               " (batch arrays are not supported)"),
           NA_integer_, label, "batch arrays are not supported")
   }
   if (is.list(item) && !is.object(item)) batch()
   nominal_of <- .accessor("nominal", env)
   std_dev_of <- .accessor("std_dev", env)
   if (is.null(nominal_of) || is.null(std_dev_of)) {
-    .fail("invalid_input", paste0(label, " must be one number"), NA_integer_, label, "not one number")
+    .fail("invalid_input", paste0(label, " must be one number"), NA_integer_, label,
+          "not one number")
   }
   nominal <- nominal_of(item)
   std_dev <- std_dev_of(item)
-  if (!is.numeric(nominal) || !is.numeric(std_dev) || length(nominal) != 1L || length(std_dev) != 1L) batch()
+  if (!is.numeric(nominal) || !is.numeric(std_dev) || length(nominal) != 1L ||
+      length(std_dev) != 1L) batch()
   list(nominal = as.double(nominal), std_dev = as.double(std_dev), measured = TRUE)
 }
 
@@ -787,10 +802,12 @@ R_BODY = """
 
 .raise <- function(name, single, out, labels) {
   position <- bitwShiftR(out$code, 8L) - 1L
-  where <- if (position >= 0L && position < length(labels)) paste0(" at input ", labels[[position + 1L]])
+  where <- if (position >= 0L && position < length(labels)) {
+    paste0(" at input ", labels[[position + 1L]])
+  }
   # The C library names only the first kinds; the uncertain forms add two.
-  kind <- switch(as.character(bitwAnd(out$code, 255L)), "7" = "invalid_correlation", "8" = "unavailable",
-                 out$kind)
+  kind <- switch(as.character(bitwAnd(out$code, 255L)), "7" = "invalid_correlation",
+                 "8" = "unavailable", out$kind)
   text <- paste0(name, if (single) "_f32", ": ", kind,
                  if (nzchar(out$field)) paste0(" (", out$field, ")"), where,
                  if (nzchar(out$reason)) paste0(": ", out$reason))
@@ -823,11 +840,14 @@ R_BODY = """
   if (out$code != 0L) .raise(name, single, out, tail_labels)
   kind <- bitwAnd(out$note, 255L)
   if (kind == 2L) {
-    .fail("unavailable", paste0(name, ": unavailable (output)"), out$code, "output", "no usable value")
+    .fail("unavailable", paste0(name, ": unavailable (output)"), out$code, "output",
+          "no usable value")
   }
   if (kind == 1L) {
     position <- bitwShiftR(out$note, 8L)
-    label <- if (position >= 1L && position <= length(tail_labels)) tail_labels[[position]] else "input"
+    label <- if (position >= 1L && position <= length(tail_labels)) {
+      tail_labels[[position]]
+    } else "input"
     warning(structure(
       class = c("ricemath_near_limit", "ricemath_warning", "warning", "condition"),
       list(message = paste0(name, ": input ", label, " is near a limit or a formula seam"),
@@ -835,7 +855,8 @@ R_BODY = """
     ))
   }
   result <- out$value
-  # The operators run in the caller's environment, so that the S3 methods of the caller's class are found.
+  # The operators run in the caller's environment, so that the S3 methods of the caller's
+  # class are found.
   arith <- function(op, a, b) eval(as.call(list(as.name(op), a, b)), env)
   for (i in tail) {
     if (parts[[i]]$measured) {
@@ -859,7 +880,8 @@ R_BODY = """
       .fail("invalid_input", "w must have the length of x", NA_integer_, "w",
             "must have the length of x")
     }
-    out <- .finish(name, single, .Call(rmr_call, name, single, c(as.double(args[[1L]]), as.double(args[[2L]]))))
+    out <- .finish(name, single,
+                   .Call(rmr_call, name, single, c(as.double(args[[1L]]), as.double(args[[2L]]))))
     return(c(value = out[[1L]], sign = out[[2L]]))
   }
   if (name %in% .vec_names) {
@@ -928,7 +950,10 @@ NOT_OFFERED = ("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_
 
 def read_functions() -> list[tuple[str, list[str], list[str]]]:
     """Return name, argument types and argument names of each f64 function."""
-    pattern = r"^int32_t rm_special_(\w+)\(([^)]*)\*out, (?:\w+ \*sign, )?(uint64_t len, )?rm_special_error_detail"
+    pattern = (
+        r"^int32_t rm_special_(\w+)\(([^)]*)\*out, (?:\w+ \*sign, )?(uint64_t len, )?"
+        r"rm_special_error_detail"
+    )
     found = []
     for match in re.finditer(pattern, HEADER.read_text(encoding="utf-8"), re.MULTILINE):
         if match.group(1).endswith("_f32") or match.group(1) in NOT_OFFERED:
@@ -956,7 +981,11 @@ def read_functions() -> list[tuple[str, list[str], list[str]]]:
 def read_propagated() -> list[tuple[str, int]]:
     """Return each name that has a _propagate export, and its count of leading plain arguments."""
     text = UNCERTAIN.read_text(encoding="utf-8")
-    found = re.findall(r"^int32_t rm_special_(\w+)_propagate\(([^)]*?)const rm_measured \*in", text, re.MULTILINE)
+    found = re.findall(
+        r"^int32_t rm_special_(\w+)_propagate\(([^)]*?)const rm_measured \*in",
+        text,
+        re.MULTILINE,
+    )
     return [(name, len([p for p in lead.split(",") if p.strip()])) for name, lead in found]
 
 
@@ -1037,16 +1066,33 @@ def main() -> None:
         "man/ricemathspecial-functions.Rd",
         "\\name{ricemathspecial-functions}\n\\alias{ricemathspecial-functions}\n"
         + aliases
-        + "\\alias{rm_call_array}\n\\alias{rm_bulk_stats}\n\\alias{rm_bulk_stats_merge}\n\\alias{rm_version}\n\\title{Special functions}\n\\description{\n"
+        + "\\alias{rm_call_array}\n\\alias{rm_bulk_stats}\n\\alias{rm_bulk_stats_merge}\n"
+        "\\alias{rm_version}\n\\title{Special functions}\n\\description{\n"
         "Special functions on real numbers. The names with \\code{_f32} calculate in single\n"
         "precision. The file README.md of this package says what each function does.\n}\n"
-        "\\usage{\n" + usage + "rm_version()\nrm_call_array(name, ..., stats = NULL, first_row = 0, values = TRUE)\nrm_bulk_stats(summary = TRUE, limits = numeric(), histogram = NULL, groups = NULL)\nrm_bulk_stats_merge(a, b)\n}\n\\arguments{\n" + items +
+        "\\usage{\n"
+        + usage
+        + "rm_version()\n"
+        "rm_call_array(name, ..., stats = NULL, first_row = 0, values = TRUE)\n"
+        "rm_bulk_stats(summary = TRUE, limits = numeric(), histogram = NULL, groups = NULL)\n"
+        "rm_bulk_stats_merge(a, b)\n}\n\\arguments{\n"
+        + items
+        +
         "\\item{name}{The name of a function of the bulk table, for \\code{rm_call_array}.}\n"
-        "\\item{stats, first_row, values, summary, limits, histogram, groups, a, b}{Statistics of the bulk call, see the comments in the source: \\code{stats} comes from \\code{rm_bulk_stats}; \\code{histogram} is c(low, high, bins).}\n"
-        "\\item{\\dots}{One numeric vector or data frame column for each input of \\code{rm_call_array}; a vector of length 1 is used for every row.}\n"
+        "\\item{stats, first_row, values, summary, limits, histogram, groups, a, b}"
+        "{Statistics of the bulk call, see the comments in the source: "
+        "\\code{stats} comes from \\code{rm_bulk_stats}; "
+        "\\code{histogram} is c(low, high, bins).}\n"
+        "\\item{\\dots}{One numeric vector or data frame column for each input of "
+        "\\code{rm_call_array}; a vector of length 1 is used for every row.}\n"
         "}\n"
-        "\\value{\nOne number, except for the Airy functions (four numbers) and the functions with a\n"
-        "\\code{len} argument (\\code{len} numbers). \\code{rm_version} gives the version text of the C library. \\code{rm_call_array} (with the optional named argument \\code{stats} from \\code{rm_bulk_stats}; \\code{rm_bulk_stats_merge} joins two) gives a list with \\code{value} (NA for a bad row) and \\code{status} (0, or 1, 2, 3 for a bad row).\n}\n"
+        "\\value{\nOne number, except for the Airy functions (four numbers) and the functions "
+        "with a\n"
+        "\\code{len} argument (\\code{len} numbers). \\code{rm_version} gives the version text "
+        "of the C library. \\code{rm_call_array} (with the optional named argument "
+        "\\code{stats} from \\code{rm_bulk_stats}; \\code{rm_bulk_stats_merge} joins two) "
+        "gives a list with \\code{value} (NA for a bad row) and \\code{status} "
+        "(0, or 1, 2, 3 for a bad row).\n}\n"
         "\\section{Errors}{\nA rejected input raises a condition of class \\code{ricemath_error}\n"
         "and of one of \\code{ricemath_invalid_input}, \\code{ricemath_no_value} or\n"
         "\\code{ricemath_no_convergence}.\n}\n"

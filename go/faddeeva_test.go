@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func faddeevaCall[T Float](name string, a [3]T) (T, T, error) {
+func faddeevaCall[T Float](name string, a [3]T) (outRe, outIm T, outErr error) {
 	var c Complex[T]
 	var err error
 	switch name {

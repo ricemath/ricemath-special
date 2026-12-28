@@ -191,7 +191,7 @@ func TestTailErrorsAndDelegation(t *testing.T) {
 
 func checkTailRow(t *testing.T, line string, c tailCase, v, s []float64, f []string) {
 	t.Helper()
-	want, _ := strconv.ParseFloat(f[2], 64)
+	want := mustParseFloat(t, f[2])
 	plain, err := c.plain(v)
 	if err != nil {
 		t.Fatalf("%s: %v", line, err)

@@ -320,7 +320,7 @@ func GramPoint[T Float](n int) (T, error) {
 	return zcScalar[T](zcGram(n))
 }
 
-func zcGoodGram(m int) (bool, float64) {
+func zcGoodGram(m int) (good bool, gram float64) {
 	g := zcGram(m)
 	z := zcHardy(g)
 	if m%2 == 0 {
@@ -360,7 +360,7 @@ func zcRefine(l, r float64) float64 {
 }
 
 // zcScanBlock finds the k-th (from 1) sign change of Z in [lo, hi] when there are exactly want of them.
-func zcScanBlock(lo, hi float64, want, k int) (float64, float64, bool) {
+func zcScanBlock(lo, hi float64, want, k int) (zLo, zHi float64, found bool) {
 	for _, perUnit := range []int{16, 128, 1024} {
 		m := perUnit * want
 		h := (hi - lo) / float64(m)
@@ -538,7 +538,7 @@ func NewDirichletCharacter(q, n uint32) (DirichletCharacter, error) {
 }
 
 // zcSplit2 returns (delta, a) with x = (-1)^delta 5^a modulo 2^e.
-func zcSplit2(x, e, pe uint32) (uint32, uint32) {
+func zcSplit2(x, e, pe uint32) (first, second uint32) {
 	for delta := uint32(0); delta < 2; delta++ {
 		y := x
 		if delta == 1 {

@@ -63,7 +63,7 @@ func TestIncompleteReferenceReplay(t *testing.T) {
 		}
 		seen[base]++
 		v, d := parseVec(t, f[1]), parseVec(t, f[3])
-		want, _ := strconv.ParseFloat(f[2], 64)
+		want := mustParseFloat(t, f[2])
 		s := make([]float64, c.n)
 		m := make([]Measured, c.n)
 		for i := range s {

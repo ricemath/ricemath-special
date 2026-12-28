@@ -3,7 +3,6 @@ package special
 import (
 	"errors"
 	"math"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -29,9 +28,9 @@ func TestHyp2F1Replay(t *testing.T) {
 		}
 		var n [4]float64
 		for i := range n {
-			n[i], _ = strconv.ParseFloat(f[1+i], 64)
+			n[i] = mustParseFloat(t, f[1+i])
 		}
-		want, _ := strconv.ParseFloat(f[5], 64)
+		want := mustParseFloat(t, f[5])
 		call := Hyp2F1[float64]
 		if f[0] != "hyp2f1" {
 			call = Hyp2F1Regularized[float64]
@@ -57,7 +56,7 @@ func TestHyp2F1Replay(t *testing.T) {
 
 func TestHyp2F1SpotValuesAndInvalidInput(t *testing.T) {
 	x := 0.37
-	if v, _ := Hyp2F1(1.3, 2.1, 0.7, 0.0); v != 1 {
+	if v := must1(Hyp2F1(1.3, 2.1, 0.7, 0.0)); v != 1 {
 		t.Fatal(v)
 	}
 	if v, err := Hyp2F1(1.3, 2.1, 2.1, x); err != nil || gaussRel(v, math.Pow(1-x, -1.3)) > 1e-13 {

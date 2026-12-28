@@ -37,14 +37,15 @@ func besselZeroDerivative(kind zeroKind, n uint32, x, v float64) (float64, error
 	return lower - float64(n)/x*v, err
 }
 
-func besselZeroEval(kind zeroKind, n uint32, x float64) (float64, float64, error) {
+func besselZeroEval(kind zeroKind, n uint32, x float64) (zv, zd float64, zErr error) {
 	v, err := besselZeroBase(kind, n, x)
 	if err != nil {
 		return 0, 0, err
 	}
 	if kind != zeroJP {
-		d, err := besselZeroDerivative(kind, n, x, v)
-		return v, d, err
+		var dv float64
+		dv, err = besselZeroDerivative(kind, n, x, v)
+		return v, dv, err
 	}
 	d, err := besselZeroDerivative(zeroJ, n, x, v)
 	if err != nil {

@@ -27,7 +27,7 @@ func pairTable() []pairCase {
 	}
 }
 
-func parsePair(t *testing.T, s string) (float64, float64) {
+func parsePair(t *testing.T, s string) (first, second float64) {
 	t.Helper()
 	p := strings.Split(s, "|")
 	a, e1 := strconv.ParseFloat(p[0], 64)
@@ -58,7 +58,7 @@ func TestPairReferenceReplay(t *testing.T) {
 		seen[base]++
 		a, b := parsePair(t, f[1])
 		da, db := parsePair(t, f[3])
-		want, _ := strconv.ParseFloat(f[2], 64)
+		want := mustParseFloat(t, f[2])
 		plain, err := c.plain(a, b)
 		if err != nil {
 			t.Fatalf("%s: %v", line, err)

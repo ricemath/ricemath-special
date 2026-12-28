@@ -100,8 +100,8 @@ func TestAiryAllFourMatchesSingleCalls(t *testing.T) {
 	for _, x := range []float64{-30, -2.5, 0, 0.7, 12} {
 		all, err := Airy(x)
 		require(t, err == nil, err)
-		ai, _ := AiryAi(x)
-		bip, _ := AiryBip(x)
+		ai := must1(AiryAi(x))
+		bip := must1(AiryBip(x))
 		require(t, all.Ai == ai && all.Bip == bip, x)
 	}
 }

@@ -149,8 +149,8 @@ func TestSmoothDiagnostics(t *testing.T) {
 	if r.Err != nil || r.Warning == nil || r.Warning.String() != "near_limit: p" {
 		t.Errorf("erf_inv near limit: %v", r)
 	}
-	if r := ErfInvU(Measured{0.1, 0.01}); r.Warning != nil {
-		t.Errorf("unexpected warning: %v", r.Warning)
+	if rw := ErfInvU(Measured{0.1, 0.01}); rw.Warning != nil {
+		t.Errorf("unexpected warning: %v", rw.Warning)
 	}
 	r = DilogU(Measured{0.95, 0.03})
 	if r.Err != nil || r.Warning == nil || r.Warning.Input != "x" {
@@ -185,8 +185,8 @@ func TestSmoothMatchesGradientFormula(t *testing.T) {
 			t.Fatalf("%s: %v", c.name, a.Err)
 		}
 		h := 1e-5
-		yp, _ := c.plain(x + h)
-		ym, _ := c.plain(x - h)
+		yp := must1(c.plain(x + h))
+		ym := must1(c.plain(x - h))
 		if !relOK(a.Gradient[0], (yp-ym)/(2*h), 1e-5) {
 			t.Errorf("%s: gradient %v vs difference %v", c.name, a.Gradient[0], (yp-ym)/(2*h))
 		}

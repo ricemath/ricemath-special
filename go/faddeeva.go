@@ -83,7 +83,10 @@ func fdB(s fc) fc {
 // fdWUpper is w(x + iy) for y >= 0.
 func fdWUpper(x, y float64) fc {
 	if y == 0 {
-		d, _ := Dawson(x)
+		d, err := Dawson(x)
+		if err != nil {
+			d = 0 // non-finite x: Dawson returns 0 with the error; keep that value
+		}
 		return fc{math.Exp(-x * x), 2 * d / fdSqrtPi}
 	}
 	r := math.Hypot(x, y)
@@ -138,7 +141,7 @@ func fdTrapezoid(x, y float64) fc {
 }
 
 // fdWAndPrime returns w(z) and w'(z) for y >= 0.
-func fdWAndPrime(x, y float64) (fc, fc) {
+func fdWAndPrime(x, y float64) (wv, wPrime fc) {
 	w := fdWUpper(x, y)
 	iSqrtPi := fc{0, 1 / fdSqrtPi}
 	if y >= 1 && math.Hypot(x, y) >= fdRadius {
@@ -376,5 +379,5 @@ func VoigtProfileU(x, sigma, gamma Measured) Result {
 		return Result{Err: err}
 	}
 	all := fdVoigtAll(x.Value, sigma.Value, gamma.Value)
-	return pairRule{rule: names}.combine(in, nil, y, all[1:])
+	return (&pairRule{rule: names}).combine(in, nil, y, all[1:])
 }

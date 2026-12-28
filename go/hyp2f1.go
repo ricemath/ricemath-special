@@ -41,7 +41,7 @@ func gaussFirstEnd(p float64, pok bool, q float64, qok bool) (float64, bool) {
 	return 0, false
 }
 
-func gaussSeries(a, b, c, x kdd, last float64, hasLast bool) (float64, float64, error) {
+func gaussSeries(a, b, c, x kdd, last float64, hasLast bool) (rv, rScale float64, rErr error) {
 	absA, absB, absC := math.Abs(a.hi), math.Abs(b.hi), math.Abs(c.hi)
 	s0 := 2*(absA+absB+absC) + 20
 	term, sum := kdd{1, 0}, kdd{1, 0}
@@ -82,7 +82,7 @@ func gaussSeries(a, b, c, x kdd, last float64, hasLast bool) (float64, float64, 
 	return total, absSum * (n + 10) * 1e-31 / math.Abs(total), nil
 }
 
-func gaussPfaff(a, b, c kdd, x float64) (float64, float64, error) {
+func gaussPfaff(a, b, c kdd, x float64) (rv, rScale float64, rErr error) {
 	w := gaussTwoSum(1, -x)
 	z := kdd{x, 0}.div(w.neg())
 	cb := c.add(b.neg())
@@ -117,7 +117,7 @@ func gaussLg(v kdd) (l, sign, e float64, err error) {
 	return l, sign, 2.2e-16*(1+math.Abs(l)) + gaussGammaError(v.hi, v.lo), nil
 }
 
-func gaussOneMinus(a, b, c, x float64) (float64, float64, error) {
+func gaussOneMinus(a, b, c, x float64) (rv, rScale float64, rErr error) {
 	y := gaussTwoSum(1, -x)
 	ca := kdd{c, 0}.add(kdd{-a, 0})
 	cb := kdd{c, 0}.add(kdd{-b, 0})

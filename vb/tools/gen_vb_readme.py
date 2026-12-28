@@ -1,9 +1,15 @@
-"""Write the function sections of vb/README.md from csharp/README.md: python3 -I vb/tools/gen_vb_readme.py."""
+"""Write the function sections of vb/README.md from csharp/README.md.
+
+Run: python3 -I vb/tools/gen_vb_readme.py.
+"""
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TYPES = {"double": "Double", "float": "Single", "uint": "UInteger", "int": "Integer", "string": "String", "bool": "Boolean"}
+TYPES = {
+    "double": "Double", "float": "Single", "uint": "UInteger",
+    "int": "Integer", "string": "String", "bool": "Boolean",
+}
 
 
 def vb_type(text: str) -> str:
@@ -58,8 +64,12 @@ def main() -> None:
     middle = (ROOT / "vb/tools/readme_middle.md").read_text(encoding="utf-8")
     page = (ROOT / "vb/README.md").read_text(encoding="utf-8")
     foot = page[page.index("## Release notes"):]
-    text = head + "\n".join(funcs).rstrip("\n") + "\n\n" + middle + "\n".join(tail).rstrip("\n") + "\n\n" + foot
-    text = text.replace("The C# binding provides", "The Visual Basic page uses the C# assembly. It provides")
+    text = (head + "\n".join(funcs).rstrip("\n") + "\n\n" + middle
+            + "\n".join(tail).rstrip("\n") + "\n\n" + foot)
+    text = text.replace(
+        "The C# binding provides",
+        "The Visual Basic page uses the C# assembly. It provides",
+    )
     (ROOT / "vb/README.md").write_text(text, encoding="utf-8")
 
 

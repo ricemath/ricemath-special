@@ -11,7 +11,7 @@ type nRule struct {
 	rule  Rule
 }
 
-func (r nRule) run(x []Measured, corr [][]float64) Result {
+func (r *nRule) run(x []Measured, corr [][]float64) Result {
 	for i, m := range x {
 		if err := checkSD(r.rule.name(i), m.StdDev); err != nil {
 			return Result{Err: err}
@@ -33,12 +33,12 @@ func (r nRule) run(x []Measured, corr [][]float64) Result {
 	if err != nil {
 		return Result{Err: err}
 	}
-	return pairRule{rule: r.rule}.combine(x, corr, y, r.grad(v, y))
+	return (&pairRule{rule: r.rule}).combine(x, corr, y, r.grad(v, y))
 }
 
-func (r nRule) u(x ...Measured) Result { return r.run(x, nil) }
+func (r *nRule) u(x ...Measured) Result { return r.run(x, nil) }
 
-func (r nRule) propagate(value, stdDev []float64, corr [][]float64) Result {
+func (r *nRule) propagate(value, stdDev []float64, corr [][]float64) Result {
 	n := len(r.rule.Names)
 	if len(value) != n || len(stdDev) != n {
 		return Result{Err: &InvalidInputError{Name: r.rule.name(0), Reason: "expected exactly the right number of values and std_dev"}}

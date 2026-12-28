@@ -81,7 +81,7 @@ func TestCallArrayBadRowIsMarked(t *testing.T) {
 			}
 			continue
 		}
-		plain, _ := LnGamma(x[i])
+		plain := must1(LnGamma(x[i]))
 		if math.Float64bits(value[i]) != math.Float64bits(plain) {
 			t.Errorf("row %d: got %g, want %g", i, value[i], plain)
 		}
@@ -96,7 +96,7 @@ func TestCallArrayConstantColumn(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := range x {
-		plain, _ := GammaP(2.5, x[i])
+		plain := must1(GammaP(2.5, x[i]))
 		if math.Float64bits(value[i]) != math.Float64bits(plain) || status[i] != StatusOK {
 			t.Errorf("row %d: %g status %d, want %g", i, value[i], status[i], plain)
 		}

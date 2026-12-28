@@ -17,7 +17,11 @@ func besselTable(t *testing.T, path string) [][]string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = f.Close() }()
+	defer func() {
+		if cerr := f.Close(); cerr != nil {
+			t.Error(cerr)
+		}
+	}()
 	var rows [][]string
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
@@ -59,8 +63,8 @@ func TestBesselRealIKReference(t *testing.T) {
 			}
 		}
 		if p, err := BesselIKNu(nu, x); err == nil {
-			i, _ := BesselINu(nu, x)
-			k, _ := BesselKNu(nu, x)
+			i := must1(BesselINu(nu, x))
+			k := must1(BesselKNu(nu, x))
 			if p.I != i || p.K != k {
 				t.Errorf("pair differs at nu %g x %g", nu, x)
 			}
@@ -136,10 +140,10 @@ func TestBesselZerosReference(t *testing.T) {
 		"bessel_j_zero": BesselJZero[float64], "bessel_j_zeros": BesselJZero[float64], "bessel_y_zero": BesselYZero[float64], "bessel_j_prime_zero": BesselJPrimeZero[float64],
 	}
 	for _, r := range rows {
-		n, _ := strconv.ParseUint(r[1], 10, 32)
-		k, _ := strconv.ParseUint(r[2], 10, 32)
+		n := mustUint32(r[1])
+		k := mustUint32(r[2])
 		want, _ := besselNum(r[3])
-		got, err := fs[r[0]](uint32(n), uint32(k))
+		got, err := fs[r[0]](n, k)
 		ulp := math.Nextafter(want, math.Inf(1)) - want
 		if err != nil || math.Abs(got-want) > 4*ulp {
 			t.Fatalf("%s(%d,%d): %g vs %g (%v)", r[0], n, k, got, want, err)
@@ -153,7 +157,7 @@ func TestBesselZerosFillAndInvalid(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := range out {
-		one, _ := BesselJZero[float64](2, uint32(i+1))
+		one := must1(BesselJZero[float64](2, uint32(i+1)))
 		if out[i] != one {
 			t.Errorf("fill %d: %g vs %g", i, out[i], one)
 		}
@@ -170,13 +174,13 @@ func TestBesselZerosFillAndInvalid(t *testing.T) {
 }
 
 func ExampleBesselJZero() {
-	z, _ := BesselJZero[float64](0, 1)
+	z := must1(BesselJZero[float64](0, 1))
 	fmt.Printf("%.15f\n", z)
 	// Output: 2.404825557695773
 }
 
 func ExampleBesselJNu() {
-	y, _ := BesselJNu(0.5, 1.0)
+	y := must1(BesselJNu(0.5, 1.0))
 	fmt.Printf("%.12f\n", y)
 	// Output: 0.671396707142
 }
