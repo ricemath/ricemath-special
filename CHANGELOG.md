@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Fortran: the page has one complete program (`## Example`) that uses the module, calls three functions and reads one error, with its output block and the compile command. `tests/fortran_readme_example.rs` compiles it with gfortran against the C library, runs it and fails when the output differs from the page; the gate runs it.
 - Docs: the C API page, the function page, the scope file and the uncertainty guide now list the `_u` and `_propagate` calls of the newer functions (integrals, Fresnel, logistic helpers, Bessel of real order, `hyp1f1`, `hyperu`, Lambert W, Voigt and others) as the C header has them.
 - Go (native), WebAssembly and JavaScript, and the Excel add-in: real-order Bessel functions and whole-order Bessel zeros; the measured forms are named on the language pages.
 - Ada (native): real-order Bessel functions (`Ricemath_Special.Bessel_Real`) and whole-order Bessel zeros (`Ricemath_Special.Bessel_Zeros`), without uncertainty forms.
