@@ -201,7 +201,8 @@ def self_test() -> None:
     assert all_functions("### `a`\n\n### b_c\n\ntext") == ["a", "b_c"]
     tech = good.replace(FOOTER, f"## Technical notes\n\nSee PLAN.md.\n\n{FOOTER}")
     assert not check_page("a.md", tech, funcs, ref)
-    head, tail = good.split("### rafter_length")[0], good[good.index("## Release"):]
+    head = good.partition("### rafter_length")[0]
+    tail = good[good.index("## Release"):]
     prep = f"{head}{PREP}\nThe X package is in preparation.\n\n{tail}"
     assert not check_page("kotlin/README.md", prep, funcs, ref), "in preparation: no functions"
     assert check_page("kotlin/README.md", prep.replace(PREP, ""), funcs, ref), "marker gone"
