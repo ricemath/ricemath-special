@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 _SPEC = importlib.util.spec_from_file_location(
     "check_pages", ROOT / "tools" / "check_pages.py"
 )
-assert _SPEC is not None and _SPEC.loader is not None
+assert _SPEC is not None
+assert _SPEC.loader is not None
 check_pages = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(check_pages)
 
