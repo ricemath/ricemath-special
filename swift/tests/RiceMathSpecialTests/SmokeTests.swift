@@ -29,7 +29,8 @@ final class SmokeTests: XCTestCase {
 
     func testManyOutputsArraysAndFill() throws {
         let f = try Special.fresnel(1.0)
-        XCTAssertEqual(f.outA, 0.7798934003768228, accuracy: 1e-12)
+        XCTAssertEqual(f.outA, 0.43825914739035476, accuracy: 1e-12)
+        XCTAssertEqual(f.outB, 0.7798934003768228, accuracy: 1e-12)
         XCTAssertEqual(try Special.logsumexp([0.0, 0.0]), log(2.0), accuracy: 1e-14)
         XCTAssertEqual(try Special.besselJFill(1.0, count: 3).count, 3)
         XCTAssertThrowsError(try Special.logsumexpWeighted([1.0], [1.0, 2.0]))
