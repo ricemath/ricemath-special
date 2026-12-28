@@ -1,6 +1,7 @@
 package special
 
 import (
+	"math"
 	"strconv"
 	"testing"
 )
@@ -21,4 +22,13 @@ func mustParseFloat(t testing.TB, s string) float64 {
 		t.Fatalf("bad float %q: %v", s, err)
 	}
 	return v
+}
+
+// mustUint32 parses a fixture field as a 32-bit unsigned integer and panics when it is bad.
+func mustUint32(s string) uint32 {
+	v := must1(strconv.ParseUint(s, 10, 32))
+	if v > math.MaxUint32 {
+		panic("out of range: " + s)
+	}
+	return uint32(v)
 }

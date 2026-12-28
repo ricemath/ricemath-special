@@ -140,10 +140,10 @@ func TestBesselZerosReference(t *testing.T) {
 		"bessel_j_zero": BesselJZero[float64], "bessel_j_zeros": BesselJZero[float64], "bessel_y_zero": BesselYZero[float64], "bessel_j_prime_zero": BesselJPrimeZero[float64],
 	}
 	for _, r := range rows {
-		n := must1(strconv.ParseUint(r[1], 10, 32))
-		k := must1(strconv.ParseUint(r[2], 10, 32))
+		n := mustUint32(r[1])
+		k := mustUint32(r[2])
 		want, _ := besselNum(r[3])
-		got, err := fs[r[0]](uint32(n), uint32(k))
+		got, err := fs[r[0]](n, k)
 		ulp := math.Nextafter(want, math.Inf(1)) - want
 		if err != nil || math.Abs(got-want) > 4*ulp {
 			t.Fatalf("%s(%d,%d): %g vs %g (%v)", r[0], n, k, got, want, err)
