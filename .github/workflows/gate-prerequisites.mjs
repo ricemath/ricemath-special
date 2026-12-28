@@ -92,7 +92,7 @@ exit 73
     test(`missing component: ${missingComponent}`, () => gateCase({ missingComponent }));
   }
   // The gate image of ci.yml carries every tool; gate-setup.sh only fetches crates of this repository.
-  const digest = 'a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+  const digest = 'ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9';
   test('gate-setup.sh installs no tool', () => {
     const setup = readFileSync(join(here, 'gate-setup.sh'), 'utf8');
     for (const line of setup.split('\n').map((text) => text.trim()).filter((text) => text && !text.startsWith('#'))) {
@@ -105,7 +105,7 @@ exit 73
   test('the gate job uses the gate image by its sha256 digest', () => {
     const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
     assert.match(workflow, new RegExp(`\\n    container:\\n      image: ghcr\\.io/ricemath/ricemath-gate@sha256:${digest}\\n`));
-    assert.doesNotMatch(workflow, /ricemath-gate:|ricemath-gate@sha256:(?!a4e8213b)/);
+    assert.doesNotMatch(workflow, /ricemath-gate:|ricemath-gate@sha256:(?!ad930e5e)/);
   });
   test('the gate checkout has fetch-depth 0 and marks the workspace safe for git', () => {
     const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
