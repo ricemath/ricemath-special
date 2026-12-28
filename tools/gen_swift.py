@@ -8,6 +8,9 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_pages  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("capi/include/ricemath_special.h", "capi/include/ricemath_special_uncertain.h")
 OUT = "swift/Sources/RiceMathSpecial/"
@@ -64,6 +67,11 @@ def camel(snake: str) -> str:
 def pname(name: str) -> str:
     """Return a Swift parameter name that is not a keyword."""
     return name + "Value" if name in KEYWORDS else name
+
+
+def fname(name: str) -> str:
+    """Return the Swift field name of a C output name."""
+    return "value" if name == "out" else pname(camel(name))
 
 
 def real(f32: bool) -> str:
@@ -179,7 +187,7 @@ public struct SpecialError: Error, Sendable, CustomStringConvertible {
     }
 
     public var description: String {
-        "\(kind) (\(field)): \(reason)"
+        "\\(kind) (\\(field)): \\(reason)"
     }
 }
 
@@ -302,7 +310,7 @@ def result_struct(func: Func, f32: bool, outs: list[str]) -> tuple[str, str]:
         return real(f32), ""
     base = camel(base_of(func.name)[0])
     name = base[:1].upper() + base[1:] + "Result" + ("Float" if f32 else "")
-    fields = [("value" if o == "out" else pname(o)) for o in outs]
+    fields = [fname(o) for o in outs]
     body = "".join(f"    public let {f}: {real(f32)}\n" for f in fields)
     return name, f"public struct {name}: Sendable, Equatable {{\n{body}}}\n\n"
 
@@ -318,7 +326,7 @@ def scalar_spec(func: Func) -> tuple[Spec, str]:
     if len(outs) == 1:
         post = ["return rmOut0"]
     else:
-        fields = [("value" if o == "out" else pname(o)) for o in outs]
+        fields = [fname(o) for o in outs]
         init = ", ".join(f"{f}: rmOut{i}" for i, f in enumerate(fields))
         post = [f"return {ret}({init})"]
     return Spec(", ".join(sigs), pre, call, ret, post), struct
@@ -357,7 +365,7 @@ def propagate_spec(func: Func, arity: int) -> Spec:
     ret = "PropagationFloat" if f32 else "Propagation"
     pre = [
         f"guard inputs.count == {arity} else {{",
-        f'    throw invalidInput("inputs", "this call takes {arity} inputs")',
+        f'    throw invalidInput("inputs", "this call needs exactly {arity} inputs")',
         "}",
         "if let matrix = correlation, matrix.count != inputs.count * inputs.count {",
         '    throw invalidInput("correlation", "the matrix must have n * n values")',
@@ -380,7 +388,6 @@ def array_spec(func: Func, shape: str) -> tuple[Spec, str]:
     """Build the wrapper of a call over arrays."""
     f32 = func.name.endswith("_f32")
     rtype = real(f32)
-    kind = kinds(func)
     if shape == "reduce":
         spec = Spec(f"_ {pname(func.params[0].name)}: [{rtype}]", ["var rmOut = 0 as " + rtype],
                     [], rtype, ["return rmOut"])
@@ -397,11 +404,10 @@ def array_spec(func: Func, shape: str) -> tuple[Spec, str]:
             f"var rmOut0 = 0 as {rtype}",
             f"var rmOut1 = 0 as {rtype}",
         ]
-        fields = [("value" if o == "out" else pname(o)) for o in outs]
+        fields = [fname(o) for o in outs]
         post = [f"return {ret}({fields[0]}: rmOut0, {fields[1]}: rmOut1)"]
         return Spec(sig, pre, [], ret, post), struct
     sigs, args = leading(func, f32)
-    del kind
     return Spec(", ".join([*sigs, "count: Int"]), [f"var rmOut = [{rtype}](repeating: 0, count: count)"],
                 args, f"[{rtype}]", ["return rmOut"]), ""
 
@@ -504,3 +510,121 @@ def build(funcs: list[Func]) -> tuple[dict[str, str], dict[str, str]]:
         files[f"{OUT}{group.capitalize()}.swift"] = (
             head + "extension Special {\n" + "\n".join(items) + "}\n")
     return files, skipped
+
+
+def table_rows(funcs: list[Func], skipped: dict[str, str]) -> list[tuple[str, str, str, str]]:
+    """Return one (name, forms, base, note) row for each function base, in header order."""
+    rows: dict[str, list[str]] = {}
+    for func in funcs:
+        base, form, f32 = base_of(func.name)
+        short = func.name.removeprefix("rm_special_")
+        if short in HAND:
+            rows.setdefault(base, []).append(HAND[short][0])
+            continue
+        if short in skipped:
+            rows.setdefault(base, []).append("!" + skipped[short])
+            continue
+        label = {"plain": "Double", "u": "Measured", "propagate": "Propagate"}[form]
+        rows.setdefault(base, []).append(label + ("/Float" if f32 else ""))
+    out = []
+    for base, forms in rows.items():
+        notes = [f[1:] for f in forms if f.startswith("!")]
+        names = sorted({f for f in forms if not f.startswith("!")})
+        out.append((base, ", ".join(names), "", notes[0] if notes else ""))
+    return out
+
+
+def first_sentence(text: str) -> str:
+    """Return the text up to the first full stop."""
+    cut = re.split(r"(?<=[a-z0-9`)])\.(?:\s|$)", text.strip(), maxsplit=1)[0]
+    return cut.replace("|", "/")
+
+
+def reference(root: Path) -> dict[str, tuple[str, str, str]]:
+    """Map a normalised function name to its heading, inputs text and result text."""
+    text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
+    out = {}
+    for part in re.split(r"^### ", text, flags=re.M)[1:]:
+        head, _, body = part.partition("\n")
+        name = re.match(r"[A-Za-z_]\w*", head.strip("`"))
+        if not name:
+            continue
+        inputs = re.search(r"\*\*Inputs:\*\*\n((?:- .*\n?)+)", body)
+        bullets = re.findall(r"^- (.*)$", inputs.group(1), flags=re.M) if inputs else []
+        result = re.search(r"\*\*Result:\*\*[ \t]*(.+)", body)
+        out[check_pages.norm(name.group(0))] = (
+            name.group(0),
+            "; ".join(first_sentence(b) for b in bullets) or "see the section below",
+            first_sentence(result.group(1)) if result else "see the section below",
+        )
+    return out
+
+
+def page_block(root: Path, funcs: list[Func], skipped: dict[str, str]) -> str:
+    """Write the text between the markers of the page: the table and the sections."""
+    ref = reference(root)
+    paras = check_pages.sections((root / "docs/pages/functions.md").read_text(encoding="utf-8"))
+    lines = [
+        "## Functions", "",
+        "Each line is one function. `Double` and `Float` are the plain calls, `Measured` takes",
+        "values with a standard deviation, and `Propagate` also gives the partial derivatives.",
+        "The `Float` and the uncertain forms use the same unit as the `Double` form.", "",
+        "| Function | Forms | Inputs, with units | Result, with unit |", "|---|---|---|---|",
+    ]
+    names = set()
+    for base, forms, _, note in table_rows(funcs, skipped):
+        key = check_pages.norm(base)
+        _, inputs, result = ref.get(key, ("", "real numbers", "a real number"))
+        if note:
+            forms, inputs, result = "none", "-", f"Not in this package: {note}."
+        names.add(key)
+        lines.append(f"| `{camel(base)}` | {forms} | {inputs} | {result} |")
+    lines += ["", "## Function notes", ""]
+    for key, (name, _, _) in ref.items():
+        if key in names and paras.get(key):
+            lines += [f"### {camel(name)}", "", f"**In plain words:** {paras[key]}", ""]
+    root_names = check_pages.root_functions((root / "src/lib.rs").read_text(encoding="utf-8"))
+    left = [n for n in root_names if check_pages.norm(n) not in names]
+    if left:
+        lines += [f"Not in this language: {', '.join(left)}", ""]
+    return "\n".join(lines)
+
+
+def tsv(skipped: dict[str, str]) -> str:
+    """Write the file of the functions that the package does not wrap."""
+    return "".join(f"rm_special_{name}\t{why}\n" for name, why in skipped.items())
+
+
+def outputs(root: Path) -> dict[str, str]:
+    """Return every file that the generator owns, by path."""
+    funcs = read_functions(root)
+    files, skipped = build(funcs)
+    files["swift/not-in-this-package.tsv"] = tsv(skipped)
+    page = (root / "swift/README.md").read_text(encoding="utf-8")
+    if BEGIN in page and END in page:
+        head, rest = page.split(BEGIN, maxsplit=1)
+        tail = rest.split(END, maxsplit=1)[1]
+        block = page_block(root, funcs, skipped)
+        files["swift/README.md"] = f"{head}{BEGIN}\n{block}\n{END}{tail}"
+    return files
+
+
+def main() -> int:
+    """Write the files, or with --check compare them."""
+    check = "--check" in sys.argv
+    bad = 0
+    for path, text in outputs(ROOT).items():
+        target = ROOT / path
+        if check:
+            same = target.exists() and target.read_text(encoding="utf-8") == text
+            if not same:
+                print(f"gen_swift: {path} differs; run python3 -I tools/gen_swift.py")
+                bad = 1
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+    return bad
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,6 @@
+module CRiceMathSpecial [system] {
+    header "../../../capi/include/ricemath_special.h"
+    header "../../../capi/include/ricemath_special_uncertain.h"
+    link "ricemath_special_capi"
+    export *
+}
