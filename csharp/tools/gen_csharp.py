@@ -78,12 +78,15 @@ def ctype(kind: str, single: bool) -> str:
 
 
 def all_uint(params: list) -> bool:
-    """True when no input is a float, so the float form cannot be an overload of the double form."""
+    """Return True when no input is a float.
+
+    Then the float form cannot be an overload of the double form.
+    """
     return all(kind in ("uint32_t", "index_i32") for kind, _ in params)
 
 
 def is_pair(params: list, base: str = "") -> bool:
-    """A complex function: two output values, the real and the imaginary part."""
+    """Return True for a complex function: two output values, the real and the imaginary part."""
     return [n for _, n in params] == ["re", "im"] or base in COMPLEX_OUT
 
 
@@ -111,14 +114,16 @@ def native_file(decls: list) -> str:
         out.extend(
             (
                 f'    [LibraryImport("ricemath_special_capi", EntryPoint = "{entry}")]\n',
-                f"    internal static partial int {name}({args}, {results}, ref ErrorDetail detail);\n\n",
+                f"    internal static partial int {name}({args}, {results}, ref ErrorDetail "
+                "detail);\n\n",
             )
         )
     out.extend(
         (
             '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind")]\n',
             "    internal static partial int ErrorKind(int code);\n\n",
-            '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_error_kind_name")]\n',
+            '    [LibraryImport("ricemath_special_capi", EntryPoint = '
+            '"rm_special_error_kind_name")]\n',
             "    internal static partial IntPtr ErrorKindName(int code);\n\n",
             '    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_version")]\n',
             "    internal static partial IntPtr Version();\n}\n",
@@ -146,7 +151,8 @@ def special_file(decls: list) -> str:
             out.append("\n")
         first = False
         out.append(
-            f"    /// <summary>The C function <c>rm_special_{base}{'_f32' if single else ''}</c>.</summary>\n"
+            "    /// <summary>The C function "
+            f"<c>rm_special_{base}{'_f32' if single else ''}</c>.</summary>\n"
         )
         out.extend(
             f'    /// <param name="{n}">An input of the function.</param>\n'
@@ -156,12 +162,14 @@ def special_file(decls: list) -> str:
             out.extend(
                 (
                     "    /// <returns>An array of two values: ln|M| and the sign of M.</returns>\n",
-                    '    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>\n',
+                    '    /// <exception cref="SpecialException">The library rejects the input or '
+                    'cannot give a value.</exception>\n',
                     f"    public static {res}[] {name}({args})\n    {{\n",
                     "        ErrorDetail detail = default;\n",
                     f"        {res}[] result = new {res}[2];\n",
                     f"        int code = Native.{nat}({call}, result, ref detail);\n",
-                    "        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n",
+                    "        return code == 0 ? result : throw SpecialException.FromCode(code, "
+                    "in detail);\n    }\n",
                 )
             )
             continue
@@ -173,19 +181,25 @@ def special_file(decls: list) -> str:
                 "    /// <returns>The two values of the function as a tuple.</returns>\n"
                 if pair
                 else "    /// <returns>The value of the function.</returns>\n",
-                '    /// <exception cref="SpecialException">The library rejects the input or cannot give a value.</exception>\n',
+                '    /// <exception cref="SpecialException">The library rejects the input or '
+                'cannot give a value.</exception>\n',
                 f"    public static {ret} {name}({args})\n    {{\n",
                 "        ErrorDetail detail = default;\n",
                 (
-                    f"        int code = Native.{nat}({call}, out {'ComplexPairF32' if single else 'ComplexPair'} result, ref detail);\n"
-                    "        return code == 0 ? (result.Re, result.Im) : throw SpecialException.FromCode(code, in detail);\n    }\n"
+                    f"        int code = Native.{nat}({call}, out "
+                    f"{'ComplexPairF32' if single else 'ComplexPair'} result, ref detail);\n"
+                    "        return code == 0 ? (result.Re, result.Im) : throw "
+                    "SpecialException.FromCode(code, in detail);\n    }\n"
                     if cpair
                     else
-                    f"        int code = Native.{nat}({call}, out {res} first, out {res} second, ref detail);\n"
-                    "        return code == 0 ? (first, second) : throw SpecialException.FromCode(code, in detail);\n    }\n"
+                    f"        int code = Native.{nat}({call}, out {res} first, out {res} second, "
+                    "ref detail);\n"
+                    "        return code == 0 ? (first, second) : throw "
+                    "SpecialException.FromCode(code, in detail);\n    }\n"
                     if pair
                     else f"        int code = Native.{nat}({call}, out {res} result, ref detail);\n"
-                    "        return code == 0 ? result : throw SpecialException.FromCode(code, in detail);\n    }\n"
+                    "        return code == 0 ? result : throw SpecialException.FromCode(code, "
+                    "in detail);\n    }\n"
                 ),
             )
         )
@@ -194,7 +208,10 @@ def special_file(decls: list) -> str:
 
 
 def java_sections() -> dict[str, str]:
-    """Function sections of java/README.md keyed by C# name (the text is language neutral but for one line)."""
+    """Return function sections of java/README.md keyed by C# name.
+
+    The text is language neutral but for one line.
+    """
     text = (ROOT / "java/README.md").read_text(encoding="utf-8")
     body = text.split("\n## Functions\n", 1)[1].split("\n## Release notes", 1)[0]
     parts = re.split(r"^### ", body, flags=re.MULTILINE)[1:]
@@ -202,7 +219,10 @@ def java_sections() -> dict[str, str]:
 
 
 def _plain_section(name: str, base: str) -> str:
-    """A section for a function that java/README.md does not list: the fields come from functions.md."""
+    """Build a section for a function that java/README.md does not list.
+
+    The fields come from functions.md.
+    """
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     found = re.search(rf"^#{{3,4}} {base}\n\n(.*?)(?=^#{{2,4}} |\Z)", text, re.MULTILINE | re.DOTALL)
     fields = []
@@ -215,7 +235,7 @@ def _plain_section(name: str, base: str) -> str:
 
 
 def readme_functions(decls: list) -> str:
-    """The function sections of the user page."""
+    """Return the function sections of the user page."""
     sections = java_sections()
     out = []
     seen = []
@@ -233,7 +253,8 @@ def readme_functions(decls: list) -> str:
         sig_args = ", ".join(f"{ctype(k, False)} {n}" for k, n in params)
         result_type = "(double, double)" if base in PAIRS else "double"
         lines[2] = (
-            f"`double[] {name}({sig_args})` and an overload with `float` arguments and a `float[]` result."
+            f"`double[] {name}({sig_args})` and an overload with `float` arguments and a "
+            "`float[]` result."
             if base == "ln_hyp1f1"
             else f"`(double Re, double Im) {name}({sig_args})` and an overload with `float` arguments and a `(float Re, float Im)` result."
             if is_pair(params, base)
@@ -251,23 +272,33 @@ def readme_functions(decls: list) -> str:
         )
         out.append("### " + text + "\n")
     out.append(
-        "### LogSumExp\n\n`double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.\n\n"
-        "**In plain words:** Gives ln(sum of e^x) without overflow. An empty span gives negative infinity.\n\n"
-        "### LogSumExpWeighted\n\n`(double Value, double Sign) LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.\n\n"
-        "**In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.\n\n"
-        "### DirichletCharacterInfo\n\n`(bool IsPrincipal, bool IsEven, uint Order, uint Conductor) DirichletCharacterInfo(uint q, uint n)`.\n\n"
-        "**In plain words:** Gives whether the character with the Conrey label q, n is principal and even, its order and its conductor.\n\n"
+        "### LogSumExp\n\n`double LogSumExp(ReadOnlySpan<double> x)` and an overload with "
+        "`float`. It takes a span: a pointer and a length in C.\n\n"
+        "**In plain words:** Gives ln(sum of e^x) without overflow. An empty span gives negative "
+        "infinity.\n\n"
+        "### LogSumExpWeighted\n\n`(double Value, double Sign) "
+        "LogSumExpWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> w)` and an overload with `float`.\n\n"
+        "**In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have "
+        "the same length.\n\n"
+        "### DirichletCharacterInfo\n\n`(bool IsPrincipal, bool IsEven, uint Order, uint "
+        "Conductor) DirichletCharacterInfo(uint q, uint n)`.\n\n"
+        "**In plain words:** Gives whether the character with the Conrey label q, n is principal "
+        "and even, its order and its conductor.\n\n"
         "**It fails when:** the label is not valid.\n"
     )
     out.extend(
         (
-            "### Version\n\n`string Version()` gives the version of the loaded C library. It has no input or unit.\n",
+            "### Version\n\n`string Version()` gives the version of the loaded C library. It has "
+            "no input or unit.\n",
             (
-                "### ErrorKind\n\n`SpecialErrorKind ErrorKind(int code)` decodes a C error code. It returns `Ok` for success.\n"
-                "The input is an encoded C code, with no unit. Calculation methods throw an exception instead of returning a code.\n"
+                "### ErrorKind\n\n`SpecialErrorKind ErrorKind(int code)` decodes a C error code. "
+                "It returns `Ok` for success.\n"
+                "The input is an encoded C code, with no unit. Calculation methods throw an "
+                "exception instead of returning a code.\n"
             ),
             (
-                "### ErrorKindName\n\n`string ErrorKindName(int code)` gives the C name, such as `invalid_input`, for an encoded C code.\n"
+                "### ErrorKindName\n\n`string ErrorKindName(int code)` gives the C name, such as "
+                "`invalid_input`, for an encoded C code.\n"
                 "The input and output have no unit.\n"
             ),
         )
@@ -281,7 +312,10 @@ MEASURED_CALL = re.compile(r"int32_t rm_special_(\w+)_u\(([^;]*)\);")
 
 
 def uncertain_decls() -> list[tuple[str, list[tuple[str, str]], int]]:
-    """Return (base name, plain parameters (C type, name), count of leading plain parameters) for each double propagate function."""
+    """Return (base name, plain parameters (C type, name), count of leading plain parameters).
+
+    One entry for each double propagate function.
+    """
     text = UNCERTAIN_HEADER.read_text(encoding="utf-8")
     plain = {}
     for match in MEASURED_CALL.finditer(text):
@@ -335,13 +369,17 @@ def measured_only_native(decls: list) -> str:
         args = "".join(f"RmMeasured {n}, " for _, n in params)
         out.append(
             f'\n    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_{base}_u")]\n'
-            f"    internal static partial int {pascal(base)}U({args}ref RmMeasuredOut output, ref ErrorDetail detail);\n"
+            f"    internal static partial int {pascal(base)}U({args}ref RmMeasuredOut output, ref "
+            "ErrorDetail detail);\n"
         )
     return "".join(out)
 
 
 def measured_only_file(decls: list) -> str:
-    """Text of the public methods for the `_u` calls: the C library gives value and std_dev, no gradient."""
+    """Return text of the public methods for the `_u` calls.
+
+    The C library gives value and std_dev, no gradient.
+    """
     out = []
     for base, params in decls:
         name = pascal(base)
@@ -350,16 +388,19 @@ def measured_only_file(decls: list) -> str:
         pack = ", ".join(f"new RmMeasured {{ Value = {n}.Value, StdDev = {n}.StdDev }}" for _, n in params)
         out.append(
             f"\n    private static readonly string[] {name}Names = [{names}];\n\n"
-            f"    /// <summary>Calculates <c>{name}</c> with measured inputs through the C call <c>rm_special_{base}_u</c>. The plain overloads do not change. The gradient is empty.</summary>\n"
+            f"    /// <summary>Calculates <c>{name}</c> with measured inputs through the C call "
+            f"<c>rm_special_{base}_u</c>. The plain overloads do not change. The gradient is empty.</summary>\n"
         )
         out.extend(f'    /// <param name="{n}">The measured input.</param>\n' for _, n in params)
         out.append(
             "    /// <returns>The value, the standard deviation and the warnings.</returns>\n"
-            '    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>\n'
+            '    /// <exception cref="SpecialException">An input is invalid, or the only output '
+            'is unavailable.</exception>\n'
             f"    public static MeasuredResult {name}({sig})\n    {{\n"
             "        RmMeasuredOut output = default;\n        ErrorDetail detail = default;\n"
             f"        int code = Native.{name}U({pack}, ref output, ref detail);\n"
-            f"        return Propagation.Finish(code, in detail, in output, [], {name}Names);\n    }}\n"
+            f"        return Propagation.Finish(code, in detail, in output, [], {name}Names);\n    "
+            "}\n"
         )
     return "".join(out)
 
@@ -376,9 +417,12 @@ def uncertain_native(decls: list) -> str:
     for base, params, lead in decls:
         lead_args = "".join(f"{ctype(k, False)} {n}, " for k, n in params[:lead])
         out.append(
-            f'\n    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_{base}_propagate")]\n'
-            f"    internal static partial int {pascal(base)}Propagate({lead_args}ReadOnlySpan<RmMeasured> input, "
-            "ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, ref ErrorDetail detail);\n"
+            '\n    [LibraryImport("ricemath_special_capi", EntryPoint = '
+            f'"rm_special_{base}_propagate")]\n'
+            "    internal static partial int "
+            f"{pascal(base)}Propagate({lead_args}ReadOnlySpan<RmMeasured> input, "
+            "ReadOnlySpan<double> correlation, ref RmMeasuredOut output, Span<double> gradient, "
+            "ref ErrorDetail detail);\n"
         )
     out.extend((measured_only_native(measured_only_decls()), "}\n"))
     return "".join(out)
@@ -398,43 +442,57 @@ def uncertain_file(decls: list) -> str:
             out.append("\n")
         out.append(
             f"    private static readonly string[] {name}Names = [{names}];\n\n"
-            f"    /// <summary>Propagates uncertainty through <c>{name}</c> with arrays. Value, deviation and gradient follow the plain inputs in order.</summary>\n"
+            f"    /// <summary>Propagates uncertainty through <c>{name}</c> with arrays. Value, "
+            "deviation and gradient follow the plain inputs in order.</summary>\n"
         )
         out.extend(
             f'    /// <param name="{n}">An exact count or order of the plain method.</param>\n'
             for _, n in params[:lead]
         )
         body = (
-            f"        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, {count});\n"
+            "        RmMeasured[] input = Propagation.Pack(values, stdDevs, correlation, "
+            f"{count});\n"
             f"        double[] gradient = new double[{count}];\n"
             "        RmMeasuredOut output = default;\n        ErrorDetail detail = default;\n"
-            f"        int code = Native.{name}Propagate({lead_call}input, correlation, ref output, gradient, ref detail);\n"
-            f"        return Propagation.Finish(code, in detail, in output, gradient, {name}Names);\n"
+            f"        int code = Native.{name}Propagate({lead_call}input, correlation, ref "
+            "output, gradient, ref detail);\n"
+            "        return Propagation.Finish(code, in detail, in output, gradient, "
+            f"{name}Names);\n"
         ) if lead else (
-            f"        return Propagation.Run(Native.{name}Propagate, values, stdDevs, correlation, {name}Names);\n"
+            f"        return Propagation.Run(Native.{name}Propagate, values, stdDevs, "
+            f"correlation, {name}Names);\n"
         )
         out.append(
-            '    /// <param name="values">The nominal values, one for each uncertain input, in the order of the plain method.</param>\n'
-            '    /// <param name="stdDevs">The standard deviations, in the unit of each value.</param>\n'
-            '    /// <param name="correlation">An n by n correlation matrix in row order, or empty for independent inputs.</param>\n'
-            "    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>\n"
-            '    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>\n'
-            f"    public static MeasuredResult {name}Propagate({lead_params}ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)\n    {{\n"
+            '    /// <param name="values">The nominal values, one for each uncertain input, in '
+            'the order of the plain method.</param>\n'
+            '    /// <param name="stdDevs">The standard deviations, in the unit of each '
+            'value.</param>\n'
+            '    /// <param name="correlation">An n by n correlation matrix in row order, or '
+            'empty for independent inputs.</param>\n'
+            "    /// <returns>The value, the standard deviation, the gradient and the "
+            "warnings.</returns>\n"
+            '    /// <exception cref="SpecialException">An input is invalid, or the only output '
+            'is unavailable.</exception>\n'
+            f"    public static MeasuredResult {name}Propagate({lead_params}ReadOnlySpan<double> "
+            f"values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)\n    {{\n"
             + body + "    }\n\n"
         )
         sig = ", ".join(
             f"{'uint' if k == 'uint32_t' else 'Measured'} {n}" for k, n in params
         )
         out.append(
-            f"    /// <summary>Calculates <c>{name}</c> with measured inputs. The plain overloads do not change.</summary>\n"
+            f"    /// <summary>Calculates <c>{name}</c> with measured inputs. The plain overloads "
+            "do not change.</summary>\n"
         )
         out.extend(
             f'    /// <param name="{n}">{"The order." if k == "uint32_t" else "The measured input."}</param>\n'
             for k, n in params
         )
         out.append(
-            "    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>\n"
-            '    /// <exception cref="SpecialException">An input is invalid, or the only output is unavailable.</exception>\n'
+            "    /// <returns>The value, the standard deviation, the gradient and the "
+            "warnings.</returns>\n"
+            '    /// <exception cref="SpecialException">An input is invalid, or the only output '
+            'is unavailable.</exception>\n'
         )
         body = []
         lead_names = []
