@@ -200,7 +200,7 @@ func HurwitzZetaPropagate(value, stdDev []float64, corr [][]float64) Result {
 }
 
 // exactFirst runs a rule whose first input (an order or a count) is exact and gives the gradient of the rest.
-func exactFirst(r *nRule, exact []float64, value, stdDev []float64, corr [][]float64) Result {
+func exactFirst(r *nRule, exact, value, stdDev []float64, corr [][]float64) Result {
 	k := len(exact)
 	n := len(r.rule.Names) - k
 	if len(value) != n || len(stdDev) != n {
