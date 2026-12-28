@@ -2519,19 +2519,19 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 
 ### LogSumExp
 
-`Function LogSumExp(x As ReadOnlySpan<double>) As Double` and an overload with `Single`. It takes a span: a pointer and a length in C.
+`Function LogSumExp(x As ReadOnlySpan(Of Double)) As Double` and an overload with `Single`. It takes a span: a pointer and a length in C.
 
 **In plain words:** Gives ln(sum of e^x) without overflow. An empty span gives negative infinity.
 
 ### LogSumExpWeighted
 
-`Function LogSumExpWeighted(x As ReadOnlySpan<double>, w As ReadOnlySpan<double>) As (Value As Double, Sign As Double)` and an overload with `Single`.
+`Function LogSumExpWeighted(x As ReadOnlySpan(Of Double), w As ReadOnlySpan(Of Double)) As (Value As Double, Sign As Double)` and an overload with `Single`.
 
 **In plain words:** Gives ln|sum of w e^x| and the sign of the sum. The spans must have the same length.
 
 ### DirichletCharacterInfo
 
-`Function DirichletCharacterInfo(q As UInteger, n As UInteger) As (IsPrincipal As bool, IsEven As bool, Order As UInteger, Conductor As UInteger)`.
+`Function DirichletCharacterInfo(q As UInteger, n As UInteger) As (IsPrincipal As Boolean, IsEven As Boolean, Order As UInteger, Conductor As UInteger)`.
 
 **In plain words:** Gives whether the character with the Conrey label q, n is principal and even, its order and its conductor.
 

@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TYPES = {"double": "Double", "float": "Single", "uint": "UInteger", "int": "Integer", "string": "String"}
+TYPES = {"double": "Double", "float": "Single", "uint": "UInteger", "int": "Integer", "string": "String", "bool": "Boolean"}
 
 
 def vb_type(text: str) -> str:
@@ -11,6 +11,8 @@ def vb_type(text: str) -> str:
     text = text.strip()
     if text.endswith("[]"):
         return vb_type(text[:-2]) + "()"
+    if text.startswith("ReadOnlySpan<"):
+        return "ReadOnlySpan(Of " + vb_type(text[13:-1]) + ")"
     return TYPES.get(text, text)
 
 
