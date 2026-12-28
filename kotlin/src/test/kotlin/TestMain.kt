@@ -38,7 +38,7 @@ private fun call(name: String, single: Boolean, values: List<String>): Number {
         if (i == 0 && (name == "expint_en" || name == "polygamma")) Long::class.javaPrimitiveType!!
         else if (single) Float::class.javaPrimitiveType!! else Double::class.javaPrimitiveType!!
     }
-    val args = values.mapIndexed { i, v ->
+    val args: List<Any> = values.mapIndexed { i, v ->
         if (i == 0 && (name == "expint_en" || name == "polygamma")) v.toLong()
         else if (single) number(v).toFloat() else number(v)
     }
