@@ -453,3 +453,54 @@ def render(func: Func, shape: str, spec: Spec) -> str:
     lines += [f"        {line}" for line in body]
     lines.append("    }")
     return "\n".join(lines) + "\n"
+
+
+def reason_for(func: Func) -> str:
+    """Return why a function has no Swift wrapper."""
+    stem = func.name.removeprefix("rm_special_")
+    for pattern, text in REASONS:
+        if re.search(pattern, stem):
+            return text
+    return "the call has an argument shape that the package does not wrap yet"
+
+
+def wrap(func: Func, shape: str, arity: dict[str, int]) -> tuple[str, str, str]:
+    """Return the group, the Swift text and the struct text of one wrapper, or a reason."""
+    if shape == "scalar":
+        spec, struct = scalar_spec(func)
+        return "scalar", render(func, shape, spec), struct
+    if shape == "measured":
+        return "measured", render(func, shape, measured_spec(func)), ""
+    if shape == "propagate":
+        sibling = func.name.replace("_propagate", "_u")
+        if sibling not in arity:
+            return "none", "the arity of the call is not in the headers", ""
+        return "propagate", render(func, shape, propagate_spec(func, arity[sibling])), ""
+    spec, struct = array_spec(func, shape)
+    return "arrays", render(func, shape, spec), struct
+
+
+def build(funcs: list[Func]) -> tuple[dict[str, str], dict[str, str]]:
+    """Return the generated files and the not-wrapped functions with their reasons."""
+    arity = {f.name: sum(k == "M" for k in kinds(f)) for f in funcs if "_u" in f.name[-6:]}
+    parts: dict[str, list[str]] = {k: [] for k in ("scalar", "measured", "propagate", "arrays")}
+    structs: dict[str, dict[str, str]] = {k: {} for k in parts}
+    skipped: dict[str, str] = {}
+    for func in funcs:
+        short = func.name.removeprefix("rm_special_")
+        shape = classify(func)
+        if short in HAND:
+            continue
+        group, text, struct = wrap(func, shape, arity) if shape != "none" else ("none", "", "")
+        if group == "none":
+            skipped[short] = text or reason_for(func)
+            continue
+        if struct:
+            structs[group][struct] = struct
+        parts[group].append(text)
+    files = {OUT + "Support.swift": SUPPORT}
+    for group, items in parts.items():
+        head = BANNER + "import CRiceMathSpecial\n\n" + "".join(structs[group])
+        files[f"{OUT}{group.capitalize()}.swift"] = (
+            head + "extension Special {\n" + "\n".join(items) + "}\n")
+    return files, skipped
