@@ -16,7 +16,7 @@ check(preg_match('/^Output:\n\n```text\n(.*?)^```$/ms', $page, $want) === 1, 'no
 
 // Run the example in a folder with a small autoload file that loads the package from php/src.
 $dir = $root . '/target/php/example';
-@mkdir($dir . '/vendor', 0777, true);
+is_dir($dir . '/vendor') || mkdir($dir . '/vendor', 0777, true);
 file_put_contents($dir . '/vendor/autoload.php', '<?php spl_autoload_register(static function (string $c): void {'
     . ' $p = "RiceMath\\\\Special\\\\"; if (str_starts_with($c, $p)) { require_once ' . var_export($root . '/php/src/', true)
     . ' . substr($c, strlen($p)) . ".php"; } });');
