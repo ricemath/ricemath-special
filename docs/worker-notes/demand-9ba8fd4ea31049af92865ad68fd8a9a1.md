@@ -3,3 +3,4 @@ Plan: write tools/gen_php.py (headers->declarations.h, wrappers, page table), ph
 turn ~12: surveyed headers/pages; writing tools/gen_php.py then php/src handwritten, tests, gate, README
 turn ~22: gen_php.py, php/src classes written; next smoke test, tests, gate.sh, README
 turn ~33: README, page.php, gate.sh written; running gate.sh, ruff next
+turn ~42: all green locally (gate.sh, check_pages, lints, ruff). committing.

@@ -38,8 +38,10 @@ HAND_DOC = {
     "function_count": ("none", "the number of table functions"),
     "function_arity": ("`function`: the number of a table function", "the number of inputs"),
     "function_name": ("`function`: the number of a table function", "the name, text"),
-    "call_batch": ("`function`: a name or a number; `columns`: one list of numbers for each "
-                   "input, no unit", "a value and a status for each row, no unit"),
+    "call_batch": (
+        "`function`: a name or a number; `columns`: one list of numbers for each input, no unit",
+        "a value and a status for each row, no unit",
+    ),
 }
 SCALARS = {"double": "float", "float": "float", "int32_t": "int", "uint32_t": "int",
            "uint64_t": "int", "size_t": "int"}
@@ -304,6 +306,25 @@ def unit_text(info: dict[str, str]) -> tuple[str, str]:
     return "; ".join(items) or "none", first_sentence(info.get("Result", "")) or "a number"
 
 
+def detail_sections(roots: list[str], parts: dict[str, dict[str, str]],
+                    known: set[str]) -> list[str]:
+    """Return the section of each function of the crate root, and the line of the others."""
+    secs = ["", "### Details of each function", ""]
+    left = []
+    for name in roots:
+        key = name.replace("_", "")
+        if name.endswith("_f32"):
+            continue
+        if key not in known:
+            left.append(name)
+            continue
+        plain = parts.get(key, {}).get("In plain words", "")
+        secs += [f"### {camel(name)}", "", f"**In plain words:** {plain}", ""]
+    if left:
+        secs += ["Not in this language: " + ", ".join(left), ""]
+    return secs
+
+
 def page_block(funcs: list[Func]) -> str:
     """Return the table and the function sections of the page."""
     parts, roots = reference()
@@ -330,19 +351,7 @@ def page_block(funcs: list[Func]) -> str:
         if base in HAND_DOC:
             inputs, result = HAND_DOC[base]
         rows.append(f"| {'<br>'.join(calls)} | `{base}` | {inputs} | {result} |")
-    known = {n.replace("_", "") for n in groups}
-    secs = ["", "### Details of each function", ""]
-    left = []
-    for name in roots:
-        key = name.replace("_", "")
-        if name.endswith("_f32") or key not in known:
-            if not name.endswith("_f32"):
-                left.append(name)
-            continue
-        plain = parts.get(key, {}).get("In plain words", "")
-        secs += [f"### {camel(name)}", "", f"**In plain words:** {plain}", ""]
-    if left:
-        secs += ["Not in this language: " + ", ".join(left), ""]
+    secs = detail_sections(roots, parts, {n.replace("_", "") for n in groups})
     return "\n".join(["## Functions", "", *rows, *secs])
 
 
