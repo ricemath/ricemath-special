@@ -27,8 +27,8 @@ typedef void (*any_fn)(void);
 typedef rm_special_error_detail detail_t;
 
 /* The argument list of a function: D1 to D3 are reals, U2 starts with a uint32_t, I2 with an
-   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x and w
-   (joined in one vector, 2 * len values) and gives a value and a sign. */
+   int32_t. V4 gives four values, FILL (x, len) and ZEROS (len) give len values, WEIGHTED takes x
+   and w (joined in one vector, 2 * len values) and gives a value and a sign. */
 enum shape { D1, D2, D3, U2, I2, V4, FILL, ZEROS, VEC, WEIGHTED };
 
 struct entry { const char *name; enum shape shape; any_fn f64; any_fn f32; };
@@ -102,14 +102,16 @@ C_INVOKE = (
 
 C_PROPAGATE = r"""
 /* One propagate export of each form. All take the same arguments. */
-typedef int32_t (*prop64_fn)(const rm_measured *, const double *, rm_measured_out *, double *, detail_t *);
+typedef int32_t (*prop64_fn)(const rm_measured *, const double *, rm_measured_out *, double *,
+                             detail_t *);
 typedef int32_t (*prop32_fn)(const rm_measured_f32 *, const float *, rm_measured_out_f32 *, float *,
                              detail_t *);
 /* Leading plain arguments before the measured inputs: none, one uint32_t order, or two reals. */
 enum lead { L0, LU1, LD2 };
 struct pentry { const char *name; enum lead lead; any_fn f64; any_fn f32; };
 
-#define P(n, l) { #n, l, (any_fn)rm_special_##n##_propagate, (any_fn)rm_special_##n##_propagate_f32 }
+#define P(n, l) { #n, l, (any_fn)rm_special_##n##_propagate, \
+                  (any_fn)rm_special_##n##_propagate_f32 }
 static const struct pentry PTABLE[] = {
 @ROWS@};
 
@@ -131,7 +133,8 @@ static SEXP rmr_propagate(SEXP name, SEXP single, SEXP nominal, SEXP sd, SEXP co
     int lead = e->lead == L0 ? 0 : e->lead == LU1 ? 1 : 2;
     int tail = n - lead;
     int has_corr = corr != R_NilValue;
-    if (TYPEOF(nominal) != REALSXP || TYPEOF(sd) != REALSXP || Rf_length(sd) != n || tail < 1 || tail > 3 ||
+    if (TYPEOF(nominal) != REALSXP || TYPEOF(sd) != REALSXP || Rf_length(sd) != n ||
+        tail < 1 || tail > 3 ||
         (has_corr && (TYPEOF(corr) != REALSXP || Rf_length(corr) != tail * tail))) {
         Rf_error("wrong arguments");
     }
@@ -155,12 +158,14 @@ static SEXP rmr_propagate(SEXP name, SEXP single, SEXP nominal, SEXP sd, SEXP co
         if (e->lead == L0) {
             code = ((prop32_fn)e->f32)(in, cp, &out, g, &d);
         } else if (e->lead == LU1) {
-            code = ((int32_t (*)(uint32_t, const rm_measured_f32 *, const float *, rm_measured_out_f32 *,
-                                 float *, detail_t *))e->f32)((uint32_t)v[0], in, cp, &out, g, &d);
+            code = ((int32_t (*)(uint32_t, const rm_measured_f32 *, const float *,
+                                 rm_measured_out_f32 *, float *,
+                                 detail_t *))e->f32)((uint32_t)v[0], in, cp, &out, g, &d);
         } else {
             code = ((int32_t (*)(float, float, const rm_measured_f32 *, const float *,
-                                 rm_measured_out_f32 *, float *, detail_t *))e->f32)((float)v[0], (float)v[1],
-                                                                                    in, cp, &out, g, &d);
+                                 rm_measured_out_f32 *, float *,
+                                 detail_t *))e->f32)((float)v[0], (float)v[1],
+                                                     in, cp, &out, g, &d);
         }
         value = out.value;
         std_dev = out.std_dev;
@@ -183,11 +188,13 @@ static SEXP rmr_propagate(SEXP name, SEXP single, SEXP nominal, SEXP sd, SEXP co
         if (e->lead == L0) {
             code = ((prop64_fn)e->f64)(in, cp, &out, grad, &d);
         } else if (e->lead == LU1) {
-            code = ((int32_t (*)(uint32_t, const rm_measured *, const double *, rm_measured_out *,
-                                 double *, detail_t *))e->f64)((uint32_t)v[0], in, cp, &out, grad, &d);
+            code = ((int32_t (*)(uint32_t, const rm_measured *, const double *,
+                                 rm_measured_out *, double *,
+                                 detail_t *))e->f64)((uint32_t)v[0], in, cp, &out, grad, &d);
         } else {
-            code = ((int32_t (*)(double, double, const rm_measured *, const double *, rm_measured_out *,
-                                 double *, detail_t *))e->f64)(v[0], v[1], in, cp, &out, grad, &d);
+            code = ((int32_t (*)(double, double, const rm_measured *, const double *,
+                                 rm_measured_out *, double *,
+                                 detail_t *))e->f64)(v[0], v[1], in, cp, &out, grad, &d);
         }
         value = out.value;
         std_dev = out.std_dev;
@@ -196,7 +203,8 @@ static SEXP rmr_propagate(SEXP name, SEXP single, SEXP nominal, SEXP sd, SEXP co
     d.field[sizeof d.field - 1] = '\0';
     d.reason[sizeof d.reason - 1] = '\0';
 
-    const char *names[] = { "code", "value", "std_dev", "note", "gradient", "kind", "field", "reason", "" };
+    const char *names[] = { "code", "value", "std_dev", "note", "gradient", "kind", "field",
+                            "reason", "" };
     SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
     SET_VECTOR_ELT(result, 0, Rf_ScalarInteger(code));
     SET_VECTOR_ELT(result, 1, Rf_ScalarReal(value));
@@ -234,7 +242,8 @@ static SEXP rmr_call(SEXP name, SEXP single, SEXP args)
         m /= 2;
     }
     int need = (e->shape == D1 || e->shape == V4 || e->shape == ZEROS) ? 1 : e->shape == D3 ? 3 : 2;
-    if (TYPEOF(args) != REALSXP || (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
+    if (TYPEOF(args) != REALSXP ||
+        (e->shape != VEC && e->shape != WEIGHTED && Rf_length(args) != need)) {
         Rf_error("wrong arguments");
     }
     int vector = e->shape == V4 || e->shape == FILL || e->shape == ZEROS || e->shape == WEIGHTED;
@@ -314,7 +323,8 @@ static SEXP rmr_batch(SEXP name, SEXP columns)
     SEXP status = PROTECT(Rf_allocVector(INTSXP, (R_xlen_t)rows));
     double *out = REAL(value);
     double *const outputs[1] = { out };
-    int32_t code = rm_special_call_batch(id, rows, (size_t)arity, inputs, 1, outputs, INTEGER(status));
+    int32_t code = rm_special_call_batch(id, rows, (size_t)arity, inputs, 1, outputs,
+                                         INTEGER(status));
     if (code != 0) {
         Rf_error("bulk call failed with code %d", (int)code);
     }
@@ -358,7 +368,8 @@ static SEXP summary_list(const rm_special_summary *s)
 {
     rm_special_summary_values v;
     rm_special_summary_values_get(s, &v);
-    const char *names[] = { "count", "failed", "mean", "std_dev", "min_row", "min", "max_row", "max", "" };
+    const char *names[] = { "count", "failed", "mean", "std_dev", "min_row", "min", "max_row",
+                            "max", "" };
     SEXP r = PROTECT(Rf_mkNamed(VECSXP, names));
     SET_VECTOR_ELT(r, 0, Rf_ScalarReal((double)v.count));
     SET_VECTOR_ELT(r, 1, Rf_ScalarReal((double)v.failed));
