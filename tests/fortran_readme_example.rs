@@ -42,8 +42,8 @@ fn same_output(actual: &str, expected: &str) -> bool {
 }
 
 /// A folder where the page's relative paths work: `fortran` and `target` link to the repository.
-fn work_folder() -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("fortran_readme_example");
+fn work_folder(name: &str) -> PathBuf {
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
     fs::create_dir_all(&dir).expect("create the work folder");
     for name in ["fortran", "target"] {
         let link = dir.join(name);
@@ -77,7 +77,7 @@ fn readme_example_compiles_runs_and_prints_its_output() {
     let readme = fs::read_to_string(root().join("fortran/README.md")).expect("read fortran/README.md");
     let section = example_section(&readme);
     let expected = fenced(section, "text");
-    let dir = work_folder();
+    let dir = work_folder("readme_example_output");
     let (ok, actual) = run_page(section, &dir);
     assert!(ok, "the example does not compile or stops with a non-zero status");
     assert!(
@@ -91,7 +91,7 @@ fn a_changed_number_in_the_output_block_fails() {
     let readme = fs::read_to_string(root().join("fortran/README.md")).expect("read fortran/README.md");
     let section = example_section(&readme);
     let expected = fenced(section, "text");
-    let dir = work_folder();
+    let dir = work_folder("readme_example_changed");
     let (ok, actual) = run_page(section, &dir);
     assert!(ok, "the example does not compile or stops with a non-zero status");
     let changed = expected.replacen("24.0000000000", "24.0000000001", 1);
