@@ -10,7 +10,19 @@ You can call it from C#, F# and Visual Basic.
 
 ## Install
 
-Build the assembly and reference it from your project:
+The NuGet package `RiceMath.Special` is built and tested by `csharp/pack.sh`. It is not on nuget.org yet.
+When it is, you install it with:
+
+```sh
+dotnet add package RiceMath.Special
+```
+
+The package carries the C library for `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`
+as `runtimes/<rid>/native/<file>`. The loader finds it with no setting. The package has no package dependency.
+To use a package that you built, run `bash csharp/pack.sh` and add `target/csharp/pkg` as a local package source.
+The complete example below is built and run by `tools/gate.sh`.
+
+Or build the assembly and reference it from your project:
 
 ```sh
 dotnet build csharp/src/RiceMath.Special.csproj -c Release
