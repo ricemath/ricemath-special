@@ -156,7 +156,7 @@ func TestDirichletLGrid(t *testing.T) {
 			t.Fatalf("L q=%v n=%v s=%v+%vi: error %e", r.a, r.b, r.c, r.d, e)
 		}
 	}
-	chi4, _ := NewDirichletCharacter(4, 3)
+	chi4 := must1(NewDirichletCharacter(4, 3))
 	l1, err := DirichletL(1.0, 0.0, chi4)
 	if err != nil || math.Abs(l1.Re-math.Pi/4) > 1e-14 {
 		t.Fatalf("L(1, chi_4) = %v, %v", l1, err)
@@ -167,7 +167,7 @@ func TestZetaComplexIdentitiesAndUncertainty(t *testing.T) {
 	if z, _ := ZetaComplex(-2.0, 0.0); z != (Complex[float64]{}) {
 		t.Fatalf("trivial zero %v", z)
 	}
-	m1, _ := ZetaComplex(-1.0, 0.0)
+	m1 := must1(ZetaComplex(-1.0, 0.0))
 	if math.Abs(m1.Re+1.0/12) > 1e-14 {
 		t.Fatalf("zeta(-1) = %v", m1)
 	}
@@ -177,7 +177,7 @@ func TestZetaComplexIdentitiesAndUncertainty(t *testing.T) {
 	}
 	m := Measured{Value: 100, StdDev: 0.01}
 	u := HardyZU(m)
-	z, _ := HardyZ(100.0)
+	z := must1(HardyZ(100.0))
 	if u.Value != z || !(u.StdDev > 0) {
 		t.Fatalf("HardyZU = %+v", u)
 	}
@@ -207,7 +207,7 @@ func TestZetaComplexInvalidInputs(t *testing.T) {
 	_, checks["gamma"] = StieltjesGamma[float64](21)
 	_, checks["q"] = NewDirichletCharacter(0, 1)
 	_, checks["n"] = NewDirichletCharacter(8, 2)
-	chi, _ := NewDirichletCharacter(5, 2)
+	chi := must1(NewDirichletCharacter(5, 2))
 	_, checks["lre"] = DirichletL(-1.0, 0, chi)
 	_, checks["lim"] = DirichletL(0.5, 2000, chi)
 	for k, e := range checks {
@@ -215,7 +215,7 @@ func TestZetaComplexInvalidInputs(t *testing.T) {
 			t.Errorf("%s: %v is not InvalidInput", k, e)
 		}
 	}
-	p, _ := NewDirichletCharacter(5, 1)
+	p := must1(NewDirichletCharacter(5, 1))
 	if _, err := DirichletL(1.0, 0, p); !errors.Is(err, ErrNoValue) {
 		t.Errorf("principal pole: %v", err)
 	}

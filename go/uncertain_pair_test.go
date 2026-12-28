@@ -58,7 +58,7 @@ func TestPairReferenceReplay(t *testing.T) {
 		seen[base]++
 		a, b := parsePair(t, f[1])
 		da, db := parsePair(t, f[3])
-		want, _ := strconv.ParseFloat(f[2], 64)
+		want := mustParseFloat(t, f[2])
 		plain, err := c.plain(a, b)
 		if err != nil {
 			t.Fatalf("%s: %v", line, err)

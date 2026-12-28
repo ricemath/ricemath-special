@@ -106,7 +106,7 @@ func ExampleLambertW0() {
 func ExampleVoigtProfile() {
 	value, err := special.VoigtProfile(0.0, 1.0, 1.0)
 	fmt.Printf("V(0) = %.10g %v\n", value, err)
-	w, _ := special.FaddeevaW(1.0, 0.5)
+	w := must1(special.FaddeevaW(1.0, 0.5))
 	fmt.Printf("w(1+0.5i) = %.10g %.10g\n", w.Re, w.Im)
 	// Output:
 	// V(0) = 0.2087092805 <nil>
@@ -114,9 +114,9 @@ func ExampleVoigtProfile() {
 }
 
 func ExampleFresnelC() {
-	c, _ := special.FresnelC(1.0)
-	p, _ := special.Fresnel(2.5)
-	si, _ := special.SinIntegral(1.0)
+	c := must1(special.FresnelC(1.0))
+	p := must1(special.Fresnel(2.5))
+	si := must1(special.SinIntegral(1.0))
 	_, err := special.CosIntegral(0.0)
 	fmt.Printf("C(1) = %.6f\nS(2.5) = %.6f, C(2.5) = %.6f\nSi(1) = %.6f\nCi(0): %v\n", c, p.S, p.C, si, err)
 	// Output:
@@ -138,10 +138,10 @@ func ExampleLogit() {
 }
 
 func ExampleZetaComplex() {
-	z, _ := special.ZetaComplex(2.0, 0.0)
-	t, _ := special.ZetaZero[float64](1)
+	z := must1(special.ZetaComplex(2.0, 0.0))
+	t := must1(special.ZetaZero[float64](1))
 	chi, _ := special.NewDirichletCharacter(4, 3)
-	l, _ := special.DirichletL(2.0, 0.0, chi)
+	l := must1(special.DirichletL(2.0, 0.0, chi))
 	_, err := special.ZetaComplex(1.0, 0.0)
 	fmt.Printf("zeta(2) = %.6f\nfirst zero t = %.6f\nL(2, chi_4) = %.6f\nzeta(1): %v\n", z.Re, t, l.Re, err)
 	// Output:
@@ -158,7 +158,7 @@ func ExampleChi2Cdf() {
 		return
 	}
 	fmt.Printf("chi2_cdf(2, 2) = %.10g\n", p)
-	t, _ := special.StudentTPpf(0.975, 326.0)
+	t := must1(special.StudentTPpf(0.975, 326.0))
 	fmt.Printf("t(0.975, 326) = %.10g\n", t)
 	_, err = special.Chi2Cdf(1.0, 0.0)
 	fmt.Println(errors.Is(err, special.ErrInvalidInput))

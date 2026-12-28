@@ -39,8 +39,8 @@ func TestPolylogReplay(t *testing.T) {
 		if len(f) != 6 {
 			t.Fatalf("bad row %q", line)
 		}
-		s, _ := strconv.ParseFloat(f[1], 64)
-		x, _ := strconv.ParseFloat(f[2], 64)
+		s := mustParseFloat(t, f[1])
+		x := mustParseFloat(t, f[2])
 		got, err := call(f[0], s, x)
 		rows++
 		ok := plRowOK(f, got, err, &skipped, &worst)
@@ -69,8 +69,8 @@ func plRowOK(f []string, got float64, err error, skipped *int, worst *float64) b
 	case errors.As(err, &input):
 		return f[3] == "InvalidInput:"+input.Name
 	case (f[3] == "-" || f[3] == "NS-OK") && err == nil:
-		o, _ := strconv.ParseFloat(f[4], 64)
-		tol, _ := strconv.ParseFloat(f[5], 64)
+		o := mustParseFloat(t, f[4])
+		tol := mustParseFloat(t, f[5])
 		rel := math.Abs(got)
 		if o != 0 {
 			rel = math.Abs(got-o) / math.Abs(o)

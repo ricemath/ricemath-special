@@ -32,14 +32,14 @@ func TestFresnelTrigReplay(t *testing.T) {
 			continue
 		}
 		f := strings.Split(line, "\t")
-		x, _ := strconv.ParseFloat(f[1], 64)
+		x := mustParseFloat(t, f[1])
 		slack := 0.0
 		if f[3] == "z" {
 			slack = 2e-16
 		}
 		if a, b, ok := strings.Cut(f[2], ","); ok {
-			wa, _ := strconv.ParseFloat(a, 64)
-			wb, _ := strconv.ParseFloat(b, 64)
+			wa := mustParseFloat(t, a)
+			wb := mustParseFloat(t, b)
 			var ga, gb float64
 			if f[0] == "fresnel" {
 				p, err := Fresnel(x)
@@ -55,7 +55,7 @@ func TestFresnelTrigReplay(t *testing.T) {
 			count++
 			continue
 		}
-		want, _ := strconv.ParseFloat(f[2], 64)
+		want := mustParseFloat(t, f[2])
 		got, err := fresnelTrigFunc(f[0])(x)
 		require(t, err == nil, line, err)
 		floor := 0.0
@@ -103,14 +103,14 @@ func TestExpintEiReplay(t *testing.T) {
 			continue
 		}
 		f := strings.Split(line, "\t")
-		x, _ := strconv.ParseFloat(f[1], 64)
+		x := mustParseFloat(t, f[1])
 		got, err := fn[f[0]](x)
 		switch f[2] {
 		case "-":
 			require(t, err == nil, line, err)
-			o, _ := strconv.ParseFloat(f[3], 64)
-			scale, _ := strconv.ParseFloat(f[5], 64)
-			k, _ := strconv.ParseFloat(f[6], 64)
+			o := mustParseFloat(t, f[3])
+			scale := mustParseFloat(t, f[5])
+			k := mustParseFloat(t, f[6])
 			require(t, math.Abs(got-o)/scale <= k*0x1p-52, line, got)
 			count++
 		case "-inf":

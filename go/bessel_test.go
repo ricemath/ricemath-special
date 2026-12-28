@@ -86,6 +86,6 @@ func TestBesselInvalidInputs(t *testing.T) {
 	require(t, errors.As(err, &input) && input.Name == "out", err)
 	j, err := BesselJN(3, -2.0)
 	require(t, err == nil, err)
-	p, _ := BesselJN(3, 2.0)
+	p := must1(BesselJN(3, 2.0))
 	require(t, j == -p, "J_3 is odd")
 }

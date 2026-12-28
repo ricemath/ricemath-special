@@ -160,7 +160,7 @@ func TestHyperUReplay(t *testing.T) {
 		for _, pt := range strings.Split(rest, ";") {
 			var p []float64
 			for _, f := range strings.Split(pt, ",") {
-				v, _ := strconv.ParseFloat(f, 64)
+				v := mustParseFloat(t, f)
 				p = append(p, v)
 			}
 			a, b, x, want := p[0], p[1], p[2], p[3]

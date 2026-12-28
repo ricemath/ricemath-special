@@ -185,8 +185,8 @@ func TestSmoothMatchesGradientFormula(t *testing.T) {
 			t.Fatalf("%s: %v", c.name, a.Err)
 		}
 		h := 1e-5
-		yp, _ := c.plain(x + h)
-		ym, _ := c.plain(x - h)
+		yp := must1(c.plain(x + h))
+		ym := must1(c.plain(x - h))
 		if !relOK(a.Gradient[0], (yp-ym)/(2*h), 1e-5) {
 			t.Errorf("%s: gradient %v vs difference %v", c.name, a.Gradient[0], (yp-ym)/(2*h))
 		}
