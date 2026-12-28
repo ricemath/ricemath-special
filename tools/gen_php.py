@@ -29,6 +29,18 @@ HAND = {
     "function_name": ("Batch::name", "string"),
     "call_batch": ("Batch::call", "BatchResult"),
 }
+HAND_DOC = {
+    "error_kind": ("`code`: a status code, no unit", "the kind number, 0 for success"),
+    "error_kind_name": ("`code`: a status code, no unit", "the name of the kind, text"),
+    "version": ("none", "the version of the C library, text"),
+    "note_text": ("`note`: a note number, no unit", "the text of the note"),
+    "function_id": ("`name`: the name of a table function", "the number of the function"),
+    "function_count": ("none", "the number of table functions"),
+    "function_arity": ("`function`: the number of a table function", "the number of inputs"),
+    "function_name": ("`function`: the number of a table function", "the name, text"),
+    "call_batch": ("`function`: a name or a number; `columns`: one list of numbers for each "
+                   "input, no unit", "a value and a status for each row, no unit"),
+}
 SCALARS = {"double": "float", "float": "float", "int32_t": "int", "uint32_t": "int",
            "uint64_t": "int", "size_t": "int"}
 
@@ -71,8 +83,8 @@ def parse_param(text: str) -> Param:
 def parse_functions(texts: list[str]) -> list[Func]:
     """Return the functions of the headers in order."""
     funcs = []
-    for text in texts:
-        text = re.sub(r"typedef struct[^{]*\{.*?\}\s*\w+;", "", text, flags=re.DOTALL)
+    for raw in texts:
+        text = re.sub(r"typedef struct[^{]*\{.*?\}\s*\w+;", "", raw, flags=re.DOTALL)
         text = re.sub(r"^#.*$", "", text, flags=re.MULTILINE)
         for match in re.finditer(r"^[A-Za-z_][^;{}]*?\(.*?\);", text, re.MULTILINE | re.DOTALL):
             flat = " ".join(match.group(0).split())
@@ -137,6 +149,40 @@ def base_type(par: Param) -> str:
     return par.ctype.replace("const ", "").replace("*", "").strip()
 
 
+def input_part(kind: str, par: Param, var: str) -> tuple[list[str], list[str]]:
+    """Return the PHP parameters and the set-up lines of one input parameter."""
+    cvar, base = var + "C", base_type(par)
+    table = {
+        "scalar": ([f"{SCALARS.get(par.ctype, 'float')} {var}"], []),
+        "len_param": ([f"int {var}"], []),
+        "measured": ([f"Measured {var}"],
+                     [f"{cvar} = Native::measured($_ffi, {var}, '{par.ctype}');"]),
+        "in_array": ([f"array {var}"],
+                     [f"$_count = count({var});",
+                      f"{cvar} = Native::measuredArray($_ffi, {var}, '{base}');"]),
+        "correlation": ([f"?array {var} = null"],
+                        [f"{cvar} = Native::numbers($_ffi, '{base}', {var}, $_count * $_count);"]),
+        "array_in": ([f"array {var}"],
+                     [f"$_len = count({var});",
+                      f"{cvar} = Native::numbers($_ffi, '{base}', {var});"]),
+    }
+    return table.get(kind, ([], []))
+
+
+def output_part(kind: str, par: Param, var: str) -> tuple[list[str], list[str]]:
+    """Return the set-up lines and the result values of one output parameter."""
+    cvar, base = var + "C", base_type(par)
+    table = {
+        "gradient": ([f"{cvar} = $_ffi->new('{base}[' . max($_count, 1) . ']');"], []),
+        "out_measured": ([f"{cvar} = $_ffi->new('{base}');"], []),
+        "props": ([f"{cvar} = $_ffi->new('uint32_t[4]');"], [f"Native::list({cvar}, 4)"]),
+        "buffer": ([f"{cvar} = $_ffi->new('{base}[' . max($len, 1) . ']');"],
+                   [f"Native::list({cvar}, $len)"]),
+        "out_scalar": ([f"{cvar} = $_ffi->new('{base}[1]');"], [f"{cvar}[0]"]),
+    }
+    return table.get(kind, ([], []))
+
+
 def build(func: Func) -> tuple[list[str], list[str], list[str], list[str], list[str]]:
     """Return the PHP parameters, set-up lines, C arguments, result values and kinds."""
     sig: list[str] = []
@@ -145,41 +191,16 @@ def build(func: Func) -> tuple[list[str], list[str], list[str], list[str], list[
     values: list[str] = []
     for par in func.params[:-1]:
         var = "$" + camel(par.name)
-        cvar = var + "C"
-        base = base_type(par)
         kind = role(par, func)
-        args.append(cvar if kind not in ("scalar", "len_param", "len_derived") else var)
-        if kind == "scalar" or kind == "len_param":
-            sig.append(f"{SCALARS[par.ctype]} {var}")
-        elif kind == "len_derived":
-            args[-1] = "$_len"
-        elif kind == "measured":
-            sig.append(f"Measured {var}")
-            setup.append(f"{cvar} = Native::measured($_ffi, {var}, '{par.ctype}');")
-        elif kind == "in_array":
-            sig.append(f"array {var}")
-            setup += [f"$_count = count({var});",
-                      f"{cvar} = Native::measuredArray($_ffi, {var}, '{base}');"]
-        elif kind == "correlation":
-            sig.append(f"?array {var} = null")
-            setup.append(f"{cvar} = Native::numbers($_ffi, '{base}', {var}, $_count * $_count);")
-        elif kind == "array_in":
-            sig.append(f"array {var}")
-            setup += [f"$_len = count({var});", f"{cvar} = Native::numbers($_ffi, '{base}', {var});"]
-        elif kind == "gradient":
-            setup.append(f"{cvar} = $_ffi->new('{base}[' . max($_count, 1) . ']');")
-        elif kind == "out_measured":
-            setup.append(f"{cvar} = $_ffi->new('{base}');")
-            args[-1] = f"FFI::addr({cvar})"
-        elif kind == "props":
-            setup.append(f"{cvar} = $_ffi->new('uint32_t[4]');")
-            values.append(f"Native::list({cvar}, 4)")
-        elif kind == "buffer":
-            setup.append(f"{cvar} = $_ffi->new('{base}[' . max($len, 1) . ']');")
-            values.append(f"Native::list({cvar}, $len)")
-        else:
-            setup.append(f"{cvar} = $_ffi->new('{base}[1]');")
-            values.append(f"{cvar}[0]")
+        by_value = kind in {"scalar", "len_param"}
+        args.append(var if by_value else "$_len" if kind == "len_derived" else var + "C")
+        if kind == "out_measured":
+            args[-1] = f"FFI::addr({var}C)"
+        in_sig, in_setup = input_part(kind, par, var)
+        out_setup, out_values = output_part(kind, par, var)
+        sig += in_sig
+        setup += in_setup + out_setup
+        values += out_values
     return sig, setup, args, values, [role(p, func) for p in func.params[:-1]]
 
 
@@ -306,6 +327,8 @@ def page_block(funcs: list[Func]) -> str:
                 calls.append(f"`Special::{camel(short)}`")
         key = re.sub("_", "", base)
         inputs, result = unit_text(parts.get(key, {}))
+        if base in HAND_DOC:
+            inputs, result = HAND_DOC[base]
         rows.append(f"| {'<br>'.join(calls)} | `{base}` | {inputs} | {result} |")
     known = {n.replace("_", "") for n in groups}
     secs = ["", "### Details of each function", ""]

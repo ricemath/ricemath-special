@@ -103,9 +103,9 @@ It gives a `BatchResult` with `values` and `status` for each row: 0 is good, 1 i
 
 | PHP call | C function | Inputs (with unit) | Result (with unit) |
 | --- | --- | --- | --- |
-| `Meta::errorKind` | `error_kind` | none | a number |
-| `Meta::errorKindName` | `error_kind_name` | none | a number |
-| `Meta::version` | `version` | none | a number |
+| `Meta::errorKind` | `error_kind` | `code`: a status code, no unit | the kind number, 0 for success |
+| `Meta::errorKindName` | `error_kind_name` | `code`: a status code, no unit | the name of the kind, text |
+| `Meta::version` | `version` | none | the version of the C library, text |
 | `Special::gamma`<br>`Special::gammaF32`<br>`Special::gammaPropagate`<br>`Special::gammaPropagateF32`<br>`Special::gammaU`<br>`Special::gammaUF32` | `gamma` | `x` a real number, no unit | The value of gamma at `x` |
 | `Special::lnGamma`<br>`Special::lnGammaF32`<br>`Special::lnGammaPropagate`<br>`Special::lnGammaPropagateF32`<br>`Special::lnGammaU`<br>`Special::lnGammaUF32` | `ln_gamma` | `x` a real number, no unit | The value of ln(|gamma(x)|) |
 | `Special::gammaSign`<br>`Special::gammaSignF32` | `gamma_sign` | `x` a real number, no unit | `1` if gamma(x) is positive, `-1` if it is negative |
@@ -302,17 +302,17 @@ It gives a `BatchResult` with `values` and `status` for each row: 0 is good, 1 i
 | `Special::besselYZero`<br>`Special::besselYZeroF32` | `bessel_y_zero` | `n` the order, a whole number from 0 to 100; `k` the index of the zero, from 1 to 1000 | A real number, no unit (the zero, as the argument `x` of the Bessel function) |
 | `Special::besselJPrimeZero`<br>`Special::besselJPrimeZeroF32` | `bessel_j_prime_zero` | `n` the order, a whole number from 0 to 100; `k` the index of the zero, from 1 to 1000 | A real number, no unit (the zero, as the argument `x` of the Bessel function) |
 | `Special::besselJZeros`<br>`Special::besselJZerosF32` | `bessel_j_zeros` | `n` the order, a whole number from 0 to 100; `out` the slice to fill; its length (at most 1000) is the number of zeros | Nothing; the slice `out` holds the first zeros in rising order |
-| `Batch::functionId` | `function_id` | none | a number |
-| `Batch::count` | `function_count` | none | a number |
-| `Batch::arity` | `function_arity` | none | a number |
-| `Batch::name` | `function_name` | none | a number |
-| `Batch::call` | `call_batch` | none | a number |
+| `Batch::functionId` | `function_id` | `name`: the name of a table function | the number of the function |
+| `Batch::count` | `function_count` | none | the number of table functions |
+| `Batch::arity` | `function_arity` | `function`: the number of a table function | the number of inputs |
+| `Batch::name` | `function_name` | `function`: the number of a table function | the name, text |
+| `Batch::call` | `call_batch` | `function`: a name or a number; `columns`: one list of numbers for each input, no unit | a value and a status for each row, no unit |
 | not in this package: It needs a C structure with pointers. Use Batch::call and make the statistics in PHP. | `call_batch_stats` | none | a number |
 | not in this package: It works on a C structure that PHP does not hold. Make the summary in PHP. | `summary_init` | none | a number |
 | not in this package: It works on a C structure that PHP does not hold. Make the summary in PHP. | `summary_values_get` | none | a number |
 | not in this package: It works on a C structure that PHP does not hold. Make the summary in PHP. | `summary_merge` | none | a number |
 | not in this package: It works on C structures with pointers. Make the statistics in PHP. | `bulk_stats_merge` | none | a number |
-| `Meta::noteText` | `note_text` | none | a number |
+| `Meta::noteText` | `note_text` | `note`: a note number, no unit | the text of the note |
 
 ### Details of each function
 
