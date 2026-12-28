@@ -18,3 +18,8 @@ __pycache__/
 !/docs/logs/*.md
 # built wheel files (a build or merge tool output; never committed)
 /*.whl
+# language package build output
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/
