@@ -10,13 +10,13 @@ import com.ricemath.special.MeasuredResult
 import com.ricemath.special.Special as JavaSpecial
 
 /**
- * Real special functions. Each function calls the Java class `Special`, then the C library.
+ * Real special functions. Each function calls the Java class `Special`.
  * Arguments and results have no unit. A failed call throws `SpecialException`.
  * Use the argument names, for example `Special.beta(a = 2.0, b = 3.0)`.
  */
 object Special {
     /**
-     *  Return the C library version.
+     * Return the C library version.
      * @return version string
      *
      * C functions: `rm_special_version`
@@ -25,7 +25,7 @@ object Special {
         JavaSpecial.version()
 
     /**
-     *  Decode an existing C error code.
+     * Decode an existing C error code.
      * @param code C error code
      * @return error kind, or OK for success
      */
@@ -33,7 +33,7 @@ object Special {
         JavaSpecial.errorKind(code)
 
     /**
-     *  Give the C name of an error kind.
+     * Give the C name of an error kind.
      * @param code C error code
      * @return static C kind name, copied into a Java string
      *
@@ -43,7 +43,7 @@ object Special {
         JavaSpecial.errorKindName(code)
 
     /**
-     *  Calculate `gamma` in double precision.
+     * Calculate `gamma` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -54,7 +54,7 @@ object Special {
         JavaSpecial.gamma(x)
 
     /**
-     *  Calculate `gamma` in float precision.
+     * Calculate `gamma` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -65,7 +65,7 @@ object Special {
         JavaSpecial.gamma(x)
 
     /**
-     *  Calculate `ln_gamma` in double precision.
+     * Calculate `ln_gamma` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -76,7 +76,7 @@ object Special {
         JavaSpecial.lnGamma(x)
 
     /**
-     *  Calculate `ln_gamma` in float precision.
+     * Calculate `ln_gamma` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -87,7 +87,7 @@ object Special {
         JavaSpecial.lnGamma(x)
 
     /**
-     *  Calculate `gamma_sign` in double precision.
+     * Calculate `gamma_sign` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -98,7 +98,7 @@ object Special {
         JavaSpecial.gammaSign(x)
 
     /**
-     *  Calculate `gamma_sign` in float precision.
+     * Calculate `gamma_sign` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -109,7 +109,7 @@ object Special {
         JavaSpecial.gammaSign(x)
 
     /**
-     *  Calculate `digamma` in double precision.
+     * Calculate `digamma` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -120,7 +120,7 @@ object Special {
         JavaSpecial.digamma(x)
 
     /**
-     *  Calculate `digamma` in float precision.
+     * Calculate `digamma` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -131,7 +131,7 @@ object Special {
         JavaSpecial.digamma(x)
 
     /**
-     *  Calculate `trigamma` in double precision.
+     * Calculate `trigamma` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -142,7 +142,7 @@ object Special {
         JavaSpecial.trigamma(x)
 
     /**
-     *  Calculate `trigamma` in float precision.
+     * Calculate `trigamma` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -153,7 +153,7 @@ object Special {
         JavaSpecial.trigamma(x)
 
     /**
-     *  Calculate `erf` in double precision.
+     * Calculate `erf` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -164,7 +164,7 @@ object Special {
         JavaSpecial.erf(x)
 
     /**
-     *  Calculate `erf` in float precision.
+     * Calculate `erf` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -175,7 +175,7 @@ object Special {
         JavaSpecial.erf(x)
 
     /**
-     *  Calculate `erfc` in double precision.
+     * Calculate `erfc` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -186,7 +186,7 @@ object Special {
         JavaSpecial.erfc(x)
 
     /**
-     *  Calculate `erfc` in float precision.
+     * Calculate `erfc` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -197,7 +197,7 @@ object Special {
         JavaSpecial.erfc(x)
 
     /**
-     *  Calculate `erfcx` in double precision.
+     * Calculate `erfcx` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -208,7 +208,7 @@ object Special {
         JavaSpecial.erfcx(x)
 
     /**
-     *  Calculate `erfcx` in float precision.
+     * Calculate `erfcx` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -219,7 +219,7 @@ object Special {
         JavaSpecial.erfcx(x)
 
     /**
-     *  Calculate `dawson` in double precision.
+     * Calculate `dawson` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -230,7 +230,7 @@ object Special {
         JavaSpecial.dawson(x)
 
     /**
-     *  Calculate `dawson` in float precision.
+     * Calculate `dawson` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -241,7 +241,7 @@ object Special {
         JavaSpecial.dawson(x)
 
     /**
-     *  Calculate `erf_inv` in double precision.
+     * Calculate `erf_inv` in double precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -252,7 +252,7 @@ object Special {
         JavaSpecial.erfInv(p)
 
     /**
-     *  Calculate `erf_inv` in float precision.
+     * Calculate `erf_inv` in float precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -263,7 +263,7 @@ object Special {
         JavaSpecial.erfInv(p)
 
     /**
-     *  Calculate `erfc_inv` in double precision.
+     * Calculate `erfc_inv` in double precision.
      * @param q finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -274,7 +274,7 @@ object Special {
         JavaSpecial.erfcInv(q)
 
     /**
-     *  Calculate `erfc_inv` in float precision.
+     * Calculate `erfc_inv` in float precision.
      * @param q finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -285,7 +285,7 @@ object Special {
         JavaSpecial.erfcInv(q)
 
     /**
-     *  Calculate `beta` in double precision.
+     * Calculate `beta` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -297,7 +297,7 @@ object Special {
         JavaSpecial.beta(a, b)
 
     /**
-     *  Calculate `beta` in float precision.
+     * Calculate `beta` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -309,7 +309,7 @@ object Special {
         JavaSpecial.beta(a, b)
 
     /**
-     *  Calculate `ln_beta` in double precision.
+     * Calculate `ln_beta` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -321,7 +321,7 @@ object Special {
         JavaSpecial.lnBeta(a, b)
 
     /**
-     *  Calculate `ln_beta` in float precision.
+     * Calculate `ln_beta` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -333,7 +333,7 @@ object Special {
         JavaSpecial.lnBeta(a, b)
 
     /**
-     *  Calculate `gamma_ratio` in double precision.
+     * Calculate `gamma_ratio` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -345,7 +345,7 @@ object Special {
         JavaSpecial.gammaRatio(a, b)
 
     /**
-     *  Calculate `gamma_ratio` in float precision.
+     * Calculate `gamma_ratio` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -357,7 +357,7 @@ object Special {
         JavaSpecial.gammaRatio(a, b)
 
     /**
-     *  Calculate `pochhammer` in double precision.
+     * Calculate `pochhammer` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param n finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -369,7 +369,7 @@ object Special {
         JavaSpecial.pochhammer(x, n)
 
     /**
-     *  Calculate `pochhammer` in float precision.
+     * Calculate `pochhammer` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param n finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -381,7 +381,7 @@ object Special {
         JavaSpecial.pochhammer(x, n)
 
     /**
-     *  Calculate `gamma_p` in double precision.
+     * Calculate `gamma_p` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -393,7 +393,7 @@ object Special {
         JavaSpecial.gammaP(a, x)
 
     /**
-     *  Calculate `gamma_p` in float precision.
+     * Calculate `gamma_p` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -405,7 +405,7 @@ object Special {
         JavaSpecial.gammaP(a, x)
 
     /**
-     *  Calculate `gamma_q` in double precision.
+     * Calculate `gamma_q` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -417,7 +417,7 @@ object Special {
         JavaSpecial.gammaQ(a, x)
 
     /**
-     *  Calculate `gamma_q` in float precision.
+     * Calculate `gamma_q` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -429,7 +429,7 @@ object Special {
         JavaSpecial.gammaQ(a, x)
 
     /**
-     *  Calculate `gamma_p_inv` in double precision.
+     * Calculate `gamma_p_inv` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -441,7 +441,7 @@ object Special {
         JavaSpecial.gammaPInv(a, p)
 
     /**
-     *  Calculate `gamma_p_inv` in float precision.
+     * Calculate `gamma_p_inv` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -453,7 +453,7 @@ object Special {
         JavaSpecial.gammaPInv(a, p)
 
     /**
-     *  Calculate `gamma_q_inv` in double precision.
+     * Calculate `gamma_q_inv` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param q finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -465,7 +465,7 @@ object Special {
         JavaSpecial.gammaQInv(a, q)
 
     /**
-     *  Calculate `gamma_q_inv` in float precision.
+     * Calculate `gamma_q_inv` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param q finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -477,7 +477,7 @@ object Special {
         JavaSpecial.gammaQInv(a, q)
 
     /**
-     *  Calculate `beta_inc` in double precision.
+     * Calculate `beta_inc` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -490,7 +490,7 @@ object Special {
         JavaSpecial.betaInc(a, b, x)
 
     /**
-     *  Calculate `beta_inc` in float precision.
+     * Calculate `beta_inc` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -503,7 +503,7 @@ object Special {
         JavaSpecial.betaInc(a, b, x)
 
     /**
-     *  Calculate `beta_inc_inv` in double precision.
+     * Calculate `beta_inc_inv` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param p finite, dimensionless argument; see the user page for its domain
@@ -516,7 +516,7 @@ object Special {
         JavaSpecial.betaIncInv(a, b, p)
 
     /**
-     *  Calculate `beta_inc_inv` in float precision.
+     * Calculate `beta_inc_inv` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param p finite, dimensionless argument; see the user page for its domain
@@ -529,7 +529,7 @@ object Special {
         JavaSpecial.betaIncInv(a, b, p)
 
     /**
-     *  Calculate `chi2_cdf` in double precision.
+     * Calculate `chi2_cdf` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param k finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -541,7 +541,7 @@ object Special {
         JavaSpecial.chi2Cdf(x, k)
 
     /**
-     *  Calculate `chi2_cdf` in float precision.
+     * Calculate `chi2_cdf` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param k finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -553,7 +553,7 @@ object Special {
         JavaSpecial.chi2Cdf(x, k)
 
     /**
-     *  Calculate `chi2_sf` in double precision.
+     * Calculate `chi2_sf` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param k finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -565,7 +565,7 @@ object Special {
         JavaSpecial.chi2Sf(x, k)
 
     /**
-     *  Calculate `chi2_sf` in float precision.
+     * Calculate `chi2_sf` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param k finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -577,7 +577,7 @@ object Special {
         JavaSpecial.chi2Sf(x, k)
 
     /**
-     *  Calculate `chi_square_quantile` in double precision.
+     * Calculate `chi_square_quantile` in double precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @param k finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -589,7 +589,7 @@ object Special {
         JavaSpecial.chiSquareQuantile(p, k)
 
     /**
-     *  Calculate `chi_square_quantile` in float precision.
+     * Calculate `chi_square_quantile` in float precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @param k finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -601,7 +601,7 @@ object Special {
         JavaSpecial.chiSquareQuantile(p, k)
 
     /**
-     *  Calculate `chi_square_quantile_upper` in double precision.
+     * Calculate `chi_square_quantile_upper` in double precision.
      * @param q finite, dimensionless argument; see the user page for its domain
      * @param k finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -613,7 +613,7 @@ object Special {
         JavaSpecial.chiSquareQuantileUpper(q, k)
 
     /**
-     *  Calculate `chi_square_quantile_upper` in float precision.
+     * Calculate `chi_square_quantile_upper` in float precision.
      * @param q finite, dimensionless argument; see the user page for its domain
      * @param k finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -625,7 +625,7 @@ object Special {
         JavaSpecial.chiSquareQuantileUpper(q, k)
 
     /**
-     *  Calculate `poisson_cdf` in double precision.
+     * Calculate `poisson_cdf` in double precision.
      * @param k finite, dimensionless argument; see the user page for its domain
      * @param mean finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -637,7 +637,7 @@ object Special {
         JavaSpecial.poissonCdf(k, mean)
 
     /**
-     *  Calculate `poisson_cdf` in float precision.
+     * Calculate `poisson_cdf` in float precision.
      * @param k finite, dimensionless argument; see the user page for its domain
      * @param mean finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -649,7 +649,7 @@ object Special {
         JavaSpecial.poissonCdf(k, mean)
 
     /**
-     *  Calculate `poisson_sf` in double precision.
+     * Calculate `poisson_sf` in double precision.
      * @param k finite, dimensionless argument; see the user page for its domain
      * @param mean finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -661,7 +661,7 @@ object Special {
         JavaSpecial.poissonSf(k, mean)
 
     /**
-     *  Calculate `poisson_sf` in float precision.
+     * Calculate `poisson_sf` in float precision.
      * @param k finite, dimensionless argument; see the user page for its domain
      * @param mean finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -673,7 +673,7 @@ object Special {
         JavaSpecial.poissonSf(k, mean)
 
     /**
-     *  Calculate `student_t_sf` in double precision.
+     * Calculate `student_t_sf` in double precision.
      * @param t finite, dimensionless argument; see the user page for its domain
      * @param df finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -685,7 +685,7 @@ object Special {
         JavaSpecial.studentTSf(t, df)
 
     /**
-     *  Calculate `student_t_sf` in float precision.
+     * Calculate `student_t_sf` in float precision.
      * @param t finite, dimensionless argument; see the user page for its domain
      * @param df finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -697,7 +697,7 @@ object Special {
         JavaSpecial.studentTSf(t, df)
 
     /**
-     *  Calculate `student_t_ppf` in double precision.
+     * Calculate `student_t_ppf` in double precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @param df finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -709,7 +709,7 @@ object Special {
         JavaSpecial.studentTPpf(p, df)
 
     /**
-     *  Calculate `student_t_ppf` in float precision.
+     * Calculate `student_t_ppf` in float precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @param df finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -721,7 +721,7 @@ object Special {
         JavaSpecial.studentTPpf(p, df)
 
     /**
-     *  Calculate `student_t_two_sided_quantile` in double precision.
+     * Calculate `student_t_two_sided_quantile` in double precision.
      * @param confidence finite, dimensionless argument; see the user page for its domain
      * @param df finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -733,7 +733,7 @@ object Special {
         JavaSpecial.studentTTwoSidedQuantile(confidence, df)
 
     /**
-     *  Calculate `student_t_two_sided_quantile` in float precision.
+     * Calculate `student_t_two_sided_quantile` in float precision.
      * @param confidence finite, dimensionless argument; see the user page for its domain
      * @param df finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -745,7 +745,7 @@ object Special {
         JavaSpecial.studentTTwoSidedQuantile(confidence, df)
 
     /**
-     *  Calculate `gamma_dist_cdf` in double precision.
+     * Calculate `gamma_dist_cdf` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param shape finite, dimensionless argument; see the user page for its domain
      * @param scale finite, dimensionless argument; see the user page for its domain
@@ -758,7 +758,7 @@ object Special {
         JavaSpecial.gammaDistCdf(x, shape, scale)
 
     /**
-     *  Calculate `gamma_dist_cdf` in float precision.
+     * Calculate `gamma_dist_cdf` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param shape finite, dimensionless argument; see the user page for its domain
      * @param scale finite, dimensionless argument; see the user page for its domain
@@ -771,7 +771,7 @@ object Special {
         JavaSpecial.gammaDistCdf(x, shape, scale)
 
     /**
-     *  Calculate `gamma_dist_sf` in double precision.
+     * Calculate `gamma_dist_sf` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param shape finite, dimensionless argument; see the user page for its domain
      * @param scale finite, dimensionless argument; see the user page for its domain
@@ -784,7 +784,7 @@ object Special {
         JavaSpecial.gammaDistSf(x, shape, scale)
 
     /**
-     *  Calculate `gamma_dist_sf` in float precision.
+     * Calculate `gamma_dist_sf` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param shape finite, dimensionless argument; see the user page for its domain
      * @param scale finite, dimensionless argument; see the user page for its domain
@@ -797,7 +797,7 @@ object Special {
         JavaSpecial.gammaDistSf(x, shape, scale)
 
     /**
-     *  Calculate `gamma_dist_quantile` in double precision.
+     * Calculate `gamma_dist_quantile` in double precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @param shape finite, dimensionless argument; see the user page for its domain
      * @param scale finite, dimensionless argument; see the user page for its domain
@@ -810,7 +810,7 @@ object Special {
         JavaSpecial.gammaDistQuantile(p, shape, scale)
 
     /**
-     *  Calculate `gamma_dist_quantile` in float precision.
+     * Calculate `gamma_dist_quantile` in float precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @param shape finite, dimensionless argument; see the user page for its domain
      * @param scale finite, dimensionless argument; see the user page for its domain
@@ -823,7 +823,7 @@ object Special {
         JavaSpecial.gammaDistQuantile(p, shape, scale)
 
     /**
-     *  Calculate `f_quantile` in double precision.
+     * Calculate `f_quantile` in double precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @param d1 finite, dimensionless argument; see the user page for its domain
      * @param d2 finite, dimensionless argument; see the user page for its domain
@@ -836,7 +836,7 @@ object Special {
         JavaSpecial.fQuantile(p, d1, d2)
 
     /**
-     *  Calculate `f_quantile` in float precision.
+     * Calculate `f_quantile` in float precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @param d1 finite, dimensionless argument; see the user page for its domain
      * @param d2 finite, dimensionless argument; see the user page for its domain
@@ -849,7 +849,7 @@ object Special {
         JavaSpecial.fQuantile(p, d1, d2)
 
     /**
-     *  Calculate `f_quantile_upper` in double precision.
+     * Calculate `f_quantile_upper` in double precision.
      * @param q finite, dimensionless argument; see the user page for its domain
      * @param d1 finite, dimensionless argument; see the user page for its domain
      * @param d2 finite, dimensionless argument; see the user page for its domain
@@ -862,7 +862,7 @@ object Special {
         JavaSpecial.fQuantileUpper(q, d1, d2)
 
     /**
-     *  Calculate `f_quantile_upper` in float precision.
+     * Calculate `f_quantile_upper` in float precision.
      * @param q finite, dimensionless argument; see the user page for its domain
      * @param d1 finite, dimensionless argument; see the user page for its domain
      * @param d2 finite, dimensionless argument; see the user page for its domain
@@ -875,7 +875,7 @@ object Special {
         JavaSpecial.fQuantileUpper(q, d1, d2)
 
     /**
-     *  Calculate `binomial_sf` in double precision.
+     * Calculate `binomial_sf` in double precision.
      * @param k finite, dimensionless argument; see the user page for its domain
      * @param n finite, dimensionless argument; see the user page for its domain
      * @param p finite, dimensionless argument; see the user page for its domain
@@ -888,7 +888,7 @@ object Special {
         JavaSpecial.binomialSf(k, n, p)
 
     /**
-     *  Calculate `binomial_sf` in float precision.
+     * Calculate `binomial_sf` in float precision.
      * @param k finite, dimensionless argument; see the user page for its domain
      * @param n finite, dimensionless argument; see the user page for its domain
      * @param p finite, dimensionless argument; see the user page for its domain
@@ -901,7 +901,7 @@ object Special {
         JavaSpecial.binomialSf(k, n, p)
 
     /**
-     *  Calculate `neg_binomial_cdf` in double precision.
+     * Calculate `neg_binomial_cdf` in double precision.
      * @param k finite, dimensionless argument; see the user page for its domain
      * @param r finite, dimensionless argument; see the user page for its domain
      * @param p finite, dimensionless argument; see the user page for its domain
@@ -914,7 +914,7 @@ object Special {
         JavaSpecial.negBinomialCdf(k, r, p)
 
     /**
-     *  Calculate `neg_binomial_cdf` in float precision.
+     * Calculate `neg_binomial_cdf` in float precision.
      * @param k finite, dimensionless argument; see the user page for its domain
      * @param r finite, dimensionless argument; see the user page for its domain
      * @param p finite, dimensionless argument; see the user page for its domain
@@ -927,7 +927,7 @@ object Special {
         JavaSpecial.negBinomialCdf(k, r, p)
 
     /**
-     *  Calculate `erfi` in double precision.
+     * Calculate `erfi` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -938,7 +938,7 @@ object Special {
         JavaSpecial.erfi(x)
 
     /**
-     *  Calculate `erfi` in float precision.
+     * Calculate `erfi` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -949,7 +949,7 @@ object Special {
         JavaSpecial.erfi(x)
 
     /**
-     *  Calculate `ln_erfc` in double precision.
+     * Calculate `ln_erfc` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -960,7 +960,7 @@ object Special {
         JavaSpecial.lnErfc(x)
 
     /**
-     *  Calculate `ln_erfc` in float precision.
+     * Calculate `ln_erfc` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -971,7 +971,7 @@ object Special {
         JavaSpecial.lnErfc(x)
 
     /**
-     *  Calculate `normal_cdf` in double precision.
+     * Calculate `normal_cdf` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -982,7 +982,7 @@ object Special {
         JavaSpecial.normalCdf(x)
 
     /**
-     *  Calculate `normal_cdf` in float precision.
+     * Calculate `normal_cdf` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -993,7 +993,7 @@ object Special {
         JavaSpecial.normalCdf(x)
 
     /**
-     *  Calculate `ln_normal_cdf` in double precision.
+     * Calculate `ln_normal_cdf` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1004,7 +1004,7 @@ object Special {
         JavaSpecial.lnNormalCdf(x)
 
     /**
-     *  Calculate `ln_normal_cdf` in float precision.
+     * Calculate `ln_normal_cdf` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1015,7 +1015,7 @@ object Special {
         JavaSpecial.lnNormalCdf(x)
 
     /**
-     *  Calculate `normal_quantile` in double precision.
+     * Calculate `normal_quantile` in double precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1026,7 +1026,7 @@ object Special {
         JavaSpecial.normalQuantile(p)
 
     /**
-     *  Calculate `normal_quantile` in float precision.
+     * Calculate `normal_quantile` in float precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1037,7 +1037,7 @@ object Special {
         JavaSpecial.normalQuantile(p)
 
     /**
-     *  Calculate `normal_quantile_upper` in double precision.
+     * Calculate `normal_quantile_upper` in double precision.
      * @param q finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1048,7 +1048,7 @@ object Special {
         JavaSpecial.normalQuantileUpper(q)
 
     /**
-     *  Calculate `normal_quantile_upper` in float precision.
+     * Calculate `normal_quantile_upper` in float precision.
      * @param q finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1059,7 +1059,7 @@ object Special {
         JavaSpecial.normalQuantileUpper(q)
 
     /**
-     *  Calculate `ln_normal_quantile` in double precision.
+     * Calculate `ln_normal_quantile` in double precision.
      * @param ln_p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1070,7 +1070,7 @@ object Special {
         JavaSpecial.lnNormalQuantile(ln_p)
 
     /**
-     *  Calculate `ln_normal_quantile` in float precision.
+     * Calculate `ln_normal_quantile` in float precision.
      * @param ln_p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1081,7 +1081,7 @@ object Special {
         JavaSpecial.lnNormalQuantile(ln_p)
 
     /**
-     *  Calculate `binomial` in double precision.
+     * Calculate `binomial` in double precision.
      * @param n finite, dimensionless argument; see the user page for its domain
      * @param k finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1093,7 +1093,7 @@ object Special {
         JavaSpecial.binomial(n, k)
 
     /**
-     *  Calculate `binomial` in float precision.
+     * Calculate `binomial` in float precision.
      * @param n finite, dimensionless argument; see the user page for its domain
      * @param k finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1105,7 +1105,7 @@ object Special {
         JavaSpecial.binomial(n, k)
 
     /**
-     *  Calculate `ln_binomial` in double precision.
+     * Calculate `ln_binomial` in double precision.
      * @param n finite, dimensionless argument; see the user page for its domain
      * @param k finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1117,7 +1117,7 @@ object Special {
         JavaSpecial.lnBinomial(n, k)
 
     /**
-     *  Calculate `ln_binomial` in float precision.
+     * Calculate `ln_binomial` in float precision.
      * @param n finite, dimensionless argument; see the user page for its domain
      * @param k finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1129,7 +1129,7 @@ object Special {
         JavaSpecial.lnBinomial(n, k)
 
     /**
-     *  Calculate `ln_pochhammer` in double precision.
+     * Calculate `ln_pochhammer` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param n finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1141,7 +1141,7 @@ object Special {
         JavaSpecial.lnPochhammer(x, n)
 
     /**
-     *  Calculate `ln_pochhammer` in float precision.
+     * Calculate `ln_pochhammer` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param n finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1153,7 +1153,7 @@ object Special {
         JavaSpecial.lnPochhammer(x, n)
 
     /**
-     *  Calculate `beta_inc_c` in double precision.
+     * Calculate `beta_inc_c` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -1166,7 +1166,7 @@ object Special {
         JavaSpecial.betaIncC(a, b, x)
 
     /**
-     *  Calculate `beta_inc_c` in float precision.
+     * Calculate `beta_inc_c` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -1179,7 +1179,7 @@ object Special {
         JavaSpecial.betaIncC(a, b, x)
 
     /**
-     *  Calculate `student_t_cdf` in double precision.
+     * Calculate `student_t_cdf` in double precision.
      * @param df finite, dimensionless argument; see the user page for its domain
      * @param t finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1191,7 +1191,7 @@ object Special {
         JavaSpecial.studentTCdf(df, t)
 
     /**
-     *  Calculate `student_t_cdf` in float precision.
+     * Calculate `student_t_cdf` in float precision.
      * @param df finite, dimensionless argument; see the user page for its domain
      * @param t finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1203,7 +1203,7 @@ object Special {
         JavaSpecial.studentTCdf(df, t)
 
     /**
-     *  Calculate `f_cdf` in double precision.
+     * Calculate `f_cdf` in double precision.
      * @param d1 finite, dimensionless argument; see the user page for its domain
      * @param d2 finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -1216,7 +1216,7 @@ object Special {
         JavaSpecial.fCdf(d1, d2, x)
 
     /**
-     *  Calculate `f_cdf` in float precision.
+     * Calculate `f_cdf` in float precision.
      * @param d1 finite, dimensionless argument; see the user page for its domain
      * @param d2 finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -1229,7 +1229,7 @@ object Special {
         JavaSpecial.fCdf(d1, d2, x)
 
     /**
-     *  Calculate `f_sf` in double precision.
+     * Calculate `f_sf` in double precision.
      * @param d1 finite, dimensionless argument; see the user page for its domain
      * @param d2 finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -1242,7 +1242,7 @@ object Special {
         JavaSpecial.fSf(d1, d2, x)
 
     /**
-     *  Calculate `f_sf` in float precision.
+     * Calculate `f_sf` in float precision.
      * @param d1 finite, dimensionless argument; see the user page for its domain
      * @param d2 finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -1255,7 +1255,7 @@ object Special {
         JavaSpecial.fSf(d1, d2, x)
 
     /**
-     *  Calculate `binomial_cdf` in double precision.
+     * Calculate `binomial_cdf` in double precision.
      * @param k finite, dimensionless argument; see the user page for its domain
      * @param n finite, dimensionless argument; see the user page for its domain
      * @param p finite, dimensionless argument; see the user page for its domain
@@ -1268,7 +1268,7 @@ object Special {
         JavaSpecial.binomialCdf(k, n, p)
 
     /**
-     *  Calculate `binomial_cdf` in float precision.
+     * Calculate `binomial_cdf` in float precision.
      * @param k finite, dimensionless argument; see the user page for its domain
      * @param n finite, dimensionless argument; see the user page for its domain
      * @param p finite, dimensionless argument; see the user page for its domain
@@ -1281,7 +1281,7 @@ object Special {
         JavaSpecial.binomialCdf(k, n, p)
 
     /**
-     *  Calculate `expint_en` in double precision.
+     * Calculate `expint_en` in double precision.
      * @param n unsigned 32-bit order, from 0 through 4294967295
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1293,7 +1293,7 @@ object Special {
         JavaSpecial.expintEn(n, x)
 
     /**
-     *  Calculate `expint_en` in float precision.
+     * Calculate `expint_en` in float precision.
      * @param n unsigned 32-bit order, from 0 through 4294967295
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1305,7 +1305,7 @@ object Special {
         JavaSpecial.expintEn(n, x)
 
     /**
-     *  Calculate `expint_e1` in double precision.
+     * Calculate `expint_e1` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1316,7 +1316,7 @@ object Special {
         JavaSpecial.expintE1(x)
 
     /**
-     *  Calculate `expint_e1` in float precision.
+     * Calculate `expint_e1` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1327,7 +1327,7 @@ object Special {
         JavaSpecial.expintE1(x)
 
     /**
-     *  Calculate `polygamma` in double precision.
+     * Calculate `polygamma` in double precision.
      * @param n unsigned 32-bit order, from 0 through 4294967295
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1339,7 +1339,7 @@ object Special {
         JavaSpecial.polygamma(n, x)
 
     /**
-     *  Calculate `polygamma` in float precision.
+     * Calculate `polygamma` in float precision.
      * @param n unsigned 32-bit order, from 0 through 4294967295
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1351,7 +1351,7 @@ object Special {
         JavaSpecial.polygamma(n, x)
 
     /**
-     *  Calculate `hurwitz_zeta` in double precision.
+     * Calculate `hurwitz_zeta` in double precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @param q finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1363,7 +1363,7 @@ object Special {
         JavaSpecial.hurwitzZeta(s, q)
 
     /**
-     *  Calculate `hurwitz_zeta` in float precision.
+     * Calculate `hurwitz_zeta` in float precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @param q finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -1375,7 +1375,7 @@ object Special {
         JavaSpecial.hurwitzZeta(s, q)
 
     /**
-     *  Calculate `zeta` in double precision.
+     * Calculate `zeta` in double precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1386,7 +1386,7 @@ object Special {
         JavaSpecial.zeta(s)
 
     /**
-     *  Calculate `zeta` in float precision.
+     * Calculate `zeta` in float precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1397,7 +1397,7 @@ object Special {
         JavaSpecial.zeta(s)
 
     /**
-     *  Calculate `zetac` in double precision.
+     * Calculate `zetac` in double precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1408,7 +1408,7 @@ object Special {
         JavaSpecial.zetac(s)
 
     /**
-     *  Calculate `zetac` in float precision.
+     * Calculate `zetac` in float precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1419,7 +1419,7 @@ object Special {
         JavaSpecial.zetac(s)
 
     /**
-     *  Calculate `dilog` in double precision.
+     * Calculate `dilog` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1430,7 +1430,7 @@ object Special {
         JavaSpecial.dilog(x)
 
     /**
-     *  Calculate `dilog` in float precision.
+     * Calculate `dilog` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1441,7 +1441,7 @@ object Special {
         JavaSpecial.dilog(x)
 
     /**
-     *  Calculate `dirichlet_eta` in double precision.
+     * Calculate `dirichlet_eta` in double precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1452,7 +1452,7 @@ object Special {
         JavaSpecial.dirichletEta(s)
 
     /**
-     *  Calculate `dirichlet_eta` in float precision.
+     * Calculate `dirichlet_eta` in float precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1463,7 +1463,7 @@ object Special {
         JavaSpecial.dirichletEta(s)
 
     /**
-     *  Calculate `struve_h0` in double precision.
+     * Calculate `struve_h0` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1474,7 +1474,7 @@ object Special {
         JavaSpecial.struveH0(x)
 
     /**
-     *  Calculate `struve_h0` in float precision.
+     * Calculate `struve_h0` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1485,7 +1485,7 @@ object Special {
         JavaSpecial.struveH0(x)
 
     /**
-     *  Calculate `struve_h1` in double precision.
+     * Calculate `struve_h1` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1496,7 +1496,7 @@ object Special {
         JavaSpecial.struveH1(x)
 
     /**
-     *  Calculate `struve_h1` in float precision.
+     * Calculate `struve_h1` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1507,7 +1507,7 @@ object Special {
         JavaSpecial.struveH1(x)
 
     /**
-     *  Calculate `struve_l0` in double precision.
+     * Calculate `struve_l0` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1518,7 +1518,7 @@ object Special {
         JavaSpecial.struveL0(x)
 
     /**
-     *  Calculate `struve_l0` in float precision.
+     * Calculate `struve_l0` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1529,7 +1529,7 @@ object Special {
         JavaSpecial.struveL0(x)
 
     /**
-     *  Calculate `struve_l1` in double precision.
+     * Calculate `struve_l1` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -1540,7 +1540,7 @@ object Special {
         JavaSpecial.struveL1(x)
 
     /**
-     *  Calculate `struve_l1` in float precision.
+     * Calculate `struve_l1` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2449,7 +2449,7 @@ object Special {
         JavaSpecial.struveL1(x)
 
     /**
-     *  Calculate `bessel_j0` in double precision.
+     * Calculate `bessel_j0` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2460,7 +2460,7 @@ object Special {
         JavaSpecial.besselJ0(x)
 
     /**
-     *  Calculate `bessel_j0` in float precision.
+     * Calculate `bessel_j0` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2471,7 +2471,7 @@ object Special {
         JavaSpecial.besselJ0(x)
 
     /**
-     *  Calculate `bessel_j1` in double precision.
+     * Calculate `bessel_j1` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2482,7 +2482,7 @@ object Special {
         JavaSpecial.besselJ1(x)
 
     /**
-     *  Calculate `bessel_j1` in float precision.
+     * Calculate `bessel_j1` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2493,7 +2493,7 @@ object Special {
         JavaSpecial.besselJ1(x)
 
     /**
-     *  Calculate `bessel_y0` in double precision.
+     * Calculate `bessel_y0` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2504,7 +2504,7 @@ object Special {
         JavaSpecial.besselY0(x)
 
     /**
-     *  Calculate `bessel_y0` in float precision.
+     * Calculate `bessel_y0` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2515,7 +2515,7 @@ object Special {
         JavaSpecial.besselY0(x)
 
     /**
-     *  Calculate `bessel_y1` in double precision.
+     * Calculate `bessel_y1` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2526,7 +2526,7 @@ object Special {
         JavaSpecial.besselY1(x)
 
     /**
-     *  Calculate `bessel_y1` in float precision.
+     * Calculate `bessel_y1` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2537,7 +2537,7 @@ object Special {
         JavaSpecial.besselY1(x)
 
     /**
-     *  Calculate `bessel_i0` in double precision.
+     * Calculate `bessel_i0` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2548,7 +2548,7 @@ object Special {
         JavaSpecial.besselI0(x)
 
     /**
-     *  Calculate `bessel_i0` in float precision.
+     * Calculate `bessel_i0` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2559,7 +2559,7 @@ object Special {
         JavaSpecial.besselI0(x)
 
     /**
-     *  Calculate `bessel_i1` in double precision.
+     * Calculate `bessel_i1` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2570,7 +2570,7 @@ object Special {
         JavaSpecial.besselI1(x)
 
     /**
-     *  Calculate `bessel_i1` in float precision.
+     * Calculate `bessel_i1` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2581,7 +2581,7 @@ object Special {
         JavaSpecial.besselI1(x)
 
     /**
-     *  Calculate `bessel_i0e` in double precision.
+     * Calculate `bessel_i0e` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2592,7 +2592,7 @@ object Special {
         JavaSpecial.besselI0e(x)
 
     /**
-     *  Calculate `bessel_i0e` in float precision.
+     * Calculate `bessel_i0e` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2603,7 +2603,7 @@ object Special {
         JavaSpecial.besselI0e(x)
 
     /**
-     *  Calculate `bessel_i1e` in double precision.
+     * Calculate `bessel_i1e` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2614,7 +2614,7 @@ object Special {
         JavaSpecial.besselI1e(x)
 
     /**
-     *  Calculate `bessel_i1e` in float precision.
+     * Calculate `bessel_i1e` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2625,7 +2625,7 @@ object Special {
         JavaSpecial.besselI1e(x)
 
     /**
-     *  Calculate `bessel_k0` in double precision.
+     * Calculate `bessel_k0` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2636,7 +2636,7 @@ object Special {
         JavaSpecial.besselK0(x)
 
     /**
-     *  Calculate `bessel_k0` in float precision.
+     * Calculate `bessel_k0` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2647,7 +2647,7 @@ object Special {
         JavaSpecial.besselK0(x)
 
     /**
-     *  Calculate `bessel_k1` in double precision.
+     * Calculate `bessel_k1` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2658,7 +2658,7 @@ object Special {
         JavaSpecial.besselK1(x)
 
     /**
-     *  Calculate `bessel_k1` in float precision.
+     * Calculate `bessel_k1` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2669,7 +2669,7 @@ object Special {
         JavaSpecial.besselK1(x)
 
     /**
-     *  Calculate `bessel_k0e` in double precision.
+     * Calculate `bessel_k0e` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2680,7 +2680,7 @@ object Special {
         JavaSpecial.besselK0e(x)
 
     /**
-     *  Calculate `bessel_k0e` in float precision.
+     * Calculate `bessel_k0e` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2691,7 +2691,7 @@ object Special {
         JavaSpecial.besselK0e(x)
 
     /**
-     *  Calculate `bessel_k1e` in double precision.
+     * Calculate `bessel_k1e` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2702,7 +2702,7 @@ object Special {
         JavaSpecial.besselK1e(x)
 
     /**
-     *  Calculate `bessel_k1e` in float precision.
+     * Calculate `bessel_k1e` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2713,7 +2713,7 @@ object Special {
         JavaSpecial.besselK1e(x)
 
     /**
-     *  Calculate `airy_ai` in double precision.
+     * Calculate `airy_ai` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2724,7 +2724,7 @@ object Special {
         JavaSpecial.airyAi(x)
 
     /**
-     *  Calculate `airy_ai` in float precision.
+     * Calculate `airy_ai` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2735,7 +2735,7 @@ object Special {
         JavaSpecial.airyAi(x)
 
     /**
-     *  Calculate `airy_aip` in double precision.
+     * Calculate `airy_aip` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2746,7 +2746,7 @@ object Special {
         JavaSpecial.airyAip(x)
 
     /**
-     *  Calculate `airy_aip` in float precision.
+     * Calculate `airy_aip` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2757,7 +2757,7 @@ object Special {
         JavaSpecial.airyAip(x)
 
     /**
-     *  Calculate `airy_bi` in double precision.
+     * Calculate `airy_bi` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2768,7 +2768,7 @@ object Special {
         JavaSpecial.airyBi(x)
 
     /**
-     *  Calculate `airy_bi` in float precision.
+     * Calculate `airy_bi` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2779,7 +2779,7 @@ object Special {
         JavaSpecial.airyBi(x)
 
     /**
-     *  Calculate `airy_bip` in double precision.
+     * Calculate `airy_bip` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2790,7 +2790,7 @@ object Special {
         JavaSpecial.airyBip(x)
 
     /**
-     *  Calculate `airy_bip` in float precision.
+     * Calculate `airy_bip` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2801,7 +2801,7 @@ object Special {
         JavaSpecial.airyBip(x)
 
     /**
-     *  Calculate `airy_aie` in double precision.
+     * Calculate `airy_aie` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2812,7 +2812,7 @@ object Special {
         JavaSpecial.airyAie(x)
 
     /**
-     *  Calculate `airy_aie` in float precision.
+     * Calculate `airy_aie` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2823,7 +2823,7 @@ object Special {
         JavaSpecial.airyAie(x)
 
     /**
-     *  Calculate `airy_aipe` in double precision.
+     * Calculate `airy_aipe` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2834,7 +2834,7 @@ object Special {
         JavaSpecial.airyAipe(x)
 
     /**
-     *  Calculate `airy_aipe` in float precision.
+     * Calculate `airy_aipe` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2845,7 +2845,7 @@ object Special {
         JavaSpecial.airyAipe(x)
 
     /**
-     *  Calculate `airy_bie` in double precision.
+     * Calculate `airy_bie` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2856,7 +2856,7 @@ object Special {
         JavaSpecial.airyBie(x)
 
     /**
-     *  Calculate `airy_bie` in float precision.
+     * Calculate `airy_bie` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2867,7 +2867,7 @@ object Special {
         JavaSpecial.airyBie(x)
 
     /**
-     *  Calculate `airy_bipe` in double precision.
+     * Calculate `airy_bipe` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2878,7 +2878,7 @@ object Special {
         JavaSpecial.airyBipe(x)
 
     /**
-     *  Calculate `airy_bipe` in float precision.
+     * Calculate `airy_bipe` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -2889,7 +2889,7 @@ object Special {
         JavaSpecial.airyBipe(x)
 
     /**
-     *  Calculate `bessel_jn` in double precision.
+     * Calculate `bessel_jn` in double precision.
      * @param n order, an integer from -100000 to 100000
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -2901,7 +2901,7 @@ object Special {
         JavaSpecial.besselJn(n, x)
 
     /**
-     *  Calculate `bessel_jn` in float precision.
+     * Calculate `bessel_jn` in float precision.
      * @param n order, an integer from -100000 to 100000
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -2913,7 +2913,7 @@ object Special {
         JavaSpecial.besselJn(n, x)
 
     /**
-     *  Calculate `bessel_yn` in double precision.
+     * Calculate `bessel_yn` in double precision.
      * @param n order, an integer from -100000 to 100000
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -2925,7 +2925,7 @@ object Special {
         JavaSpecial.besselYn(n, x)
 
     /**
-     *  Calculate `bessel_yn` in float precision.
+     * Calculate `bessel_yn` in float precision.
      * @param n order, an integer from -100000 to 100000
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -2937,7 +2937,7 @@ object Special {
         JavaSpecial.besselYn(n, x)
 
     /**
-     *  Calculate `bessel_in` in double precision.
+     * Calculate `bessel_in` in double precision.
      * @param n order, an integer from -100000 to 100000
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -2949,7 +2949,7 @@ object Special {
         JavaSpecial.besselIn(n, x)
 
     /**
-     *  Calculate `bessel_in` in float precision.
+     * Calculate `bessel_in` in float precision.
      * @param n order, an integer from -100000 to 100000
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -2961,7 +2961,7 @@ object Special {
         JavaSpecial.besselIn(n, x)
 
     /**
-     *  Calculate `bessel_ine` in double precision.
+     * Calculate `bessel_ine` in double precision.
      * @param n order, an integer from -100000 to 100000
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -2973,7 +2973,7 @@ object Special {
         JavaSpecial.besselIne(n, x)
 
     /**
-     *  Calculate `bessel_ine` in float precision.
+     * Calculate `bessel_ine` in float precision.
      * @param n order, an integer from -100000 to 100000
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -2985,7 +2985,7 @@ object Special {
         JavaSpecial.besselIne(n, x)
 
     /**
-     *  Calculate `bessel_kn` in double precision.
+     * Calculate `bessel_kn` in double precision.
      * @param n order, an integer from -100000 to 100000
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -2997,7 +2997,7 @@ object Special {
         JavaSpecial.besselKn(n, x)
 
     /**
-     *  Calculate `bessel_kn` in float precision.
+     * Calculate `bessel_kn` in float precision.
      * @param n order, an integer from -100000 to 100000
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -3009,7 +3009,7 @@ object Special {
         JavaSpecial.besselKn(n, x)
 
     /**
-     *  Calculate `bessel_kne` in double precision.
+     * Calculate `bessel_kne` in double precision.
      * @param n order, an integer from -100000 to 100000
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -3021,7 +3021,7 @@ object Special {
         JavaSpecial.besselKne(n, x)
 
     /**
-     *  Calculate `bessel_kne` in float precision.
+     * Calculate `bessel_kne` in float precision.
      * @param n order, an integer from -100000 to 100000
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -3033,7 +3033,7 @@ object Special {
         JavaSpecial.besselKne(n, x)
 
     /**
-     *  Calculate `spherical_bessel_j` in double precision.
+     * Calculate `spherical_bessel_j` in double precision.
      * @param n order, from 0 to 4294967295
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -3045,7 +3045,7 @@ object Special {
         JavaSpecial.sphericalBesselJ(n, x)
 
     /**
-     *  Calculate `spherical_bessel_j` in float precision.
+     * Calculate `spherical_bessel_j` in float precision.
      * @param n order, from 0 to 4294967295
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -3057,7 +3057,7 @@ object Special {
         JavaSpecial.sphericalBesselJ(n, x)
 
     /**
-     *  Calculate `spherical_bessel_y` in double precision.
+     * Calculate `spherical_bessel_y` in double precision.
      * @param n order, from 0 to 4294967295
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -3069,7 +3069,7 @@ object Special {
         JavaSpecial.sphericalBesselY(n, x)
 
     /**
-     *  Calculate `spherical_bessel_y` in float precision.
+     * Calculate `spherical_bessel_y` in float precision.
      * @param n order, from 0 to 4294967295
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -3081,7 +3081,7 @@ object Special {
         JavaSpecial.sphericalBesselY(n, x)
 
     /**
-     *  Calculate `bessel_j_fill` in double precision.
+     * Calculate `bessel_j_fill` in double precision.
      * @param x finite argument; see the user page for its domain
      * @param count number of values to write
      * @return the values in order
@@ -3093,7 +3093,7 @@ object Special {
         JavaSpecial.besselJFill(x, count)
 
     /**
-     *  Calculate `bessel_j_fill` in float precision.
+     * Calculate `bessel_j_fill` in float precision.
      * @param x finite argument; see the user page for its domain
      * @param count number of values to write
      * @return the values in order
@@ -3105,7 +3105,7 @@ object Special {
         JavaSpecial.besselJFill(x, count)
 
     /**
-     *  Calculate `bessel_y_fill` in double precision.
+     * Calculate `bessel_y_fill` in double precision.
      * @param x finite argument; see the user page for its domain
      * @param count number of values to write
      * @return the values in order
@@ -3117,7 +3117,7 @@ object Special {
         JavaSpecial.besselYFill(x, count)
 
     /**
-     *  Calculate `bessel_y_fill` in float precision.
+     * Calculate `bessel_y_fill` in float precision.
      * @param x finite argument; see the user page for its domain
      * @param count number of values to write
      * @return the values in order
@@ -3129,7 +3129,7 @@ object Special {
         JavaSpecial.besselYFill(x, count)
 
     /**
-     *  Calculate `bessel_i_fill` in double precision.
+     * Calculate `bessel_i_fill` in double precision.
      * @param x finite argument; see the user page for its domain
      * @param count number of values to write
      * @return the values in order
@@ -3141,7 +3141,7 @@ object Special {
         JavaSpecial.besselIFill(x, count)
 
     /**
-     *  Calculate `bessel_i_fill` in float precision.
+     * Calculate `bessel_i_fill` in float precision.
      * @param x finite argument; see the user page for its domain
      * @param count number of values to write
      * @return the values in order
@@ -3153,7 +3153,7 @@ object Special {
         JavaSpecial.besselIFill(x, count)
 
     /**
-     *  Calculate `bessel_ie_fill` in double precision.
+     * Calculate `bessel_ie_fill` in double precision.
      * @param x finite argument; see the user page for its domain
      * @param count number of values to write
      * @return the values in order
@@ -3165,7 +3165,7 @@ object Special {
         JavaSpecial.besselIeFill(x, count)
 
     /**
-     *  Calculate `bessel_ie_fill` in float precision.
+     * Calculate `bessel_ie_fill` in float precision.
      * @param x finite argument; see the user page for its domain
      * @param count number of values to write
      * @return the values in order
@@ -3177,7 +3177,7 @@ object Special {
         JavaSpecial.besselIeFill(x, count)
 
     /**
-     *  Calculate `bessel_k_fill` in double precision.
+     * Calculate `bessel_k_fill` in double precision.
      * @param x finite argument; see the user page for its domain
      * @param count number of values to write
      * @return the values in order
@@ -3189,7 +3189,7 @@ object Special {
         JavaSpecial.besselKFill(x, count)
 
     /**
-     *  Calculate `bessel_k_fill` in float precision.
+     * Calculate `bessel_k_fill` in float precision.
      * @param x finite argument; see the user page for its domain
      * @param count number of values to write
      * @return the values in order
@@ -3201,7 +3201,7 @@ object Special {
         JavaSpecial.besselKFill(x, count)
 
     /**
-     *  Calculate `bessel_ke_fill` in double precision.
+     * Calculate `bessel_ke_fill` in double precision.
      * @param x finite argument; see the user page for its domain
      * @param count number of values to write
      * @return the values in order
@@ -3213,7 +3213,7 @@ object Special {
         JavaSpecial.besselKeFill(x, count)
 
     /**
-     *  Calculate `bessel_ke_fill` in float precision.
+     * Calculate `bessel_ke_fill` in float precision.
      * @param x finite argument; see the user page for its domain
      * @param count number of values to write
      * @return the values in order
@@ -3225,7 +3225,7 @@ object Special {
         JavaSpecial.besselKeFill(x, count)
 
     /**
-     *  Calculate `airy` in double precision.
+     * Calculate `airy` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return the values in order
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3236,7 +3236,7 @@ object Special {
         JavaSpecial.airy(x)
 
     /**
-     *  Calculate `airy` in float precision.
+     * Calculate `airy` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return the values in order
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3247,7 +3247,7 @@ object Special {
         JavaSpecial.airy(x)
 
     /**
-     *  Calculate `airy_scaled` in double precision.
+     * Calculate `airy_scaled` in double precision.
      * @param x finite argument; see the user page for its domain
      * @return the values in order
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3258,7 +3258,7 @@ object Special {
         JavaSpecial.airyScaled(x)
 
     /**
-     *  Calculate `airy_scaled` in float precision.
+     * Calculate `airy_scaled` in float precision.
      * @param x finite argument; see the user page for its domain
      * @return the values in order
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3269,7 +3269,7 @@ object Special {
         JavaSpecial.airyScaled(x)
 
     /**
-     *  Calculate `airy_ai_zeros` in double precision.
+     * Calculate `airy_ai_zeros` in double precision.
      * @param out array to fill with the zeros, nearest to 0 first; its length is the count
      * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3280,7 +3280,7 @@ object Special {
         JavaSpecial.airyAiZeros(out)
 
     /**
-     *  Calculate `airy_ai_zeros` in float precision.
+     * Calculate `airy_ai_zeros` in float precision.
      * @param out array to fill with the zeros, nearest to 0 first; its length is the count
      * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3291,7 +3291,7 @@ object Special {
         JavaSpecial.airyAiZeros(out)
 
     /**
-     *  Calculate `airy_aip_zeros` in double precision.
+     * Calculate `airy_aip_zeros` in double precision.
      * @param out array to fill with the zeros, nearest to 0 first; its length is the count
      * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3302,7 +3302,7 @@ object Special {
         JavaSpecial.airyAipZeros(out)
 
     /**
-     *  Calculate `airy_aip_zeros` in float precision.
+     * Calculate `airy_aip_zeros` in float precision.
      * @param out array to fill with the zeros, nearest to 0 first; its length is the count
      * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3313,7 +3313,7 @@ object Special {
         JavaSpecial.airyAipZeros(out)
 
     /**
-     *  Calculate `airy_bi_zeros` in double precision.
+     * Calculate `airy_bi_zeros` in double precision.
      * @param out array to fill with the zeros, nearest to 0 first; its length is the count
      * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3324,7 +3324,7 @@ object Special {
         JavaSpecial.airyBiZeros(out)
 
     /**
-     *  Calculate `airy_bi_zeros` in float precision.
+     * Calculate `airy_bi_zeros` in float precision.
      * @param out array to fill with the zeros, nearest to 0 first; its length is the count
      * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3335,7 +3335,7 @@ object Special {
         JavaSpecial.airyBiZeros(out)
 
     /**
-     *  Calculate `airy_bip_zeros` in double precision.
+     * Calculate `airy_bip_zeros` in double precision.
      * @param out array to fill with the zeros, nearest to 0 first; its length is the count
      * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3346,7 +3346,7 @@ object Special {
         JavaSpecial.airyBipZeros(out)
 
     /**
-     *  Calculate `airy_bip_zeros` in float precision.
+     * Calculate `airy_bip_zeros` in float precision.
      * @param out array to fill with the zeros, nearest to 0 first; its length is the count
      * @return the array that was passed
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3357,7 +3357,7 @@ object Special {
         JavaSpecial.airyBipZeros(out)
 
     /**
-     *  Calculate `hyp1f1` in double precision.
+     * Calculate `hyp1f1` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -3370,7 +3370,7 @@ object Special {
         JavaSpecial.hyp1f1(a, b, x)
 
     /**
-     *  Calculate `hyp1f1` in float precision.
+     * Calculate `hyp1f1` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -3383,7 +3383,7 @@ object Special {
         JavaSpecial.hyp1f1(a, b, x)
 
     /**
-     *  Calculate `hyp1f1_regularized` in double precision.
+     * Calculate `hyp1f1_regularized` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -3396,7 +3396,7 @@ object Special {
         JavaSpecial.hyp1f1Regularized(a, b, x)
 
     /**
-     *  Calculate `hyp1f1_regularized` in float precision.
+     * Calculate `hyp1f1_regularized` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -3409,7 +3409,7 @@ object Special {
         JavaSpecial.hyp1f1Regularized(a, b, x)
 
     /**
-     *  Calculate `hyperu` in double precision.
+     * Calculate `hyperu` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -3422,7 +3422,7 @@ object Special {
         JavaSpecial.hyperu(a, b, x)
 
     /**
-     *  Calculate `hyperu` in float precision.
+     * Calculate `hyperu` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -3435,7 +3435,7 @@ object Special {
         JavaSpecial.hyperu(a, b, x)
 
     /**
-     *  Calculate `hyp2f1` in double precision.
+     * Calculate `hyp2f1` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param c finite, dimensionless argument; see the user page for its domain
@@ -3449,7 +3449,7 @@ object Special {
         JavaSpecial.hyp2f1(a, b, c, x)
 
     /**
-     *  Calculate `hyp2f1` in float precision.
+     * Calculate `hyp2f1` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param c finite, dimensionless argument; see the user page for its domain
@@ -3463,7 +3463,7 @@ object Special {
         JavaSpecial.hyp2f1(a, b, c, x)
 
     /**
-     *  Calculate `hyp2f1_regularized` in double precision.
+     * Calculate `hyp2f1_regularized` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param c finite, dimensionless argument; see the user page for its domain
@@ -3477,7 +3477,7 @@ object Special {
         JavaSpecial.hyp2f1Regularized(a, b, c, x)
 
     /**
-     *  Calculate `hyp2f1_regularized` in float precision.
+     * Calculate `hyp2f1_regularized` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param c finite, dimensionless argument; see the user page for its domain
@@ -3491,7 +3491,7 @@ object Special {
         JavaSpecial.hyp2f1Regularized(a, b, c, x)
 
     /**
-     *  Calculate `polylog` in double precision.
+     * Calculate `polylog` in double precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -3503,7 +3503,7 @@ object Special {
         JavaSpecial.polylog(s, x)
 
     /**
-     *  Calculate `polylog` in float precision.
+     * Calculate `polylog` in float precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -3515,7 +3515,7 @@ object Special {
         JavaSpecial.polylog(s, x)
 
     /**
-     *  Calculate `fermi_dirac` in double precision.
+     * Calculate `fermi_dirac` in double precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -3527,7 +3527,7 @@ object Special {
         JavaSpecial.fermiDirac(s, x)
 
     /**
-     *  Calculate `fermi_dirac` in float precision.
+     * Calculate `fermi_dirac` in float precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -3539,7 +3539,7 @@ object Special {
         JavaSpecial.fermiDirac(s, x)
 
     /**
-     *  Calculate `fermi_dirac_minus_half` in double precision.
+     * Calculate `fermi_dirac_minus_half` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3550,7 +3550,7 @@ object Special {
         JavaSpecial.fermiDiracMinusHalf(x)
 
     /**
-     *  Calculate `fermi_dirac_minus_half` in float precision.
+     * Calculate `fermi_dirac_minus_half` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3561,7 +3561,7 @@ object Special {
         JavaSpecial.fermiDiracMinusHalf(x)
 
     /**
-     *  Calculate `fermi_dirac_half` in double precision.
+     * Calculate `fermi_dirac_half` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3572,7 +3572,7 @@ object Special {
         JavaSpecial.fermiDiracHalf(x)
 
     /**
-     *  Calculate `fermi_dirac_half` in float precision.
+     * Calculate `fermi_dirac_half` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3583,7 +3583,7 @@ object Special {
         JavaSpecial.fermiDiracHalf(x)
 
     /**
-     *  Calculate `fermi_dirac_three_halves` in double precision.
+     * Calculate `fermi_dirac_three_halves` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3594,7 +3594,7 @@ object Special {
         JavaSpecial.fermiDiracThreeHalves(x)
 
     /**
-     *  Calculate `fermi_dirac_three_halves` in float precision.
+     * Calculate `fermi_dirac_three_halves` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3605,7 +3605,7 @@ object Special {
         JavaSpecial.fermiDiracThreeHalves(x)
 
     /**
-     *  Calculate `bose_einstein` in double precision.
+     * Calculate `bose_einstein` in double precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -3617,7 +3617,7 @@ object Special {
         JavaSpecial.boseEinstein(s, x)
 
     /**
-     *  Calculate `bose_einstein` in float precision.
+     * Calculate `bose_einstein` in float precision.
      * @param s finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
@@ -3629,7 +3629,7 @@ object Special {
         JavaSpecial.boseEinstein(s, x)
 
     /**
-     *  Calculate `ln_hyp1f1` in double precision.
+     * Calculate `ln_hyp1f1` in double precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -3642,7 +3642,7 @@ object Special {
         JavaSpecial.lnHyp1f1(a, b, x)
 
     /**
-     *  Calculate `ln_hyp1f1` in float precision.
+     * Calculate `ln_hyp1f1` in float precision.
      * @param a finite, dimensionless argument; see the user page for its domain
      * @param b finite, dimensionless argument; see the user page for its domain
      * @param x finite, dimensionless argument; see the user page for its domain
@@ -3655,7 +3655,7 @@ object Special {
         JavaSpecial.lnHyp1f1(a, b, x)
 
     /**
-     *  Calculate `lambert_w0` in double precision.
+     * Calculate `lambert_w0` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3666,7 +3666,7 @@ object Special {
         JavaSpecial.lambertW0(x)
 
     /**
-     *  Calculate `lambert_w0` in float precision.
+     * Calculate `lambert_w0` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3677,7 +3677,7 @@ object Special {
         JavaSpecial.lambertW0(x)
 
     /**
-     *  Calculate `lambert_wm1` in double precision.
+     * Calculate `lambert_wm1` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3688,7 +3688,7 @@ object Special {
         JavaSpecial.lambertWm1(x)
 
     /**
-     *  Calculate `lambert_wm1` in float precision.
+     * Calculate `lambert_wm1` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3699,7 +3699,7 @@ object Special {
         JavaSpecial.lambertWm1(x)
 
     /**
-     *  Calculate `wright_omega` in double precision.
+     * Calculate `wright_omega` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3710,7 +3710,7 @@ object Special {
         JavaSpecial.wrightOmega(x)
 
     /**
-     *  Calculate `wright_omega` in float precision.
+     * Calculate `wright_omega` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3721,7 +3721,7 @@ object Special {
         JavaSpecial.wrightOmega(x)
 
     /**
-     *  Calculate `lambert_w0_prime` in double precision.
+     * Calculate `lambert_w0_prime` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3732,7 +3732,7 @@ object Special {
         JavaSpecial.lambertW0Prime(x)
 
     /**
-     *  Calculate `lambert_w0_prime` in float precision.
+     * Calculate `lambert_w0_prime` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3743,7 +3743,7 @@ object Special {
         JavaSpecial.lambertW0Prime(x)
 
     /**
-     *  Calculate `lambert_wm1_prime` in double precision.
+     * Calculate `lambert_wm1_prime` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3754,7 +3754,7 @@ object Special {
         JavaSpecial.lambertWm1Prime(x)
 
     /**
-     *  Calculate `lambert_wm1_prime` in float precision.
+     * Calculate `lambert_wm1_prime` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3765,7 +3765,7 @@ object Special {
         JavaSpecial.lambertWm1Prime(x)
 
     /**
-     *  Calculate `wright_omega_prime` in double precision.
+     * Calculate `wright_omega_prime` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3776,7 +3776,7 @@ object Special {
         JavaSpecial.wrightOmegaPrime(x)
 
     /**
-     *  Calculate `wright_omega_prime` in float precision.
+     * Calculate `wright_omega_prime` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3787,7 +3787,7 @@ object Special {
         JavaSpecial.wrightOmegaPrime(x)
 
     /**
-     *  Calculate `lambert_w0_branch` in double precision.
+     * Calculate `lambert_w0_branch` in double precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3798,7 +3798,7 @@ object Special {
         JavaSpecial.lambertW0Branch(p)
 
     /**
-     *  Calculate `lambert_w0_branch` in float precision.
+     * Calculate `lambert_w0_branch` in float precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3809,7 +3809,7 @@ object Special {
         JavaSpecial.lambertW0Branch(p)
 
     /**
-     *  Calculate `lambert_wm1_branch` in double precision.
+     * Calculate `lambert_wm1_branch` in double precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3820,7 +3820,7 @@ object Special {
         JavaSpecial.lambertWm1Branch(p)
 
     /**
-     *  Calculate `lambert_wm1_branch` in float precision.
+     * Calculate `lambert_wm1_branch` in float precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3831,7 +3831,7 @@ object Special {
         JavaSpecial.lambertWm1Branch(p)
 
     /**
-     *  Calculate `lambert_w0_prime_branch` in double precision.
+     * Calculate `lambert_w0_prime_branch` in double precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3842,7 +3842,7 @@ object Special {
         JavaSpecial.lambertW0PrimeBranch(p)
 
     /**
-     *  Calculate `lambert_w0_prime_branch` in float precision.
+     * Calculate `lambert_w0_prime_branch` in float precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3853,7 +3853,7 @@ object Special {
         JavaSpecial.lambertW0PrimeBranch(p)
 
     /**
-     *  Calculate `lambert_wm1_prime_branch` in double precision.
+     * Calculate `lambert_wm1_prime_branch` in double precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3864,7 +3864,7 @@ object Special {
         JavaSpecial.lambertWm1PrimeBranch(p)
 
     /**
-     *  Calculate `lambert_wm1_prime_branch` in float precision.
+     * Calculate `lambert_wm1_prime_branch` in float precision.
      * @param p finite, dimensionless argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -3875,7 +3875,7 @@ object Special {
         JavaSpecial.lambertWm1PrimeBranch(p)
 
     /**
-     *  Calculate `faddeeva_w` in double precision.
+     * Calculate `faddeeva_w` in double precision.
      * @param re finite, dimensionless argument; see the user page for its domain
      * @param im finite, dimensionless argument; see the user page for its domain
      * @return real and imaginary part
@@ -3887,7 +3887,7 @@ object Special {
         JavaSpecial.faddeevaW(re, im)
 
     /**
-     *  Calculate `faddeeva_w` in float precision.
+     * Calculate `faddeeva_w` in float precision.
      * @param re finite, dimensionless argument; see the user page for its domain
      * @param im finite, dimensionless argument; see the user page for its domain
      * @return real and imaginary part
@@ -3899,7 +3899,7 @@ object Special {
         JavaSpecial.faddeevaW(re, im)
 
     /**
-     *  Calculate `erf_complex` in double precision.
+     * Calculate `erf_complex` in double precision.
      * @param re finite, dimensionless argument; see the user page for its domain
      * @param im finite, dimensionless argument; see the user page for its domain
      * @return real and imaginary part
@@ -3911,7 +3911,7 @@ object Special {
         JavaSpecial.erfComplex(re, im)
 
     /**
-     *  Calculate `erf_complex` in float precision.
+     * Calculate `erf_complex` in float precision.
      * @param re finite, dimensionless argument; see the user page for its domain
      * @param im finite, dimensionless argument; see the user page for its domain
      * @return real and imaginary part
@@ -3923,7 +3923,7 @@ object Special {
         JavaSpecial.erfComplex(re, im)
 
     /**
-     *  Calculate `erfc_complex` in double precision.
+     * Calculate `erfc_complex` in double precision.
      * @param re finite, dimensionless argument; see the user page for its domain
      * @param im finite, dimensionless argument; see the user page for its domain
      * @return real and imaginary part
@@ -3935,7 +3935,7 @@ object Special {
         JavaSpecial.erfcComplex(re, im)
 
     /**
-     *  Calculate `erfc_complex` in float precision.
+     * Calculate `erfc_complex` in float precision.
      * @param re finite, dimensionless argument; see the user page for its domain
      * @param im finite, dimensionless argument; see the user page for its domain
      * @return real and imaginary part
@@ -3947,7 +3947,7 @@ object Special {
         JavaSpecial.erfcComplex(re, im)
 
     /**
-     *  Calculate `erfi_complex` in double precision.
+     * Calculate `erfi_complex` in double precision.
      * @param re finite, dimensionless argument; see the user page for its domain
      * @param im finite, dimensionless argument; see the user page for its domain
      * @return real and imaginary part
@@ -3959,7 +3959,7 @@ object Special {
         JavaSpecial.erfiComplex(re, im)
 
     /**
-     *  Calculate `erfi_complex` in float precision.
+     * Calculate `erfi_complex` in float precision.
      * @param re finite, dimensionless argument; see the user page for its domain
      * @param im finite, dimensionless argument; see the user page for its domain
      * @return real and imaginary part
@@ -3971,7 +3971,7 @@ object Special {
         JavaSpecial.erfiComplex(re, im)
 
     /**
-     *  Calculate `voigt_profile` in double precision.
+     * Calculate `voigt_profile` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param sigma finite, dimensionless argument; see the user page for its domain
      * @param gamma finite, dimensionless argument; see the user page for its domain
@@ -3984,7 +3984,7 @@ object Special {
         JavaSpecial.voigtProfile(x, sigma, gamma)
 
     /**
-     *  Calculate `voigt_profile` in float precision.
+     * Calculate `voigt_profile` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param sigma finite, dimensionless argument; see the user page for its domain
      * @param gamma finite, dimensionless argument; see the user page for its domain
@@ -3997,7 +3997,7 @@ object Special {
         JavaSpecial.voigtProfile(x, sigma, gamma)
 
     /**
-     *  Calculate `voigt_profile_dx` in double precision.
+     * Calculate `voigt_profile_dx` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param sigma finite, dimensionless argument; see the user page for its domain
      * @param gamma finite, dimensionless argument; see the user page for its domain
@@ -4010,7 +4010,7 @@ object Special {
         JavaSpecial.voigtProfileDx(x, sigma, gamma)
 
     /**
-     *  Calculate `voigt_profile_dx` in float precision.
+     * Calculate `voigt_profile_dx` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param sigma finite, dimensionless argument; see the user page for its domain
      * @param gamma finite, dimensionless argument; see the user page for its domain
@@ -4023,7 +4023,7 @@ object Special {
         JavaSpecial.voigtProfileDx(x, sigma, gamma)
 
     /**
-     *  Calculate `voigt_profile_dsigma` in double precision.
+     * Calculate `voigt_profile_dsigma` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param sigma finite, dimensionless argument; see the user page for its domain
      * @param gamma finite, dimensionless argument; see the user page for its domain
@@ -4036,7 +4036,7 @@ object Special {
         JavaSpecial.voigtProfileDsigma(x, sigma, gamma)
 
     /**
-     *  Calculate `voigt_profile_dsigma` in float precision.
+     * Calculate `voigt_profile_dsigma` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param sigma finite, dimensionless argument; see the user page for its domain
      * @param gamma finite, dimensionless argument; see the user page for its domain
@@ -4049,7 +4049,7 @@ object Special {
         JavaSpecial.voigtProfileDsigma(x, sigma, gamma)
 
     /**
-     *  Calculate `voigt_profile_dgamma` in double precision.
+     * Calculate `voigt_profile_dgamma` in double precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param sigma finite, dimensionless argument; see the user page for its domain
      * @param gamma finite, dimensionless argument; see the user page for its domain
@@ -4062,7 +4062,7 @@ object Special {
         JavaSpecial.voigtProfileDgamma(x, sigma, gamma)
 
     /**
-     *  Calculate `voigt_profile_dgamma` in float precision.
+     * Calculate `voigt_profile_dgamma` in float precision.
      * @param x finite, dimensionless argument; see the user page for its domain
      * @param sigma finite, dimensionless argument; see the user page for its domain
      * @param gamma finite, dimensionless argument; see the user page for its domain
@@ -4075,7 +4075,7 @@ object Special {
         JavaSpecial.voigtProfileDgamma(x, sigma, gamma)
 
     /**
-     *  Calculate `fresnel_c` in double precision.
+     * Calculate `fresnel_c` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4086,7 +4086,7 @@ object Special {
         JavaSpecial.fresnelC(x)
 
     /**
-     *  Calculate `fresnel_c` in float precision.
+     * Calculate `fresnel_c` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4097,7 +4097,7 @@ object Special {
         JavaSpecial.fresnelC(x)
 
     /**
-     *  Calculate `fresnel_s` in double precision.
+     * Calculate `fresnel_s` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4108,7 +4108,7 @@ object Special {
         JavaSpecial.fresnelS(x)
 
     /**
-     *  Calculate `fresnel_s` in float precision.
+     * Calculate `fresnel_s` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4119,7 +4119,7 @@ object Special {
         JavaSpecial.fresnelS(x)
 
     /**
-     *  Calculate `fresnel_f` in double precision.
+     * Calculate `fresnel_f` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4130,7 +4130,7 @@ object Special {
         JavaSpecial.fresnelF(x)
 
     /**
-     *  Calculate `fresnel_f` in float precision.
+     * Calculate `fresnel_f` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4141,7 +4141,7 @@ object Special {
         JavaSpecial.fresnelF(x)
 
     /**
-     *  Calculate `fresnel_g` in double precision.
+     * Calculate `fresnel_g` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4152,7 +4152,7 @@ object Special {
         JavaSpecial.fresnelG(x)
 
     /**
-     *  Calculate `fresnel_g` in float precision.
+     * Calculate `fresnel_g` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4163,7 +4163,7 @@ object Special {
         JavaSpecial.fresnelG(x)
 
     /**
-     *  Calculate `sin_integral` in double precision.
+     * Calculate `sin_integral` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4174,7 +4174,7 @@ object Special {
         JavaSpecial.sinIntegral(x)
 
     /**
-     *  Calculate `sin_integral` in float precision.
+     * Calculate `sin_integral` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4185,7 +4185,7 @@ object Special {
         JavaSpecial.sinIntegral(x)
 
     /**
-     *  Calculate `sin_integral_si` in double precision.
+     * Calculate `sin_integral_si` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4196,7 +4196,7 @@ object Special {
         JavaSpecial.sinIntegralSi(x)
 
     /**
-     *  Calculate `sin_integral_si` in float precision.
+     * Calculate `sin_integral_si` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4207,7 +4207,7 @@ object Special {
         JavaSpecial.sinIntegralSi(x)
 
     /**
-     *  Calculate `cos_integral` in double precision.
+     * Calculate `cos_integral` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4218,7 +4218,7 @@ object Special {
         JavaSpecial.cosIntegral(x)
 
     /**
-     *  Calculate `cos_integral` in float precision.
+     * Calculate `cos_integral` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4229,7 +4229,7 @@ object Special {
         JavaSpecial.cosIntegral(x)
 
     /**
-     *  Calculate `cos_integral_cin` in double precision.
+     * Calculate `cos_integral_cin` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4240,7 +4240,7 @@ object Special {
         JavaSpecial.cosIntegralCin(x)
 
     /**
-     *  Calculate `cos_integral_cin` in float precision.
+     * Calculate `cos_integral_cin` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4251,7 +4251,7 @@ object Special {
         JavaSpecial.cosIntegralCin(x)
 
     /**
-     *  Calculate `sinh_integral` in double precision.
+     * Calculate `sinh_integral` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4262,7 +4262,7 @@ object Special {
         JavaSpecial.sinhIntegral(x)
 
     /**
-     *  Calculate `sinh_integral` in float precision.
+     * Calculate `sinh_integral` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4273,7 +4273,7 @@ object Special {
         JavaSpecial.sinhIntegral(x)
 
     /**
-     *  Calculate `cosh_integral` in double precision.
+     * Calculate `cosh_integral` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4284,7 +4284,7 @@ object Special {
         JavaSpecial.coshIntegral(x)
 
     /**
-     *  Calculate `cosh_integral` in float precision.
+     * Calculate `cosh_integral` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4295,7 +4295,7 @@ object Special {
         JavaSpecial.coshIntegral(x)
 
     /**
-     *  Calculate `trig_integral_f` in double precision.
+     * Calculate `trig_integral_f` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4306,7 +4306,7 @@ object Special {
         JavaSpecial.trigIntegralF(x)
 
     /**
-     *  Calculate `trig_integral_f` in float precision.
+     * Calculate `trig_integral_f` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4317,7 +4317,7 @@ object Special {
         JavaSpecial.trigIntegralF(x)
 
     /**
-     *  Calculate `trig_integral_g` in double precision.
+     * Calculate `trig_integral_g` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4328,7 +4328,7 @@ object Special {
         JavaSpecial.trigIntegralG(x)
 
     /**
-     *  Calculate `trig_integral_g` in float precision.
+     * Calculate `trig_integral_g` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4339,7 +4339,7 @@ object Special {
         JavaSpecial.trigIntegralG(x)
 
     /**
-     *  Calculate `expint_ein` in double precision.
+     * Calculate `expint_ein` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4350,7 +4350,7 @@ object Special {
         JavaSpecial.expintEin(x)
 
     /**
-     *  Calculate `expint_ein` in float precision.
+     * Calculate `expint_ein` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4361,7 +4361,7 @@ object Special {
         JavaSpecial.expintEin(x)
 
     /**
-     *  Calculate `expint_ei` in double precision.
+     * Calculate `expint_ei` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4372,7 +4372,7 @@ object Special {
         JavaSpecial.expintEi(x)
 
     /**
-     *  Calculate `expint_ei` in float precision.
+     * Calculate `expint_ei` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4383,7 +4383,7 @@ object Special {
         JavaSpecial.expintEi(x)
 
     /**
-     *  Calculate `expint_ei_scaled` in double precision.
+     * Calculate `expint_ei_scaled` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4394,7 +4394,7 @@ object Special {
         JavaSpecial.expintEiScaled(x)
 
     /**
-     *  Calculate `expint_ei_scaled` in float precision.
+     * Calculate `expint_ei_scaled` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4405,7 +4405,7 @@ object Special {
         JavaSpecial.expintEiScaled(x)
 
     /**
-     *  Calculate `log_integral` in double precision.
+     * Calculate `log_integral` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4416,7 +4416,7 @@ object Special {
         JavaSpecial.logIntegral(x)
 
     /**
-     *  Calculate `log_integral` in float precision.
+     * Calculate `log_integral` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4427,7 +4427,7 @@ object Special {
         JavaSpecial.logIntegral(x)
 
     /**
-     *  Calculate `log_integral_offset` in double precision.
+     * Calculate `log_integral_offset` in double precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4438,7 +4438,7 @@ object Special {
         JavaSpecial.logIntegralOffset(x)
 
     /**
-     *  Calculate `log_integral_offset` in float precision.
+     * Calculate `log_integral_offset` in float precision.
      * @param x argument; see the user page for its domain
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4449,7 +4449,7 @@ object Special {
         JavaSpecial.logIntegralOffset(x)
 
     /**
-     *  Calculate `fresnel` in double precision.
+     * Calculate `fresnel` in double precision.
      * @param x argument; see the user page for its domain
      * @return the pair of values in the order named by the C function
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4460,7 +4460,7 @@ object Special {
         JavaSpecial.fresnel(x)
 
     /**
-     *  Calculate `fresnel` in float precision.
+     * Calculate `fresnel` in float precision.
      * @param x argument; see the user page for its domain
      * @return the pair of values in the order named by the C function
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4471,7 +4471,7 @@ object Special {
         JavaSpecial.fresnel(x)
 
     /**
-     *  Calculate `sin_cos_integral` in double precision.
+     * Calculate `sin_cos_integral` in double precision.
      * @param x argument; see the user page for its domain
      * @return the pair of values in the order named by the C function
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4482,7 +4482,7 @@ object Special {
         JavaSpecial.sinCosIntegral(x)
 
     /**
-     *  Calculate `sin_cos_integral` in float precision.
+     * Calculate `sin_cos_integral` in float precision.
      * @param x argument; see the user page for its domain
      * @return the pair of values in the order named by the C function
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -4493,7 +4493,7 @@ object Special {
         JavaSpecial.sinCosIntegral(x)
 
     /**
-     *  Calculate `log1pexp` in double precision.
+     * Calculate `log1pexp` in double precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4504,7 +4504,7 @@ object Special {
         JavaSpecial.log1pexp(x)
 
     /**
-     *  Calculate `log1pexp` in float precision.
+     * Calculate `log1pexp` in float precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4515,7 +4515,7 @@ object Special {
         JavaSpecial.log1pexp(x)
 
     /**
-     *  Calculate `log1mexp` in double precision.
+     * Calculate `log1mexp` in double precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4526,7 +4526,7 @@ object Special {
         JavaSpecial.log1mexp(x)
 
     /**
-     *  Calculate `log1mexp` in float precision.
+     * Calculate `log1mexp` in float precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4537,7 +4537,7 @@ object Special {
         JavaSpecial.log1mexp(x)
 
     /**
-     *  Calculate `logaddexp` in double precision.
+     * Calculate `logaddexp` in double precision.
      * @param a real argument, dimensionless
      * @param b real argument, dimensionless
      * @return function value
@@ -4549,7 +4549,7 @@ object Special {
         JavaSpecial.logaddexp(a, b)
 
     /**
-     *  Calculate `logaddexp` in float precision.
+     * Calculate `logaddexp` in float precision.
      * @param a real argument, dimensionless
      * @param b real argument, dimensionless
      * @return function value
@@ -4561,7 +4561,7 @@ object Special {
         JavaSpecial.logaddexp(a, b)
 
     /**
-     *  Calculate `logsubexp` in double precision.
+     * Calculate `logsubexp` in double precision.
      * @param a real argument, dimensionless
      * @param b real argument, dimensionless
      * @return function value
@@ -4573,7 +4573,7 @@ object Special {
         JavaSpecial.logsubexp(a, b)
 
     /**
-     *  Calculate `logsubexp` in float precision.
+     * Calculate `logsubexp` in float precision.
      * @param a real argument, dimensionless
      * @param b real argument, dimensionless
      * @return function value
@@ -4585,7 +4585,7 @@ object Special {
         JavaSpecial.logsubexp(a, b)
 
     /**
-     *  Calculate `logit` in double precision.
+     * Calculate `logit` in double precision.
      * @param p real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4596,7 +4596,7 @@ object Special {
         JavaSpecial.logit(p)
 
     /**
-     *  Calculate `logit` in float precision.
+     * Calculate `logit` in float precision.
      * @param p real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4607,7 +4607,7 @@ object Special {
         JavaSpecial.logit(p)
 
     /**
-     *  Calculate `expit` in double precision.
+     * Calculate `expit` in double precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4618,7 +4618,7 @@ object Special {
         JavaSpecial.expit(x)
 
     /**
-     *  Calculate `expit` in float precision.
+     * Calculate `expit` in float precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4629,7 +4629,7 @@ object Special {
         JavaSpecial.expit(x)
 
     /**
-     *  Calculate `log_expit` in double precision.
+     * Calculate `log_expit` in double precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4640,7 +4640,7 @@ object Special {
         JavaSpecial.logExpit(x)
 
     /**
-     *  Calculate `log_expit` in float precision.
+     * Calculate `log_expit` in float precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4651,7 +4651,7 @@ object Special {
         JavaSpecial.logExpit(x)
 
     /**
-     *  Calculate `xlogy` in double precision.
+     * Calculate `xlogy` in double precision.
      * @param x real argument, dimensionless
      * @param y real argument, dimensionless
      * @return function value
@@ -4663,7 +4663,7 @@ object Special {
         JavaSpecial.xlogy(x, y)
 
     /**
-     *  Calculate `xlogy` in float precision.
+     * Calculate `xlogy` in float precision.
      * @param x real argument, dimensionless
      * @param y real argument, dimensionless
      * @return function value
@@ -4675,7 +4675,7 @@ object Special {
         JavaSpecial.xlogy(x, y)
 
     /**
-     *  Calculate `xlog1py` in double precision.
+     * Calculate `xlog1py` in double precision.
      * @param x real argument, dimensionless
      * @param y real argument, dimensionless
      * @return function value
@@ -4687,7 +4687,7 @@ object Special {
         JavaSpecial.xlog1py(x, y)
 
     /**
-     *  Calculate `xlog1py` in float precision.
+     * Calculate `xlog1py` in float precision.
      * @param x real argument, dimensionless
      * @param y real argument, dimensionless
      * @return function value
@@ -4699,7 +4699,7 @@ object Special {
         JavaSpecial.xlog1py(x, y)
 
     /**
-     *  Calculate `entr` in double precision.
+     * Calculate `entr` in double precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4710,7 +4710,7 @@ object Special {
         JavaSpecial.entr(x)
 
     /**
-     *  Calculate `entr` in float precision.
+     * Calculate `entr` in float precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4721,7 +4721,7 @@ object Special {
         JavaSpecial.entr(x)
 
     /**
-     *  Calculate `rel_entr` in double precision.
+     * Calculate `rel_entr` in double precision.
      * @param x real argument, dimensionless
      * @param y real argument, dimensionless
      * @return function value
@@ -4733,7 +4733,7 @@ object Special {
         JavaSpecial.relEntr(x, y)
 
     /**
-     *  Calculate `rel_entr` in float precision.
+     * Calculate `rel_entr` in float precision.
      * @param x real argument, dimensionless
      * @param y real argument, dimensionless
      * @return function value
@@ -4745,7 +4745,7 @@ object Special {
         JavaSpecial.relEntr(x, y)
 
     /**
-     *  Calculate `sinc` in double precision.
+     * Calculate `sinc` in double precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4756,7 +4756,7 @@ object Special {
         JavaSpecial.sinc(x)
 
     /**
-     *  Calculate `sinc` in float precision.
+     * Calculate `sinc` in float precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4767,7 +4767,7 @@ object Special {
         JavaSpecial.sinc(x)
 
     /**
-     *  Calculate `sinc_pi` in double precision.
+     * Calculate `sinc_pi` in double precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4778,7 +4778,7 @@ object Special {
         JavaSpecial.sincPi(x)
 
     /**
-     *  Calculate `sinc_pi` in float precision.
+     * Calculate `sinc_pi` in float precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4789,7 +4789,7 @@ object Special {
         JavaSpecial.sincPi(x)
 
     /**
-     *  Calculate `cosm1` in double precision.
+     * Calculate `cosm1` in double precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4800,7 +4800,7 @@ object Special {
         JavaSpecial.cosm1(x)
 
     /**
-     *  Calculate `cosm1` in float precision.
+     * Calculate `cosm1` in float precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4811,7 +4811,7 @@ object Special {
         JavaSpecial.cosm1(x)
 
     /**
-     *  Calculate `exprel` in double precision.
+     * Calculate `exprel` in double precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4822,7 +4822,7 @@ object Special {
         JavaSpecial.exprel(x)
 
     /**
-     *  Calculate `exprel` in float precision.
+     * Calculate `exprel` in float precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4833,7 +4833,7 @@ object Special {
         JavaSpecial.exprel(x)
 
     /**
-     *  Calculate `powm1` in double precision.
+     * Calculate `powm1` in double precision.
      * @param x real argument, dimensionless
      * @param y real argument, dimensionless
      * @return function value
@@ -4845,7 +4845,7 @@ object Special {
         JavaSpecial.powm1(x, y)
 
     /**
-     *  Calculate `powm1` in float precision.
+     * Calculate `powm1` in float precision.
      * @param x real argument, dimensionless
      * @param y real argument, dimensionless
      * @return function value
@@ -4857,7 +4857,7 @@ object Special {
         JavaSpecial.powm1(x, y)
 
     /**
-     *  Calculate `sqrt1pm1` in double precision.
+     * Calculate `sqrt1pm1` in double precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4868,7 +4868,7 @@ object Special {
         JavaSpecial.sqrt1pm1(x)
 
     /**
-     *  Calculate `sqrt1pm1` in float precision.
+     * Calculate `sqrt1pm1` in float precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4879,7 +4879,7 @@ object Special {
         JavaSpecial.sqrt1pm1(x)
 
     /**
-     *  Calculate `log1pmx` in double precision.
+     * Calculate `log1pmx` in double precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4890,7 +4890,7 @@ object Special {
         JavaSpecial.log1pmx(x)
 
     /**
-     *  Calculate `log1pmx` in float precision.
+     * Calculate `log1pmx` in float precision.
      * @param x real argument, dimensionless
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4901,7 +4901,7 @@ object Special {
         JavaSpecial.log1pmx(x)
 
     /**
-     *  Calculate `hypot3` in double precision.
+     * Calculate `hypot3` in double precision.
      * @param x real argument, dimensionless
      * @param y real argument, dimensionless
      * @param z real argument, dimensionless
@@ -4914,7 +4914,7 @@ object Special {
         JavaSpecial.hypot3(x, y, z)
 
     /**
-     *  Calculate `hypot3` in float precision.
+     * Calculate `hypot3` in float precision.
      * @param x real argument, dimensionless
      * @param y real argument, dimensionless
      * @param z real argument, dimensionless
@@ -4927,7 +4927,7 @@ object Special {
         JavaSpecial.hypot3(x, y, z)
 
     /**
-     *  Calculate `logsumexp`: ln of the sum of e^x, without overflow.
+     * Calculate `logsumexp`: ln of the sum of e^x, without overflow.
      * @param x the values; an empty array gives negative infinity
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4938,7 +4938,7 @@ object Special {
         JavaSpecial.logsumexp(x)
 
     /**
-     *  Calculate `logsumexp_weighted`: ln|sum(w e^x)| and the sign of the sum.
+     * Calculate `logsumexp_weighted`: ln|sum(w e^x)| and the sign of the sum.
      * @param x the exponents
      * @param w the weights, as many as x
      * @return an array of two values: the log of the absolute value, and the sign
@@ -4950,7 +4950,7 @@ object Special {
         JavaSpecial.logsumexpWeighted(x, w)
 
     /**
-     *  Calculate `logsumexp`: ln of the sum of e^x, without overflow.
+     * Calculate `logsumexp`: ln of the sum of e^x, without overflow.
      * @param x the values; an empty array gives negative infinity
      * @return function value
      * @throws SpecialException if the C library rejects an input
@@ -4961,7 +4961,7 @@ object Special {
         JavaSpecial.logsumexp(x)
 
     /**
-     *  Calculate `logsumexp_weighted`: ln|sum(w e^x)| and the sign of the sum.
+     * Calculate `logsumexp_weighted`: ln|sum(w e^x)| and the sign of the sum.
      * @param x the exponents
      * @param w the weights, as many as x
      * @return an array of two values: the log of the absolute value, and the sign
@@ -4973,7 +4973,7 @@ object Special {
         JavaSpecial.logsumexpWeighted(x, w)
 
     /**
-     *  Calculate `bessel_j_nu` in double precision.
+     * Calculate `bessel_j_nu` in double precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -4985,7 +4985,7 @@ object Special {
         JavaSpecial.besselJNu(nu, x)
 
     /**
-     *  Calculate `bessel_j_nu` in float precision.
+     * Calculate `bessel_j_nu` in float precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -4997,7 +4997,7 @@ object Special {
         JavaSpecial.besselJNu(nu, x)
 
     /**
-     *  Calculate `bessel_y_nu` in double precision.
+     * Calculate `bessel_y_nu` in double precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -5009,7 +5009,7 @@ object Special {
         JavaSpecial.besselYNu(nu, x)
 
     /**
-     *  Calculate `bessel_y_nu` in float precision.
+     * Calculate `bessel_y_nu` in float precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -5021,7 +5021,7 @@ object Special {
         JavaSpecial.besselYNu(nu, x)
 
     /**
-     *  Calculate `bessel_i_nu` in double precision.
+     * Calculate `bessel_i_nu` in double precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -5033,7 +5033,7 @@ object Special {
         JavaSpecial.besselINu(nu, x)
 
     /**
-     *  Calculate `bessel_i_nu` in float precision.
+     * Calculate `bessel_i_nu` in float precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -5045,7 +5045,7 @@ object Special {
         JavaSpecial.besselINu(nu, x)
 
     /**
-     *  Calculate `bessel_k_nu` in double precision.
+     * Calculate `bessel_k_nu` in double precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -5057,7 +5057,7 @@ object Special {
         JavaSpecial.besselKNu(nu, x)
 
     /**
-     *  Calculate `bessel_k_nu` in float precision.
+     * Calculate `bessel_k_nu` in float precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -5069,7 +5069,7 @@ object Special {
         JavaSpecial.besselKNu(nu, x)
 
     /**
-     *  Calculate `bessel_i_nu_scaled` in double precision.
+     * Calculate `bessel_i_nu_scaled` in double precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -5081,7 +5081,7 @@ object Special {
         JavaSpecial.besselINuScaled(nu, x)
 
     /**
-     *  Calculate `bessel_i_nu_scaled` in float precision.
+     * Calculate `bessel_i_nu_scaled` in float precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -5093,7 +5093,7 @@ object Special {
         JavaSpecial.besselINuScaled(nu, x)
 
     /**
-     *  Calculate `bessel_k_nu_scaled` in double precision.
+     * Calculate `bessel_k_nu_scaled` in double precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -5105,7 +5105,7 @@ object Special {
         JavaSpecial.besselKNuScaled(nu, x)
 
     /**
-     *  Calculate `bessel_k_nu_scaled` in float precision.
+     * Calculate `bessel_k_nu_scaled` in float precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return function value
@@ -5117,7 +5117,7 @@ object Special {
         JavaSpecial.besselKNuScaled(nu, x)
 
     /**
-     *  Calculate `bessel_jy_nu` in double precision.
+     * Calculate `bessel_jy_nu` in double precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return the pair of values in the order named by the C function
@@ -5129,7 +5129,7 @@ object Special {
         JavaSpecial.besselJyNu(nu, x)
 
     /**
-     *  Calculate `bessel_jy_nu` in float precision.
+     * Calculate `bessel_jy_nu` in float precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return the pair of values in the order named by the C function
@@ -5141,7 +5141,7 @@ object Special {
         JavaSpecial.besselJyNu(nu, x)
 
     /**
-     *  Calculate `bessel_ik_nu` in double precision.
+     * Calculate `bessel_ik_nu` in double precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return the pair of values in the order named by the C function
@@ -5153,7 +5153,7 @@ object Special {
         JavaSpecial.besselIkNu(nu, x)
 
     /**
-     *  Calculate `bessel_ik_nu` in float precision.
+     * Calculate `bessel_ik_nu` in float precision.
      * @param nu order, a finite real number
      * @param x finite argument; see the user page for its domain
      * @return the pair of values in the order named by the C function
@@ -5165,7 +5165,7 @@ object Special {
         JavaSpecial.besselIkNu(nu, x)
 
     /**
-     *  Calculate `bessel_j_zero` in double precision.
+     * Calculate `bessel_j_zero` in double precision.
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
      * @return the k-th positive zero
@@ -5177,7 +5177,7 @@ object Special {
         JavaSpecial.besselJZero(n, k)
 
     /**
-     *  Calculate `bessel_j_zero` in float precision.
+     * Calculate `bessel_j_zero` in float precision.
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
      * @return the k-th positive zero
@@ -5189,7 +5189,7 @@ object Special {
         JavaSpecial.besselJZeroF32(n, k)
 
     /**
-     *  Calculate `bessel_y_zero` in double precision.
+     * Calculate `bessel_y_zero` in double precision.
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
      * @return the k-th positive zero
@@ -5201,7 +5201,7 @@ object Special {
         JavaSpecial.besselYZero(n, k)
 
     /**
-     *  Calculate `bessel_y_zero` in float precision.
+     * Calculate `bessel_y_zero` in float precision.
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
      * @return the k-th positive zero
@@ -5213,7 +5213,7 @@ object Special {
         JavaSpecial.besselYZeroF32(n, k)
 
     /**
-     *  Calculate `bessel_j_prime_zero` in double precision.
+     * Calculate `bessel_j_prime_zero` in double precision.
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
      * @return the k-th positive zero
@@ -5225,7 +5225,7 @@ object Special {
         JavaSpecial.besselJPrimeZero(n, k)
 
     /**
-     *  Calculate `bessel_j_prime_zero` in float precision.
+     * Calculate `bessel_j_prime_zero` in float precision.
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param k index of the zero, from 0 to 4294967295 (the C library supports 1 to 1000)
      * @return the k-th positive zero
@@ -5237,7 +5237,7 @@ object Special {
         JavaSpecial.besselJPrimeZeroF32(n, k)
 
     /**
-     *  Calculate `bessel_j_zeros` in double precision.
+     * Calculate `bessel_j_zeros` in double precision.
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param out array to fill with the zeros, nearest to 0 first; its length is the count
      * @return the array that was passed
@@ -5249,7 +5249,7 @@ object Special {
         JavaSpecial.besselJZeros(n, out)
 
     /**
-     *  Calculate `bessel_j_zeros` in float precision.
+     * Calculate `bessel_j_zeros` in float precision.
      * @param n order, from 0 to 4294967295 (the C library supports 0 to 100)
      * @param out array to fill with the zeros, nearest to 0 first; its length is the count
      * @return the array that was passed
@@ -5261,7 +5261,7 @@ object Special {
         JavaSpecial.besselJZeros(n, out)
 
     /**
-     *  Calculate `zeta_complex` in double precision.
+     * Calculate `zeta_complex` in double precision.
      * @param re finite real part of s
      * @param im finite imaginary part of s
      * @return real and imaginary part
@@ -5273,7 +5273,7 @@ object Special {
         JavaSpecial.zetaComplex(re, im)
 
     /**
-     *  Calculate `zeta_complex` in float precision.
+     * Calculate `zeta_complex` in float precision.
      * @param re finite real part of s
      * @param im finite imaginary part of s
      * @return real and imaginary part
@@ -5285,7 +5285,7 @@ object Special {
         JavaSpecial.zetaComplex(re, im)
 
     /**
-     *  Calculate `hurwitz_zeta_complex` in double precision.
+     * Calculate `hurwitz_zeta_complex` in double precision.
      * @param re finite real part of s
      * @param im finite imaginary part of s
      * @param a finite shift, greater than 0
@@ -5298,7 +5298,7 @@ object Special {
         JavaSpecial.hurwitzZetaComplex(re, im, a)
 
     /**
-     *  Calculate `hurwitz_zeta_complex` in float precision.
+     * Calculate `hurwitz_zeta_complex` in float precision.
      * @param re finite real part of s
      * @param im finite imaginary part of s
      * @param a finite shift, greater than 0
@@ -5311,7 +5311,7 @@ object Special {
         JavaSpecial.hurwitzZetaComplex(re, im, a)
 
     /**
-     *  Calculate `riemann_siegel_theta` in double precision.
+     * Calculate `riemann_siegel_theta` in double precision.
      * @param t finite real number
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -5322,7 +5322,7 @@ object Special {
         JavaSpecial.riemannSiegelTheta(t)
 
     /**
-     *  Calculate `riemann_siegel_theta` in float precision.
+     * Calculate `riemann_siegel_theta` in float precision.
      * @param t finite real number
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -5333,7 +5333,7 @@ object Special {
         JavaSpecial.riemannSiegelTheta(t)
 
     /**
-     *  Calculate `hardy_z` in double precision.
+     * Calculate `hardy_z` in double precision.
      * @param t finite real number
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -5344,7 +5344,7 @@ object Special {
         JavaSpecial.hardyZ(t)
 
     /**
-     *  Calculate `hardy_z` in float precision.
+     * Calculate `hardy_z` in float precision.
      * @param t finite real number
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -5355,7 +5355,7 @@ object Special {
         JavaSpecial.hardyZ(t)
 
     /**
-     *  Calculate `gram_point` in double precision.
+     * Calculate `gram_point` in double precision.
      * @param n index of the Gram point, from -1 upward
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -5366,7 +5366,7 @@ object Special {
         JavaSpecial.gramPoint(n)
 
     /**
-     *  Calculate `gram_point` in float precision.
+     * Calculate `gram_point` in float precision.
      * @param n index of the Gram point, from -1 upward
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -5377,7 +5377,7 @@ object Special {
         JavaSpecial.gramPointFloat(n)
 
     /**
-     *  Calculate `zeta_zero` in double precision.
+     * Calculate `zeta_zero` in double precision.
      * @param n unsigned 32-bit index of the zero, from 1
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -5388,7 +5388,7 @@ object Special {
         JavaSpecial.zetaZero(n)
 
     /**
-     *  Calculate `zeta_zero` in float precision.
+     * Calculate `zeta_zero` in float precision.
      * @param n unsigned 32-bit index of the zero, from 1
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -5399,7 +5399,7 @@ object Special {
         JavaSpecial.zetaZeroFloat(n)
 
     /**
-     *  Calculate `stieltjes_gamma` in double precision.
+     * Calculate `stieltjes_gamma` in double precision.
      * @param k unsigned 32-bit order, from 0
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -5410,7 +5410,7 @@ object Special {
         JavaSpecial.stieltjesGamma(k)
 
     /**
-     *  Calculate `stieltjes_gamma` in float precision.
+     * Calculate `stieltjes_gamma` in float precision.
      * @param k unsigned 32-bit order, from 0
      * @return function value
      * @throws SpecialException if the C library rejects an input or cannot return a value
@@ -5421,7 +5421,7 @@ object Special {
         JavaSpecial.stieltjesGammaFloat(k)
 
     /**
-     *  Calculate `dirichlet_l` in double precision.
+     * Calculate `dirichlet_l` in double precision.
      * @param re finite real part of s
      * @param im finite imaginary part of s
      * @param q unsigned 32-bit modulus of the character
@@ -5435,7 +5435,7 @@ object Special {
         JavaSpecial.dirichletL(re, im, q, n)
 
     /**
-     *  Calculate `dirichlet_character_value` in double precision.
+     * Calculate `dirichlet_character_value` in double precision.
      * @param q unsigned 32-bit modulus of the character
      * @param n unsigned 32-bit Conrey number of the character
      * @param m unsigned 32-bit integer at which the character is evaluated
@@ -5448,7 +5448,7 @@ object Special {
         JavaSpecial.dirichletCharacterValue(q, n, m)
 
     /**
-     *  Calculate `dirichlet_l` in float precision.
+     * Calculate `dirichlet_l` in float precision.
      * @param re finite real part of s
      * @param im finite imaginary part of s
      * @param q unsigned 32-bit modulus of the character
@@ -5462,7 +5462,7 @@ object Special {
         JavaSpecial.dirichletL(re, im, q, n)
 
     /**
-     *  Calculate `dirichlet_character_value` in float precision.
+     * Calculate `dirichlet_character_value` in float precision.
      * @param q unsigned 32-bit modulus of the character
      * @param n unsigned 32-bit Conrey number of the character
      * @param m unsigned 32-bit integer at which the character is evaluated
@@ -5475,7 +5475,7 @@ object Special {
         JavaSpecial.dirichletCharacterValueFloat(q, n, m)
 
     /**
-     *  Calculate `dirichlet_character_info` in integer precision.
+     * Calculate `dirichlet_character_info` in integer precision.
      * @param q unsigned 32-bit modulus of the character
      * @param n unsigned 32-bit Conrey number of the character
      * @return four values: 1 if principal, 1 if even, the order, the conductor
@@ -5485,20 +5485,20 @@ object Special {
         JavaSpecial.dirichletCharacterInfo(q, n)
 
     /**
-     *  Calculate a whole column with one call into the C library. Each row uses the plain function
+     * Calculate a whole column with one call into the C library. Each row uses the plain function
      * of the same name. A column of length 1 is used for every row. A bad row has NaN in the value
      * and a status that is not 0.
      * @param name the C name of the function, for example `"ln_gamma"`
      * @param columns one column for each input of the function
      * @return the value column and the status column
      * @throws SpecialException if the call itself is wrong: unknown name, wrong number of columns,
-     *         or columns of other lengths
+     * or columns of other lengths
      */
     fun callArray(name: String, vararg columns: DoubleArray): BulkResult =
         JavaSpecial.callArray(name, *columns)
 
     /**
-     *  The second bulk call: `callArray` with statistics. The C library calls the function for
+     * The second bulk call: `callArray` with statistics. The C library calls the function for
      * every row and counts the results into `stats`, in one call. `callArray` does not change.
      * @param name the C name of the function, for example `"erf"`
      * @param stats the statistics to count into; pass the same object to continue over chunks

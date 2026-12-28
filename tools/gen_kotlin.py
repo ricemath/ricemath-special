@@ -106,7 +106,7 @@ def kdoc_text(java: str) -> str:
 def kdoc_lines(doc: str) -> list[str]:
     """Return the lines of the KDoc comment for a Javadoc comment."""
     body = doc.removeprefix("/**").removesuffix("*/")
-    lines = [re.sub(r"^\s*\* ?", "", line).rstrip() for line in body.split("\n")]
+    lines = [re.sub(r"^\s*\* ?", "", line).strip() for line in body.split("\n")]
     return [kdoc_text(line) for line in lines if line.strip()]
 
 
@@ -171,7 +171,7 @@ def kotlin_source(methods: list[Method], extra: list[str]) -> str:
         "import com.ricemath.special.Special as JavaSpecial",
         "",
         "/**",
-        " * Real special functions. Each function calls the Java class `Special`, then the C library.",
+        " * Real special functions. Each function calls the Java class `Special`.",
         " * Arguments and results have no unit. A failed call throws `SpecialException`.",
         " * Use the argument names, for example `Special.beta(a = 2.0, b = 3.0)`.",
         " */",
