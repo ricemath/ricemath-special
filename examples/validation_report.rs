@@ -7,13 +7,10 @@
 
 #![expect(
     clippy::indexing_slicing,
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
     clippy::too_many_lines,
-    clippy::float_cmp,
-    clippy::neg_cmp_op_on_partial_ord,
-    reason = "report generator: fixture rows have a fixed column layout, an order is a small \
-              integer in the fixture, and NaN-aware bound checks are written as negated compares"
+    reason = "stays: the table closures read arguments `a[0]`, `a[1]` of a row whose column \
+              layout the macros fix, and `entries` is one flat list of table entries that a \
+              split would only reorder"
 )]
 
 #[cfg(test)]
@@ -30,9 +27,19 @@ use ricemath_special::{
     pochhammer, trigamma,
 };
 
+/// The order of a fixture row as an integer of the type `N`. An order that is not a whole
+/// number in the range of `N` is an error: a whole `f64` prints without a fraction, so the
+/// text form is exact and needs no cast.
+fn order<N: core::str::FromStr>(v: f64) -> Result<N, Error> {
+    format!("{v}").parse().map_err(|_| Error::InvalidInput {
+        name: "n",
+        reason: "the order is not a whole number in range",
+    })
+}
+
 /// A fill function of the Bessel module, called for the order and the argument of a row.
 fn fill<T: Float>(a: &[T], f: fn(T, &mut [T]) -> Result<(), Error>) -> Result<T, Error> {
-    let n = a[0].to_f64() as usize;
+    let n: usize = order(a[0].to_f64())?;
     let mut out = vec![T::ZERO; n + 1];
     f(a[1], &mut out)?;
     Ok(out[n])
@@ -209,27 +216,27 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     bessel!(l, "bessel_y0", &["x"], |a| bessel::bessel_y0(a[0]));
     bessel!(l, "bessel_y1", &["x"], |a| bessel::bessel_y1(a[0]));
     bessel!(l, "bessel_in", &["n", "x"], |a| bessel::bessel_in(
-        a[0].to_f64() as i32,
+        order(a[0].to_f64())?,
         a[1]
     ));
     bessel!(l, "bessel_ine", &["n", "x"], |a| bessel::bessel_ine(
-        a[0].to_f64() as i32,
+        order(a[0].to_f64())?,
         a[1]
     ));
     bessel!(l, "bessel_jn", &["n", "x"], |a| bessel::bessel_jn(
-        a[0].to_f64() as i32,
+        order(a[0].to_f64())?,
         a[1]
     ));
     bessel!(l, "bessel_kn", &["n", "x"], |a| bessel::bessel_kn(
-        a[0].to_f64() as i32,
+        order(a[0].to_f64())?,
         a[1]
     ));
     bessel!(l, "bessel_kne", &["n", "x"], |a| bessel::bessel_kne(
-        a[0].to_f64() as i32,
+        order(a[0].to_f64())?,
         a[1]
     ));
     bessel!(l, "bessel_yn", &["n", "x"], |a| bessel::bessel_yn(
-        a[0].to_f64() as i32,
+        order(a[0].to_f64())?,
         a[1]
     ));
     bessel!(l, "bessel_i_fill", &["n", "x"], |a| fill(
@@ -422,10 +429,10 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     both!(l, "entr", stable, ("entr"), |a| stable::entr(a[0]));
     // Part 2: spherical Bessel functions (src/bessel.rs).
     bessel!(l, "spherical_bessel_j", &["n", "x"], |a| {
-        bessel::spherical_bessel_j(a[0].to_f64() as u32, a[1])
+        bessel::spherical_bessel_j(order(a[0].to_f64())?, a[1])
     });
     bessel!(l, "spherical_bessel_y", &["n", "x"], |a| {
-        bessel::spherical_bessel_y(a[0].to_f64() as u32, a[1])
+        bessel::spherical_bessel_y(order(a[0].to_f64())?, a[1])
     });
     // The other exponential integrals (src/expint_ei.rs): a table for f64 only.
     macro_rules! ei {
@@ -1085,6 +1092,19 @@ mod more {
         }
     }
 
+    /// True when `error` is above `bound` or either is NaN (the negation of `error <= bound`).
+    fn exceeds(error: f64, bound: f64) -> bool {
+        !matches!(
+            error.partial_cmp(&bound),
+            Some(core::cmp::Ordering::Less | core::cmp::Ordering::Equal)
+        )
+    }
+
+    /// True when the two values are not equal, or either is NaN (the same as `a != b`).
+    fn differs(a: f64, b: f64) -> bool {
+        a.partial_cmp(&b) != Some(core::cmp::Ordering::Equal)
+    }
+
     /// The expected error of a row: `InvalidInput:<name>` or `NoValue`.
     fn error_matches<V>(error: &str, got: &Result<V, Error>) -> bool {
         match error.strip_prefix("InvalidInput:") {
@@ -1118,7 +1138,7 @@ mod more {
             if unit > 0.0 && error.is_finite() {
                 self.report.worst = self.report.worst.max(error / unit);
             }
-            if !(error <= bound) {
+            if exceeds(error, bound) {
                 self.failures.push(format!(
                     "{at}: got {got:e}, expected {want:e}, bound {bound:e}"
                 ));
@@ -1204,7 +1224,7 @@ mod more {
                     let peer = d.number(row, "peer")?;
                     if !peer_floor.is_nan()
                         && !peer.is_nan()
-                        && !((y - peer).abs() <= bound.max(peer_floor * scale))
+                        && exceeds((y - peer).abs(), bound.max(peer_floor * scale))
                     {
                         t.fail(format!("{at}: route X: got {y:e}, scipy {peer:e}"));
                     }
@@ -1628,7 +1648,7 @@ mod more {
                 }
             } else if !want.is_finite() || y.is_infinite() {
                 t.report.rows += 1;
-                if y != want {
+                if differs(y, want) {
                     t.failures.push(format!("{at}: want {want:e}, got {y:e}"));
                 }
             } else {
