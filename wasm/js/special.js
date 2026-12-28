@@ -454,12 +454,14 @@ export async function load(source) {
     // each result, JavaScript holds a handle (freed when the result object is collected).
     const statsState = new WeakMap();
     const statsRelease = new FinalizationRegistry((handle) => exports.rm_special_wasm_stats_free(handle));
+    /** @param {Float64Array} r @param {number} at */
     function summaryFields(r, at) {
       return {
         count: r[at], failed: r[at + 1], mean: r[at + 2], stdDev: r[at + 3],
         minRow: r[at + 4], min: r[at + 5], maxRow: r[at + 6], max: r[at + 7],
       };
     }
+    /** @param {number} handle @param {{limits: number[], bins: number, low: number, high: number, groups: number}} shape */
     function wrapStats(handle, shape) {
       const code = exports.rm_special_wasm_stats_read(handle);
       if (code !== KIND.OK) {
@@ -468,8 +470,9 @@ export async function load(source) {
       }
       const r = new Float64Array(new Float64Array(exports.memory.buffer, exports.rm_special_wasm_result_ptr() >>> 0, exports.rm_special_wasm_result_len()));
       let at = 8;
+      /** @type {any} */
       const stats = { summary: summaryFields(r, 0) };
-      stats.limits = shape.limits.map((limit, i) => ({ limit, below: r[at + 2 * i], atOrAbove: r[at + 2 * i + 1] }));
+      stats.limits = shape.limits.map((/** @type {number} */ limit, /** @type {number} */ i) => ({ limit, below: r[at + 2 * i], atOrAbove: r[at + 2 * i + 1] }));
       at += 2 * shape.limits.length;
       if (shape.bins > 0) {
         stats.histogram = {
@@ -539,7 +542,7 @@ export async function load(source) {
     }
     const result = /** @type {Functions} */ ({ call, callArray, mergeStats });
     for (const [member, name, arity] of methods) {
-      result[member] = (...args) => {
+      /** @type {any} */ (result)[member] = (/** @type {any[]} */ ...args) => {
         if (args.length !== arity) throw failure(KIND.BAD_CALL, "", "wrong argument count");
         // Plain path first: a record is looked for only after a nonnumeric argument.
         for (let i = 0; i < args.length; i++) {
@@ -562,8 +565,8 @@ export async function load(source) {
       };
     }
     // The two pairs are two plain calls: Fresnel gives [S, C], sinCosIntegral gives [Si, Ci].
-    result.fresnel = (x) => [result.fresnelS(x), result.fresnelC(x)];
-    result.sinCosIntegral = (x) => [result.sinIntegral(x), result.cosIntegral(x)];
+    /** @type {any} */ (result).fresnel = (/** @type {number} */ x) => [result.fresnelS(x), result.fresnelC(x)];
+    /** @type {any} */ (result).sinCosIntegral = (/** @type {number} */ x) => [result.sinIntegral(x), result.cosIntegral(x)];
     const table = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (result));
     for (const [member, name, arity] of stable) {
       table[member] = (/** @type {unknown[]} */ ...args) => {
