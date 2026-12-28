@@ -1,4 +1,4 @@
-//! Given nuget.yml, when it is read, then only a `v*` tag publishes, each action has a full
+//! Given nuget.yml, when it is read, then it publishes nothing, each action has a full
 //! commit id, and no `uses:` line names a workflow of another repository.
 use std::fs;
 
@@ -8,11 +8,13 @@ fn workflow() -> String {
 }
 
 #[test]
-fn only_a_v_tag_publishes() {
+fn workflow_uploads_the_artifact_and_publishes_nothing() {
     let text = workflow();
     assert!(text.contains("tags: ['v*']"));
-    assert!(text.contains("environment: nuget"));
-    assert!(text.contains("github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(text.contains("name: nuget-package"));
+    assert!(!text.contains("environment:"));
+    assert!(!text.contains("secrets."));
+    assert!(!text.contains("nuget push"));
 }
 
 #[test]

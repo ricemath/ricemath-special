@@ -6,7 +6,7 @@
     <Version>0.1.2</Version>
     <Description>Real special functions for double and float: gamma, beta, error functions and probability tails. The package carries the C library for each platform.</Description>
     <PackageId>RiceMath.Special</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <Copyright>Copyright the RiceMath authors</Copyright>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
@@ -22,8 +22,8 @@
     <InternalsVisibleTo Include="RiceMath.Special.PackageTests" />
     <None Include="../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
-  <!-- RiceMathNativeDir holds one folder per runtime id: <rid>/native/<library file>. -->
-  <ItemGroup Condition="'$(RiceMathNativeDir)' != ''">
-    <None Include="$(RiceMathNativeDir)/**/*" Pack="true" PackagePath="runtimes" Visible="false" />
+  <!-- NativeDir holds one folder per runtime id: <rid>/native/<library file>. -->
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes" Visible="false" />
   </ItemGroup>
 </Project>
