@@ -73,22 +73,22 @@ func FSfPropagate(value, stdDev []float64, corr [][]float64) Result {
 
 // BinomialCdfU is BinomialCdf for a measured p; k and n are exact.
 func BinomialCdfU(k, n float64, p Measured) Result {
-	return exactFirst(binomialCdfRule, []float64{k, n}, []float64{p.Value}, []float64{p.StdDev}, nil)
+	return exactFirst(&binomialCdfRule, []float64{k, n}, []float64{p.Value}, []float64{p.StdDev}, nil)
 }
 
 // BinomialCdfPropagate is BinomialCdf for one-element slices for p, with an optional 1x1 correlation.
 func BinomialCdfPropagate(k, n float64, value, stdDev []float64, corr [][]float64) Result {
-	return exactFirst(binomialCdfRule, []float64{k, n}, value, stdDev, corr)
+	return exactFirst(&binomialCdfRule, []float64{k, n}, value, stdDev, corr)
 }
 
 // ExpintEnU is ExpintEn for a measured x; the order n is exact.
 func ExpintEnU(n uint32, x Measured) Result {
-	return exactFirst(expintRule, []float64{float64(n)}, []float64{x.Value}, []float64{x.StdDev}, nil)
+	return exactFirst(&expintRule, []float64{float64(n)}, []float64{x.Value}, []float64{x.StdDev}, nil)
 }
 
 // ExpintEnPropagate is ExpintEn for one-element slices for x, with an optional 1x1 correlation.
 func ExpintEnPropagate(n uint32, value, stdDev []float64, corr [][]float64) Result {
-	return exactFirst(expintRule, []float64{float64(n)}, value, stdDev, corr)
+	return exactFirst(&expintRule, []float64{float64(n)}, value, stdDev, corr)
 }
 
 // ExpintE1U is ExpintE1 for a measured input.

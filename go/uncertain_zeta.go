@@ -200,7 +200,7 @@ func HurwitzZetaPropagate(value, stdDev []float64, corr [][]float64) Result {
 }
 
 // exactFirst runs a rule whose first input (an order or a count) is exact and gives the gradient of the rest.
-func exactFirst(r nRule, exact []float64, value, stdDev []float64, corr [][]float64) Result {
+func exactFirst(r *nRule, exact []float64, value, stdDev []float64, corr [][]float64) Result {
 	k := len(exact)
 	n := len(r.rule.Names) - k
 	if len(value) != n || len(stdDev) != n {
@@ -246,7 +246,7 @@ func PolygammaU(n uint32, x Measured) Result {
 	case 1:
 		return TrigammaU(x)
 	}
-	return exactFirst(polygammaRule, []float64{float64(n)}, []float64{x.Value}, []float64{x.StdDev}, nil)
+	return exactFirst(&polygammaRule, []float64{float64(n)}, []float64{x.Value}, []float64{x.StdDev}, nil)
 }
 
 // PolygammaPropagate is Polygamma for one-element slices for x, with an optional 1x1 correlation.
@@ -257,5 +257,5 @@ func PolygammaPropagate(n uint32, value, stdDev []float64, corr [][]float64) Res
 	case 1:
 		return TrigammaPropagate(value, stdDev, corr)
 	}
-	return exactFirst(polygammaRule, []float64{float64(n)}, value, stdDev, corr)
+	return exactFirst(&polygammaRule, []float64{float64(n)}, value, stdDev, corr)
 }
