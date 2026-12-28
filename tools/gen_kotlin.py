@@ -98,9 +98,12 @@ def parse(text: str) -> list[Method]:
 
 def kdoc_text(java: str) -> str:
     """Turn the text of a Javadoc line into KDoc text."""
-    java = re.sub(r"\{@code ([^}]*)\}", r"`\1`", java)
-    java = re.sub(r"\{@link (?:[\w.]*#)?([^} ]*)[^}]*\}", r"`\1`", java)
-    return java.replace("/*", "/ *").replace("*/", "* /")
+    code = re.sub(r"\{@code ([^}]*)\}", r"`\1`", java)
+    return (
+        re.sub(r"\{@link (?:[\w.]*#)?([^} ]*)[^}]*\}", r"`\1`", code)
+        .replace("/*", "/ *")
+        .replace("*/", "* /")
+    )
 
 
 def kdoc_lines(doc: str) -> list[str]:
