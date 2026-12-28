@@ -614,7 +614,7 @@ def replay_entry(umeasured: Func, prop: Func | None) -> str:
         lines.append("        return (r.value, r.stdDev, [])")
     else:
         pk = kinds(prop)
-        lead = list(pk[: pk.index("const M*")])
+        lead = pk[: pk.index("const M*")].copy()
         pargs = [f"UInt32(x[{i}])" if k in INTS else f"x[{i}]" for i, k in enumerate(lead)]
         arity = sum(k == "M" for k in ukinds) - lead.count("T")
         first = len(lead)
