@@ -981,7 +981,11 @@ def read_functions() -> list[tuple[str, list[str], list[str]]]:
 def read_propagated() -> list[tuple[str, int]]:
     """Return each name that has a _propagate export, and its count of leading plain arguments."""
     text = UNCERTAIN.read_text(encoding="utf-8")
-    found = re.findall(r"^int32_t rm_special_(\w+)_propagate\(([^)]*?)const rm_measured \*in", text, re.MULTILINE)
+    found = re.findall(
+        r"^int32_t rm_special_(\w+)_propagate\(([^)]*?)const rm_measured \*in",
+        text,
+        re.MULTILINE,
+    )
     return [(name, len([p for p in lead.split(",") if p.strip()])) for name, lead in found]
 
 
@@ -1062,16 +1066,32 @@ def main() -> None:
         "man/ricemathspecial-functions.Rd",
         "\\name{ricemathspecial-functions}\n\\alias{ricemathspecial-functions}\n"
         + aliases
-        + "\\alias{rm_call_array}\n\\alias{rm_bulk_stats}\n\\alias{rm_bulk_stats_merge}\n\\alias{rm_version}\n\\title{Special functions}\n\\description{\n"
+        + "\\alias{rm_call_array}\n\\alias{rm_bulk_stats}\n\\alias{rm_bulk_stats_merge}\n"
+        "\\alias{rm_version}\n\\title{Special functions}\n\\description{\n"
         "Special functions on real numbers. The names with \\code{_f32} calculate in single\n"
         "precision. The file README.md of this package says what each function does.\n}\n"
-        "\\usage{\n" + usage + "rm_version()\nrm_call_array(name, ..., stats = NULL, first_row = 0, values = TRUE)\nrm_bulk_stats(summary = TRUE, limits = numeric(), histogram = NULL, groups = NULL)\nrm_bulk_stats_merge(a, b)\n}\n\\arguments{\n" + items +
+        "\\usage{\n"
+        + usage
+        + "rm_version()\n"
+        "rm_call_array(name, ..., stats = NULL, first_row = 0, values = TRUE)\n"
+        "rm_bulk_stats(summary = TRUE, limits = numeric(), histogram = NULL, groups = NULL)\n"
+        "rm_bulk_stats_merge(a, b)\n}\n\\arguments{\n"
+        + items
+        +
         "\\item{name}{The name of a function of the bulk table, for \\code{rm_call_array}.}\n"
-        "\\item{stats, first_row, values, summary, limits, histogram, groups, a, b}{Statistics of the bulk call, see the comments in the source: \\code{stats} comes from \\code{rm_bulk_stats}; \\code{histogram} is c(low, high, bins).}\n"
-        "\\item{\\dots}{One numeric vector or data frame column for each input of \\code{rm_call_array}; a vector of length 1 is used for every row.}\n"
+        "\\item{stats, first_row, values, summary, limits, histogram, groups, a, b}"
+        "{Statistics of the bulk call, see the comments in the source: "
+        "\\code{stats} comes from \\code{rm_bulk_stats}; "
+        "\\code{histogram} is c(low, high, bins).}\n"
+        "\\item{\\dots}{One numeric vector or data frame column for each input of "
+        "\\code{rm_call_array}; a vector of length 1 is used for every row.}\n"
         "}\n"
         "\\value{\nOne number, except for the Airy functions (four numbers) and the functions with a\n"
-        "\\code{len} argument (\\code{len} numbers). \\code{rm_version} gives the version text of the C library. \\code{rm_call_array} (with the optional named argument \\code{stats} from \\code{rm_bulk_stats}; \\code{rm_bulk_stats_merge} joins two) gives a list with \\code{value} (NA for a bad row) and \\code{status} (0, or 1, 2, 3 for a bad row).\n}\n"
+        "\\code{len} argument (\\code{len} numbers). \\code{rm_version} gives the version text "
+        "of the C library. \\code{rm_call_array} (with the optional named argument "
+        "\\code{stats} from \\code{rm_bulk_stats}; \\code{rm_bulk_stats_merge} joins two) "
+        "gives a list with \\code{value} (NA for a bad row) and \\code{status} "
+        "(0, or 1, 2, 3 for a bad row).\n}\n"
         "\\section{Errors}{\nA rejected input raises a condition of class \\code{ricemath_error}\n"
         "and of one of \\code{ricemath_invalid_input}, \\code{ricemath_no_value} or\n"
         "\\code{ricemath_no_convergence}.\n}\n"
