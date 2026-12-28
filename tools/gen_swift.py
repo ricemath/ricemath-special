@@ -617,7 +617,7 @@ def replay_entry(umeasured: Func, prop: Func | None) -> str:
                        for j in range(arity))
         pargs.append(f"[{ms}]")
         lines += [f"        let g = try Special.{camel(base)}Propagate({', '.join(pargs)})",
-                  "        return (r.value, r.stdDev, g.gradient)"]
+                  f"        return (r.value, r.stdDev, [Double](repeating: 0, count: {first}) + g.gradient)"]
     lines.append("    },")
     return "\n".join(lines)
 
