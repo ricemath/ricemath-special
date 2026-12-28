@@ -1,10 +1,10 @@
 rm_special_dirichlet_character_info	the call writes a C array of integers; the package has no form
-rm_special_function_id	the call is for tables of functions by number; use the named call
-rm_special_function_count	the call is for tables of functions by number; use the named call
-rm_special_function_arity	the call is for tables of functions by number; use the named call
-rm_special_function_name	the call is for tables of functions by number; use the named call
-rm_special_call_batch	the call is for tables of functions by number; use the named call
-rm_special_call_batch_stats	the call is for tables of functions by number; use the named call
+rm_special_function_id	the call is for tables of functions by number; use the named one
+rm_special_function_count	the call is for tables of functions by number; use the named one
+rm_special_function_arity	the call is for tables of functions by number; use the named one
+rm_special_function_name	the call is for tables of functions by number; use the named one
+rm_special_call_batch	the call is for tables of functions by number; use the named one
+rm_special_call_batch_stats	the call is for tables of functions by number; use the named one
 rm_special_summary_init	the call works on a C summary struct; the package has no form of it
 rm_special_summary_values_get	the call works on a C summary struct; the package has no form of it
 rm_special_summary_merge	the call works on a C summary struct; the package has no form of it

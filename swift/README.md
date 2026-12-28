@@ -302,12 +302,12 @@ The `Float` and the uncertain forms use the same unit as the `Double` form.
 | `besselYZero` | Double, Double/Float | `n`: the order, a whole number from 0 to 100; `k`: the index of the zero, from 1 to 1000 | A real number, no unit (the zero, as the argument `x` of the Bessel function) |
 | `besselJPrimeZero` | Double, Double/Float | `n`: the order, a whole number from 0 to 100; `k`: the index of the zero, from 1 to 1000 | A real number, no unit (the zero, as the argument `x` of the Bessel function) |
 | `besselJZeros` | Double, Double/Float | `n`: the order, a whole number from 0 to 100; `out`: the slice to fill; its length (at most 1000) is the number of zeros | Nothing; the slice `out` holds the first zeros in rising order |
-| `functionId` | none | - | Not in this package: the call is for tables of functions by number; use the named call. |
-| `functionCount` | none | - | Not in this package: the call is for tables of functions by number; use the named call. |
-| `functionArity` | none | - | Not in this package: the call is for tables of functions by number; use the named call. |
-| `functionName` | none | - | Not in this package: the call is for tables of functions by number; use the named call. |
-| `callBatch` | none | - | Not in this package: the call is for tables of functions by number; use the named call. |
-| `callBatchStats` | none | - | Not in this package: the call is for tables of functions by number; use the named call. |
+| `functionId` | none | - | Not in this package: the call is for tables of functions by number; use the named one. |
+| `functionCount` | none | - | Not in this package: the call is for tables of functions by number; use the named one. |
+| `functionArity` | none | - | Not in this package: the call is for tables of functions by number; use the named one. |
+| `functionName` | none | - | Not in this package: the call is for tables of functions by number; use the named one. |
+| `callBatch` | none | - | Not in this package: the call is for tables of functions by number; use the named one. |
+| `callBatchStats` | none | - | Not in this package: the call is for tables of functions by number; use the named one. |
 | `summaryInit` | none | - | Not in this package: the call works on a C summary struct; the package has no form of it. |
 | `summaryValuesGet` | none | - | Not in this package: the call works on a C summary struct; the package has no form of it. |
 | `summaryMerge` | none | - | Not in this package: the call works on a C summary struct; the package has no form of it. |

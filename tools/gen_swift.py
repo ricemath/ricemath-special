@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import check_pages  # noqa: E402
+import check_pages
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("capi/include/ricemath_special.h", "capi/include/ricemath_special_uncertain.h")
@@ -46,9 +46,10 @@ def read_functions(root: Path) -> list[Func]:
     """Read every rm_special function of the headers."""
     funcs = []
     for header in HEADERS:
-        text = re.sub(r"/\*.*?\*/", "", (root / header).read_text(encoding="utf-8"), flags=re.S)
+        raw = (root / header).read_text(encoding="utf-8")
+        text = re.sub(r"/\*.*?\*/", "", raw, flags=re.DOTALL)
         pattern = r"^\s*((?:const )?[\w ]+?\s*\*?)\s*(rm_special_\w+)\(([^;]*?)\);"
-        for ret, name, args in re.findall(pattern, text, flags=re.M):
+        for ret, name, args in re.findall(pattern, text, flags=re.MULTILINE):
             params = []
             for raw in " ".join(args.split()).split(","):
                 match = re.match(r"^(.*?)(\w+)$", raw.strip())
@@ -74,7 +75,7 @@ def fname(name: str) -> str:
     return "value" if name == "out" else pname(camel(name))
 
 
-def real(f32: bool) -> str:
+def real(*, f32: bool) -> str:
     """Return the Swift real type."""
     return "Float" if f32 else "Double"
 
@@ -127,7 +128,7 @@ HAND = {
     "note_text": ("Special.noteText", "a note code", "the text of the note"),
 }
 REASONS = (
-    (r"^function_|^call_batch", "the call is for tables of functions by number; use the named call"),
+    (r"^function_|^call_batch", "the call is for tables of functions by number; use the named one"),
     (r"summary|bulk_stats", "the call works on a C summary struct; the package has no form of it"),
     (r"dirichlet_character_info", "the call writes a C array of integers; the package has no form"),
 )
@@ -290,38 +291,38 @@ def swift_name(func: Func, shape: str) -> str:
     return name + ("Float" if f32 and no_real else "")
 
 
-def leading(func: Func, f32: bool) -> tuple[list[str], list[str]]:
+def leading(func: Func, *, f32: bool) -> tuple[list[str], list[str]]:
     """Return the Swift parameters and the C arguments of the plain leading inputs."""
     sigs, args = [], []
     for par, kind in zip(func.params, kinds(func), strict=True):
         if kind in INTS:
             sigs.append(f"_ {pname(par.name)}: {INTS[kind]}")
         elif kind == "T":
-            sigs.append(f"_ {pname(par.name)}: {real(f32)}")
+            sigs.append(f"_ {pname(par.name)}: {real(f32=f32)}")
         else:
             break
         args.append(pname(par.name))
     return sigs, args
 
 
-def result_struct(func: Func, f32: bool, outs: list[str]) -> tuple[str, str]:
+def result_struct(func: Func, outs: list[str], *, f32: bool) -> tuple[str, str]:
     """Return the Swift result type and the text of a struct for many outputs."""
     if len(outs) == 1:
-        return real(f32), ""
+        return real(f32=f32), ""
     base = camel(base_of(func.name)[0])
     name = base[:1].upper() + base[1:] + "Result" + ("Float" if f32 else "")
     fields = [fname(o) for o in outs]
-    body = "".join(f"    public let {f}: {real(f32)}\n" for f in fields)
+    body = "".join(f"    public let {f}: {real(f32=f32)}\n" for f in fields)
     return name, f"public struct {name}: Sendable, Equatable {{\n{body}}}\n\n"
 
 
 def scalar_spec(func: Func) -> tuple[Spec, str]:
     """Build the wrapper of a call with real outputs."""
     f32 = func.name.endswith("_f32")
-    sigs, args = leading(func, f32)
+    sigs, args = leading(func, f32=f32)
     outs = [p.name for p, k in zip(func.params, kinds(func), strict=True) if k == "T*"]
-    ret, struct = result_struct(func, f32, outs)
-    pre = [f"var rmOut{i} = {real(f32)}.zero" for i in range(len(outs))]
+    ret, struct = result_struct(func, outs, f32=f32)
+    pre = [f"var rmOut{i} = {real(f32=f32)}.zero" for i in range(len(outs))]
     call = args + [f"&rmOut{i}" for i in range(len(outs))] + ["&rmDetail"]
     if len(outs) == 1:
         post = ["return rmOut0"]
@@ -344,7 +345,8 @@ def measured_spec(func: Func) -> Spec:
             args.append(pname(par.name))
         elif kind == "M":
             sigs.append(f"_ {pname(par.name)}: {mtype}")
-            args.append(f"{ctype}(value: {pname(par.name)}.value, std_dev: {pname(par.name)}.stdDev)")
+            nm = pname(par.name)
+            args.append(f"{ctype}(value: {nm}.value, std_dev: {nm}.stdDev)")
     ret = "MeasuredResultFloat" if f32 else "MeasuredResult"
     out = "rm_measured_out_f32" if f32 else "rm_measured_out"
     pre = [f"var rmOut = {out}()"]
@@ -355,10 +357,10 @@ def measured_spec(func: Func) -> Spec:
 def propagate_spec(func: Func, arity: int) -> Spec:
     """Build the wrapper of a propagation call with a known number of inputs."""
     f32 = func.name.endswith("_f32")
-    sigs, args = leading(func, f32)
+    sigs, args = leading(func, f32=f32)
     mtype = "MeasuredFloat" if f32 else "Measured"
     ctype = "rm_measured_f32" if f32 else "rm_measured"
-    rtype = real(f32)
+    rtype = real(f32=f32)
     sigs = [*sigs, f"_ inputs: [{mtype}]", "correlation: [Double]? = nil"]
     if f32:
         sigs[-1] = "correlation: [Float]? = nil"
@@ -387,14 +389,14 @@ def propagate_spec(func: Func, arity: int) -> Spec:
 def array_spec(func: Func, shape: str) -> tuple[Spec, str]:
     """Build the wrapper of a call over arrays."""
     f32 = func.name.endswith("_f32")
-    rtype = real(f32)
+    rtype = real(f32=f32)
     if shape == "reduce":
         spec = Spec(f"_ {pname(func.params[0].name)}: [{rtype}]", ["var rmOut = 0 as " + rtype],
                     [], rtype, ["return rmOut"])
         return spec, ""
     if shape == "reduce2":
         outs = [func.params[3].name, func.params[4].name]
-        ret, struct = result_struct(func, f32, outs)
+        ret, struct = result_struct(func, outs, f32=f32)
         names = [pname(func.params[0].name), pname(func.params[1].name)]
         sig = f"_ {names[0]}: [{rtype}], _ {names[1]}: [{rtype}]"
         pre = [
@@ -407,9 +409,10 @@ def array_spec(func: Func, shape: str) -> tuple[Spec, str]:
         fields = [fname(o) for o in outs]
         post = [f"return {ret}({fields[0]}: rmOut0, {fields[1]}: rmOut1)"]
         return Spec(sig, pre, [], ret, post), struct
-    sigs, args = leading(func, f32)
-    return Spec(", ".join([*sigs, "count: Int"]), [f"var rmOut = [{rtype}](repeating: 0, count: count)"],
-                args, f"[{rtype}]", ["return rmOut"]), ""
+    sigs, args = leading(func, f32=f32)
+    pre = [f"var rmOut = [{rtype}](repeating: 0, count: count)"]
+    spec = Spec(", ".join([*sigs, "count: Int"]), pre, args, f"[{rtype}]", ["return rmOut"])
+    return spec, ""
 
 
 def render(func: Func, shape: str, spec: Spec) -> str:
@@ -446,7 +449,7 @@ def render(func: Func, shape: str, spec: Spec) -> str:
             "}",
         ]
     elif shape == "fill":
-        pos = [a for a in spec.args]
+        pos = list(spec.args)
         body += [
             "let rmCode: Int32 = rmOut.withUnsafeMutableBufferPointer { op in",
             f"    {cname}({', '.join([*pos, 'op.baseAddress', 'UInt64(count)', '&rmDetail'])})",
@@ -545,13 +548,13 @@ def reference(root: Path) -> dict[str, tuple[str, str, str]]:
     """Map a normalised function name to its heading, inputs text and result text."""
     text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     out = {}
-    for part in re.split(r"^### ", text, flags=re.M)[1:]:
+    for part in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
         head, _, body = part.partition("\n")
         name = re.match(r"[A-Za-z_]\w*", head.strip("`"))
         if not name:
             continue
         inputs = re.search(r"\*\*Inputs:\*\*\n((?:- .*\n?)+)", body)
-        bullets = re.findall(r"^- (.*)$", inputs.group(1), flags=re.M) if inputs else []
+        bullets = re.findall(r"^- (.*)$", inputs.group(1), flags=re.MULTILINE) if inputs else []
         result = re.search(r"\*\*Result:\*\*[ \t]*(.+)", body)
         out[check_pages.norm(name.group(0))] = (
             name.group(0),
@@ -573,7 +576,8 @@ def page_block(root: Path, funcs: list[Func], skipped: dict[str, str]) -> str:
         "| Function | Forms | Inputs, with units | Result, with unit |", "|---|---|---|---|",
     ]
     names = set()
-    for base, forms, _, note in table_rows(funcs, skipped):
+    for base, plain_forms, _, note in table_rows(funcs, skipped):
+        forms = plain_forms
         key = check_pages.norm(base)
         _, inputs, result = ref.get(key, ("", "real numbers", "a real number"))
         if note:
@@ -602,14 +606,15 @@ def replay_entry(umeasured: Func, prop: Func | None) -> str:
     ukinds = kinds(umeasured)
     uargs = []
     for i, kind in enumerate(ukinds[:-2]):
-        uargs.append(f"UInt32(x[{i}])" if kind in INTS else f"Measured(x[{i}], stdDev: sd[{i}] ?? 0)")
+        measured = f"Measured(x[{i}], stdDev: sd[{i}] ?? 0)"
+        uargs.append(f"UInt32(x[{i}])" if kind in INTS else measured)
     lines = [f'    "{base}": {{ x, sd in',
              f"        let r = try Special.{camel(base)}({', '.join(uargs)})"]
     if prop is None:
         lines.append("        return (r.value, r.stdDev, [])")
     else:
         pk = kinds(prop)
-        lead = [k for k in pk[: pk.index("const M*")]]
+        lead = list(pk[: pk.index("const M*")])
         pargs = [f"UInt32(x[{i}])" if k in INTS else f"x[{i}]" for i, k in enumerate(lead)]
         arity = sum(k == "M" for k in ukinds) - lead.count("T")
         first = len(lead)
@@ -617,7 +622,8 @@ def replay_entry(umeasured: Func, prop: Func | None) -> str:
                        for j in range(arity))
         pargs.append(f"[{ms}]")
         lines += [f"        let g = try Special.{camel(base)}Propagate({', '.join(pargs)})",
-                  f"        return (r.value, r.stdDev, [Double](repeating: 0, count: {first}) + g.gradient)"]
+                  f"        let pad = [Double](repeating: 0, count: {first})",
+                  "        return (r.value, r.stdDev, pad + g.gradient)"]
     lines.append("    },")
     return "\n".join(lines)
 
@@ -633,7 +639,8 @@ def replay_table(funcs: list[Func]) -> str:
                 prop = None
             entries.append(replay_entry(func, prop))
     head = BANNER + "@testable import RiceMathSpecial\n\n"
-    head += "typealias ReplayCall = @Sendable ([Double], [Double?]) throws -> (Double, Double, [Double])\n\n"
+    head += "typealias ReplayCall = @Sendable ([Double], [Double?]) throws ->"
+    head += " (Double, Double, [Double])\n\n"
     return head + "let replayTable: [String: ReplayCall] = [\n" + "\n".join(entries) + "\n]\n"
 
 
