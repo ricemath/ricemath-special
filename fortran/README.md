@@ -2,6 +2,44 @@
 
 The Fortran module `ricemath_special` (file `fortran/src/ricemath_special.f90`) wraps the C library. It needs the C library `ricemath_special_capi` at link time.
 
+## Example
+
+This complete program uses the module, calls three functions and reads one error. Copy it to `example.f90`.
+
+```fortran
+program example
+  use, intrinsic :: iso_c_binding
+  use ricemath_special
+  implicit none
+  real(c_double) :: g, e, z, bad
+  integer :: status, bad_status
+  call rm_gamma(5.0_c_double, g, status)
+  call rm_erf(0.5_c_double, e, status)
+  call rm_bessel_j_zero(0, 1, z, status)
+  print '(a, f14.10)', 'gamma(5)        = ', g
+  print '(a, f14.10)', 'erf(0.5)        = ', e
+  print '(a, f14.10)', 'first zero of J0 = ', z
+  call rm_gamma(0.0_c_double, bad, bad_status)
+  if (bad_status /= 0) print '(a, a)', 'gamma(0) gives: ', rm_error_kind_name(bad_status)
+end program example
+```
+
+Its output:
+
+```text
+gamma(5)        =  24.0000000000
+erf(0.5)        =   0.5204998778
+first zero of J0 =   2.4048255577
+gamma(0) gives: no_value
+```
+
+Compile and run it (the file `fortran/src/ricemath_special.f90` and the C library `ricemath_special_capi` must be built; `-L` names the folder of the library):
+
+```sh
+gfortran fortran/src/ricemath_special.f90 example.f90 -o example -L target/release -lricemath_special_capi
+LD_LIBRARY_PATH=target/release ./example
+```
+
 ## Call a function
 
 Each function is a subroutine. The status is 0 when the call works.
