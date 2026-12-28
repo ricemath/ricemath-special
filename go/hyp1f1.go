@@ -218,7 +218,7 @@ func hyp1f1RegularizedF64(a, b, x float64) (float64, error) {
 	return kFinish(sum, 1/g)
 }
 
-func lnHyp1f1F64(a, b, x float64) (lnAbs, sign float64, err error) {
+func lnHyp1f1F64(a, b, x float64) (lnAbs, sign float64, rErr error) {
 	if err := kCheckAX(a, x); err != nil {
 		return 0, 0, err
 	}

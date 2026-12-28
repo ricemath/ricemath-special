@@ -25,8 +25,8 @@ func ExampleHyp2F1() {
 }
 
 func ExamplePolylog() {
-	l, _ := special.Polylog(3.0, 0.5)
-	f, _ := special.FermiDiracHalf(5.0)
+	l := must1(special.Polylog(3.0, 0.5))
+	f := must1(special.FermiDiracHalf(5.0))
 	_, err := special.Polylog(2.5, 1.01)
 	fmt.Printf("Li_3(0.5) = %.6f\nF_1/2(5) = %.6f\n%v\n", l, f, err)
 	// Output:

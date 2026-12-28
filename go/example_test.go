@@ -140,7 +140,7 @@ func ExampleLogit() {
 func ExampleZetaComplex() {
 	z := must1(special.ZetaComplex(2.0, 0.0))
 	t := must1(special.ZetaZero[float64](1))
-	chi, _ := special.NewDirichletCharacter(4, 3)
+	chi := must1(special.NewDirichletCharacter(4, 3))
 	l := must1(special.DirichletL(2.0, 0.0, chi))
 	_, err := special.ZetaComplex(1.0, 0.0)
 	fmt.Printf("zeta(2) = %.6f\nfirst zero t = %.6f\nL(2, chi_4) = %.6f\nzeta(1): %v\n", z.Re, t, l.Re, err)
