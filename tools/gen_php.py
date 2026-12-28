@@ -213,7 +213,7 @@ def method(func: Func) -> list[str]:
         ret, expr = "PropagateResult", "Native::propagate($outC, $gradientC, $_count)"
     elif "out_measured" in kinds:
         ret, expr = "MeasuredResult", "Native::result($outC)"
-    elif len(values) == 1 and kinds.count("out_scalar") == 1:
+    elif len(values) == kinds.count("out_scalar") == 1:
         ret, expr = "float", values[0]
     else:
         ret = "array"
