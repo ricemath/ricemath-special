@@ -118,3 +118,6 @@ Write order: null output check, core call, output on success, detail, return cod
 The code identifies the C argument position; `field` preserves the core argument name.
 This crate has no error numbers: `set` and all five numeric fields are zero.
 There is no stored error state; each call in progress uses its own struct.
+
+## Language packages
+The folders `kotlin`, `php`, `swift` and `vb` each have their package, their tests, their page and their own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.

@@ -4,6 +4,7 @@ Release notes for users of ricemath-special.
 
 ## Unreleased
 
+- Docs: pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation; the Languages line links to them.
 - Docs: the C API page, the function page, the scope file and the uncertainty guide now list the `_u` and `_propagate` calls of the newer functions (integrals, Fresnel, logistic helpers, Bessel of real order, `hyp1f1`, `hyperu`, Lambert W, Voigt and others) as the C header has them.
 - Go (native), WebAssembly and JavaScript, and the Excel add-in: real-order Bessel functions and whole-order Bessel zeros; the measured forms are named on the language pages.
 - Ada (native): real-order Bessel functions (`Ricemath_Special.Bessel_Real`) and whole-order Bessel zeros (`Ricemath_Special.Bessel_Zeros`), without uncertainty forms.
