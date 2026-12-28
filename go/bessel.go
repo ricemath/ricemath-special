@@ -50,7 +50,7 @@ func besselSeries(n uint32, x float64, alt bool, t dd) float64 {
 	return ddVal(sum)
 }
 
-func besselY01Series(x float64) (float64, float64) {
+func besselY01Series(x float64) (rY0, rY1 float64) {
 	h := x * 0.5
 	q := ddTwoProd(h, h)
 	lg := math.Log(h) + eulerGamma
@@ -288,7 +288,7 @@ func besselJPos(n uint32, x float64) float64 {
 	return besselNormalise(refs, [2]float64{a, b}).apply(hit.v, hit.r)
 }
 
-func besselY01(x float64) (float64, float64, bool) {
+func besselY01(x float64) (rY0, rY1 float64, ok bool) {
 	if x <= besselSeriesLimit {
 		a, b := besselY01Series(x)
 		return a, b, true
