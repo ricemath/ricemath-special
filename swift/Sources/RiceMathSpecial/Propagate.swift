@@ -3075,15 +3075,15 @@ extension Special {
     }
 
     public static func binomialCdfPropagate(_ k: Double, _ n: Double, _ inputs: [Measured], correlation: [Double]? = nil) throws -> Propagation {
-        guard inputs.count == 3 else {
-            throw invalidInput("inputs", "this call needs exactly 3 inputs")
+        guard inputs.count == 1 else {
+            throw invalidInput("inputs", "this call needs exactly 1 inputs")
         }
         if let matrix = correlation, matrix.count != inputs.count * inputs.count {
             throw invalidInput("correlation", "the matrix must have n * n values")
         }
         let rmIn = inputs.map { rm_measured(value: $0.value, std_dev: $0.stdDev) }
         var rmOut = rm_measured_out()
-        var rmGrad = [Double](repeating: 0, count: 3)
+        var rmGrad = [Double](repeating: 0, count: 1)
         let rmCorr = correlation ?? [Double]()
         var rmDetail = rm_special_error_detail()
         let rmCode: Int32 = rmIn.withUnsafeBufferPointer { ip in
@@ -3099,15 +3099,15 @@ extension Special {
     }
 
     public static func binomialCdfPropagate(_ k: Float, _ n: Float, _ inputs: [MeasuredFloat], correlation: [Float]? = nil) throws -> PropagationFloat {
-        guard inputs.count == 3 else {
-            throw invalidInput("inputs", "this call needs exactly 3 inputs")
+        guard inputs.count == 1 else {
+            throw invalidInput("inputs", "this call needs exactly 1 inputs")
         }
         if let matrix = correlation, matrix.count != inputs.count * inputs.count {
             throw invalidInput("correlation", "the matrix must have n * n values")
         }
         let rmIn = inputs.map { rm_measured_f32(value: $0.value, std_dev: $0.stdDev) }
         var rmOut = rm_measured_out_f32()
-        var rmGrad = [Float](repeating: 0, count: 3)
+        var rmGrad = [Float](repeating: 0, count: 1)
         let rmCorr = correlation ?? [Float]()
         var rmDetail = rm_special_error_detail()
         let rmCode: Int32 = rmIn.withUnsafeBufferPointer { ip in

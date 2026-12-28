@@ -481,7 +481,8 @@ def wrap(func: Func, shape: str, arity: dict[str, int]) -> tuple[str, str, str]:
         sibling = func.name.replace("_propagate", "_u")
         if sibling not in arity:
             return "none", "the arity of the call is not in the headers", ""
-        return "propagate", render(func, shape, propagate_spec(func, arity[sibling])), ""
+        count = arity[sibling] - kinds(func).count("T")
+        return "propagate", render(func, shape, propagate_spec(func, count)), ""
     spec, struct = array_spec(func, shape)
     return "arrays", render(func, shape, spec), struct
 
@@ -610,7 +611,7 @@ def replay_entry(umeasured: Func, prop: Func | None) -> str:
         pk = kinds(prop)
         lead = [k for k in pk[: pk.index("const M*")]]
         pargs = [f"UInt32(x[{i}])" if k in INTS else f"x[{i}]" for i, k in enumerate(lead)]
-        arity = sum(k == "M" for k in ukinds)
+        arity = sum(k == "M" for k in ukinds) - lead.count("T")
         first = len(lead)
         ms = ", ".join(f"Measured(x[{first + j}], stdDev: sd[{first + j}] ?? 0)"
                        for j in range(arity))

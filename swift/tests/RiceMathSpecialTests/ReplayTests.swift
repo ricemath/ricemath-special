@@ -21,7 +21,6 @@ final class ReplayTests: XCTestCase {
                 XCTFail("no Swift call for the row \(c[0])")
                 continue
             }
-            FileHandle.standardError.write(Data("row \(c[0]) \(c[1])\n".utf8))
             let sd: [Double?] = ds.map { $0 == "-" ? nil : 0.01 }
             let got: (Double, Double, [Double])
             do { got = try call(xs, sd) } catch {

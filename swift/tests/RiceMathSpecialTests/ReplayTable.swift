@@ -200,7 +200,7 @@ let replayTable: [String: ReplayCall] = [
     },
     "binomial_cdf": { x, sd in
         let r = try Special.binomialCdf(Measured(x[0], stdDev: sd[0] ?? 0), Measured(x[1], stdDev: sd[1] ?? 0), Measured(x[2], stdDev: sd[2] ?? 0))
-        let g = try Special.binomialCdfPropagate(x[0], x[1], [Measured(x[2], stdDev: sd[2] ?? 0), Measured(x[3], stdDev: sd[3] ?? 0), Measured(x[4], stdDev: sd[4] ?? 0)])
+        let g = try Special.binomialCdfPropagate(x[0], x[1], [Measured(x[2], stdDev: sd[2] ?? 0)])
         return (r.value, r.stdDev, g.gradient)
     },
     "expint_en": { x, sd in
