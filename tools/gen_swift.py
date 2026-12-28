@@ -88,7 +88,7 @@ def classify(func: Func) -> str:
     det = r"rm_special_error_detail\* "
     ints = r"(?:u?int32_t )*"
     table = {
-        "scalar": rf"^{ints}(?:T )+(?:T\* )+{det}$",
+        "scalar": rf"^(?:u?int32_t |T )+(?:T\* )+{det}$",
         "measured": rf"^{ints}(?:M )+MO\* {det}$",
         "propagate": rf"^{ints}(?:T )*const M\* const T\* MO\* T\* {det}$",
         "reduce": rf"^const T\* uint64_t T\* {det}$",
@@ -110,3 +110,346 @@ def base_of(name: str) -> tuple[str, str, bool]:
         if stem.endswith(form):
             return stem.removesuffix(form), form[1:], f32
     return stem, "plain", f32
+
+
+HAND = {
+    "error_kind": ("Special.errorKind", "an error code", "the kind of the code"),
+    "error_kind_name": ("Special.errorKindName", "an error code", "the name of the kind"),
+    "version": ("Special.version", "none", "the version text of the C library"),
+    "note_text": ("Special.noteText", "a note code", "the text of the note"),
+}
+REASONS = (
+    (r"^function_|^call_batch", "the call is for tables of functions by number; use the named call"),
+    (r"summary|bulk_stats", "the call works on a C summary struct; the package has no form of it"),
+    (r"dirichlet_character_info", "the call writes a C array of integers; the package has no form"),
+)
+HELPERS = """
+func check(_ code: Int32, _ detail: rm_special_error_detail) throws {
+    if code != 0 { throw SpecialError(code: code, detail: detail) }
+}
+
+func invalidInput(_ field: String, _ reason: String) -> SpecialError {
+    SpecialError(kind: .invalidInput, position: nil, field: field, reason: reason, code: 1)
+}
+
+func text<T>(_ tuple: T) -> String {
+    withUnsafeBytes(of: tuple) { raw in String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self) }
+}
+"""
+SUPPORT = BANNER + """import CRiceMathSpecial
+
+/// The kind of an error of the C library.
+public enum ErrorKind: Int32, Sendable {
+    case invalidInput = 1
+    case noValue = 2
+    case noConvergence = 3
+    case nullPointer = 4
+    case panic = 5
+    case unknownError = 6
+    case invalidCorrelation = 7
+    case unavailable = 8
+}
+
+/// An error of the library: the kind, the input that caused it and the reason.
+public struct SpecialError: Error, Sendable, CustomStringConvertible {
+    public let kind: ErrorKind
+    /// The position of the input, starting at 0, or nil when no input is named.
+    public let position: Int?
+    public let field: String
+    public let reason: String
+    public let code: Int32
+
+    init(kind: ErrorKind, position: Int?, field: String, reason: String, code: Int32) {
+        self.kind = kind
+        self.position = position
+        self.field = field
+        self.reason = reason
+        self.code = code
+    }
+
+    init(code: Int32, detail: rm_special_error_detail) {
+        let raw = rm_special_error_kind(code)
+        let high = Int(code) >> 8
+        self.init(
+            kind: ErrorKind(rawValue: raw) ?? .unknownError,
+            position: high > 0 ? high - 1 : nil,
+            field: text(detail.field),
+            reason: text(detail.reason),
+            code: code)
+    }
+
+    public var description: String {
+        "\(kind) (\(field)): \(reason)"
+    }
+}
+
+/// A value with a standard deviation.
+public struct Measured: Sendable, Equatable {
+    public var value: Double
+    public var stdDev: Double
+    public init(_ value: Double, stdDev: Double) {
+        self.value = value
+        self.stdDev = stdDev
+    }
+    /// A value with no uncertainty.
+    public static func exact(_ value: Double) -> Measured { Measured(value, stdDev: 0) }
+}
+
+/// A value with a standard deviation, in float precision.
+public struct MeasuredFloat: Sendable, Equatable {
+    public var value: Float
+    public var stdDev: Float
+    public init(_ value: Float, stdDev: Float) {
+        self.value = value
+        self.stdDev = stdDev
+    }
+    public static func exact(_ value: Float) -> MeasuredFloat { MeasuredFloat(value, stdDev: 0) }
+}
+
+/// The result of a call with measured inputs.
+public struct MeasuredResult: Sendable, Equatable {
+    public let value: Double
+    public let stdDev: Double
+    public let noteCode: Int32
+    /// The text of the note, or nil when there is nothing to report.
+    public var note: String? { noteCode == 0 ? nil : Special.noteText(noteCode) }
+}
+
+/// The result of a call with measured inputs, in float precision.
+public struct MeasuredResultFloat: Sendable, Equatable {
+    public let value: Float
+    public let stdDev: Float
+    public let noteCode: Int32
+    public var note: String? { noteCode == 0 ? nil : Special.noteText(noteCode) }
+}
+
+/// A measured result with the partial derivatives of the value.
+public struct Propagation: Sendable, Equatable {
+    public let value: Double
+    public let stdDev: Double
+    public let noteCode: Int32
+    public let gradient: [Double]
+    public var note: String? { noteCode == 0 ? nil : Special.noteText(noteCode) }
+}
+
+/// A measured result with the partial derivatives of the value, in float precision.
+public struct PropagationFloat: Sendable, Equatable {
+    public let value: Float
+    public let stdDev: Float
+    public let noteCode: Int32
+    public let gradient: [Double]
+    public var note: String? { noteCode == 0 ? nil : Special.noteText(noteCode) }
+}
+
+/// The functions of the library.
+public enum Special {
+    /// The version text of the C library.
+    public static var version: String { String(cString: rm_special_version()) }
+
+    /// The kind of an error code.
+    public static func errorKind(_ code: Int32) -> Int32 { rm_special_error_kind(code) }
+
+    /// The name of the kind of an error code.
+    public static func errorKindName(_ code: Int32) -> String {
+        String(cString: rm_special_error_kind_name(code))
+    }
+
+    /// The text of a note code.
+    public static func noteText(_ code: Int32) -> String {
+        String(cString: rm_special_note_text(code))
+    }
+}
+""" + HELPERS
+
+
+class Spec(NamedTuple):
+    """The Swift view of one C function."""
+
+    sig: str
+    pre: list[str]
+    args: list[str]
+    ret: str
+    post: list[str]
+
+
+def swift_name(func: Func, shape: str) -> str:
+    """Return the Swift name of a function. A call with no real input gets a Float suffix."""
+    base, form, f32 = base_of(func.name)
+    name = camel(base) + ("Propagate" if form == "propagate" else "")
+    no_real = not any(k in ("T", "M") for k in kinds(func))
+    if shape == "fill" and not any(k == "T" for k in kinds(func)[:-3]):
+        no_real = True
+    return name + ("Float" if f32 and no_real else "")
+
+
+def leading(func: Func, f32: bool) -> tuple[list[str], list[str]]:
+    """Return the Swift parameters and the C arguments of the plain leading inputs."""
+    sigs, args = [], []
+    for par, kind in zip(func.params, kinds(func), strict=True):
+        if kind in INTS:
+            sigs.append(f"_ {pname(par.name)}: {INTS[kind]}")
+        elif kind == "T":
+            sigs.append(f"_ {pname(par.name)}: {real(f32)}")
+        else:
+            break
+        args.append(pname(par.name))
+    return sigs, args
+
+
+def result_struct(func: Func, f32: bool, outs: list[str]) -> tuple[str, str]:
+    """Return the Swift result type and the text of a struct for many outputs."""
+    if len(outs) == 1:
+        return real(f32), ""
+    base = camel(base_of(func.name)[0])
+    name = base[:1].upper() + base[1:] + "Result" + ("Float" if f32 else "")
+    fields = [("value" if o == "out" else pname(o)) for o in outs]
+    body = "".join(f"    public let {f}: {real(f32)}\n" for f in fields)
+    return name, f"public struct {name}: Sendable, Equatable {{\n{body}}}\n\n"
+
+
+def scalar_spec(func: Func) -> tuple[Spec, str]:
+    """Build the wrapper of a call with real outputs."""
+    f32 = func.name.endswith("_f32")
+    sigs, args = leading(func, f32)
+    outs = [p.name for p, k in zip(func.params, kinds(func), strict=True) if k == "T*"]
+    ret, struct = result_struct(func, f32, outs)
+    pre = [f"var rmOut{i} = {real(f32)}.zero" for i in range(len(outs))]
+    call = args + [f"&rmOut{i}" for i in range(len(outs))] + ["&rmDetail"]
+    if len(outs) == 1:
+        post = ["return rmOut0"]
+    else:
+        fields = [("value" if o == "out" else pname(o)) for o in outs]
+        init = ", ".join(f"{f}: rmOut{i}" for i, f in enumerate(fields))
+        post = [f"return {ret}({init})"]
+    return Spec(", ".join(sigs), pre, call, ret, post), struct
+
+
+def measured_spec(func: Func) -> Spec:
+    """Build the wrapper of a call with measured inputs."""
+    f32 = func.name.endswith("_f32")
+    sigs, args = [], []
+    mtype = "MeasuredFloat" if f32 else "Measured"
+    ctype = "rm_measured_f32" if f32 else "rm_measured"
+    for par, kind in zip(func.params, kinds(func), strict=True):
+        if kind in INTS:
+            sigs.append(f"_ {pname(par.name)}: {INTS[kind]}")
+            args.append(pname(par.name))
+        elif kind == "M":
+            sigs.append(f"_ {pname(par.name)}: {mtype}")
+            args.append(f"{ctype}(value: {pname(par.name)}.value, std_dev: {pname(par.name)}.stdDev)")
+    ret = "MeasuredResultFloat" if f32 else "MeasuredResult"
+    out = "rm_measured_out_f32" if f32 else "rm_measured_out"
+    pre = [f"var rmOut = {out}()"]
+    post = [f"return {ret}(value: rmOut.value, stdDev: rmOut.std_dev, noteCode: rmOut.note)"]
+    return Spec(", ".join(sigs), pre, [*args, "&rmOut", "&rmDetail"], ret, post)
+
+
+def propagate_spec(func: Func, arity: int) -> Spec:
+    """Build the wrapper of a propagation call with a known number of inputs."""
+    f32 = func.name.endswith("_f32")
+    sigs, args = leading(func, f32)
+    mtype = "MeasuredFloat" if f32 else "Measured"
+    ctype = "rm_measured_f32" if f32 else "rm_measured"
+    rtype = real(f32)
+    sigs = [*sigs, f"_ inputs: [{mtype}]", "correlation: [Double]? = nil"]
+    if f32:
+        sigs[-1] = "correlation: [Float]? = nil"
+    ret = "PropagationFloat" if f32 else "Propagation"
+    pre = [
+        f"guard inputs.count == {arity} else {{",
+        f'    throw invalidInput("inputs", "this call takes {arity} inputs")',
+        "}",
+        "if let matrix = correlation, matrix.count != inputs.count * inputs.count {",
+        '    throw invalidInput("correlation", "the matrix must have n * n values")',
+        "}",
+        f"let rmIn = inputs.map {{ {ctype}(value: $0.value, std_dev: $0.stdDev) }}",
+        f"var rmOut = {ctype.replace('measured', 'measured_out')}()",
+        f"var rmGrad = [{rtype}](repeating: 0, count: {arity})",
+        f"let rmCorr = correlation ?? [{rtype}]()",
+    ]
+    call = [*args, "ip.baseAddress", "correlation == nil ? nil : cp.baseAddress",
+            "&rmOut", "gp.baseAddress", "&rmDetail"]
+    post = [
+        f"return {ret}(value: rmOut.value, stdDev: rmOut.std_dev, noteCode: rmOut.note,",
+        "    gradient: rmGrad.map { Double($0) })",
+    ]
+    return Spec(", ".join(sigs), pre, call, ret, post)
+
+
+def array_spec(func: Func, shape: str) -> tuple[Spec, str]:
+    """Build the wrapper of a call over arrays."""
+    f32 = func.name.endswith("_f32")
+    rtype = real(f32)
+    kind = kinds(func)
+    if shape == "reduce":
+        spec = Spec(f"_ {pname(func.params[0].name)}: [{rtype}]", ["var rmOut = 0 as " + rtype],
+                    [], rtype, ["return rmOut"])
+        return spec, ""
+    if shape == "reduce2":
+        outs = [func.params[3].name, func.params[4].name]
+        ret, struct = result_struct(func, f32, outs)
+        names = [pname(func.params[0].name), pname(func.params[1].name)]
+        sig = f"_ {names[0]}: [{rtype}], _ {names[1]}: [{rtype}]"
+        pre = [
+            f"guard {names[0]}.count == {names[1]}.count else {{",
+            f'    throw invalidInput("{names[1]}", "the arrays must have the same length")',
+            "}",
+            f"var rmOut0 = 0 as {rtype}",
+            f"var rmOut1 = 0 as {rtype}",
+        ]
+        fields = [("value" if o == "out" else pname(o)) for o in outs]
+        post = [f"return {ret}({fields[0]}: rmOut0, {fields[1]}: rmOut1)"]
+        return Spec(sig, pre, [], ret, post), struct
+    sigs, args = leading(func, f32)
+    del kind
+    return Spec(", ".join([*sigs, "count: Int"]), [f"var rmOut = [{rtype}](repeating: 0, count: count)"],
+                args, f"[{rtype}]", ["return rmOut"]), ""
+
+
+def render(func: Func, shape: str, spec: Spec) -> str:
+    """Write the Swift text of one wrapper."""
+    name = swift_name(func, shape)
+    lines = [f"    public static func {name}({spec.sig}) throws -> {spec.ret} {{"]
+    body = [*spec.pre, "var rmDetail = rm_special_error_detail()"]
+    cname = func.name
+    if shape == "propagate":
+        body += [
+            "let rmCode: Int32 = rmIn.withUnsafeBufferPointer { ip in",
+            "    rmCorr.withUnsafeBufferPointer { cp in",
+            "        rmGrad.withUnsafeMutableBufferPointer { gp in",
+            f"            {cname}({', '.join(spec.args)})",
+            "        }",
+            "    }",
+            "}",
+        ]
+    elif shape == "reduce":
+        x = pname(func.params[0].name)
+        body += [
+            "let rmCode: Int32 = " + f"{x}.withUnsafeBufferPointer {{ xp in",
+            f"    {cname}(xp.baseAddress, UInt64({x}.count), &rmOut, &rmDetail)",
+            "}",
+        ]
+    elif shape == "reduce2":
+        x, w = pname(func.params[0].name), pname(func.params[1].name)
+        body += [
+            f"let rmCode: Int32 = {x}.withUnsafeBufferPointer {{ xp in",
+            f"    {w}.withUnsafeBufferPointer {{ wp in",
+            f"        {cname}(xp.baseAddress, wp.baseAddress, UInt64({x}.count),",
+            "            &rmOut0, &rmOut1, &rmDetail)",
+            "    }",
+            "}",
+        ]
+    elif shape == "fill":
+        pos = [a for a in spec.args]
+        body += [
+            "let rmCode: Int32 = rmOut.withUnsafeMutableBufferPointer { op in",
+            f"    {cname}({', '.join([*pos, 'op.baseAddress', 'UInt64(count)', '&rmDetail'])})",
+            "}",
+        ]
+    else:
+        body.append(f"let rmCode = {cname}({', '.join(spec.args)})")
+    body.append("try check(rmCode, rmDetail)")
+    body += spec.post
+    lines += [f"        {line}" for line in body]
+    lines.append("    }")
+    return "\n".join(lines) + "\n"
