@@ -6,7 +6,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-special/blob/main/"
-UNDER = BASE + "docs/pages/under-construction.md#"
 _LANGS = [
     ("Rust", BASE + "README.md"), ("Go", BASE + "go/README.md"),
     ("Python", BASE + "python/README.md"),
@@ -14,13 +13,13 @@ _LANGS = [
     ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"),
     ("Java", BASE + "java/README.md"), ("Ada", BASE + "docs/ada.md"),
-    ("Kotlin (under construction)", UNDER + "kotlin"),
+    ("Kotlin", BASE + "kotlin/README.md"),
     ("Fortran", BASE + "fortran/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"),
-    ("Excel", BASE + "docs/excel.md"), ("PHP (under construction)", UNDER + "php"),
-    ("Swift (under construction)", UNDER + "swift"),
-    ("Visual Basic (under construction)", UNDER + "vb"),
+    ("Excel", BASE + "docs/excel.md"), ("PHP", BASE + "php/README.md"),
+    ("Swift", BASE + "swift/README.md"),
+    ("Visual Basic", BASE + "vb/README.md"),
     ("COBOL", BASE + "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
@@ -44,6 +43,7 @@ STRICT_PAGES = (
     "docs/matlab.md", "cobol/README.md",
 )
 SKIP_NOTES = ("functions.md", "under-construction.md")
+PREP = "<!-- package: in preparation -->"
 NO_FUNCS = ("numbers-with-an-uncertainty.md",)
 NAME = r"[A-Za-z_][A-Za-z0-9_]*"
 FLAGS = re.MULTILINE
@@ -140,7 +140,7 @@ def check_page(name: str, text: str, funcs: list[str], ref: dict[str, str]) -> l
     if MARK not in text:
         return []
     errs = check_frame(name, text)
-    if Path(name).name not in SKIP_NOTES + NO_FUNCS:
+    if PREP not in text and Path(name).name not in SKIP_NOTES + NO_FUNCS:
         errs += check_functions(name, text, funcs, ref)
     return errs
 
@@ -155,6 +155,7 @@ def run(root: Path) -> list[str]:
     pages = [
         "java/README.md", "README.md", "python/README.md", "wasm/js/README.md",
         "go/README.md", "r/README.md", "csharp/README.md", "cobol/README.md",
+        "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
     ]
     for pattern in ("docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"):
         pages += sorted(str(p.relative_to(root)) for p in root.glob(pattern))
@@ -200,6 +201,10 @@ def self_test() -> None:
     assert all_functions("### `a`\n\n### b_c\n\ntext") == ["a", "b_c"]
     tech = good.replace(FOOTER, f"## Technical notes\n\nSee PLAN.md.\n\n{FOOTER}")
     assert not check_page("a.md", tech, funcs, ref)
+    head, tail = good.split("### rafter_length")[0], good[good.index("## Release"):]
+    prep = f"{head}{PREP}\nThe X package is in preparation.\n\n{tail}"
+    assert not check_page("kotlin/README.md", prep, funcs, ref), "in preparation: no functions"
+    assert check_page("kotlin/README.md", prep.replace(PREP, ""), funcs, ref), "marker gone"
     wanted = {
         "r/README.md",
         "java/README.md",
