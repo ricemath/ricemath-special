@@ -2814,7 +2814,77 @@ Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds
 
 **It fails when:** an input is outside its domain, the result overflows, or the calculation does not converge.
 
-Not in this language: `hyp1f1_u`, `hyperu_u`, `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`, `lambert_w0_u`, `lambert_wm1_u`, `wright_omega_u`, `voigt_profile_u`.
+### hyp1f1_u
+
+`MeasuredResult hyp1f1(Measured a, Measured b, Measured x)`. The standard deviations of `a` and `b` must be 0.
+
+**In plain words:** Gives M(a, b, x) and its first-order standard deviation for an uncertain `x`.
+
+### hyperu_u
+
+`MeasuredResult hyperu(Measured a, Measured b, Measured x)`. The standard deviations of `a` and `b` must be 0.
+
+**In plain words:** Gives U(a, b, x) and its first-order standard deviation for an uncertain `x`.
+
+### bessel_j_nu_u
+
+`MeasuredResult besselJNu(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
+
+**In plain words:** Gives J of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_y_nu_u
+
+`MeasuredResult besselYNu(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
+
+**In plain words:** Gives Y of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_i_nu_u
+
+`MeasuredResult besselINu(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
+
+**In plain words:** Gives I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_k_nu_u
+
+`MeasuredResult besselKNu(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
+
+**In plain words:** Gives K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_i_nu_scaled_u
+
+`MeasuredResult besselINuScaled(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
+
+**In plain words:** Gives e^-x I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_k_nu_scaled_u
+
+`MeasuredResult besselKNuScaled(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
+
+**In plain words:** Gives e^x K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### lambert_w0_u
+
+`MeasuredResult lambertW0(Measured x)`.
+
+**In plain words:** Gives `W0(x)` for a measured `x` (a value and a standard deviation) with the standard deviation of the result.
+
+### lambert_wm1_u
+
+`MeasuredResult lambertWm1(Measured x)`.
+
+**In plain words:** Gives `W-1(x)` for a measured `x` with the standard deviation of the result.
+
+### wright_omega_u
+
+`MeasuredResult wrightOmega(Measured x)`.
+
+**In plain words:** Gives `omega(x)` for a measured `x` with the standard deviation of the result.
+
+### voigt_profile_u
+
+`MeasuredResult voigtProfile(Measured x, Measured sigma, Measured gamma)`.
+
+**In plain words:** Gives the Voigt profile for measured inputs, with its standard deviation.
 
 ## Release notes
 

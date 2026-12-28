@@ -103,6 +103,8 @@ What to do: move the input away from the place, use a smaller `std_dev`, or use 
 
 [Functions](../pages/functions.md) gives for each function its uncertain form, the limits and corners that give a warning, and the jumps where an output is unavailable. A function that is not there takes plain numbers only.
 
+The C header `ricemath_special_uncertain.h` has `_u` and `_propagate` calls for the cosine, sine, hyperbolic cosine and hyperbolic sine integrals, `expint_ei`, `expint_ei_scaled`, `expint_ein`, `log_integral`, `log_integral_offset`, `fresnel_c`, `fresnel_s`, `expit`, `logit`, `exprel`, `log1pexp`, `sinc`, `xlogy`, `bose_einstein`, `fermi_dirac` and `polylog`. It has `_u` calls only (no `_propagate`) for `bessel_i_nu`, `bessel_i_nu_scaled`, `bessel_j_nu`, `bessel_k_nu`, `bessel_k_nu_scaled`, `bessel_y_nu`, `hyp1f1`, `hyperu`, `lambert_w0`, `lambert_wm1`, `voigt_profile` and `wright_omega`. A language has the uncertain form of a function only when its own user page says so; the page lists the functions it does not have.
+
 ## Release notes
 
 - **Unreleased:** new page about numbers with an uncertainty.

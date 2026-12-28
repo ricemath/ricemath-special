@@ -1015,7 +1015,6 @@ A pair has the record type shown in the table; its `Ok` field is `False` for an 
 The tests replay `tests/data/fresnel_trig/fresnel_trig.tsv` and `tests/data/ei/ei.tsv` in place (`ada/tests/fresnel_trig_tests.adb`).
 The Fresnel and trigonometric rows use the relative bound 1.05e-15 of the Rust test plus 5 per cent. The rows of Ei at a
 negative argument use twice the bound of the row, because they call the existing Ada `Expint_E1`.
-The forms for measured arguments are not in Ada yet.
 
 ```ada
 package F is new Ricemath_Special.Fresnel_Trig (Long_Float);
@@ -1095,6 +1094,8 @@ A result can carry a note. `U.Image (Item.Note)` shows it, and `U.Image (Item)` 
 - `unavailable: <reason>` means that the output has no usable value. `U.Value` and `U.Std_Dev` raise the exception `U.Unavailable_Output` for such an output. A function with one output has no output left, and the call returns an error instead.
 
 A nominal value outside the range of the input is an error, as in the plain call.
+
+`Ricemath_Special.Uncertain` has measured forms of `Sin_Integral`, `Cos_Integral`, `Sinh_Integral`, `Cosh_Integral`, `Fresnel_C`, `Fresnel_S`, `Expint_Ein`, `Expint_Ei`, `Expint_Ei_Scaled`, `Log_Integral` and `Log_Integral_Offset`. Each takes one `Measured` value. The pairs and the auxiliary functions stay plain.
 
 ## Limits
 
@@ -1181,7 +1182,7 @@ The procedures `Airy` and `Airy_Scaled` give the four values in a `Quad` record.
 
 ## Stable helper functions
 
-The generic package `Ricemath_Special.Stable` has the 20 stable helper functions of the Rust module `stable`: `Log1p_Exp`, `Log1m_Exp`, `Log_Add_Exp`, `Log_Sub_Exp`, `Log_Sum_Exp`, `Log_Sum_Exp_Weighted`, `Logit`, `Expit`, `Log_Expit`, `Xlogy`, `Xlog1py`, `Entr`, `Rel_Entr`, `Sinc`, `Sinc_Pi`, `Cosm1`, `Exprel`, `Powm1`, `Sqrt1pm1`, `Log1pmx` and `Hypot3`. Instantiate it with a 32-bit or 64-bit float type. Inputs are dimensionless numbers. A function with a limited input returns a `Result` record: `Ok` is true and `Value` holds the number, or `Ok` is false and the error is set. `Log_Sum_Exp` takes one array. The test is `ada/tests/stable_tests.adb`. It replays `tests/data/stable.dat` and `stable_f32.dat` in place and tests `Logit (2)`.
+The generic package `Ricemath_Special.Stable` has the 20 stable helper functions of the Rust module `stable`: `Log1p_Exp`, `Log1m_Exp`, `Log_Add_Exp`, `Log_Sub_Exp`, `Log_Sum_Exp`, `Log_Sum_Exp_Weighted`, `Logit`, `Expit`, `Log_Expit`, `Xlogy`, `Xlog1py`, `Entr`, `Rel_Entr`, `Sinc`, `Sinc_Pi`, `Cosm1`, `Exprel`, `Powm1`, `Sqrt1pm1`, `Log1pmx` and `Hypot3`. Instantiate it with a 32-bit or 64-bit float type. Inputs are dimensionless numbers. A function with a limited input returns a `Result` record: `Ok` is true and `Value` holds the number, or `Ok` is false and the error is set. `Log_Sum_Exp` takes one array. The test is `ada/tests/stable_tests.adb`. It replays `tests/data/stable.dat` and `stable_f32.dat` in place and tests `Logit (2)`. `Ricemath_Special.Uncertain` has measured forms of `Logit`, `Expit`, `Exprel`, `Log1pexp`, `Sinc` and `Xlogy`. The other stable helpers stay plain.
 
 ## Distribution functions
 
@@ -1193,7 +1194,7 @@ The generic package `Ricemath_Special.Bessel_Real` (generic in `Real`) has `Bess
 
 The generic package `Ricemath_Special.Bessel_Zeros` has `Bessel_J_Zero`, `Bessel_Y_Zero` and `Bessel_J_Prime_Zero` (the Ada forms of `bessel_j_zero`, `bessel_y_zero` and `bessel_j_prime_zero`), each with `N` up to 100 and `K` from 1 to 1000. The procedure `Bessel_J_Zeros` is the form of `bessel_j_zeros`: it fills `Values` with the first zeros of `J_n` (at most 1000). The first zeros come from `Ricemath_Special.Bessel_Zeros_Table`, which `tools/bessel_zeros_ports/gen_tables.py` writes from `src/bessel_zeros_table.rs`. Both packages work in `Long_Float` inside and use `Ricemath_Special.Bessel` for the whole orders.
 
-Ada has no measured forms of the six real-order functions (`bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`): the other language pages list them in the same way. `ada/tests/bessel_real_tests.adb` replays `tests/data/bessel_real/jy.tsv`, `tests/data/bessel_real/ik.tsv` and `tests/data/bessel_zeros/zeros.tsv` with the tolerances of the Rust tests, and tests invalid input for each function.
+`Ricemath_Special.Uncertain` has measured forms `Bessel_J_Nu`, `Bessel_Y_Nu`, `Bessel_I_Nu`, `Bessel_K_Nu`, `Bessel_I_Nu_Scaled` and `Bessel_K_Nu_Scaled`, the Ada forms of `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u` and `bessel_k_nu_scaled_u`. `Nu` is a `Measured` value whose standard deviation is 0, and `X` carries the uncertainty. The pairs and the zero functions stay plain. `ada/tests/bessel_real_tests.adb` replays `tests/data/bessel_real/jy.tsv`, `tests/data/bessel_real/ik.tsv` and `tests/data/bessel_zeros/zeros.tsv` with the tolerances of the Rust tests, and tests invalid input for each function.
 
 ## Technical notes
 

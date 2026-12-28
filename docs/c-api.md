@@ -25624,7 +25624,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 - **Inputs:** Real arguments, no unit. `x` must be at least -1/e for `lambert_w0`, and from -1/e up to but not including 0 for `lambert_wm1`. `sigma` and `gamma` must not be negative, and not both 0.
 - **Result:** The return value is the `int32_t` code. A real function writes one number to `*out`. The four complex functions (`faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`) take `re` and `im` and write two numbers: `out[0]` is the real part and `out[1]` is the imaginary part, so `out` must hold two values.
 - **Errors:** An argument is outside its limits (invalid input), or the result has no finite value (no value, for example `faddeeva_w(0, -30)`). The function returns a non-zero code and leaves `out` unchanged.
-- **Not in this release:** The measured (`_u` and `_propagate`) forms of these functions are not exported from C yet.
+- **Measured forms:** `lambert_w0`, `lambert_wm1`, `wright_omega` and `voigt_profile` have `_u` and `_u_f32` calls in the optional uncertainty header (see "Numbers with an uncertainty"). They have no `_propagate` call. The other functions of this group (`faddeeva_w`, the complex error functions, the `_prime`, `_branch` and `voigt_profile_d*` forms) have no measured form in C.
 - **Example:**
 
   ```c
@@ -33486,9 +33486,15 @@ if (rm_special_erf_inv_u(p, &r, NULL) == 0) {
 }
 ```
 
+### Newer functions with measured calls
+
+These functions have `rm_special_<name>_u` and `_u_f32`, and also `rm_special_<name>_propagate` and `_propagate_f32`: `cos_integral`, `cosh_integral`, `sin_integral`, `sinh_integral`, `expint_ei`, `expint_ei_scaled`, `expint_ein`, `log_integral`, `log_integral_offset`, `fresnel_c`, `fresnel_s`, `expit`, `logit`, `exprel`, `log1pexp`, `sinc`, `xlogy`, `bose_einstein`, `fermi_dirac` and `polylog`.
+
+These functions have `_u` and `_u_f32` only, because the slope is given for `x` alone: `bessel_i_nu`, `bessel_i_nu_scaled`, `bessel_j_nu`, `bessel_k_nu`, `bessel_k_nu_scaled`, `bessel_y_nu`, `hyp1f1`, `hyperu`, `lambert_w0`, `lambert_wm1`, `voigt_profile` and `wright_omega`. A function of the plain header that is not named in this section or in the scope file has no measured call.
+
 ### Lower-level form: propagation
 
-For each function of the plain header except `gamma_sign` there is also `rm_special_<name>_propagate` (and `_propagate_f32`). It takes an array of measured inputs in the plain order, an optional row-major correlation matrix (`NULL` means independent inputs), one output, an optional gradient array and an optional error detail. New error kinds: 7 invalid correlation and 8 unavailable output. Outputs are written only on status 0.
+For each function that has a `_u` call there is also `rm_special_<name>_propagate` (and `_propagate_f32`), except the twelve functions that take uncertainty in `x` only: `hyp1f1`, `hyperu`, `lambert_w0`, `lambert_wm1`, `wright_omega`, `voigt_profile` and the six real-order Bessel functions below. These twelve have `_u` calls and no `_propagate` call. `gamma_sign` has neither. It takes an array of measured inputs in the plain order, an optional row-major correlation matrix (`NULL` means independent inputs), one output, an optional gradient array and an optional error detail. New error kinds: 7 invalid correlation and 8 unavailable output. Outputs are written only on status 0.
 
 ```c
 rm_measured in[2] = {{2.5, 0.1}, {3.5, 0.2}};

@@ -3865,8 +3865,7 @@ because its result is an exact sign.
 | `SPECIAL.STRUVE_L0_U` | `x`, then `x_sd` | [`STRUVE_L0`](#struve_l0) |
 | `SPECIAL.STRUVE_L1_U` | `x`, then `x_sd` | [`STRUVE_L1`](#struve_l1) |
 
-The Airy, Bessel and spherical Bessel functions have no `_U` form: the C library has no measured form
-for them. The add-in offers each of them in `double` precision only; there is no single-precision
+The Airy functions, the integer-order Bessel functions and the spherical Bessel functions have no `_U` form: the C library has no measured form for them. The add-in offers each of them in `double` precision only; there is no single-precision
 function in Excel. A function that takes a callback cannot be an Excel function; none of these does.
 
 ## Errors

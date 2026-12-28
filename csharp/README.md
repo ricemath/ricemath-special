@@ -2630,7 +2630,77 @@ convergence). A bad row has NaN. A column of length 1 is used for every row. A w
 (double[] value, int[] status) = SpecialFunctions.CallArray("ln_gamma", [1, 2.5, double.NaN, 4]);
 ```
 
-Not in this language: `hyp1f1_u`, `hyperu_u`, `bessel_j_nu_u`, `bessel_y_nu_u`, `bessel_i_nu_u`, `bessel_k_nu_u`, `bessel_i_nu_scaled_u`, `bessel_k_nu_scaled_u`, `lambert_w0_u`, `lambert_wm1_u`, `wright_omega_u`, `voigt_profile_u`.
+### hyp1f1_u
+
+`MeasuredResult Hyp1f1(Measured a, Measured b, Measured x)`. The standard deviations of `a` and `b` must be 0.
+
+**In plain words:** Gives M(a, b, x) and its first-order standard deviation for an uncertain `x`.
+
+### hyperu_u
+
+`MeasuredResult Hyperu(Measured a, Measured b, Measured x)`. The standard deviations of `a` and `b` must be 0.
+
+**In plain words:** Gives U(a, b, x) and its first-order standard deviation for an uncertain `x`.
+
+### bessel_j_nu_u
+
+`MeasuredResult BesselJNu(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
+
+**In plain words:** Gives J of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_y_nu_u
+
+`MeasuredResult BesselYNu(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
+
+**In plain words:** Gives Y of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_i_nu_u
+
+`MeasuredResult BesselINu(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
+
+**In plain words:** Gives I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_k_nu_u
+
+`MeasuredResult BesselKNu(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
+
+**In plain words:** Gives K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_i_nu_scaled_u
+
+`MeasuredResult BesselINuScaled(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
+
+**In plain words:** Gives e^-x I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_k_nu_scaled_u
+
+`MeasuredResult BesselKNuScaled(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
+
+**In plain words:** Gives e^x K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### lambert_w0_u
+
+`MeasuredResult LambertW0(Measured x)`.
+
+**In plain words:** Gives `W0(x)` for a measured `x` (a value and a standard deviation) with the standard deviation of the result.
+
+### lambert_wm1_u
+
+`MeasuredResult LambertWm1(Measured x)`.
+
+**In plain words:** Gives `W-1(x)` for a measured `x` with the standard deviation of the result.
+
+### wright_omega_u
+
+`MeasuredResult WrightOmega(Measured x)`.
+
+**In plain words:** Gives `omega(x)` for a measured `x` with the standard deviation of the result.
+
+### voigt_profile_u
+
+`MeasuredResult VoigtProfile(Measured x, Measured sigma, Measured gamma)`.
+
+**In plain words:** Gives the Voigt profile for measured inputs, with its standard deviation.
 
 ## Release notes
 
