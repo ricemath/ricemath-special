@@ -13,7 +13,9 @@ fn root() -> PathBuf {
 
 /// The text between the heading `## Example` and the next `## ` heading.
 fn example_section(readme: &str) -> &str {
-    let start = readme.find("## Example\n").expect("README has no `## Example` section");
+    let start = readme
+        .find("## Example\n")
+        .expect("README has no `## Example` section");
     let rest = &readme[start + "## Example\n".len()..];
     let end = rest.find("\n## ").expect("no heading after `## Example`");
     &rest[..end]
@@ -22,7 +24,10 @@ fn example_section(readme: &str) -> &str {
 /// The body of the first fenced block with the given info string inside `section`.
 fn fenced(section: &str, info: &str) -> String {
     let open = format!("```{info}\n");
-    let start = section.find(&open).unwrap_or_else(|| panic!("no ```{info} block in the example")) + open.len();
+    let start = section
+        .find(&open)
+        .unwrap_or_else(|| panic!("no ```{info} block in the example"))
+        + open.len();
     let rest = &section[start..];
     let end = rest.find("\n```").expect("unclosed fenced block");
     rest[..end].to_string()
@@ -69,17 +74,24 @@ fn run_page(section: &str, dir: &Path) -> (bool, String) {
     if !out.status.success() {
         eprintln!("stderr:\n{}", String::from_utf8_lossy(&out.stderr));
     }
-    (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 #[test]
 fn readme_example_compiles_runs_and_prints_its_output() {
-    let readme = fs::read_to_string(root().join("fortran/README.md")).expect("read fortran/README.md");
+    let readme =
+        fs::read_to_string(root().join("fortran/README.md")).expect("read fortran/README.md");
     let section = example_section(&readme);
     let expected = fenced(section, "text");
     let dir = work_folder("readme_example_output");
     let (ok, actual) = run_page(section, &dir);
-    assert!(ok, "the example does not compile or stops with a non-zero status");
+    assert!(
+        ok,
+        "the example does not compile or stops with a non-zero status"
+    );
     assert!(
         same_output(&actual, &expected),
         "the output differs from the output block of the page\nexpected:\n{expected}\nactual:\n{actual}"
@@ -88,15 +100,28 @@ fn readme_example_compiles_runs_and_prints_its_output() {
 
 #[test]
 fn a_changed_number_in_the_output_block_fails() {
-    let readme = fs::read_to_string(root().join("fortran/README.md")).expect("read fortran/README.md");
+    let readme =
+        fs::read_to_string(root().join("fortran/README.md")).expect("read fortran/README.md");
     let section = example_section(&readme);
     let expected = fenced(section, "text");
     let dir = work_folder("readme_example_changed");
     let (ok, actual) = run_page(section, &dir);
-    assert!(ok, "the example does not compile or stops with a non-zero status");
+    assert!(
+        ok,
+        "the example does not compile or stops with a non-zero status"
+    );
     let changed = expected.replacen("24.0000000000", "24.0000000001", 1);
-    assert_ne!(changed, expected, "the test must change one number of the output block");
-    assert!(!same_output(&actual, &changed), "a changed number must not match the program output");
+    assert_ne!(
+        changed, expected,
+        "the test must change one number of the output block"
+    );
+    assert!(
+        !same_output(&actual, &changed),
+        "a changed number must not match the program output"
+    );
     let changed_word = expected.replacen("no_value", "invalid_input", 1);
-    assert!(!same_output(&actual, &changed_word), "a changed error name must not match");
+    assert!(
+        !same_output(&actual, &changed_word),
+        "a changed error name must not match"
+    );
 }
