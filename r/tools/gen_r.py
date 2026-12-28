@@ -699,7 +699,8 @@ rm_call_array <- function(name, ..., stats = NULL, first_row = 0, values = TRUE)
   if (is.null(stats)) {
     return(.Call(rmr_batch, as.character(name)[1L], columns))
   }
-  .Call(rmr_batch_stats, as.character(name)[1L], columns, stats, as.double(first_row)[1L], isTRUE(values))
+  .Call(rmr_batch_stats, as.character(name)[1L], columns, stats, as.double(first_row)[1L],
+        isTRUE(values))
 }
 
 # Empty statistics for rm_call_array. summary: TRUE or FALSE. limits: up to 16 numbers, each
@@ -744,8 +745,8 @@ R_BODY = """
 
 .plain <- function(item) length(item) == 1L && (is.numeric(item) || identical(item, NA))
 
-# An argument that is not a plain number but could be an uncertain measurement: a classed object, or a
-# list that holds one (a batch).
+# An argument that is not a plain number but could be an uncertain measurement: a classed
+# object, or a list that holds one (a batch).
 .candidate <- function(item) {
   !.plain(item) && (is.object(item) || (is.list(item) && any(vapply(item, is.object, logical(1L)))))
 }
@@ -759,18 +760,21 @@ R_BODY = """
   }
   batch <- function() {
     .fail("type_error", paste0(name, ": argument ", label,
-                               " must be a number or one uncertain number (batch arrays are not supported)"),
+                               " must be a number or one uncertain number",
+                               " (batch arrays are not supported)"),
           NA_integer_, label, "batch arrays are not supported")
   }
   if (is.list(item) && !is.object(item)) batch()
   nominal_of <- .accessor("nominal", env)
   std_dev_of <- .accessor("std_dev", env)
   if (is.null(nominal_of) || is.null(std_dev_of)) {
-    .fail("invalid_input", paste0(label, " must be one number"), NA_integer_, label, "not one number")
+    .fail("invalid_input", paste0(label, " must be one number"), NA_integer_, label,
+          "not one number")
   }
   nominal <- nominal_of(item)
   std_dev <- std_dev_of(item)
-  if (!is.numeric(nominal) || !is.numeric(std_dev) || length(nominal) != 1L || length(std_dev) != 1L) batch()
+  if (!is.numeric(nominal) || !is.numeric(std_dev) || length(nominal) != 1L ||
+      length(std_dev) != 1L) batch()
   list(nominal = as.double(nominal), std_dev = as.double(std_dev), measured = TRUE)
 }
 
@@ -798,10 +802,12 @@ R_BODY = """
 
 .raise <- function(name, single, out, labels) {
   position <- bitwShiftR(out$code, 8L) - 1L
-  where <- if (position >= 0L && position < length(labels)) paste0(" at input ", labels[[position + 1L]])
+  where <- if (position >= 0L && position < length(labels)) {
+    paste0(" at input ", labels[[position + 1L]])
+  }
   # The C library names only the first kinds; the uncertain forms add two.
-  kind <- switch(as.character(bitwAnd(out$code, 255L)), "7" = "invalid_correlation", "8" = "unavailable",
-                 out$kind)
+  kind <- switch(as.character(bitwAnd(out$code, 255L)), "7" = "invalid_correlation",
+                 "8" = "unavailable", out$kind)
   text <- paste0(name, if (single) "_f32", ": ", kind,
                  if (nzchar(out$field)) paste0(" (", out$field, ")"), where,
                  if (nzchar(out$reason)) paste0(": ", out$reason))
@@ -834,11 +840,14 @@ R_BODY = """
   if (out$code != 0L) .raise(name, single, out, tail_labels)
   kind <- bitwAnd(out$note, 255L)
   if (kind == 2L) {
-    .fail("unavailable", paste0(name, ": unavailable (output)"), out$code, "output", "no usable value")
+    .fail("unavailable", paste0(name, ": unavailable (output)"), out$code, "output",
+          "no usable value")
   }
   if (kind == 1L) {
     position <- bitwShiftR(out$note, 8L)
-    label <- if (position >= 1L && position <= length(tail_labels)) tail_labels[[position]] else "input"
+    label <- if (position >= 1L && position <= length(tail_labels)) {
+      tail_labels[[position]]
+    } else "input"
     warning(structure(
       class = c("ricemath_near_limit", "ricemath_warning", "warning", "condition"),
       list(message = paste0(name, ": input ", label, " is near a limit or a formula seam"),
@@ -846,7 +855,8 @@ R_BODY = """
     ))
   }
   result <- out$value
-  # The operators run in the caller's environment, so that the S3 methods of the caller's class are found.
+  # The operators run in the caller's environment, so that the S3 methods of the caller's
+  # class are found.
   arith <- function(op, a, b) eval(as.call(list(as.name(op), a, b)), env)
   for (i in tail) {
     if (parts[[i]]$measured) {
@@ -870,7 +880,8 @@ R_BODY = """
       .fail("invalid_input", "w must have the length of x", NA_integer_, "w",
             "must have the length of x")
     }
-    out <- .finish(name, single, .Call(rmr_call, name, single, c(as.double(args[[1L]]), as.double(args[[2L]]))))
+    out <- .finish(name, single,
+                   .Call(rmr_call, name, single, c(as.double(args[[1L]]), as.double(args[[2L]]))))
     return(c(value = out[[1L]], sign = out[[2L]]))
   }
   if (name %in% .vec_names) {
@@ -939,7 +950,10 @@ NOT_OFFERED = ("bessel_j_zero", "bessel_y_zero", "bessel_j_prime_zero", "bessel_
 
 def read_functions() -> list[tuple[str, list[str], list[str]]]:
     """Return name, argument types and argument names of each f64 function."""
-    pattern = r"^int32_t rm_special_(\w+)\(([^)]*)\*out, (?:\w+ \*sign, )?(uint64_t len, )?rm_special_error_detail"
+    pattern = (
+        r"^int32_t rm_special_(\w+)\(([^)]*)\*out, (?:\w+ \*sign, )?(uint64_t len, )?"
+        r"rm_special_error_detail"
+    )
     found = []
     for match in re.finditer(pattern, HEADER.read_text(encoding="utf-8"), re.MULTILINE):
         if match.group(1).endswith("_f32") or match.group(1) in NOT_OFFERED:
