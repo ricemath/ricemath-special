@@ -64,11 +64,11 @@ final class Batch
                 $c[$r] = (float) $column[count($column) === 1 ? 0 : $r];
             }
             $keep[] = $c;
-            $inputs[$i] = FFI::cast('double*', $c);
+            $inputs[$i] = $ffi->cast('double*', $c);
         }
         $out = $ffi->new('double[' . $rows . ']');
         $outputs = $ffi->new('double*[1]');
-        $outputs[0] = FFI::cast('double*', $out);
+        $outputs[0] = $ffi->cast('double*', $out);
         $status = $ffi->new('int32_t[' . $rows . ']');
         $code = $ffi->rm_special_call_batch($id, $rows, count($columns), $inputs, 1, $outputs, $status);
         if ($code !== 0) {
