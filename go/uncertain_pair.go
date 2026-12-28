@@ -10,7 +10,7 @@ type pairRule struct {
 	rule  Rule
 }
 
-func (r pairRule) run(x []Measured, corr [][]float64) Result {
+func (r *pairRule) run(x []Measured, corr [][]float64) Result {
 	for i, m := range x {
 		if err := checkSD(r.rule.name(i), m.StdDev); err != nil {
 			return Result{Err: err}
@@ -34,7 +34,7 @@ func (r pairRule) run(x []Measured, corr [][]float64) Result {
 
 // combine is Propagate without the range check: as in Rust, the plain function decides the domain,
 // and the open limits only produce the near_limit warning.
-func (r pairRule) combine(x []Measured, corr [][]float64, y float64, g []float64) Result {
+func (r *pairRule) combine(x []Measured, corr [][]float64, y float64, g []float64) Result {
 	res := Result{Value: y, Gradient: g}
 	for i, m := range x {
 		if m.StdDev > 0 && (math.IsNaN(g[i]) || math.IsInf(g[i], 0)) {
@@ -52,9 +52,9 @@ func (r pairRule) combine(x []Measured, corr [][]float64, y float64, g []float64
 	return res
 }
 
-func (r pairRule) u(a, b Measured) Result { return r.run([]Measured{a, b}, nil) }
+func (r *pairRule) u(a, b Measured) Result { return r.run([]Measured{a, b}, nil) }
 
-func (r pairRule) propagate(value, stdDev []float64, corr [][]float64) Result {
+func (r *pairRule) propagate(value, stdDev []float64, corr [][]float64) Result {
 	if len(value) != 2 || len(stdDev) != 2 {
 		return Result{Err: &InvalidInputError{Name: r.rule.name(0), Reason: "expected exactly two values and two std_dev"}}
 	}

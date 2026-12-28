@@ -376,5 +376,5 @@ func VoigtProfileU(x, sigma, gamma Measured) Result {
 		return Result{Err: err}
 	}
 	all := fdVoigtAll(x.Value, sigma.Value, gamma.Value)
-	return pairRule{rule: names}.combine(in, nil, y, all[1:])
+	return (&pairRule{rule: names}).combine(in, nil, y, all[1:])
 }
