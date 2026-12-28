@@ -595,11 +595,53 @@ def tsv(skipped: dict[str, str]) -> str:
     return "".join(f"rm_special_{name}\t{why}\n" for name, why in skipped.items())
 
 
+def replay_entry(umeasured: Func, prop: Func | None) -> str:
+    """Write one entry of the replay table for a function with a measured form."""
+    base = base_of(umeasured.name)[0]
+    ukinds = kinds(umeasured)
+    uargs = []
+    for i, kind in enumerate(ukinds[:-2]):
+        uargs.append(f"UInt32(x[{i}])" if kind in INTS else f"Measured(x[{i}], stdDev: sd[{i}] ?? 0)")
+    lines = [f'    "{base}": {{ x, sd in',
+             f"        let r = try Special.{camel(base)}({', '.join(uargs)})"]
+    if prop is None:
+        lines.append("        return (r.value, r.stdDev, [])")
+    else:
+        pk = kinds(prop)
+        lead = [k for k in pk[: pk.index("const M*")]]
+        pargs = [f"UInt32(x[{i}])" if k in INTS else f"x[{i}]" for i, k in enumerate(lead)]
+        arity = sum(k == "M" for k in ukinds)
+        first = len(lead)
+        ms = ", ".join(f"Measured(x[{first + j}], stdDev: sd[{first + j}] ?? 0)"
+                       for j in range(arity))
+        pargs.append(f"[{ms}]")
+        lines += [f"        let g = try Special.{camel(base)}Propagate({', '.join(pargs)})",
+                  "        return (r.value, r.stdDev, g.gradient)"]
+    lines.append("    },")
+    return "\n".join(lines)
+
+
+def replay_table(funcs: list[Func]) -> str:
+    """Write the table that maps a function name to a call with measured inputs."""
+    by_name = {f.name: f for f in funcs}
+    entries = []
+    for func in funcs:
+        if func.name.endswith("_u") and classify(func) == "measured":
+            prop = by_name.get(func.name[:-2] + "_propagate")
+            if prop is not None and classify(prop) != "propagate":
+                prop = None
+            entries.append(replay_entry(func, prop))
+    head = BANNER + "@testable import RiceMathSpecial\n\n"
+    head += "typealias ReplayCall = @Sendable ([Double], [Double?]) throws -> (Double, Double, [Double])\n\n"
+    return head + "let replayTable: [String: ReplayCall] = [\n" + "\n".join(entries) + "\n]\n"
+
+
 def outputs(root: Path) -> dict[str, str]:
     """Return every file that the generator owns, by path."""
     funcs = read_functions(root)
     files, skipped = build(funcs)
     files["swift/not-in-this-package.tsv"] = tsv(skipped)
+    files["swift/tests/RiceMathSpecialTests/ReplayTable.swift"] = replay_table(funcs)
     page = (root / "swift/README.md").read_text(encoding="utf-8")
     if BEGIN in page and END in page:
         head, rest = page.split(BEGIN, maxsplit=1)
