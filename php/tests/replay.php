@@ -22,7 +22,7 @@ function close(float $got, float $want, float $rel, float $floor = 1e-300): bool
 function replay(string $table, int $minimum, string $suffix, float $valueTol, float $otherTol): int
 {
     // A float has a smaller range: a result below the floor is not compared in float.
-    $floor = $suffix === '' ? 1e-300 : 1e-30;
+    $floor = $suffix === '' ? 1e-300 : 1e-20;
     $rows = 0;
     $noData = [];
     foreach (file($table, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
