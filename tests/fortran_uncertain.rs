@@ -6,15 +6,15 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
 fn have(tool: &str) -> bool {
-    Command::new(tool)
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success())
+    tool_present::tool_present(tool, "--version")
 }
 
 fn run(cmd: &mut Command, what: &str) -> String {

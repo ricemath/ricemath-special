@@ -98,18 +98,10 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: target/java/resources
-      - name: Select the runner JDK
-        id: jdk
-        run: &jdk |
-          # Hosted runners supply JDK 25 for the runner's own architecture.
-          if [[ "$RUNNER_ARCH" == ARM64 ]]; then
-            jdk="${JAVA_HOME_25_ARM64:-}"
-          else
-            jdk="${JAVA_HOME_25_X64:-}"
-          fi
-          test -n "$jdk" || { echo 'Runner must provide JDK 25' >&2; exit 1; }
-          echo "$jdk/bin" >> "$GITHUB_PATH"
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build one jar with all five native libraries
         run: |
           bash java/package.sh
@@ -141,8 +133,10 @@ jobs:
         with:
           name: java-jar
           path: staged
-      - name: Select the runner JDK
-        run: *jdk
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay the assembled jar without loader overrides
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
@@ -170,8 +164,10 @@ jobs:
         with:
           name: java-jar
           path: staged
-      - name: Select the runner JDK
-        run: *jdk
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check the tag and skip an existing Central version
         id: central
         run: |
