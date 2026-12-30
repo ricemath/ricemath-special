@@ -104,7 +104,7 @@ lint_cobol() {
     need cobc || return 1
     need python3 || return 1
     python3 -I cobol/tools/gen_dispatch.py capi/include/ricemath_special.h "$OUT/cobol" >/dev/null || return 1
-    books="-I $PWD/$OUT/cobol $(files cobol '*.cpy' | sed 's|/[^/]*$||; s|^|-I |' | sort -u | tr '\n' ' ')"
+    books="-I $OUT/cobol $(files cobol '*.cpy' | sed 's|/[^/]*$||; s|^|-I |' | sort -u | tr '\n' ' ')"
     for f in $(files cobol '*.cbl' '*.cob'); do
         # shellcheck disable=SC2086
         cobc -fsyntax-only -Wall $COBOL_FORM $books "$f" || return 1
