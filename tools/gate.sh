@@ -900,5 +900,7 @@ python3 -I tools/check_language_functions.py
 step "user pages: plain words, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+step "lint of the languages other than Rust and Python (tools/lint.sh)"
+sh tools/lint.sh --all
 
 printf '\nGATE GREEN\n'
