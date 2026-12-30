@@ -348,3 +348,156 @@ fn whole_number_arguments() {
         stieltjes_gamma(v: u32) => zeta_complex::stieltjes_gamma::<f64>(v);
     }
 }
+
+#[test]
+fn hypergeometric_functions_of_three_arguments() {
+    sweeps! {
+        hyp1f1(a = 1.0, b = 2.0, x = 0.5) => hyp1f1::hyp1f1(a, b, x);
+        hyp1f1_regularized(a = 1.0, b = 2.0, x = 0.5) => hyp1f1::hyp1f1_regularized(a, b, x);
+        ln_hyp1f1(a = 1.0, b = 2.0, x = 0.5) => hyp1f1::ln_hyp1f1(a, b, x);
+        hyperu(a = 1.0, b = 2.0, x = 0.5) => hyperu_call(a, b, x);
+    }
+}
+
+fn hyperu_call(a: f64, b: f64, x: f64) -> Result<f64, Error> {
+    hyp1f1::hyperu(a, b, x)
+}
+
+#[test]
+fn dirichlet_functions() {
+    let chi = zeta_complex::DirichletCharacter::new(5, 1).unwrap();
+    sweeps! {
+        dirichlet_l(re = 2.0, im = 0.5) => zeta_complex::dirichlet_l::<f64>(re, im, &chi);
+    }
+    for q in [0, 1, 2, 5, 1000, 1001, u32::MAX] {
+        for n in [0, 1, 2, 4, 5, 999, u32::MAX] {
+            run("dirichlet_character_info", &[], || {
+                zeta_complex::DirichletCharacter::new(q, n).map(|c| {
+                    (c.is_principal(), c.is_even(), c.order(), c.conductor(), c.modulus())
+                })
+            });
+            if let Ok(c) = zeta_complex::DirichletCharacter::new(q, n) {
+                for m in [0, 1, 2, u32::MAX] {
+                    let value = c.value::<f64>(m);
+                    assert!(!value.0.is_nan() && !value.1.is_nan(), "dirichlet_character_value({q}, {n}, {m}) gave {value:?}");
+                }
+            }
+        }
+    }
+}
+
+type Fill = fn(f64, &mut [f64]) -> Result<(), Error>;
+
+#[test]
+fn functions_that_fill_a_list() {
+    let fills: [(&str, Fill); 6] = [
+        ("bessel_j_fill", bessel::bessel_j_fill::<f64>),
+        ("bessel_y_fill", bessel::bessel_y_fill::<f64>),
+        ("bessel_i_fill", bessel::bessel_i_fill::<f64>),
+        ("bessel_ie_fill", bessel::bessel_ie_fill::<f64>),
+        ("bessel_k_fill", bessel::bessel_k_fill::<f64>),
+        ("bessel_ke_fill", bessel::bessel_ke_fill::<f64>),
+    ];
+    for (name, fill) in fills {
+        for x in SPECIAL.into_iter().chain([0.5, 100.0]) {
+            for length in [0, 1, 4] {
+                let mut out = vec![0.0; length];
+                run(name, &[x], || fill(x, &mut out).map(|()| out.clone()));
+            }
+        }
+    }
+    let zeros: [(&str, fn(&mut [f64]) -> Result<(), Error>); 4] = [
+        ("airy_ai_zeros", airy::airy_ai_zeros::<f64>),
+        ("airy_aip_zeros", airy::airy_aip_zeros::<f64>),
+        ("airy_bi_zeros", airy::airy_bi_zeros::<f64>),
+        ("airy_bip_zeros", airy::airy_bip_zeros::<f64>),
+    ];
+    for (name, zero) in zeros {
+        for length in [0, 1, 3] {
+            let mut out = vec![0.0; length];
+            run(name, &[], || zero(&mut out).map(|()| out.clone()));
+        }
+    }
+    for n in [0, 1, 2, u32::MAX] {
+        for length in [0, 1, 3] {
+            let mut out = vec![0.0; length];
+            run("bessel_j_zeros", &[], || {
+                bessel_zeros::bessel_j_zeros::<f64>(n, &mut out).map(|()| out.clone())
+            });
+        }
+    }
+}
+
+#[test]
+fn lists_that_are_empty_or_of_a_wrong_length() {
+    for x in SPECIAL {
+        for y in SPECIAL {
+            let list = [x, y];
+            run_nan("logsumexp", &list, || Ok::<_, Error>(stable::logsumexp(&list)));
+            run("logsumexp_weighted", &list, || stable::logsumexp_weighted(&list, &list));
+            run("logsumexp_weighted", &list, || stable::logsumexp_weighted(&list, &list[..1]));
+            run("logsumexp_weighted", &list, || stable::logsumexp_weighted(&list[..1], &list));
+        }
+    }
+    let none: [f64; 0] = [];
+    run_nan("logsumexp", &[], || Ok::<_, Error>(stable::logsumexp(&none)));
+    run("logsumexp_weighted", &[], || stable::logsumexp_weighted(&none, &none));
+    run("logsumexp_weighted", &[], || stable::logsumexp_weighted(&none, &[1.0]));
+}
+
+#[test]
+fn bulk_calls_with_wrong_shapes() {
+    let erf = bulk::function_id("erf").unwrap();
+    assert!(bulk::function_id("").is_none() && bulk::function_info(usize::MAX).is_none());
+    assert_eq!(bulk::function_info(erf).unwrap().inputs.len(), 1);
+    assert!(erf < bulk::FUNCTION_COUNT);
+    for function in [erf, usize::MAX] {
+        let x = [0.5, f64::NAN, f64::INFINITY];
+        // (input columns, output columns, length of an input, length of an output, length of the status list)
+        for (n_in, n_out, in_len, out_len, status_len) in [
+            (1, 1, 3, 3, 3),
+            (0, 1, 3, 3, 3),
+            (2, 1, 3, 3, 3),
+            (1, 0, 3, 3, 3),
+            (1, 1, 2, 2, 2),
+            (1, 1, 0, 0, 0),
+            (1, 1, 3, 2, 3),
+            (1, 1, 3, 3, 2),
+        ] {
+            let column = vec![x[0]; in_len];
+            let inputs: Vec<&[f64]> = (0..n_in).map(|_| column.as_slice()).collect();
+            let mut data = vec![vec![0.0; out_len]; n_out];
+            let mut outputs: Vec<&mut [f64]> = data.iter_mut().map(Vec::as_mut_slice).collect();
+            let mut status = vec![0_i32; status_len];
+            run("call_batch", &[], || {
+                bulk::call_batch(function, &inputs, &mut outputs, &mut status)
+            });
+        }
+        let mut stats = num_core::bulk::BulkStatistics::default();
+        run("call_batch_stats", &[], || {
+            bulk::call_batch_stats(function, &[&x[..]], 3, 0, None, None, &mut stats)
+        });
+        run("call_batch_stats", &[], || {
+            bulk::call_batch_stats(function, &[], 3, 0, None, None, &mut stats)
+        });
+        let mut small = [0.0; 1];
+        run("call_batch_stats", &[], || {
+            bulk::call_batch_stats(function, &[&x[..]], 3, u64::MAX, Some(&mut small[..]), None, &mut stats)
+        });
+    }
+    for code in [bulk::STATUS_INVALID_INPUT, bulk::STATUS_NO_VALUE, bulk::STATUS_NO_CONVERGENCE] {
+        assert!(code > bulk::STATUS_OK);
+    }
+}
+
+// not here: error_kind: only in the C library (capi/include); its Rust twin `bulk::status_code` is used by the bulk calls above
+// not here: error_kind_name: only in the C library (capi/include); it names a status code and takes no number
+// not here: function_arity: only in the C library (capi/include); the Rust call is `bulk::function_info(id).inputs.len()`, tested above
+// not here: function_count: only in the C library (capi/include); the Rust constant `bulk::FUNCTION_COUNT` is compared above
+// not here: function_name: only in the C library (capi/include); it copies the text of `bulk::function_info(id).name`
+// not here: version: only in the C library (capi/include); it gives a fixed text and takes no argument
+// not here: note_text: only in the C library (capi/include); it gives a fixed text for a note number
+// not here: summary_init: only in the C library (capi/include); the Rust type is `RunningSummary::new` of the shared number crate
+// not here: summary_merge: only in the C library (capi/include); the Rust type is `RunningSummary` of the shared number crate
+// not here: summary_values_get: only in the C library (capi/include); it reads a `RunningSummary` of the shared number crate
+// not here: bulk_stats_merge: only in the C library (capi/include); the Rust type is `BulkStatistics` of the shared number crate
