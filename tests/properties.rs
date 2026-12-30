@@ -36,7 +36,12 @@ fn close(what: &str, got: f64, want: f64, tolerance: f64) {
 #[test]
 fn gamma_recurrence_and_beta_symmetry() {
     law(1, [(0.5, 20.0), (0.5, 20.0)], |[x, y]| {
-        close("gamma(x+1)", gamma(x + 1.0).unwrap(), x * gamma(x).unwrap(), 1e-12);
+        close(
+            "gamma(x+1)",
+            gamma(x + 1.0).unwrap(),
+            x * gamma(x).unwrap(),
+            1e-12,
+        );
         close("beta", beta(x, y).unwrap(), beta(y, x).unwrap(), 1e-13);
         close(
             "beta by gamma",
@@ -91,7 +96,12 @@ fn incomplete_gamma_complement_and_round_trip() {
 fn incomplete_beta_reflection_and_round_trip() {
     law(6, [(0.5, 15.0), (0.5, 15.0), (0.05, 0.95)], |[a, b, x]| {
         let i = beta_inc(a, b, x).unwrap();
-        close("reflection", i + beta_inc(b, a, 1.0 - x).unwrap(), 1.0, 1e-12);
+        close(
+            "reflection",
+            i + beta_inc(b, a, 1.0 - x).unwrap(),
+            1.0,
+            1e-12,
+        );
         if (1e-3..0.999).contains(&i) {
             close("round trip", beta_inc_inv(a, b, i).unwrap(), x, 1e-8);
         }
@@ -104,7 +114,10 @@ fn bessel_recurrence_and_airy_wronskian() {
         let j = |n| bessel::bessel_jn(n, x).unwrap();
         let sum = j(2) + j(0);
         let want = 2.0 / x * j(1);
-        assert!((sum - want).abs() <= 1e-12, "recurrence at {x}: {sum:e}, not {want:e}");
+        assert!(
+            (sum - want).abs() <= 1e-12,
+            "recurrence at {x}: {sum:e}, not {want:e}"
+        );
         let wronskian = airy::airy_ai(-x / 3.0).unwrap() * airy::airy_bip(-x / 3.0).unwrap()
             - airy::airy_aip(-x / 3.0).unwrap() * airy::airy_bi(-x / 3.0).unwrap();
         close("wronskian", wronskian, 1.0 / core::f64::consts::PI, 1e-11);
@@ -115,15 +128,28 @@ fn bessel_recurrence_and_airy_wronskian() {
 fn lambert_w_solves_its_equation() {
     law(8, [(-0.36, 50.0)], |[x]| {
         let w = lambert_w::lambert_w0(x).unwrap();
-        assert!((w * w.exp() - x).abs() <= 1e-12 * x.abs().max(1.0), "W at {x}");
+        assert!(
+            (w * w.exp() - x).abs() <= 1e-12 * x.abs().max(1.0),
+            "W at {x}"
+        );
     });
 }
 
 #[test]
 fn fresnel_and_sine_integral_are_odd() {
     law(9, [(0.1, 10.0)], |[x]| {
-        close("C", fresnel::fresnel_c(-x).unwrap(), -fresnel::fresnel_c(x).unwrap(), 1e-13);
-        close("S", fresnel::fresnel_s(-x).unwrap(), -fresnel::fresnel_s(x).unwrap(), 1e-13);
+        close(
+            "C",
+            fresnel::fresnel_c(-x).unwrap(),
+            -fresnel::fresnel_c(x).unwrap(),
+            1e-13,
+        );
+        close(
+            "S",
+            fresnel::fresnel_s(-x).unwrap(),
+            -fresnel::fresnel_s(x).unwrap(),
+            1e-13,
+        );
         close(
             "Si",
             trig_integrals::sin_integral(-x).unwrap(),
@@ -147,11 +173,20 @@ fn kummer_transformation_of_the_confluent_function() {
 
 #[test]
 fn logit_and_expit_are_inverse_functions_and_log_sum_exp_is_ordered() {
-    law(11, [(0.001, 0.999), (-30.0, 30.0), (-30.0, 30.0)], |[p, x, y]| {
-        close("round trip", stable::expit(stable::logit(p).unwrap()), p, 1e-12);
-        let both = stable::logaddexp(x, y);
-        assert!(both >= x.max(y) && both <= x.max(y) + core::f64::consts::LN_2 + 1e-15);
-    });
+    law(
+        11,
+        [(0.001, 0.999), (-30.0, 30.0), (-30.0, 30.0)],
+        |[p, x, y]| {
+            close(
+                "round trip",
+                stable::expit(stable::logit(p).unwrap()),
+                p,
+                1e-12,
+            );
+            let both = stable::logaddexp(x, y);
+            assert!(both >= x.max(y) && both <= x.max(y) + core::f64::consts::LN_2 + 1e-15);
+        },
+    );
 }
 
 #[test]
@@ -177,15 +212,30 @@ fn exponential_integral_recurrence() {
 fn zeta_is_the_hurwitz_zeta_at_one_and_the_complex_zeta_on_the_real_line() {
     law(14, [(1.5, 12.0)], |[s]| {
         let z = polygamma::zeta(s).unwrap();
-        close("hurwitz", polygamma::hurwitz_zeta(s, 1.0).unwrap(), z, 1e-12);
-        close("complex", zeta_complex::zeta_complex(s, 0.0).unwrap().0, z, 1e-11);
+        close(
+            "hurwitz",
+            polygamma::hurwitz_zeta(s, 1.0).unwrap(),
+            z,
+            1e-12,
+        );
+        close(
+            "complex",
+            zeta_complex::zeta_complex(s, 0.0).unwrap().0,
+            z,
+            1e-11,
+        );
     });
 }
 
 #[test]
 fn complex_error_function_on_the_real_line_is_the_real_one() {
     law(15, [(0.05, 3.0)], |[x]| {
-        close("erf", faddeeva::erf_complex(x, 0.0).unwrap().0, erf(x).unwrap(), 1e-12);
+        close(
+            "erf",
+            faddeeva::erf_complex(x, 0.0).unwrap().0,
+            erf(x).unwrap(),
+            1e-12,
+        );
     });
 }
 
@@ -206,7 +256,10 @@ fn half_order_bessel_function_is_elementary() {
     law(17, [(0.2, 2.4)], |[x]| {
         let want = (2.0 / (core::f64::consts::PI * x)).sqrt() * x.sin();
         let got = bessel_real::bessel_j_nu(0.5, x).unwrap();
-        assert!((got - want).abs() <= 1e-12, "J_1/2({x}): {got:e}, not {want:e}");
+        assert!(
+            (got - want).abs() <= 1e-12,
+            "J_1/2({x}): {got:e}, not {want:e}"
+        );
     });
 }
 
@@ -225,6 +278,11 @@ fn chi_square_cdf_and_survival_sum_to_one() {
 #[test]
 fn polylog_of_order_one_is_a_logarithm() {
     law(19, [(-0.9, 0.9)], |[x]| {
-        close("Li1", polylog::polylog(1.0, x).unwrap(), -(1.0 - x).ln(), 1e-12);
+        close(
+            "Li1",
+            polylog::polylog(1.0, x).unwrap(),
+            -(1.0 - x).ln(),
+            1e-12,
+        );
     });
 }

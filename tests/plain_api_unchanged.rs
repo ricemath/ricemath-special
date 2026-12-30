@@ -80,6 +80,25 @@ fn given_plain_results_when_called_then_both_float_types_keep_their_bits() {
 }
 
 #[test]
+fn given_cargo_toml_when_read_then_libm_is_the_exact_version() {
+    // All ricemath libraries use one version of libm; another one makes two libraries unusable together.
+    let text = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
+        .expect("Cargo.toml");
+    let line = text
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .expect("a libm line");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm is not pinned to =0.2.16: {line}"
+    );
+    assert!(
+        !line.contains("force-soft-floats"),
+        "force-soft-floats is on: {line}"
+    );
+}
+
+#[test]
 fn given_changed_or_missing_signatures_when_checked_then_the_function_is_named() {
     let current = plain_api::signatures(Path::new(env!("CARGO_MANIFEST_DIR")));
     let data = pins();

@@ -8,7 +8,14 @@ use std::path::Path;
 /// The start of each function name of the C header.
 const PREFIX: &str = "rm_special_";
 /// Endings of a second form of a function. The plain function has the test.
-const FORMS: [&str; 6] = ["_u", "_propagate", "_f32", "_batch", "_exact", "_complex_f32"];
+const FORMS: [&str; 6] = [
+    "_u",
+    "_propagate",
+    "_f32",
+    "_batch",
+    "_exact",
+    "_complex_f32",
+];
 
 fn read(name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
@@ -46,9 +53,10 @@ fn plain_functions() -> BTreeSet<String> {
         .filter(|name| words(name).count() == 1)
         .collect();
     let second = |name: &str| {
-        FORMS
-            .iter()
-            .any(|form| name.strip_suffix(form).is_some_and(|base| all.contains(base)))
+        FORMS.iter().any(|form| {
+            name.strip_suffix(form)
+                .is_some_and(|base| all.contains(base))
+        })
     };
     all.iter()
         .filter(|name| !second(name))

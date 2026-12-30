@@ -659,7 +659,7 @@ pub fn cosm1<T: Float>(x: T) -> T {
     -(T::TWO * s * s)
 }
 
-/// `(e^x - 1) / x` with `exprel(0) = 1`.
+/// `(e^x - 1) / x` with `exprel(0) = 1`. `exprel(+infinity)` is `+infinity`; NaN gives NaN.
 ///
 /// # Usage
 ///

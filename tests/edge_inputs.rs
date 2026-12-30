@@ -49,11 +49,17 @@ fn run_nan<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Res
     }
 }
 
+/// A call that a check runs.
+type Call<'a, R, E> = Box<dyn FnOnce() -> Result<R, E> + 'a>;
+
+/// The check that a sweep applies to each call: its name, its arguments and the call.
+type Check<R, E> = fn(&str, &[f64], Call<'_, R, E>);
+
 /// Puts each special value in each argument, alone and in two arguments at the same time.
 fn sweep<const N: usize, R: Debug, E: Debug>(
     name: &str,
     good: [f64; N],
-    check: fn(&str, &[f64], Box<dyn FnOnce() -> Result<R, E> + '_>),
+    check: Check<R, E>,
     call: impl Fn([f64; N]) -> Result<R, E>,
 ) {
     assert!(call(good).is_ok(), "{name}: the good input fails");
@@ -71,24 +77,16 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
     }
 }
 
-fn plain<R: Debug, E: Debug>(name: &str, a: &[f64], call: Box<dyn FnOnce() -> Result<R, E> + '_>) {
+fn plain<R: Debug, E: Debug>(name: &str, a: &[f64], call: Call<'_, R, E>) {
     run(name, a, call);
 }
 
-fn nan_through<R: Debug, E: Debug>(
-    name: &str,
-    a: &[f64],
-    call: Box<dyn FnOnce() -> Result<R, E> + '_>,
-) {
+fn nan_through<R: Debug, E: Debug>(name: &str, a: &[f64], call: Call<'_, R, E>) {
     run_nan(name, a, call);
 }
 
 /// A function with a bare number as result. NaN is permitted in the result and the input. A panic still fails.
-fn undefined<R: Debug, E: Debug>(
-    name: &str,
-    a: &[f64],
-    call: Box<dyn FnOnce() -> Result<R, E> + '_>,
-) {
+fn undefined<R: Debug, E: Debug>(name: &str, a: &[f64], call: Call<'_, R, E>) {
     let result = catch_unwind(AssertUnwindSafe(call));
     assert!(result.is_ok(), "panic in {name}{a:?}");
 }
@@ -128,7 +126,7 @@ macro_rules! whole {
 }
 
 #[test]
-fn special_values_in_each_float_argument() {
+fn special_values_in_each_float_argument_part_1() {
     sweeps! {
         airy_ai(x = 0.5) => airy::airy_ai::<f64>(x);
         airy_aip(x = 0.5) => airy::airy_aip::<f64>(x);
@@ -185,6 +183,12 @@ fn special_values_in_each_float_argument() {
         poisson_sf(k = 2.0, mean = 3.0) => distributions::poisson_sf::<f64>(k, mean);
         student_t_sf(t = 0.5, df = 0.5) => distributions::student_t_sf::<f64>(t, df);
         student_t_ppf(p = 0.5, df = 0.5) => distributions::student_t_ppf::<f64>(p, df);
+    }
+}
+
+#[test]
+fn special_values_in_each_float_argument_part_2() {
+    sweeps! {
         student_t_two_sided_quantile(confidence = 0.5, df = 0.5) => distributions::student_t_two_sided_quantile::<f64>(confidence, df);
         f_quantile(p = 0.5, d1 = 0.5, d2 = 0.5) => distributions::f_quantile::<f64>(p, d1, d2);
         f_quantile_upper(q = 0.5, d1 = 0.5, d2 = 0.5) => distributions::f_quantile_upper::<f64>(q, d1, d2);
@@ -240,6 +244,12 @@ fn special_values_in_each_float_argument() {
         f_sf(d1 = 0.5, d2 = 0.5, x = 0.5) => incomplete_beta::f_sf::<f64>(d1, d2, x);
         binomial_cdf(k = 2.0, n = 5.0, p = 0.5) => incomplete_beta::binomial_cdf::<f64>(k, n, p);
         expint_en(x = 0.5) => incomplete_gamma::expint_en::<f64>(2, x);
+    }
+}
+
+#[test]
+fn special_values_in_each_float_argument_part_3() {
+    sweeps! {
         expint_e1(x = 0.5) => incomplete_gamma::expint_e1::<f64>(x);
         gamma_p(a = 0.5, x = 0.5) => gamma_p::<f64>(a, x);
         gamma_q(a = 0.5, x = 0.5) => gamma_q::<f64>(a, x);
@@ -373,18 +383,30 @@ fn dirichlet_functions() {
         for n in [0, 1, 2, 4, 5, 999, u32::MAX] {
             run("dirichlet_character_info", &[], || {
                 zeta_complex::DirichletCharacter::new(q, n).map(|c| {
-                    (c.is_principal(), c.is_even(), c.order(), c.conductor(), c.modulus())
+                    (
+                        c.is_principal(),
+                        c.is_even(),
+                        c.order(),
+                        c.conductor(),
+                        c.modulus(),
+                    )
                 })
             });
             if let Ok(c) = zeta_complex::DirichletCharacter::new(q, n) {
                 for m in [0, 1, 2, u32::MAX] {
                     let value = c.value::<f64>(m);
-                    assert!(!value.0.is_nan() && !value.1.is_nan(), "dirichlet_character_value({q}, {n}, {m}) gave {value:?}");
+                    assert!(
+                        !value.0.is_nan() && !value.1.is_nan(),
+                        "dirichlet_character_value({q}, {n}, {m}) gave {value:?}"
+                    );
                 }
             }
         }
     }
 }
+
+/// A function that fills a list from the number of an order.
+type Zeros = fn(&mut [f64]) -> Result<(), Error>;
 
 type Fill = fn(f64, &mut [f64]) -> Result<(), Error>;
 
@@ -406,7 +428,7 @@ fn functions_that_fill_a_list() {
             }
         }
     }
-    let zeros: [(&str, fn(&mut [f64]) -> Result<(), Error>); 4] = [
+    let zeros: [(&str, Zeros); 4] = [
         ("airy_ai_zeros", airy::airy_ai_zeros::<f64>),
         ("airy_aip_zeros", airy::airy_aip_zeros::<f64>),
         ("airy_bi_zeros", airy::airy_bi_zeros::<f64>),
@@ -433,16 +455,30 @@ fn lists_that_are_empty_or_of_a_wrong_length() {
     for x in SPECIAL {
         for y in SPECIAL {
             let list = [x, y];
-            run_nan("logsumexp", &list, || Ok::<_, Error>(stable::logsumexp(&list)));
-            run("logsumexp_weighted", &list, || stable::logsumexp_weighted(&list, &list));
-            run("logsumexp_weighted", &list, || stable::logsumexp_weighted(&list, &list[..1]));
-            run("logsumexp_weighted", &list, || stable::logsumexp_weighted(&list[..1], &list));
+            run_nan("logsumexp", &list, || {
+                Ok::<_, Error>(stable::logsumexp(&list))
+            });
+            run("logsumexp_weighted", &list, || {
+                stable::logsumexp_weighted(&list, &list)
+            });
+            run("logsumexp_weighted", &list, || {
+                stable::logsumexp_weighted(&list, &list[..1])
+            });
+            run("logsumexp_weighted", &list, || {
+                stable::logsumexp_weighted(&list[..1], &list)
+            });
         }
     }
     let none: [f64; 0] = [];
-    run_nan("logsumexp", &[], || Ok::<_, Error>(stable::logsumexp(&none)));
-    run("logsumexp_weighted", &[], || stable::logsumexp_weighted(&none, &none));
-    run("logsumexp_weighted", &[], || stable::logsumexp_weighted(&none, &[1.0]));
+    run_nan("logsumexp", &[], || {
+        Ok::<_, Error>(stable::logsumexp(&none))
+    });
+    run("logsumexp_weighted", &[], || {
+        stable::logsumexp_weighted(&none, &none)
+    });
+    run("logsumexp_weighted", &[], || {
+        stable::logsumexp_weighted(&none, &[1.0])
+    });
 }
 
 #[test]
@@ -482,10 +518,22 @@ fn bulk_calls_with_wrong_shapes() {
         });
         let mut small = [0.0; 1];
         run("call_batch_stats", &[], || {
-            bulk::call_batch_stats(function, &[&x[..]], 3, u64::MAX, Some(&mut small[..]), None, &mut stats)
+            bulk::call_batch_stats(
+                function,
+                &[&x[..]],
+                3,
+                u64::MAX,
+                Some(&mut small[..]),
+                None,
+                &mut stats,
+            )
         });
     }
-    for code in [bulk::STATUS_INVALID_INPUT, bulk::STATUS_NO_VALUE, bulk::STATUS_NO_CONVERGENCE] {
+    for code in [
+        bulk::STATUS_INVALID_INPUT,
+        bulk::STATUS_NO_VALUE,
+        bulk::STATUS_NO_CONVERGENCE,
+    ] {
         assert!(code > bulk::STATUS_OK);
     }
 }
