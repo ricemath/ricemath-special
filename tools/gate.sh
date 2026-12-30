@@ -399,6 +399,24 @@ diff -u target/capi/example.expected target/capi/example.out
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
 diff -u target/capi/example.expected target/capi/example-shared.out
 
+step "basics: files, versions, workflows, links, words, package (standard-library check)"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
+step "C library: parts list and pkg-config file of the C archive"
+BASICS_DIR=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-special-capi "$BASICS_DIR/capi.cdx.json"
+test -s "$BASICS_DIR/capi.cdx.json"
+mkdir -p "$BASICS_DIR/pkg/include" "$BASICS_DIR/pkg/lib"
+cp capi/include/*.h "$BASICS_DIR/pkg/include/"
+cp target/release/libricemath_special_capi.so "$BASICS_DIR/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$BASICS_DIR/pkg" ricemath_special_capi
+PKG_CONFIG_PATH="$BASICS_DIR/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_special_capi > "$BASICS_DIR/flags"
+# shellcheck disable=SC2046
+cc -std=c99 capi/examples/example.c $(cat "$BASICS_DIR/flags") -o "$BASICS_DIR/example"
+LD_LIBRARY_PATH="$BASICS_DIR/pkg/lib" "$BASICS_DIR/example" > "$BASICS_DIR/example.out"
+diff -u target/capi/example.expected "$BASICS_DIR/example.out"
+
 # Java tools are required at the binding step, as with the other language-specific tools.
 for tool in javac java javadoc jar; do
   require_tool "$tool"
