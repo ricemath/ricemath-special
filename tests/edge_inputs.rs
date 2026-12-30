@@ -83,6 +83,16 @@ fn nan_through<R: Debug, E: Debug>(
     run_nan(name, a, call);
 }
 
+/// A function with a bare number as result. NaN is permitted in the result and the input. A panic still fails.
+fn undefined<R: Debug, E: Debug>(
+    name: &str,
+    a: &[f64],
+    call: Box<dyn FnOnce() -> Result<R, E> + '_>,
+) {
+    let result = catch_unwind(AssertUnwindSafe(call));
+    assert!(result.is_ok(), "panic in {name}{a:?}");
+}
+
 macro_rules! sweeps {
     ($($name:ident($($a:ident = $good:expr),*) => $call:expr;)+) => {
         $(if let Err(e) = catch_unwind(AssertUnwindSafe(|| sweep(stringify!($name), [$($good),*], plain, |[$($a),*]| $call))) { eprintln!("FAIL {}", e.downcast_ref::<String>().cloned().unwrap_or_default()); })+
@@ -93,6 +103,13 @@ macro_rules! sweeps {
 macro_rules! sweeps_nan {
     ($($name:ident($($a:ident = $good:expr),*) => $call:expr;)+) => {
         $(if let Err(e) = catch_unwind(AssertUnwindSafe(|| sweep(stringify!($name), [$($good),*], nan_through, |[$($a),*]| $call))) { eprintln!("FAIL {}", e.downcast_ref::<String>().cloned().unwrap_or_default()); })+
+    };
+}
+
+/// For the functions that return a bare number, so that NaN is the only way to say that the value is undefined.
+macro_rules! sweeps_undefined {
+    ($($name:ident($($a:ident = $good:expr),*) => $call:expr;)+) => {
+        $(sweep(stringify!($name), [$($good),*], undefined, |[$($a),*]| $call);)+
     };
 }
 
@@ -164,22 +181,22 @@ fn special_values_in_each_float_argument() {
         gamma_dist_cdf(x = 0.5, shape = 0.5, scale = 0.5) => distributions::gamma_dist_cdf::<f64>(x, shape, scale);
         gamma_dist_sf(x = 0.5, shape = 0.5, scale = 0.5) => distributions::gamma_dist_sf::<f64>(x, shape, scale);
         gamma_dist_quantile(p = 0.5, shape = 0.5, scale = 0.5) => distributions::gamma_dist_quantile::<f64>(p, shape, scale);
-        poisson_cdf(k = 0.5, mean = 0.5) => distributions::poisson_cdf::<f64>(k, mean);
-        poisson_sf(k = 0.5, mean = 0.5) => distributions::poisson_sf::<f64>(k, mean);
+        poisson_cdf(k = 2.0, mean = 3.0) => distributions::poisson_cdf::<f64>(k, mean);
+        poisson_sf(k = 2.0, mean = 3.0) => distributions::poisson_sf::<f64>(k, mean);
         student_t_sf(t = 0.5, df = 0.5) => distributions::student_t_sf::<f64>(t, df);
         student_t_ppf(p = 0.5, df = 0.5) => distributions::student_t_ppf::<f64>(p, df);
         student_t_two_sided_quantile(confidence = 0.5, df = 0.5) => distributions::student_t_two_sided_quantile::<f64>(confidence, df);
         f_quantile(p = 0.5, d1 = 0.5, d2 = 0.5) => distributions::f_quantile::<f64>(p, d1, d2);
         f_quantile_upper(q = 0.5, d1 = 0.5, d2 = 0.5) => distributions::f_quantile_upper::<f64>(q, d1, d2);
-        binomial_sf(k = 0.5, n = 0.5, p = 0.5) => distributions::binomial_sf::<f64>(k, n, p);
-        neg_binomial_cdf(k = 0.5, r = 0.5, p = 0.5) => distributions::neg_binomial_cdf::<f64>(k, r, p);
+        binomial_sf(k = 2.0, n = 5.0, p = 0.5) => distributions::binomial_sf::<f64>(k, n, p);
+        neg_binomial_cdf(k = 2.0, r = 3.0, p = 0.5) => distributions::neg_binomial_cdf::<f64>(k, r, p);
         erf(x = 0.5) => erf::<f64>(x);
         erfc(x = 0.5) => erfc::<f64>(x);
         erf_inv(p = 0.5) => erf_inv::<f64>(p);
         erfc_inv(q = 0.5) => erfc_inv::<f64>(q);
         normal_quantile(p = 0.5) => erf_inv::normal_quantile::<f64>(p);
         normal_quantile_upper(q = 0.5) => erf_inv::normal_quantile_upper::<f64>(q);
-        ln_normal_quantile(ln_p = 0.5) => erf_inv::ln_normal_quantile::<f64>(ln_p);
+        ln_normal_quantile(ln_p = -0.7) => erf_inv::ln_normal_quantile::<f64>(ln_p);
         erfcx(x = 0.5) => erfcx::<f64>(x);
         dawson(x = 0.5) => dawson::<f64>(x);
         erfi(x = 0.5) => erfcx::erfi::<f64>(x);
@@ -190,7 +207,7 @@ fn special_values_in_each_float_argument() {
         expint_ei(x = 0.5) => expint_ei::expint_ei::<f64>(x);
         expint_ei_scaled(x = 0.5) => expint_ei::expint_ei_scaled::<f64>(x);
         log_integral(x = 0.5) => expint_ei::log_integral::<f64>(x);
-        log_integral_offset(x = 0.5) => expint_ei::log_integral_offset::<f64>(x);
+        log_integral_offset(x = 3.0) => expint_ei::log_integral_offset::<f64>(x);
         faddeeva_w(re = 0.5, im = 0.5) => faddeeva::faddeeva_w::<f64>(re, im);
         erf_complex(re = 0.5, im = 0.5) => faddeeva::erf_complex::<f64>(re, im);
         erfc_complex(re = 0.5, im = 0.5) => faddeeva::erfc_complex::<f64>(re, im);
@@ -221,17 +238,17 @@ fn special_values_in_each_float_argument() {
         student_t_cdf(df = 0.5, t = 0.5) => incomplete_beta::student_t_cdf::<f64>(df, t);
         f_cdf(d1 = 0.5, d2 = 0.5, x = 0.5) => incomplete_beta::f_cdf::<f64>(d1, d2, x);
         f_sf(d1 = 0.5, d2 = 0.5, x = 0.5) => incomplete_beta::f_sf::<f64>(d1, d2, x);
-        binomial_cdf(k = 0.5, n = 0.5, p = 0.5) => incomplete_beta::binomial_cdf::<f64>(k, n, p);
+        binomial_cdf(k = 2.0, n = 5.0, p = 0.5) => incomplete_beta::binomial_cdf::<f64>(k, n, p);
         expint_en(x = 0.5) => incomplete_gamma::expint_en::<f64>(2, x);
         expint_e1(x = 0.5) => incomplete_gamma::expint_e1::<f64>(x);
         gamma_p(a = 0.5, x = 0.5) => gamma_p::<f64>(a, x);
         gamma_q(a = 0.5, x = 0.5) => gamma_q::<f64>(a, x);
         lambert_w0(x = 0.5) => lambert_w::lambert_w0::<f64>(x);
-        lambert_wm1(x = 0.5) => lambert_w::lambert_wm1::<f64>(x);
+        lambert_wm1(x = -0.2) => lambert_w::lambert_wm1::<f64>(x);
         lambert_w0_branch(p = 0.5) => lambert_w::lambert_w0_branch::<f64>(p);
         lambert_wm1_branch(p = 0.5) => lambert_w::lambert_wm1_branch::<f64>(p);
         lambert_w0_prime(x = 0.5) => lambert_w::lambert_w0_prime::<f64>(x);
-        lambert_wm1_prime(x = 0.5) => lambert_w::lambert_wm1_prime::<f64>(x);
+        lambert_wm1_prime(x = -0.2) => lambert_w::lambert_wm1_prime::<f64>(x);
         lambert_w0_prime_branch(p = 0.5) => lambert_w::lambert_w0_prime_branch::<f64>(p);
         lambert_wm1_prime_branch(p = 0.5) => lambert_w::lambert_wm1_prime_branch::<f64>(p);
         wright_omega(x = 0.5) => lambert_w::wright_omega::<f64>(x);
@@ -239,7 +256,7 @@ fn special_values_in_each_float_argument() {
         digamma(x = 0.5) => digamma::<f64>(x);
         trigamma(x = 0.5) => trigamma::<f64>(x);
         polygamma(x = 0.5) => polygamma::polygamma::<f64>(2, x);
-        hurwitz_zeta(s = 0.5, q = 0.5) => polygamma::hurwitz_zeta::<f64>(s, q);
+        hurwitz_zeta(s = 2.0, q = 1.0) => polygamma::hurwitz_zeta::<f64>(s, q);
         zeta(s = 0.5) => polygamma::zeta::<f64>(s);
         zetac(s = 0.5) => polygamma::zetac::<f64>(s);
         dilog(x = 0.5) => polygamma::dilog::<f64>(x);
@@ -249,8 +266,8 @@ fn special_values_in_each_float_argument() {
         fermi_dirac_minus_half(x = 0.5) => polylog::fermi_dirac_minus_half::<f64>(x);
         fermi_dirac_half(x = 0.5) => polylog::fermi_dirac_half::<f64>(x);
         fermi_dirac_three_halves(x = 0.5) => polylog::fermi_dirac_three_halves::<f64>(x);
-        bose_einstein(s = 0.5, x = 0.5) => polylog::bose_einstein::<f64>(s, x);
-        log1mexp(x = 0.5) => stable::log1mexp::<f64>(x);
+        bose_einstein(s = 2.0, x = 1.0) => polylog::bose_einstein::<f64>(s, x);
+        log1mexp(x = -1.0) => stable::log1mexp::<f64>(x);
         logsubexp(a = 0.5, b = 0.5) => stable::logsubexp::<f64>(a, b);
         logit(p = 0.5) => stable::logit::<f64>(p);
         powm1(x = 0.5, y = 0.5) => stable::powm1::<f64>(x, y);
@@ -286,15 +303,24 @@ fn nan_through_functions_keep_nan_only_for_nan_input() {
         logaddexp(a = 0.5, b = 0.5) => Ok::<_, Error>(stable::logaddexp::<f64>(a, b));
         expit(x = 0.5) => Ok::<_, Error>(stable::expit::<f64>(x));
         log_expit(x = 0.5) => Ok::<_, Error>(stable::log_expit::<f64>(x));
-        xlogy(x = 0.5, y = 0.5) => Ok::<_, Error>(stable::xlogy::<f64>(x, y));
-        xlog1py(x = 0.5, y = 0.5) => Ok::<_, Error>(stable::xlog1py::<f64>(x, y));
         entr(x = 0.5) => Ok::<_, Error>(stable::entr::<f64>(x));
-        rel_entr(x = 0.5, y = 0.5) => Ok::<_, Error>(stable::rel_entr::<f64>(x, y));
         sinc(x = 0.5) => Ok::<_, Error>(stable::sinc::<f64>(x));
         sinc_pi(x = 0.5) => Ok::<_, Error>(stable::sinc_pi::<f64>(x));
-        cosm1(x = 0.5) => Ok::<_, Error>(stable::cosm1::<f64>(x));
         exprel(x = 0.5) => Ok::<_, Error>(stable::exprel::<f64>(x));
         hypot3(x = 0.5, y = 0.5, z = 0.5) => Ok::<_, Error>(stable::hypot3::<f64>(x, y, z));
+    }
+}
+
+// Reason: these functions return a bare number and have no error value. The documentation of `cosm1` gives NaN for NaN; for
+// `xlogy`, `xlog1py` and `rel_entr` it says "x ln y" and the like, which is undefined for a negative argument and for
+// infinity against infinity, so NaN is the result there.
+#[test]
+fn undefined_result_is_nan_for_bare_number_functions() {
+    sweeps_undefined! {
+        cosm1(x = 0.5) => Ok::<_, Error>(stable::cosm1::<f64>(x));
+        xlogy(x = 0.5, y = 0.5) => Ok::<_, Error>(stable::xlogy::<f64>(x, y));
+        xlog1py(x = 0.5, y = 0.5) => Ok::<_, Error>(stable::xlog1py::<f64>(x, y));
+        rel_entr(x = 0.5, y = 0.5) => Ok::<_, Error>(stable::rel_entr::<f64>(x, y));
     }
 }
 

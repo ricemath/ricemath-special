@@ -689,6 +689,9 @@ pub fn exprel<T: Float>(x: T) -> T {
     if x.is_nan() {
         return T::NAN;
     }
+    if x == T::INFINITY {
+        return x;
+    }
     // Above ln(MAX) the quotient e^x / x can still be finite: split the exponential in two.
     let big = T::from_f64(if T::MANTISSA_DIGITS > 24 { 700.0 } else { 80.0 });
     if x > big {
