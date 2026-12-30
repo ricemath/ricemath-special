@@ -1,0 +1,1 @@
+- Build: `tools/check_language_functions.py` compares the functions of the C header with each language folder and with the names that the shared C library exports. `tools/language_gaps.txt` lists the functions that a language does not have yet, and `docs/language-coverage.md` has the exceptions with their reasons. The gate runs the check, its self-test and the export comparison.

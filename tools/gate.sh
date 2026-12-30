@@ -376,6 +376,9 @@ python3 -I tools/check_capi_uncertain.py
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-special-capi
 mkdir -p target/capi
+step "C library: header names against the shared library"
+nm --dynamic --defined-only --format=posix target/release/libricemath_special_capi.so \
+  | python3 -I tools/check_language_functions.py --exports
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_special_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
@@ -891,6 +894,9 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "languages: each function of the C header"
+python3 -I tools/check_language_functions.py --self-test
+python3 -I tools/check_language_functions.py
 step "user pages: plain words, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
