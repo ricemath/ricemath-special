@@ -95,14 +95,14 @@ fn undefined<R: Debug, E: Debug>(
 
 macro_rules! sweeps {
     ($($name:ident($($a:ident = $good:expr),*) => $call:expr;)+) => {
-        $(if let Err(e) = catch_unwind(AssertUnwindSafe(|| sweep(stringify!($name), [$($good),*], plain, |[$($a),*]| $call))) { eprintln!("FAIL {}", e.downcast_ref::<String>().cloned().unwrap_or_default()); })+
+        $(sweep(stringify!($name), [$($good),*], plain, |[$($a),*]| $call);)+
     };
 }
 
 /// For the functions that have NaN as a permitted input and result.
 macro_rules! sweeps_nan {
     ($($name:ident($($a:ident = $good:expr),*) => $call:expr;)+) => {
-        $(if let Err(e) = catch_unwind(AssertUnwindSafe(|| sweep(stringify!($name), [$($good),*], nan_through, |[$($a),*]| $call))) { eprintln!("FAIL {}", e.downcast_ref::<String>().cloned().unwrap_or_default()); })+
+        $(sweep(stringify!($name), [$($good),*], nan_through, |[$($a),*]| $call);)+
     };
 }
 
@@ -246,11 +246,11 @@ fn special_values_in_each_float_argument() {
         lambert_w0(x = 0.5) => lambert_w::lambert_w0::<f64>(x);
         lambert_wm1(x = -0.2) => lambert_w::lambert_wm1::<f64>(x);
         lambert_w0_branch(p = 0.5) => lambert_w::lambert_w0_branch::<f64>(p);
-        lambert_wm1_branch(p = 0.5) => lambert_w::lambert_wm1_branch::<f64>(p);
+        lambert_wm1_branch(p = 0.2) => lambert_w::lambert_wm1_branch::<f64>(p);
         lambert_w0_prime(x = 0.5) => lambert_w::lambert_w0_prime::<f64>(x);
         lambert_wm1_prime(x = -0.2) => lambert_w::lambert_wm1_prime::<f64>(x);
         lambert_w0_prime_branch(p = 0.5) => lambert_w::lambert_w0_prime_branch::<f64>(p);
-        lambert_wm1_prime_branch(p = 0.5) => lambert_w::lambert_wm1_prime_branch::<f64>(p);
+        lambert_wm1_prime_branch(p = 0.2) => lambert_w::lambert_wm1_prime_branch::<f64>(p);
         wright_omega(x = 0.5) => lambert_w::wright_omega::<f64>(x);
         wright_omega_prime(x = 0.5) => lambert_w::wright_omega_prime::<f64>(x);
         digamma(x = 0.5) => digamma::<f64>(x);
@@ -266,7 +266,7 @@ fn special_values_in_each_float_argument() {
         fermi_dirac_minus_half(x = 0.5) => polylog::fermi_dirac_minus_half::<f64>(x);
         fermi_dirac_half(x = 0.5) => polylog::fermi_dirac_half::<f64>(x);
         fermi_dirac_three_halves(x = 0.5) => polylog::fermi_dirac_three_halves::<f64>(x);
-        bose_einstein(s = 2.0, x = 1.0) => polylog::bose_einstein::<f64>(s, x);
+        bose_einstein(s = 2.0, x = -1.0) => polylog::bose_einstein::<f64>(s, x);
         log1mexp(x = -1.0) => stable::log1mexp::<f64>(x);
         logsubexp(a = 0.5, b = 0.5) => stable::logsubexp::<f64>(a, b);
         logit(p = 0.5) => stable::logit::<f64>(p);
