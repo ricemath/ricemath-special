@@ -29,7 +29,7 @@ The library needs no other package. It allocates no memory and it works without 
 - **Newton solver:** a method that finds an input by repeated better guesses.
 - **Invalid input:** an input that the function does not accept, for example NaN (not a number) or a value out of range.
 
-The [bibliography](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-special/blob/main/docs/bibliography/functions.d/_frame.toml) names the source of each function.
 
 ## Install
 
@@ -1003,11 +1003,11 @@ The code is written new, from the mathematical definitions. No code of another l
 - Reference values for tests come from the mpmath, numpy and scipy libraries (documentation only).
 - The book of Abramowitz and Stegun (1964) and the NIST Digital Library of Mathematical Functions give the same formulas. No source text of them was read for this crate, so no locator is given.
 
-[PROVENANCE.md](https://github.com/ricemath/ricemath-special/blob/main/PROVENANCE.md) has the full list of sources, their licences and the citation table.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-special/blob/main/PROVENANCE.d/_frame.md) has the full list of sources, their licences and the citation table.
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.d/_frame.md).
 
 - **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1 (2026-12-08):** release on crates.io. The Rust API is the same as in 0.1.0.

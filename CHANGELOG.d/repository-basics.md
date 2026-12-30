@@ -1,0 +1,1 @@
+- Build: `tools/check_basics.py` checks the small rules of the repository (needed files, one version in each package, pinned workflows, links, plain words, crate file contents); the C library gets a parts list (SBOM) and a pkg-config file; the release workflows write a parts list and a build proof.

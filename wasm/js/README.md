@@ -1501,7 +1501,7 @@ The module gives the same bits as the native Rust build, for both `f64` and `f32
 
 ## Release notes
 
-Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md) has all notes.
+Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.d/_frame.md) has all notes.
 
 - Unreleased: this page, with a section for each function.
 - The package `@ricemath/special` has the WebAssembly module and JavaScript wrapper. Each function works in `f64` and `f32`, and the results match the Rust results bit for bit.

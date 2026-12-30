@@ -1463,7 +1463,7 @@ Newest first. Only changes that a Go user can see are here.
 - **Unreleased:** plain-language descriptions for the library and for each function, in this page.
 - The Go package has all 44 functions of the Rust crate and uses only the Go standard library.
 
-See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

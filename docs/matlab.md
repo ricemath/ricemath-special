@@ -4212,7 +4212,7 @@ Newest first.
 - **Unreleased:** this page has a plain section for each function. The MATLAB and Octave binding is in the repository only, not in a registry.
 - The C library that the gateway calls has every function in `double` and `single`, with error details.
 
-The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
