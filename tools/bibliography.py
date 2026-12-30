@@ -5,9 +5,9 @@
   --root DIR                                 use another tree (the tests use a small sample)
 
 Files: docs/bibliography/works.toml, functions.toml, first-gaps.txt, docs/missing-citations.txt,
-docs/methods/<module>.md. Generated: works.bib, docs/pages/bibliography.md, the "# References"
-part of the rustdoc of each registered function, a "Sources" line in docs/pages/functions.md (when
-a marker line exists there) and one README.md line between two bibliography markers.
+docs/methods/<module>.md. Generated: works.bib and docs/pages/bibliography.md (not in git: --check
+writes them and does not compare them), the "# References" part of the rustdoc of each registered
+function and the "Sources" line of each function section in docs/pages/functions.md.
 """
 
 import pathlib
@@ -34,8 +34,7 @@ READ_WORDS = {
     "via": "read through another work",
     "none": "not read",
 }
-BEGIN = "<!-- bibliography:begin -->"
-END = "<!-- bibliography:end -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def load_toml(path: pathlib.Path) -> dict:
@@ -222,7 +221,10 @@ def check(root: pathlib.Path) -> list[str]:
     errors += check_specs(root, d)
     for rel, text in sorted(render(root, d).items()):
         path = root / rel
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+        if rel in MADE:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        elif not path.is_file() or path.read_text(encoding="utf-8") != text:
             errors.append(
                 f"{rel}: differs from what --write gives; run tools/bibliography.py --write"
             )
@@ -358,31 +360,6 @@ def page(d: "Data") -> str:
     return "\n".join(lines) + "\n"
 
 
-def counts(d: "Data") -> tuple[int, int, int]:
-    """Return total, complete and gap counts."""
-    total = len(d.public)
-    gaps = sum(1 for n in d.public if n in d.gaps)
-    return total, total - gaps, gaps
-
-
-def render_readme(root: pathlib.Path, d: "Data") -> str | None:
-    """Write the README line."""
-    readme = root / "README.md"
-    if not readme.is_file():
-        return None
-    text = readme.read_text(encoding="utf-8")
-    if BEGIN not in text or END not in text:
-        return None
-    total, done, gaps = counts(d)
-    line = (
-        f"{done} of {total} public functions show a complete source and method; "
-        f"{gaps} are in the gap list ([sources](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/bibliography.md))."
-    )
-    head, rest = text.split(BEGIN, 1)
-    _, tail = rest.split(END, 1)
-    return f"{head}{BEGIN}\n{line}\n{END}{tail}"
-
-
 def render_functions_page(root: pathlib.Path, d: "Data") -> str | None:
     """Write the Sources lines of the functions page."""
     funcs_page = root / "docs" / "pages" / "functions.md"
@@ -407,11 +384,9 @@ def render(root: pathlib.Path, d: "Data") -> dict[str, str]:
         "docs/bibliography/works.bib": bibtex(d),
         "docs/pages/bibliography.md": page(d),
     }
-    extra = {
-        "README.md": render_readme(root, d),
-        "docs/pages/functions.md": render_functions_page(root, d),
-    }
-    out.update({rel: text for rel, text in extra.items() if text is not None})
+    text = render_functions_page(root, d)
+    if text is not None:
+        out["docs/pages/functions.md"] = text
     by_file = {}
     for name in d.funcs:
         if name in d.public:
