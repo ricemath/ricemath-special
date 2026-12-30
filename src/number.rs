@@ -224,6 +224,14 @@ mod tests {
     }
 
     #[test]
+    fn a_pair_and_a_fraction_of_the_same_value_are_equal() {
+        let third = Fraction::new(1, 3);
+        assert_eq!((1_i64, 3_i64).to_fraction(), third);
+        assert_eq!((2_i64, 6_i64).to_fraction(), third);
+        assert_eq!((1_i64, 0_i64).to_fraction(), None);
+    }
+
+    #[test]
     fn lists_and_single_precision() {
         let mut work = [0.0; 3];
         let (list, rest) = widen(&[0.5, 0.25], &mut work).unwrap();
