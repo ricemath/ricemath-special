@@ -1,0 +1,69 @@
+# function<TAB>reason: each plain function that is not in docs/validation-report.json
+beta_inc_c	no reference rows in the report: examples/validation_report.rs has no entry for it
+binomial	no reference rows in the report: examples/validation_report.rs has no entry for it
+binomial_cdf	no reference rows in the report: examples/validation_report.rs has no entry for it
+binomial_sf	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+bulk_stats_merge	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+call_batch	no reference rows in the report: examples/validation_report.rs has no entry for it
+call_batch_stats	no reference rows in the report: examples/validation_report.rs has no entry for it
+chi2_cdf	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+chi2_sf	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+chi_square_quantile	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+chi_square_quantile_upper	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+dilog	no reference rows in the report: examples/validation_report.rs has no entry for it
+dirichlet_character_info	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+dirichlet_character_value	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+dirichlet_eta	no reference rows in the report: examples/validation_report.rs has no entry for it
+dirichlet_l	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+erfi	no reference rows in the report: examples/validation_report.rs has no entry for it
+error_kind	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+error_kind_name	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+expint_e1	no reference rows in the report: examples/validation_report.rs has no entry for it
+expint_en	no reference rows in the report: examples/validation_report.rs has no entry for it
+f_cdf	no reference rows in the report: examples/validation_report.rs has no entry for it
+f_quantile	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+f_quantile_upper	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+f_sf	no reference rows in the report: examples/validation_report.rs has no entry for it
+function_arity	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+function_count	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+function_id	no reference rows in the report: examples/validation_report.rs has no entry for it
+function_name	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+gamma_dist_cdf	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+gamma_dist_quantile	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+gamma_dist_sf	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+gram_point	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+hardy_z	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+hurwitz_zeta	no reference rows in the report: examples/validation_report.rs has no entry for it
+hurwitz_zeta_complex	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+ln_binomial	no reference rows in the report: examples/validation_report.rs has no entry for it
+ln_erfc	no reference rows in the report: examples/validation_report.rs has no entry for it
+ln_normal_cdf	no reference rows in the report: examples/validation_report.rs has no entry for it
+ln_normal_quantile	no reference rows in the report: examples/validation_report.rs has no entry for it
+ln_pochhammer	no reference rows in the report: examples/validation_report.rs has no entry for it
+logsumexp_weighted	no reference rows in the report: examples/validation_report.rs has no entry for it
+neg_binomial_cdf	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+normal_cdf	no reference rows in the report: examples/validation_report.rs has no entry for it
+normal_quantile	no reference rows in the report: examples/validation_report.rs has no entry for it
+normal_quantile_upper	no reference rows in the report: examples/validation_report.rs has no entry for it
+note_text	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+poisson_cdf	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+poisson_sf	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+polygamma	no reference rows in the report: examples/validation_report.rs has no entry for it
+riemann_siegel_theta	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+stieltjes_gamma	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+struve_h0	no reference rows in the report: examples/validation_report.rs has no entry for it
+struve_h1	no reference rows in the report: examples/validation_report.rs has no entry for it
+struve_l0	no reference rows in the report: examples/validation_report.rs has no entry for it
+struve_l1	no reference rows in the report: examples/validation_report.rs has no entry for it
+student_t_cdf	no reference rows in the report: examples/validation_report.rs has no entry for it
+student_t_ppf	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+student_t_sf	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+student_t_two_sided_quantile	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+summary_init	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+summary_merge	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+summary_values_get	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+version	no reference rows: the function exists only in the C library (capi/include) or reads a type of the shared number crate; its edge inputs are in tests/edge_inputs.rs
+zeta	no reference rows in the report: examples/validation_report.rs has no entry for it
+zeta_complex	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+zeta_zero	not in the report yet: listed in NEXT_PART of tests/validation_report_coverage.rs
+zetac	no reference rows in the report: examples/validation_report.rs has no entry for it

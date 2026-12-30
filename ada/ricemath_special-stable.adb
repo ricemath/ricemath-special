@@ -341,6 +341,8 @@ is
          return 1.0;
       elsif Is_NaN (X) then
          return X;
+      elsif X = Infinity then
+         return X;
       elsif X > Big then
          H := Math.Exp (X * 0.5);
          return H / X * H;

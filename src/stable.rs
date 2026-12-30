@@ -659,7 +659,7 @@ pub fn cosm1<T: Float>(x: T) -> T {
     -(T::TWO * s * s)
 }
 
-/// `(e^x - 1) / x` with `exprel(0) = 1`.
+/// `(e^x - 1) / x` with `exprel(0) = 1`. `exprel(+infinity)` is `+infinity`; NaN gives NaN.
 ///
 /// # Usage
 ///
@@ -688,6 +688,9 @@ pub fn exprel<T: Float>(x: T) -> T {
     }
     if x.is_nan() {
         return T::NAN;
+    }
+    if x == T::INFINITY {
+        return x;
     }
     // Above ln(MAX) the quotient e^x / x can still be finite: split the exponential in two.
     let big = T::from_f64(if T::MANTISSA_DIGITS > 24 { 700.0 } else { 80.0 });
