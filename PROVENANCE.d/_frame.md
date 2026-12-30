@@ -14,6 +14,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Edwards (1974), Borwein (2000), NIST DLMF chapter 25, LMFDB page on Conrey labels | - | - | none | formulas taken from the text of SPECIAL-COMPLEX-ZETA-AND-L-FUNCTIONS-RS (`read: via`); none of these sources was opened |
 | scipy `xsf` (special function code of scipy) | - | BSD-3-Clause | not read | named by the plan row NUM-1 as a source; no code read, copied or written from memory |
 | Boost.Math test tables | - | BSL-1.0 | not read | named by the plan row NUM-1 as a source; not read (`read: none`); a later row may add a comparison after a licence check |
+<!-- parts -->
 
 The Rust code is written new from the mathematical definitions: the Stirling series, the recurrence and
 the reflection formula of Gamma, the asymptotic series of digamma and trigamma, the Taylor series and
