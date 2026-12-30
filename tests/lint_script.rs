@@ -26,9 +26,9 @@ fn run(dir: &Path, cmd: &str, args: &[&str], path: &str, home: &Path) -> Output 
 }
 
 fn fake(bin: &Path, name: &str, body: &str) {
+    use std::os::unix::fs::PermissionsExt;
     let file = bin.join(name);
     write(&file, &format!("#!/bin/sh\n{body}\n"));
-    use std::os::unix::fs::PermissionsExt;
     fs::set_permissions(&file, fs::Permissions::from_mode(0o755)).unwrap();
 }
 
@@ -36,9 +36,10 @@ fn fake(bin: &Path, name: &str, body: &str) {
 fn lint_script_selects_reports_and_requires_tools() {
     let script = root().join("tools/lint.sh");
     if !script.is_file() {
-        if root().join("tools").is_dir() {
-            panic!("tools/ exists but tools/lint.sh is absent");
-        }
+        assert!(
+            !root().join("tools").is_dir(),
+            "tools/ exists but tools/lint.sh is absent"
+        );
         eprintln!("lint_script: no tools/ folder (unpacked crate); skipped");
         return;
     }
@@ -50,7 +51,10 @@ fn lint_script_selects_reports_and_requires_tools() {
     for d in [&repo, &bin, &home] {
         fs::create_dir_all(d).unwrap();
     }
-    write(&repo.join("tools/lint.sh"), &fs::read_to_string(&script).unwrap());
+    write(
+        &repo.join("tools/lint.sh"),
+        &fs::read_to_string(&script).unwrap(),
+    );
     write(&repo.join("perl/lib/A.pm"), "1;\n");
     write(&repo.join("matlab/a.m"), "x = 1;\n");
     // Fake linters: they fail when the file `fail` exists in the repository.
@@ -60,7 +64,11 @@ fn lint_script_selects_reports_and_requires_tools() {
     let path = format!("{}:/usr/bin:/bin", bin.display());
     let git = |args: &[&str]| {
         let o = run(&repo, "git", args, &path, &home);
-        assert!(o.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&o.stderr));
+        assert!(
+            o.status.success(),
+            "git {args:?}: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
     };
     git(&["init", "-q"]);
     git(&["config", "user.email", "t@example.invalid"]);
@@ -72,7 +80,14 @@ fn lint_script_selects_reports_and_requires_tools() {
         let mut a = vec!["tools/lint.sh"];
         a.extend_from_slice(args);
         let o = run(&repo, "sh", &a, &path, &home);
-        (o.status.code().unwrap(), format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)))
+        (
+            o.status.code().unwrap(),
+            format!(
+                "{}{}",
+                String::from_utf8_lossy(&o.stdout),
+                String::from_utf8_lossy(&o.stderr)
+            ),
+        )
     };
 
     // A clean branch names no language.
@@ -84,7 +99,10 @@ fn lint_script_selects_reports_and_requires_tools() {
     write(&repo.join("perl/lib/B.pm"), "1;\n");
     let (code, out) = lint(&[]);
     assert_eq!(code, 0, "{out}");
-    assert!(out.contains("lint: perl is done") && !out.contains("matlab"), "{out}");
+    assert!(
+        out.contains("lint: perl is done") && !out.contains("matlab"),
+        "{out}"
+    );
 
     // A finding: exit 1 and the language is named.
     write(&repo.join("fail"), "");
@@ -97,6 +115,9 @@ fn lint_script_selects_reports_and_requires_tools() {
     fs::remove_file(bin.join("mh_lint")).unwrap();
     let (code, out) = lint(&["matlab"]);
     assert_eq!(code, 1, "{out}");
-    assert!(out.contains("mh_lint is not installed") && out.contains("lint: matlab has findings"), "{out}");
+    assert!(
+        out.contains("mh_lint is not installed") && out.contains("lint: matlab has findings"),
+        "{out}"
+    );
     let _ = fs::remove_dir_all(&tmp);
 }
