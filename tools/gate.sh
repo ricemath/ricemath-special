@@ -36,6 +36,9 @@ python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "checked copy of the shared number crate matches its SNAPSHOT"
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
@@ -278,10 +281,6 @@ python3 -I tools/check_bulk.py --self-test
 
 step "bibliography: register of sources and methods (standard-library check)"
 python3 -I tools/bibliography.py --check
-
-step "user pages: plain words, footer, banned text (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 
 step "python/pyproject.toml version equals the root Cargo.toml version (standard-library check)"
 python3 -I tools/check_version.py
@@ -857,5 +856,14 @@ if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gat
 
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+step "user pages: plain words, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 
 printf '\nGATE GREEN\n'

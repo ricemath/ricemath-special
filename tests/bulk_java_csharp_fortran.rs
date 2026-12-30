@@ -5,8 +5,19 @@ use std::fs;
 use std::path::PathBuf;
 
 fn text(rel: &str) -> String {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(rel);
-    fs::read_to_string(path).unwrap_or_else(|e| panic!("{rel}: {e}"))
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    if rel == "CHANGELOG.md" {
+        // A joined file is not in git: the tool makes its text at run time.
+        let out = std::process::Command::new("python3")
+            .args(["-I", "tools/parts.py", "--show", rel])
+            .current_dir(&root)
+            .output()
+            .unwrap_or_else(|e| panic!("{rel}: {e}"));
+        assert!(out.status.success(), "{rel}: tools/parts.py --show failed");
+        return String::from_utf8_lossy(&out.stdout).into_owned();
+    }
+    let path = root.join(rel);
+    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{rel}: {e}"))
 }
 
 /// The text from `marker` up to the next line that is `end` (or the end of the file).

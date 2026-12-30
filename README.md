@@ -29,9 +29,7 @@ The library needs no other package. It allocates no memory and it works without 
 - **Newton solver:** a method that finds an input by repeated better guesses.
 - **Invalid input:** an input that the function does not accept, for example NaN (not a number) or a value out of range.
 
-<!-- bibliography:begin -->
-163 of 353 public functions show a complete source and method; 190 are in the gap list ([sources](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/bibliography.md)).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Install
 
