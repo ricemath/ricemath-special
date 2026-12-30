@@ -24,4 +24,4 @@ def states_fit(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 
 
 if __name__ == "__main__":
-    print(json.dumps(gil_states()))
+    sys.stdout.write(json.dumps(gil_states()) + "\n")
