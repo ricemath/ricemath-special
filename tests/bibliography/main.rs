@@ -152,14 +152,13 @@ fn direct_ref_without_locator_fails() {
 }
 
 #[test]
-fn written_file_that_differs_fails_and_write_repairs_it() {
+fn check_writes_the_made_files_and_does_not_compare_them() {
     let Some(root) = sample("differs") else {
         return;
     };
     write(&root, "docs/bibliography/works.bib", "edited by hand\n");
-    must_fail(&root, "works.bib: differs from what --write gives");
-    let (ok, text) = run(&root, "--write");
-    assert!(ok, "{text}");
     let (ok, text) = run(&root, "--check");
     assert!(ok, "{text}");
+    let bib = std::fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    assert!(bib.starts_with("@"), "{bib}");
 }
