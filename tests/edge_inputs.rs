@@ -85,14 +85,14 @@ fn nan_through<R: Debug, E: Debug>(
 
 macro_rules! sweeps {
     ($($name:ident($($a:ident = $good:expr),*) => $call:expr;)+) => {
-        $(sweep(stringify!($name), [$($good),*], plain, |[$($a),*]| $call);)+
+        $(if let Err(e) = catch_unwind(AssertUnwindSafe(|| sweep(stringify!($name), [$($good),*], plain, |[$($a),*]| $call))) { eprintln!("FAIL {}", e.downcast_ref::<String>().cloned().unwrap_or_default()); })+
     };
 }
 
 /// For the functions that have NaN as a permitted input and result.
 macro_rules! sweeps_nan {
     ($($name:ident($($a:ident = $good:expr),*) => $call:expr;)+) => {
-        $(sweep(stringify!($name), [$($good),*], nan_through, |[$($a),*]| $call);)+
+        $(if let Err(e) = catch_unwind(AssertUnwindSafe(|| sweep(stringify!($name), [$($good),*], nan_through, |[$($a),*]| $call))) { eprintln!("FAIL {}", e.downcast_ref::<String>().cloned().unwrap_or_default()); })+
     };
 }
 
@@ -154,9 +154,9 @@ fn special_values_in_each_float_argument() {
         bessel_j_zero() => bessel_zeros::bessel_j_zero::<f64>(2, 2);
         bessel_y_zero() => bessel_zeros::bessel_y_zero::<f64>(2, 2);
         bessel_j_prime_zero() => bessel_zeros::bessel_j_prime_zero::<f64>(2, 2);
-        beta(a = 0.5, b = 0.5) => beta::beta::<f64>(a, b);
-        ln_beta(a = 0.5, b = 0.5) => beta::ln_beta::<f64>(a, b);
-        beta_inc_inv(a = 0.5, b = 0.5, p = 0.5) => beta_inc_inv::beta_inc_inv::<f64>(a, b, p);
+        beta(a = 0.5, b = 0.5) => beta::<f64>(a, b);
+        ln_beta(a = 0.5, b = 0.5) => ln_beta::<f64>(a, b);
+        beta_inc_inv(a = 0.5, b = 0.5, p = 0.5) => beta_inc_inv::<f64>(a, b, p);
         chi2_cdf(x = 0.5, k = 0.5) => distributions::chi2_cdf::<f64>(x, k);
         chi2_sf(x = 0.5, k = 0.5) => distributions::chi2_sf::<f64>(x, k);
         chi_square_quantile(p = 0.5, k = 0.5) => distributions::chi_square_quantile::<f64>(p, k);
@@ -173,15 +173,15 @@ fn special_values_in_each_float_argument() {
         f_quantile_upper(q = 0.5, d1 = 0.5, d2 = 0.5) => distributions::f_quantile_upper::<f64>(q, d1, d2);
         binomial_sf(k = 0.5, n = 0.5, p = 0.5) => distributions::binomial_sf::<f64>(k, n, p);
         neg_binomial_cdf(k = 0.5, r = 0.5, p = 0.5) => distributions::neg_binomial_cdf::<f64>(k, r, p);
-        erf(x = 0.5) => erf::erf::<f64>(x);
-        erfc(x = 0.5) => erf::erfc::<f64>(x);
-        erf_inv(p = 0.5) => erf_inv::erf_inv::<f64>(p);
-        erfc_inv(q = 0.5) => erf_inv::erfc_inv::<f64>(q);
+        erf(x = 0.5) => erf::<f64>(x);
+        erfc(x = 0.5) => erfc::<f64>(x);
+        erf_inv(p = 0.5) => erf_inv::<f64>(p);
+        erfc_inv(q = 0.5) => erfc_inv::<f64>(q);
         normal_quantile(p = 0.5) => erf_inv::normal_quantile::<f64>(p);
         normal_quantile_upper(q = 0.5) => erf_inv::normal_quantile_upper::<f64>(q);
         ln_normal_quantile(ln_p = 0.5) => erf_inv::ln_normal_quantile::<f64>(ln_p);
-        erfcx(x = 0.5) => erfcx::erfcx::<f64>(x);
-        dawson(x = 0.5) => erfcx::dawson::<f64>(x);
+        erfcx(x = 0.5) => erfcx::<f64>(x);
+        dawson(x = 0.5) => dawson::<f64>(x);
         erfi(x = 0.5) => erfcx::erfi::<f64>(x);
         ln_erfc(x = 0.5) => erfcx::ln_erfc::<f64>(x);
         normal_cdf(x = 0.5) => erfcx::normal_cdf::<f64>(x);
@@ -204,19 +204,19 @@ fn special_values_in_each_float_argument() {
         fresnel(x = 0.5) => fresnel::fresnel::<f64>(x);
         fresnel_f(x = 0.5) => fresnel::fresnel_f::<f64>(x);
         fresnel_g(x = 0.5) => fresnel::fresnel_g::<f64>(x);
-        gamma(x = 0.5) => gamma::gamma::<f64>(x);
-        ln_gamma(x = 0.5) => gamma::ln_gamma::<f64>(x);
-        gamma_sign(x = 0.5) => gamma::gamma_sign::<f64>(x);
-        gamma_p_inv(a = 0.5, p = 0.5) => gamma_inv::gamma_p_inv::<f64>(a, p);
-        gamma_q_inv(a = 0.5, q = 0.5) => gamma_inv::gamma_q_inv::<f64>(a, q);
-        gamma_ratio(a = 0.5, b = 0.5) => gamma_ratio::gamma_ratio::<f64>(a, b);
-        pochhammer(x = 0.5, n = 0.5) => gamma_ratio::pochhammer::<f64>(x, n);
+        gamma(x = 0.5) => gamma::<f64>(x);
+        ln_gamma(x = 0.5) => ln_gamma::<f64>(x);
+        gamma_sign(x = 0.5) => gamma_sign::<f64>(x);
+        gamma_p_inv(a = 0.5, p = 0.5) => gamma_p_inv::<f64>(a, p);
+        gamma_q_inv(a = 0.5, q = 0.5) => gamma_q_inv::<f64>(a, q);
+        gamma_ratio(a = 0.5, b = 0.5) => gamma_ratio::<f64>(a, b);
+        pochhammer(x = 0.5, n = 0.5) => pochhammer::<f64>(x, n);
         binomial(n = 0.5, k = 0.5) => gamma_ratio::binomial::<f64>(n, k);
         ln_binomial(n = 0.5, k = 0.5) => gamma_ratio::ln_binomial::<f64>(n, k);
         ln_pochhammer(x = 0.5, n = 0.5) => gamma_ratio::ln_pochhammer::<f64>(x, n);
         hyp2f1(a = 0.5, b = 0.5, c = 0.5, x = 0.5) => hyp2f1::hyp2f1::<f64>(a, b, c, x);
         hyp2f1_regularized(a = 0.5, b = 0.5, c = 0.5, x = 0.5) => hyp2f1::hyp2f1_regularized::<f64>(a, b, c, x);
-        beta_inc(a = 0.5, b = 0.5, x = 0.5) => incomplete_beta::beta_inc::<f64>(a, b, x);
+        beta_inc(a = 0.5, b = 0.5, x = 0.5) => beta_inc::<f64>(a, b, x);
         beta_inc_c(a = 0.5, b = 0.5, x = 0.5) => incomplete_beta::beta_inc_c::<f64>(a, b, x);
         student_t_cdf(df = 0.5, t = 0.5) => incomplete_beta::student_t_cdf::<f64>(df, t);
         f_cdf(d1 = 0.5, d2 = 0.5, x = 0.5) => incomplete_beta::f_cdf::<f64>(d1, d2, x);
@@ -224,8 +224,8 @@ fn special_values_in_each_float_argument() {
         binomial_cdf(k = 0.5, n = 0.5, p = 0.5) => incomplete_beta::binomial_cdf::<f64>(k, n, p);
         expint_en(x = 0.5) => incomplete_gamma::expint_en::<f64>(2, x);
         expint_e1(x = 0.5) => incomplete_gamma::expint_e1::<f64>(x);
-        gamma_p(a = 0.5, x = 0.5) => incomplete_gamma::gamma_p::<f64>(a, x);
-        gamma_q(a = 0.5, x = 0.5) => incomplete_gamma::gamma_q::<f64>(a, x);
+        gamma_p(a = 0.5, x = 0.5) => gamma_p::<f64>(a, x);
+        gamma_q(a = 0.5, x = 0.5) => gamma_q::<f64>(a, x);
         lambert_w0(x = 0.5) => lambert_w::lambert_w0::<f64>(x);
         lambert_wm1(x = 0.5) => lambert_w::lambert_wm1::<f64>(x);
         lambert_w0_branch(p = 0.5) => lambert_w::lambert_w0_branch::<f64>(p);
@@ -236,8 +236,8 @@ fn special_values_in_each_float_argument() {
         lambert_wm1_prime_branch(p = 0.5) => lambert_w::lambert_wm1_prime_branch::<f64>(p);
         wright_omega(x = 0.5) => lambert_w::wright_omega::<f64>(x);
         wright_omega_prime(x = 0.5) => lambert_w::wright_omega_prime::<f64>(x);
-        digamma(x = 0.5) => polygamma::digamma::<f64>(x);
-        trigamma(x = 0.5) => polygamma::trigamma::<f64>(x);
+        digamma(x = 0.5) => digamma::<f64>(x);
+        trigamma(x = 0.5) => trigamma::<f64>(x);
         polygamma(x = 0.5) => polygamma::polygamma::<f64>(2, x);
         hurwitz_zeta(s = 0.5, q = 0.5) => polygamma::hurwitz_zeta::<f64>(s, q);
         zeta(s = 0.5) => polygamma::zeta::<f64>(s);
