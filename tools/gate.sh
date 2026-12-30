@@ -377,7 +377,8 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-special-capi
 mkdir -p target/capi
 step "C library: header names against the shared library"
-python3 -I tools/check_language_functions.py --exports target/release/libricemath_special_capi.so
+nm --dynamic --defined-only --format=posix target/release/libricemath_special_capi.so \
+  | python3 -I tools/check_language_functions.py --exports
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_special_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
