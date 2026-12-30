@@ -283,6 +283,9 @@ func Exprel[T Float](x T) T {
 		return nan[T]()
 	}
 	if x > choose(is32[T](), T(80), T(700)) {
+		if x == inf[T](1) {
+			return x
+		}
 		h := exp(x * 0.5)
 		return h / x * h
 	}
