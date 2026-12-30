@@ -282,10 +282,6 @@ python3 -I tools/check_bulk.py --self-test
 step "bibliography: register of sources and methods (standard-library check)"
 python3 -I tools/bibliography.py --check
 
-step "user pages: plain words, footer, banned text (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
-
 step "python/pyproject.toml version equals the root Cargo.toml version (standard-library check)"
 python3 -I tools/check_version.py
 
@@ -866,4 +862,8 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "user pages: plain words, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 printf '\nGATE GREEN\n'
