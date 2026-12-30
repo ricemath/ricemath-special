@@ -14,8 +14,14 @@ fn fortran_page_has_the_frame_of_the_go_page() {
         .lines()
         .find(|l| l.starts_with("**Languages:**"))
         .expect("go page has a Languages line");
-    assert!(fortran.lines().any(|l| l == languages), "Languages line differs");
+    assert!(
+        fortran.lines().any(|l| l == languages),
+        "Languages line differs"
+    );
     let footer = &go[go.rfind("---\n**[justanyone.com]").expect("go footer")..];
-    assert!(fortran.trim_end().ends_with(footer.trim_end()), "footer differs");
+    assert!(
+        fortran.trim_end().ends_with(footer.trim_end()),
+        "footer differs"
+    );
     assert!(fortran.contains("<!-- user-page -->"));
 }
