@@ -1,0 +1,571 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+airy_ai_f32: ada excel excel-xll go matlab wasm
+airy_ai_zeros_f32: ada excel excel-xll go wasm
+airy_aie_f32: ada excel excel-xll go matlab wasm
+airy_aip_f32: ada excel excel-xll go matlab wasm
+airy_aip_zeros_f32: ada excel excel-xll go wasm
+airy_aipe_f32: ada excel excel-xll go matlab wasm
+airy_bi_f32: ada excel excel-xll go matlab wasm
+airy_bi_zeros_f32: ada excel excel-xll go wasm
+airy_bie_f32: ada excel excel-xll go matlab wasm
+airy_bip_f32: ada excel excel-xll go matlab wasm
+airy_bip_zeros_f32: ada excel excel-xll go wasm
+airy_bipe_f32: ada excel excel-xll go matlab wasm
+airy_f32: ada excel excel-xll go matlab wasm
+airy_scaled_f32: ada excel excel-xll go matlab wasm
+bessel_i0_f32: ada excel excel-xll go matlab wasm
+bessel_i0e_f32: ada excel excel-xll go matlab wasm
+bessel_i1_f32: ada excel excel-xll go matlab wasm
+bessel_i1e_f32: ada excel excel-xll go matlab wasm
+bessel_i_fill_f32: ada excel excel-xll go wasm
+bessel_i_nu_f32: ada excel excel-xll go matlab wasm
+bessel_i_nu_scaled_f32: ada excel excel-xll go matlab wasm
+bessel_i_nu_scaled_u: excel excel-xll fortran go matlab perl r wasm
+bessel_i_nu_scaled_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bessel_i_nu_u: excel excel-xll fortran go matlab perl r wasm
+bessel_i_nu_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bessel_ie_fill_f32: ada excel excel-xll go wasm
+bessel_ik_nu: excel-xll matlab r
+bessel_ik_nu_f32: ada cobol excel excel-xll go matlab r wasm
+bessel_in: ada excel-xll fortran perl
+bessel_in_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+bessel_ine: ada excel-xll fortran perl
+bessel_ine_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+bessel_j0_f32: ada excel excel-xll go matlab wasm
+bessel_j1_f32: ada excel excel-xll go matlab wasm
+bessel_j_fill_f32: ada excel excel-xll go wasm
+bessel_j_nu_f32: ada excel excel-xll go matlab wasm
+bessel_j_nu_u: excel excel-xll fortran go matlab perl r wasm
+bessel_j_nu_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bessel_j_prime_zero: r
+bessel_j_prime_zero_f32: ada excel excel-xll go matlab r wasm
+bessel_j_zero: r
+bessel_j_zero_f32: ada excel excel-xll go matlab r wasm
+bessel_j_zeros: excel-xll matlab r
+bessel_j_zeros_f32: ada cobol excel excel-xll go matlab r wasm
+bessel_jn: ada excel-xll fortran perl
+bessel_jn_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+bessel_jy_nu: excel-xll matlab r
+bessel_jy_nu_f32: ada cobol excel excel-xll go matlab r wasm
+bessel_k0_f32: ada excel excel-xll go matlab wasm
+bessel_k0e_f32: ada excel excel-xll go matlab wasm
+bessel_k1_f32: ada excel excel-xll go matlab wasm
+bessel_k1e_f32: ada excel excel-xll go matlab wasm
+bessel_k_fill_f32: ada excel excel-xll go wasm
+bessel_k_nu_f32: ada excel excel-xll go matlab wasm
+bessel_k_nu_scaled_f32: ada excel excel-xll go matlab wasm
+bessel_k_nu_scaled_u: excel excel-xll fortran go matlab perl r wasm
+bessel_k_nu_scaled_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bessel_k_nu_u: excel excel-xll fortran go matlab perl r wasm
+bessel_k_nu_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bessel_ke_fill_f32: ada excel excel-xll go wasm
+bessel_kn: ada excel-xll fortran perl
+bessel_kn_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+bessel_kne: ada excel-xll fortran perl
+bessel_kne_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+bessel_y0_f32: ada excel excel-xll go matlab wasm
+bessel_y1_f32: ada excel excel-xll go matlab wasm
+bessel_y_fill_f32: ada excel excel-xll go wasm
+bessel_y_nu_f32: ada excel excel-xll go matlab wasm
+bessel_y_nu_u: excel excel-xll fortran go matlab perl r wasm
+bessel_y_nu_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bessel_y_zero: r
+bessel_y_zero_f32: ada excel excel-xll go matlab r wasm
+bessel_yn: ada excel-xll fortran perl
+bessel_yn_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+beta_f32: ada excel excel-xll matlab wasm
+beta_inc_c_f32: ada excel excel-xll go matlab wasm
+beta_inc_c_propagate: excel excel-xll java matlab perl r
+beta_inc_c_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+beta_inc_c_u: ada cobol csharp excel-xll matlab perl r wasm
+beta_inc_c_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+beta_inc_f32: ada excel excel-xll matlab wasm
+beta_inc_inv_f32: ada excel excel-xll matlab wasm
+beta_inc_inv_propagate: excel excel-xll matlab perl r
+beta_inc_inv_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+beta_inc_inv_u: ada cobol csharp excel-xll java matlab perl r wasm
+beta_inc_inv_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+beta_inc_propagate: excel excel-xll matlab perl r
+beta_inc_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+beta_inc_u: ada cobol csharp excel-xll java matlab perl r wasm
+beta_inc_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+beta_propagate: excel excel-xll matlab perl r
+beta_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+beta_u: ada cobol csharp excel-xll java matlab perl r wasm
+beta_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+binomial_cdf_f32: ada excel excel-xll go matlab wasm
+binomial_cdf_propagate: excel excel-xll java matlab perl r
+binomial_cdf_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+binomial_cdf_u: ada cobol csharp excel-xll matlab perl r wasm
+binomial_cdf_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+binomial_f32: ada excel excel-xll go matlab wasm
+binomial_propagate: excel excel-xll java matlab perl r
+binomial_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+binomial_sf_f32: ada excel excel-xll go matlab wasm
+binomial_u: ada cobol csharp excel-xll matlab perl r wasm
+binomial_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bose_einstein: ada excel excel-xll fortran wasm
+bose_einstein_f32: ada cobol excel excel-xll fortran go matlab wasm
+bose_einstein_propagate: ada cobol excel excel-xll fortran go java matlab perl r wasm
+bose_einstein_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bose_einstein_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+bose_einstein_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bulk_stats_merge: ada cobol excel excel-xll perl wasm
+call_batch: ada cobol excel excel-xll perl
+call_batch_stats: ada excel excel-xll perl
+chi2_cdf_f32: ada excel excel-xll go matlab wasm
+chi2_sf_f32: ada excel excel-xll go matlab wasm
+chi_square_quantile_f32: ada excel excel-xll go matlab wasm
+chi_square_quantile_upper_f32: ada excel excel-xll go matlab wasm
+cos_integral: excel-xll fortran perl
+cos_integral_cin: excel-xll fortran perl
+cos_integral_cin_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+cos_integral_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+cos_integral_propagate: cobol excel excel-xll fortran go java matlab perl r
+cos_integral_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cos_integral_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+cos_integral_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cosh_integral: excel-xll fortran perl
+cosh_integral_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+cosh_integral_propagate: cobol excel excel-xll fortran go java matlab perl r
+cosh_integral_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cosh_integral_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+cosh_integral_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cosm1_f32: ada excel excel-xll go matlab wasm
+dawson_f32: ada excel excel-xll matlab wasm
+dawson_propagate: excel excel-xll matlab perl r
+dawson_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+dawson_u: ada cobol csharp excel-xll java matlab perl r wasm
+dawson_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+digamma_f32: ada excel excel-xll matlab wasm
+digamma_propagate: excel excel-xll matlab perl r
+digamma_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+digamma_u: ada cobol csharp excel-xll java matlab perl r wasm
+digamma_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+dilog_f32: ada excel excel-xll go matlab wasm
+dilog_propagate: excel excel-xll java matlab perl r
+dilog_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+dilog_u: ada cobol csharp excel-xll matlab perl r wasm
+dilog_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+dirichlet_character_info: ada cobol excel excel-xll fortran go matlab perl r wasm
+dirichlet_character_value: ada cobol excel excel-xll fortran go matlab perl wasm
+dirichlet_character_value_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+dirichlet_eta_f32: ada excel excel-xll go matlab wasm
+dirichlet_eta_propagate: excel excel-xll java matlab perl r
+dirichlet_eta_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+dirichlet_eta_u: ada cobol csharp excel-xll matlab perl r wasm
+dirichlet_eta_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+dirichlet_l: excel excel-xll fortran matlab perl
+dirichlet_l_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+entr_f32: ada excel excel-xll go matlab wasm
+erf_complex: ada excel excel-xll fortran matlab perl wasm
+erf_complex_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+erf_f32: ada excel excel-xll matlab wasm
+erf_inv_f32: ada excel excel-xll matlab wasm
+erf_inv_propagate: excel excel-xll matlab perl r
+erf_inv_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erf_inv_u: ada cobol csharp excel-xll java matlab perl r wasm
+erf_inv_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erf_propagate: excel excel-xll matlab perl r
+erf_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erf_u: ada cobol csharp excel-xll java matlab perl r wasm
+erf_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erfc_complex: ada excel excel-xll fortran matlab perl wasm
+erfc_complex_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+erfc_f32: ada excel excel-xll matlab wasm
+erfc_inv_f32: ada excel excel-xll matlab wasm
+erfc_inv_propagate: excel excel-xll matlab perl r
+erfc_inv_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erfc_inv_u: ada cobol csharp excel-xll java matlab perl r wasm
+erfc_inv_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erfc_propagate: excel excel-xll matlab perl r
+erfc_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erfc_u: ada cobol csharp excel-xll matlab perl r wasm
+erfc_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erfcx_f32: ada excel excel-xll matlab wasm
+erfcx_propagate: excel excel-xll matlab perl r
+erfcx_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erfcx_u: ada cobol csharp excel-xll java matlab perl r wasm
+erfcx_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erfi_complex: ada excel excel-xll fortran matlab perl wasm
+erfi_complex_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+erfi_f32: ada excel excel-xll go matlab wasm
+erfi_propagate: excel excel-xll java matlab perl r
+erfi_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+erfi_u: ada cobol csharp excel-xll matlab perl r wasm
+erfi_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expint_e1_f32: ada excel excel-xll go matlab wasm
+expint_e1_propagate: excel excel-xll java matlab perl r
+expint_e1_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expint_e1_u: ada cobol csharp excel-xll matlab perl r wasm
+expint_e1_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expint_ei: excel-xll fortran perl
+expint_ei_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+expint_ei_propagate: cobol excel excel-xll fortran go java matlab perl r
+expint_ei_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expint_ei_scaled: excel-xll fortran perl
+expint_ei_scaled_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+expint_ei_scaled_propagate: cobol excel excel-xll fortran go java matlab perl r
+expint_ei_scaled_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expint_ei_scaled_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+expint_ei_scaled_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expint_ei_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+expint_ei_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expint_ein: excel-xll fortran perl
+expint_ein_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+expint_ein_propagate: cobol excel excel-xll fortran go java matlab perl r
+expint_ein_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expint_ein_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+expint_ein_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expint_en_f32: ada excel excel-xll go matlab wasm
+expint_en_propagate: excel excel-xll java matlab perl r
+expint_en_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expint_en_u: ada cobol csharp excel-xll matlab perl r wasm
+expint_en_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expit_f32: ada excel excel-xll go matlab wasm
+expit_propagate: cobol excel excel-xll go java matlab perl r wasm
+expit_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expit_u: ada cobol csharp excel excel-xll go matlab perl r wasm
+expit_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+exprel_f32: ada excel excel-xll go matlab wasm
+exprel_propagate: cobol excel excel-xll go java matlab perl r wasm
+exprel_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+exprel_u: ada cobol csharp excel excel-xll go matlab perl r wasm
+exprel_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+f_cdf_f32: ada excel excel-xll go matlab wasm
+f_cdf_propagate: excel excel-xll java matlab perl r
+f_cdf_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+f_cdf_u: ada cobol csharp excel-xll matlab perl r wasm
+f_cdf_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+f_quantile_f32: ada excel excel-xll go matlab wasm
+f_quantile_upper_f32: ada excel excel-xll go matlab wasm
+f_sf_f32: ada excel excel-xll go matlab wasm
+f_sf_propagate: excel excel-xll java matlab perl r
+f_sf_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+f_sf_u: ada cobol csharp excel-xll matlab perl r wasm
+f_sf_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+faddeeva_w: ada excel excel-xll fortran matlab perl wasm
+faddeeva_w_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+fermi_dirac: ada excel excel-xll fortran wasm
+fermi_dirac_f32: ada cobol excel excel-xll fortran go matlab wasm
+fermi_dirac_half: ada excel excel-xll fortran wasm
+fermi_dirac_half_f32: ada cobol excel excel-xll fortran go matlab wasm
+fermi_dirac_minus_half: ada excel excel-xll fortran wasm
+fermi_dirac_minus_half_f32: ada cobol excel excel-xll fortran go matlab wasm
+fermi_dirac_propagate: ada cobol excel excel-xll fortran go java matlab perl r wasm
+fermi_dirac_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+fermi_dirac_three_halves: ada excel excel-xll fortran wasm
+fermi_dirac_three_halves_f32: ada cobol excel excel-xll fortran go matlab wasm
+fermi_dirac_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+fermi_dirac_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+fresnel: excel-xll fortran perl r
+fresnel_c: excel-xll fortran perl
+fresnel_c_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+fresnel_c_propagate: cobol excel excel-xll fortran go java matlab perl r
+fresnel_c_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+fresnel_c_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+fresnel_c_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+fresnel_f: excel-xll fortran perl
+fresnel_f32: excel-xll fortran perl
+fresnel_f_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+fresnel_g: excel-xll fortran perl
+fresnel_g_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+fresnel_s: excel-xll fortran perl
+fresnel_s_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+fresnel_s_propagate: cobol excel excel-xll fortran go java matlab perl r
+fresnel_s_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+fresnel_s_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+fresnel_s_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+function_arity: ada cobol excel excel-xll perl wasm
+function_count: ada cobol csharp excel excel-xll fortran go java matlab perl r
+function_id: cobol excel excel-xll perl
+function_name: ada cobol csharp excel excel-xll fortran go java matlab perl r
+gamma_dist_cdf_f32: ada excel excel-xll go matlab wasm
+gamma_dist_quantile_f32: ada excel excel-xll go matlab wasm
+gamma_dist_sf_f32: ada excel excel-xll go matlab wasm
+gamma_f32: ada excel excel-xll matlab wasm
+gamma_p_f32: ada excel excel-xll matlab wasm
+gamma_p_inv_f32: ada excel excel-xll matlab wasm
+gamma_p_inv_propagate: excel excel-xll matlab perl r
+gamma_p_inv_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gamma_p_inv_u: ada cobol csharp excel-xll java matlab perl r wasm
+gamma_p_inv_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gamma_p_propagate: excel excel-xll matlab perl r
+gamma_p_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gamma_p_u: ada cobol csharp excel-xll java matlab perl r wasm
+gamma_p_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gamma_propagate_f32: ada excel excel-xll matlab wasm
+gamma_q_f32: ada excel excel-xll matlab wasm
+gamma_q_inv_f32: ada excel excel-xll matlab wasm
+gamma_q_inv_propagate: excel excel-xll matlab perl r
+gamma_q_inv_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gamma_q_inv_u: ada cobol csharp excel-xll java matlab perl r wasm
+gamma_q_inv_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gamma_q_propagate: excel excel-xll matlab perl r
+gamma_q_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gamma_q_u: ada cobol csharp excel-xll java matlab perl r wasm
+gamma_q_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gamma_ratio_f32: ada excel excel-xll matlab wasm
+gamma_ratio_propagate: excel excel-xll matlab perl r
+gamma_ratio_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gamma_ratio_u: ada cobol csharp excel-xll java matlab perl r wasm
+gamma_ratio_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gamma_sign_f32: ada excel excel-xll matlab wasm
+gamma_u: ada cobol csharp excel-xll java matlab perl r wasm
+gamma_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gram_point: excel excel-xll fortran perl
+gram_point_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+hardy_z: excel excel-xll fortran perl
+hardy_z_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+hurwitz_zeta_complex: excel excel-xll fortran matlab perl
+hurwitz_zeta_complex_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+hurwitz_zeta_f32: ada excel excel-xll go matlab wasm
+hurwitz_zeta_propagate: excel excel-xll java matlab perl r
+hurwitz_zeta_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hurwitz_zeta_u: ada cobol csharp excel-xll matlab perl r wasm
+hurwitz_zeta_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hyp1f1: ada excel excel-xll fortran wasm
+hyp1f1_f32: ada excel excel-xll fortran go matlab wasm
+hyp1f1_regularized: ada excel excel-xll fortran wasm
+hyp1f1_regularized_f32: ada excel excel-xll fortran go matlab wasm
+hyp1f1_u: ada excel excel-xll fortran go matlab perl r wasm
+hyp1f1_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hyp2f1: ada excel excel-xll fortran r wasm
+hyp2f1_f32: ada cobol excel excel-xll fortran go matlab r wasm
+hyp2f1_regularized: ada excel excel-xll fortran r wasm
+hyp2f1_regularized_f32: ada cobol excel excel-xll fortran go matlab r wasm
+hyperu: ada excel excel-xll fortran wasm
+hyperu_f32: ada excel excel-xll fortran go matlab wasm
+hyperu_u: ada excel excel-xll fortran go matlab perl r wasm
+hyperu_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hypot3_f32: ada excel excel-xll go matlab wasm
+lambert_w0: ada excel excel-xll fortran perl wasm
+lambert_w0_branch: ada excel excel-xll fortran perl wasm
+lambert_w0_branch_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+lambert_w0_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+lambert_w0_prime: ada excel excel-xll fortran perl wasm
+lambert_w0_prime_branch: ada excel excel-xll fortran perl wasm
+lambert_w0_prime_branch_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+lambert_w0_prime_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+lambert_w0_u: ada excel excel-xll fortran matlab perl r wasm
+lambert_w0_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+lambert_wm1: ada excel excel-xll fortran perl wasm
+lambert_wm1_branch: ada excel excel-xll fortran perl wasm
+lambert_wm1_branch_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+lambert_wm1_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+lambert_wm1_prime: ada excel excel-xll fortran perl wasm
+lambert_wm1_prime_branch: ada excel excel-xll fortran perl wasm
+lambert_wm1_prime_branch_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+lambert_wm1_prime_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+lambert_wm1_u: ada excel excel-xll fortran matlab perl r wasm
+lambert_wm1_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_beta_f32: ada excel excel-xll matlab wasm
+ln_beta_propagate: excel excel-xll matlab perl r
+ln_beta_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_beta_u: ada cobol csharp excel-xll java matlab perl r wasm
+ln_beta_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_binomial_f32: ada excel excel-xll go matlab wasm
+ln_binomial_propagate: excel excel-xll java matlab perl r
+ln_binomial_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_binomial_u: ada cobol csharp excel-xll matlab perl r wasm
+ln_binomial_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_erfc_f32: ada excel excel-xll go matlab wasm
+ln_erfc_propagate: excel excel-xll java matlab perl r
+ln_erfc_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_erfc_u: ada cobol csharp excel-xll matlab perl r wasm
+ln_erfc_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_gamma_f32: ada excel excel-xll matlab wasm
+ln_gamma_propagate: excel excel-xll matlab perl r
+ln_gamma_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_gamma_u: ada cobol csharp excel-xll java matlab perl r wasm
+ln_gamma_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_hyp1f1: ada excel excel-xll fortran matlab r wasm
+ln_hyp1f1_f32: ada excel excel-xll fortran go matlab perl r wasm
+ln_normal_cdf_f32: ada excel excel-xll go matlab wasm
+ln_normal_cdf_propagate: excel excel-xll java matlab perl r
+ln_normal_cdf_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_normal_cdf_u: ada cobol csharp excel-xll matlab perl r wasm
+ln_normal_cdf_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_normal_quantile_f32: ada excel excel-xll go matlab wasm
+ln_normal_quantile_propagate: excel excel-xll java matlab perl r
+ln_normal_quantile_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_normal_quantile_u: ada cobol csharp excel-xll matlab perl r wasm
+ln_normal_quantile_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_pochhammer_f32: ada excel excel-xll go matlab wasm
+ln_pochhammer_propagate: excel excel-xll java matlab perl r
+ln_pochhammer_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ln_pochhammer_u: ada cobol csharp excel-xll matlab perl r wasm
+ln_pochhammer_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+log1mexp_f32: ada excel excel-xll go matlab wasm
+log1pexp_f32: ada excel excel-xll go matlab wasm
+log1pexp_propagate: cobol excel excel-xll go java matlab perl r wasm
+log1pexp_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+log1pexp_u: ada cobol csharp excel excel-xll go matlab perl r wasm
+log1pexp_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+log1pmx_f32: ada excel excel-xll go matlab wasm
+log_expit_f32: ada excel excel-xll go matlab wasm
+log_integral: excel-xll fortran perl
+log_integral_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+log_integral_offset: excel-xll fortran perl
+log_integral_offset_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+log_integral_offset_propagate: cobol excel excel-xll fortran go java matlab perl r
+log_integral_offset_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+log_integral_offset_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+log_integral_offset_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+log_integral_propagate: cobol excel excel-xll fortran go java matlab perl r
+log_integral_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+log_integral_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+log_integral_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+logaddexp_f32: ada excel excel-xll go matlab wasm
+logit_f32: ada excel excel-xll go matlab wasm
+logit_propagate: cobol excel excel-xll go java matlab perl r wasm
+logit_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+logit_u: ada cobol csharp excel excel-xll go matlab perl r wasm
+logit_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+logsubexp_f32: ada excel excel-xll go matlab wasm
+logsumexp: excel-xll
+logsumexp_f32: ada excel excel-xll go wasm
+logsumexp_weighted: excel-xll
+logsumexp_weighted_f32: ada excel excel-xll go wasm
+neg_binomial_cdf_f32: ada excel excel-xll go matlab wasm
+normal_cdf_f32: ada excel excel-xll go matlab wasm
+normal_cdf_propagate: excel excel-xll java matlab perl r
+normal_cdf_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+normal_cdf_u: ada cobol csharp excel-xll matlab perl r wasm
+normal_cdf_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+normal_quantile_f32: ada excel excel-xll go matlab wasm
+normal_quantile_propagate: excel excel-xll java matlab perl r
+normal_quantile_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+normal_quantile_u: ada cobol csharp excel-xll matlab perl r wasm
+normal_quantile_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+normal_quantile_upper_f32: ada excel excel-xll go matlab wasm
+normal_quantile_upper_propagate: excel excel-xll java matlab perl r
+normal_quantile_upper_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+normal_quantile_upper_u: ada cobol csharp excel-xll matlab perl r wasm
+normal_quantile_upper_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+pochhammer_f32: ada excel excel-xll matlab wasm
+pochhammer_propagate: excel excel-xll matlab perl r
+pochhammer_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+pochhammer_u: ada cobol csharp excel-xll matlab perl r wasm
+pochhammer_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+poisson_cdf_f32: ada excel excel-xll go matlab wasm
+poisson_sf_f32: ada excel excel-xll go matlab wasm
+polygamma_f32: ada excel excel-xll go matlab wasm
+polygamma_propagate: excel excel-xll java matlab perl r
+polygamma_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+polygamma_u: ada cobol csharp excel-xll matlab perl r wasm
+polygamma_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+polylog: ada excel excel-xll fortran wasm
+polylog_f32: ada cobol excel excel-xll fortran go matlab wasm
+polylog_propagate: ada cobol excel excel-xll fortran go java matlab perl r wasm
+polylog_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+polylog_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+polylog_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+powm1_f32: ada excel excel-xll go matlab wasm
+rel_entr_f32: ada excel excel-xll go matlab wasm
+riemann_siegel_theta: excel excel-xll fortran perl
+riemann_siegel_theta_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+sin_cos_integral: excel-xll fortran matlab perl r
+sin_cos_integral_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
+sin_integral: excel-xll fortran perl
+sin_integral_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+sin_integral_propagate: cobol excel excel-xll fortran go java matlab perl r
+sin_integral_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sin_integral_si: excel-xll fortran perl
+sin_integral_si_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+sin_integral_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+sin_integral_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sinc_f32: ada excel excel-xll go matlab wasm
+sinc_pi_f32: ada excel excel-xll go matlab wasm
+sinc_propagate: cobol excel excel-xll go java matlab perl r wasm
+sinc_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sinc_u: ada cobol csharp excel excel-xll go matlab perl r wasm
+sinc_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sinh_integral: excel-xll fortran perl
+sinh_integral_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+sinh_integral_propagate: cobol excel excel-xll fortran go java matlab perl r
+sinh_integral_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sinh_integral_u: ada cobol csharp excel excel-xll fortran go matlab perl r wasm
+sinh_integral_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+spherical_bessel_j_f32: ada excel excel-xll go matlab wasm
+spherical_bessel_y_f32: ada excel excel-xll go matlab wasm
+sqrt1pm1_f32: ada excel excel-xll go matlab wasm
+stieltjes_gamma: excel excel-xll fortran perl
+stieltjes_gamma_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+struve_h0_f32: ada excel excel-xll go matlab wasm
+struve_h0_propagate: excel excel-xll java matlab perl r
+struve_h0_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+struve_h0_u: ada cobol csharp excel-xll matlab perl r wasm
+struve_h0_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+struve_h1_f32: ada excel excel-xll go matlab wasm
+struve_h1_propagate: excel excel-xll java matlab perl r
+struve_h1_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+struve_h1_u: ada cobol csharp excel-xll matlab perl r wasm
+struve_h1_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+struve_l0_f32: ada excel excel-xll go matlab wasm
+struve_l0_propagate: excel excel-xll java matlab perl r
+struve_l0_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+struve_l0_u: ada cobol csharp excel-xll matlab perl r wasm
+struve_l0_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+struve_l1_f32: ada excel excel-xll go matlab wasm
+struve_l1_propagate: excel excel-xll java matlab perl r
+struve_l1_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+struve_l1_u: ada cobol csharp excel-xll matlab perl r wasm
+struve_l1_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+student_t_cdf_f32: ada excel excel-xll go matlab wasm
+student_t_cdf_propagate: excel excel-xll java matlab perl r
+student_t_cdf_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+student_t_cdf_u: ada cobol csharp excel-xll matlab perl r wasm
+student_t_cdf_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+student_t_ppf_f32: ada excel excel-xll go matlab wasm
+student_t_sf_f32: ada excel excel-xll go matlab wasm
+student_t_two_sided_quantile_f32: ada excel excel-xll go matlab wasm
+summary_init: ada cobol excel excel-xll perl wasm
+summary_merge: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+summary_values_get: ada cobol excel excel-xll perl wasm
+trig_integral_f: excel-xll fortran perl
+trig_integral_f_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+trig_integral_g: excel-xll fortran perl
+trig_integral_g_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+trigamma_f32: ada excel excel-xll matlab wasm
+trigamma_propagate: excel excel-xll matlab perl r
+trigamma_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+trigamma_u: ada cobol csharp excel-xll java matlab perl r wasm
+trigamma_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+version: excel-xll
+voigt_profile: ada excel excel-xll fortran perl wasm
+voigt_profile_dgamma: ada excel excel-xll fortran perl wasm
+voigt_profile_dgamma_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+voigt_profile_dsigma: ada excel excel-xll fortran perl wasm
+voigt_profile_dsigma_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+voigt_profile_dx: ada excel excel-xll fortran perl wasm
+voigt_profile_dx_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+voigt_profile_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+voigt_profile_u: ada excel excel-xll fortran matlab perl r wasm
+voigt_profile_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+wright_omega: ada excel excel-xll fortran perl wasm
+wright_omega_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+wright_omega_prime: ada excel excel-xll fortran perl wasm
+wright_omega_prime_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+wright_omega_u: ada excel excel-xll fortran matlab perl r wasm
+wright_omega_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+xlog1py_f32: ada excel excel-xll go matlab wasm
+xlogy_f32: ada excel excel-xll go matlab wasm
+xlogy_propagate: cobol excel excel-xll go java matlab perl r wasm
+xlogy_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+xlogy_u: ada cobol csharp excel excel-xll go matlab perl r wasm
+xlogy_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+zeta_complex: excel excel-xll fortran matlab perl
+zeta_complex_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+zeta_f32: ada excel excel-xll go matlab wasm
+zeta_propagate: excel excel-xll java matlab perl r
+zeta_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+zeta_u: ada cobol csharp excel-xll matlab perl r wasm
+zeta_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+zeta_zero: excel excel-xll fortran perl
+zeta_zero_f32: ada cobol excel excel-xll fortran go matlab perl wasm
+zetac_f32: ada excel excel-xll go matlab wasm
+zetac_propagate: excel excel-xll java matlab perl r
+zetac_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+zetac_u: ada cobol csharp excel-xll matlab perl r wasm
+zetac_u_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
