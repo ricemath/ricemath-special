@@ -1,0 +1,1 @@
+- The Fortran page now has the Languages line, a Release notes section and the footer of the other language pages.
