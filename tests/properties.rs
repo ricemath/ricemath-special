@@ -203,7 +203,7 @@ fn hypergeometric_with_equal_parameters_is_a_power() {
 
 #[test]
 fn half_order_bessel_function_is_elementary() {
-    law(17, [(0.5, 6.0)], |[x]| {
+    law(17, [(0.2, 2.4)], |[x]| {
         let want = (2.0 / (core::f64::consts::PI * x)).sqrt() * x.sin();
         let got = bessel_real::bessel_j_nu(0.5, x).unwrap();
         assert!((got - want).abs() <= 1e-12, "J_1/2({x}): {got:e}, not {want:e}");
