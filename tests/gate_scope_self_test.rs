@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py, which checks the rules that shorten the review gate.
+//! Runs the self-test of `tools/gate_scope.py`, which checks the rules that shorten the review gate.
 
 use std::path::Path;
 use std::process::Command;
@@ -27,5 +27,8 @@ fn gate_scope_self_test_passes() {
         output.status.success(),
         "gate_scope self-test failed:\n{stdout}"
     );
-    assert!(stdout.contains("gate_scope self-test: ok"), "unexpected output:\n{stdout}");
+    assert!(
+        stdout.contains("gate_scope self-test: ok"),
+        "unexpected output:\n{stdout}"
+    );
 }
