@@ -4024,7 +4024,7 @@ and the [Python guide](https://github.com/ricemath/ricemath-special/blob/main/do
 
 ## Release notes
 
-Newest first. The [full changelog](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md) has all notes.
+Newest first. The [full changelog](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.d/_frame.md) has all notes.
 
 - **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - `pyrmathspecial` has the functions in the list above, each in f64 and f32, with error classes and type stubs. Wheels contain compiled code and need no dependency.

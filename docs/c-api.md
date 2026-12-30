@@ -33427,7 +33427,7 @@ The 23 added functions have their own tests, but this page gives no largest erro
 
 ## Release notes
 
-Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md) has all notes.
+Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.d/_frame.md) has all notes.
 
 - Unreleased: this page, with a section for each function.
 - The C library `capi/` has a header, static and shared libraries, every function in `f64` and `f32`, and caller-owned error details. Results match the Rust results bit for bit.

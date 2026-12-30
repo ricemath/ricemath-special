@@ -1,6 +1,6 @@
 Package: ricemathspecial
 Title: Special Functions from the ricemath-special C Library
-Version: 0.1.0
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "justanyone@gmail.com")
 Description: Gamma, beta, error, incomplete gamma and beta, zeta and related
     functions on real numbers. The package calls the C library of

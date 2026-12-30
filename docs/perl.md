@@ -2667,7 +2667,7 @@ Newest first. Only changes that a Perl user can see are here.
 - **Unreleased:** plain-language descriptions for the library and for each function, in this page.
 - The C library that the module calls has every function in `f64` and `f32`, with error details.
 
-See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.md).
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
