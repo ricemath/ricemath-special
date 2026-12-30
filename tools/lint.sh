@@ -12,7 +12,7 @@ export PATH PERL5LIB LC_ALL=C.UTF-8
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
-COBOL_FORM=-free
+COBOL_FORM=-fixed
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel"
 
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
@@ -63,9 +63,7 @@ lint_go() {
 
 lint_ada() {
     need gnatcheck || return 1
-    for p in $(files ada '*.gpr'); do
-        gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
-    done
+    gnatcheck -P ada/ricemath_special.gpr -rules -from="$PWD/ada/gnatcheck.rules"
 }
 
 lint_r() {
@@ -104,7 +102,9 @@ lint_fortran() { # a file waits until the modules that it uses exist
 
 lint_cobol() {
     need cobc || return 1
-    books=$(files cobol '*.cpy' | sed 's|/[^/]*$||; s|^|-I |' | sort -u)
+    need python3 || return 1
+    python3 -I cobol/tools/gen_dispatch.py capi/include/ricemath_special.h "$OUT/cobol" >/dev/null || return 1
+    books="-I $PWD/$OUT/cobol $(files cobol '*.cpy' | sed 's|/[^/]*$||; s|^|-I |' | sort -u | tr '\n' ' ')"
     for f in $(files cobol '*.cbl' '*.cob'); do
         # shellcheck disable=SC2086
         cobc -fsyntax-only -Wall $COBOL_FORM $books "$f" || return 1
