@@ -160,5 +160,5 @@ fn check_writes_the_made_files_and_does_not_compare_them() {
     let (ok, text) = run(&root, "--check");
     assert!(ok, "{text}");
     let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
-    assert!(bib.starts_with("@"), "{bib}");
+    assert!(bib.starts_with('@'), "{bib}");
 }
