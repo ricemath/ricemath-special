@@ -14,11 +14,11 @@ fn main() {
     }
     println!(
         "cargo:rustc-env=RM_HOST_TRIPLE={}",
-        std::env::var("HOST").unwrap()
+        env::var("HOST").unwrap()
     );
     println!(
         "cargo:rustc-env=RM_TARGET_TRIPLE={}",
-        std::env::var("TARGET").unwrap()
+        env::var("TARGET").unwrap()
     );
     println!("cargo:rerun-if-changed=build.rs");
 }
