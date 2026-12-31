@@ -1,0 +1,1 @@
+- Run the fixture synchronization regression in the repository-only checker suite, keeping Python and Go checkout requirements out of the standalone Rust crate tests.
