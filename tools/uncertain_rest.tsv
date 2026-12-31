@@ -81,3 +81,9 @@ stable::hypot3	1.0; 2.0; 3.0	0.002; 0.004; 0.006
 trig_integrals::sin_integral_si	1.2	0.0024
 trig_integrals::cos_integral_cin	1.2	0.0024
 trig_integrals::trig_integral_f	1.2	0.0024
+faddeeva::faddeeva_w	0.8; 0.6	0.0016; 0.0012
+faddeeva::erf_complex	0.8; 0.6	0.0016; 0.0012
+faddeeva::erfc_complex	0.8; 0.6	0.0016; 0.0012
+faddeeva::erfi_complex	0.8; 0.6	0.0016; 0.0012
+fresnel::fresnel	1.2	0.0024
+trig_integrals::sin_cos_integral	1.2	0.0024

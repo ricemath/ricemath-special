@@ -183,7 +183,7 @@ def test(s: dict, values: list[str], sds: list[str]) -> str:
     """Render a Monte Carlo check and exact-input bit checks for both types."""
     name, module, params, count = s["name"], s["module"], s["params"], s["count"]
     # Paired Bessel forms reuse the established exact-order analytic forms.
-    real = [i for i, (_, ty) in enumerate(params) if ty == "T" and not (count == 2 and i == 0)]
+    real = [i for i, (_, ty) in enumerate(params) if ty == "T" and sds[i] != "-"]
     names = {i: f"a{i}" for i in real}
     plain = ", ".join(f"*{names[i]}" if i in names else values[i] for i in range(len(params)))
     args = ", ".join(
