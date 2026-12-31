@@ -499,3 +499,8 @@ pub fn neg_binomial_cdf<T: Float>(k: T, r: T, p: T) -> Result<T, Error> {
     check_range("p", p, T::ZERO, T::ONE)?;
     beta_inc(r, k + T::ONE, p)
 }
+
+#[rustfmt::skip]
+#[path = "generated/distributions.rs"]
+mod forms;
+pub use forms::*;

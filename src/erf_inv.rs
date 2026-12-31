@@ -852,6 +852,11 @@ pub fn ln_normal_quantile_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/erf_inv.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::newton_solve;

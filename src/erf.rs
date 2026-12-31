@@ -354,6 +354,11 @@ pub fn erfc_propagate<T: Float>(
     unary_propagate(value, std_dev, correlation, erfc::<T>, &ERFC_RULE)
 }
 
+#[rustfmt::skip]
+#[path = "generated/erf.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{cfx, series};

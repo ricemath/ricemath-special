@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+bessel_j_zero	yes	native	-	-	-			no real parameter
+bessel_y_zero	yes	native	-	-	-			no real parameter
+bessel_j_prime_zero	yes	native	-	-	-			no real parameter
+bessel_j_zeros	-	native	-	-	-			no real number

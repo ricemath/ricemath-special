@@ -269,6 +269,11 @@ pub fn beta_inc_inv_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/beta_inc_inv.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{solve, solve_coordinate};
