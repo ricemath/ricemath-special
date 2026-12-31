@@ -37,6 +37,12 @@ BANNED = [
     "route O", "route X", "not yet published", "names no overlap",
 ]
 REGISTRY_NAMES = ("nuget", "maven central", "npm", "cpan", "pypi", "crates.io")
+INSTALL_COMMAND = re.compile(
+    r"\b(?:dotnet add package|npm install|cpanm|pip install|cargo add|alr with|pkg install)\b"
+    r"|\bcom\.ricemath:[\w.-]+:[\d.]+\b|\bimplementation\s+['\"]",
+    re.IGNORECASE,
+)
+REGISTRY_FALLBACK = "if the registry does not have this version"
 REF = "docs/pages/functions.md"
 # These pages name every function of functions.md: a section or "Not in this language".
 STRICT_PAGES = (
@@ -148,6 +154,9 @@ def check_page(name: str, text: str, funcs: list[str], ref: dict[str, str]) -> l
                 f"{name}: registry availability claim for {registry}; "
                 "give the install command first"
             )
+    fallback = lower.find(REGISTRY_FALLBACK)
+    if fallback >= 0 and not INSTALL_COMMAND.search(text[:fallback]):
+        errs.append(f"{name}: the install command must come before the source-build steps")
     if PREP not in text and Path(name).name not in SKIP_NOTES + NO_FUNCS:
         errs += check_functions(name, text, funcs, ref)
     return errs
@@ -219,6 +228,12 @@ def self_test() -> None:
     assert any(
         "bad-page.md" in error and "nuget" in error for error in errors
     ), "registry claim names page"
+    late_install = (
+        good + "\nIf the registry does not have this version, build it from the source.\n"
+    )
+    late_install += "\n`dotnet add package Example`\n"
+    late_errors = check_page("late-install.md", late_install, funcs, ref)
+    assert any("late-install.md" in error for error in late_errors)
     wanted = {
         "r/README.md",
         "java/README.md",
