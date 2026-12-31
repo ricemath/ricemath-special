@@ -4,7 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-const HEAD: &str = "# Functions of the C header that this language does not have yet. Write them; add no line.\n";
+const HEAD: &str =
+    "# Functions of the C header that this language does not have yet. Write them; add no line.\n";
 
 fn tree(tag: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("rm_parity_{}_{tag}", std::process::id()));
@@ -27,7 +28,8 @@ fn tree(tag: &str) -> PathBuf {
 
 fn run(root: &Path, arg: &str) -> Output {
     let mut cmd = Command::new("python3");
-    cmd.args(["-I", "tools/check_language_functions.py"]).current_dir(root);
+    cmd.args(["-I", "tools/check_language_functions.py"])
+        .current_dir(root);
     if !arg.is_empty() {
         cmd.arg(arg);
     }
@@ -36,7 +38,11 @@ fn run(root: &Path, arg: &str) -> Output {
 
 fn gaps(root: &Path, lang: &str, body: &str) {
     fs::create_dir_all(root.join("tools/language_gaps")).unwrap();
-    fs::write(root.join(format!("tools/language_gaps/{lang}.txt")), format!("{HEAD}{body}")).unwrap();
+    fs::write(
+        root.join(format!("tools/language_gaps/{lang}.txt")),
+        format!("{HEAD}{body}"),
+    )
+    .unwrap();
 }
 
 fn read(root: &Path, lang: &str) -> String {
@@ -47,10 +53,16 @@ fn read(root: &Path, lang: &str) -> String {
 fn write_makes_one_file_for_each_language() {
     let root = tree("make");
     let out = run(&root, "--write");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     for lang in ["go", "java"] {
         let text = read(&root, lang);
-        assert!(text.starts_with("# Functions of the C header that this language does not have yet."));
+        assert!(
+            text.starts_with("# Functions of the C header that this language does not have yet.")
+        );
         assert!(text.ends_with("foo_bar foo_baz\n"), "{text}");
     }
     assert!(run(&root, "").status.success());
@@ -70,7 +82,7 @@ fn write_takes_a_name_out_of_one_file_and_adds_nothing() {
     assert!(run(&root, "--write").status.success());
     assert!(read(&root, "go").ends_with("foo_bar\n"));
     // java: its file keeps its bytes except the name that is not a function of the header
-    assert_eq!(read(&root, "java").len() <= before_java.len(), true);
+    assert!(read(&root, "java").len() <= before_java.len());
     assert!(!read(&root, "java").contains("qux"));
     assert!(run(&root, "").status.success());
     let _ = fs::remove_dir_all(&root);
@@ -116,12 +128,23 @@ fn two_branches_in_two_languages_merge_without_conflict() {
     assert!(run(&root, "--write").status.success());
     let git = |args: &[&str]| {
         let o = Command::new("git")
-            .args(["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"])
+            .args([
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@example.com",
+                "-c",
+                "commit.gpgsign=false",
+            ])
             .args(args)
             .current_dir(&root)
             .output()
             .unwrap();
-        assert!(o.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&o.stderr));
+        assert!(
+            o.status.success(),
+            "git {args:?}: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
     };
     git(&["init", "-q", "-b", "base"]);
     git(&["add", "-A"]);

@@ -3,8 +3,9 @@
 Usage: check_language_functions.py [--write | --self-test | --exports]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps/LANGUAGE.txt has the functions of that language that are not written yet: names with
-the same first word are on one line, separated by spaces (one name on each line reads the same way).
+tools/language_gaps/LANGUAGE.txt has the functions of that language that are not written yet:
+names with the same first word are on one line, separated by spaces
+(one name on each line reads the same way).
 The file name is the language; a language with no gap has no file. A list only becomes shorter:
 --write changes only the file of a language whose list changes, takes names away, removes an empty
 file, and makes the folder when there is none.
@@ -24,7 +25,8 @@ GAPS = "tools/language_gaps"
 OLD_GAPS = "tools/language_gaps.txt"
 HEAD = (
     "# Functions of the C header that this language does not have yet. Write them; add no line."
-    " Names with the same first word are on one line, sorted; one name on each line reads the same way.\n"
+    " Names with the same first word are on one line, sorted;"
+    " one name on each line reads the same way.\n"
 )
 LANGUAGES = {  # folder: the endings of its source files
     "wasm": (".rs", ".js", ".ts", ".mjs"),
@@ -146,7 +148,8 @@ def gap_files(folder: Path) -> dict[str, list[str]]:
     old = folder.parent / "language_gaps.txt"
     if old.exists():
         sys.exit(
-            f"{OLD_GAPS} must not exist: take the version of the base (git rm it when the base has no such file), "
+            f"{OLD_GAPS} must not exist: take the version of the base"
+            " (git rm it when the base has no such file), "
             "then run: python3 -I tools/check_language_functions.py --write"
         )
     out: dict[str, list[str]] = {}
