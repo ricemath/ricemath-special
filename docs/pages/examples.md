@@ -21,7 +21,7 @@ print(f"upper tail = {probability:.17g}")
 ```
 
 ```text
-upper tail = 0.1991482734714558
+upper tail = 0.1991482734714557
 ```
 
 This is the model's chance of a value above the limit.
