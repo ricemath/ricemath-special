@@ -20,7 +20,10 @@ impl Tree {
         fs::create_dir_all(root.join("tools")).unwrap();
         fs::copy(tool, root.join("tools/check_language_functions.py")).unwrap();
         let tree = Self(root);
-        tree.write("capi/include/special.h", "double rm_special_alpha(void);\ndouble rm_special_beta(void);\n");
+        tree.write(
+            "capi/include/special.h",
+            "double rm_special_alpha(void);\ndouble rm_special_beta(void);\n",
+        );
         tree.write("python/functions.py", "alpha\n");
         tree.write("go/functions.go", "alpha\n");
         Some(tree)
@@ -43,19 +46,38 @@ impl Tree {
             .args(args)
             .output()
             .unwrap();
-        (out.status.success(), String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned())
+        (
+            out.status.success(),
+            String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned(),
+        )
     }
 
     fn git(&self, args: &[&str]) -> Output {
         Command::new("git")
-            .arg("-C").arg(&self.0)
-            .args(["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"])
-            .args(args).output().unwrap()
+            .arg("-C")
+            .arg(&self.0)
+            .args([
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                "core.hooksPath=/dev/null",
+            ])
+            .args(args)
+            .output()
+            .unwrap()
     }
 
     fn git_ok(&self, args: &[&str]) {
         let out = self.git(args);
-        assert!(out.status.success(), "{args:?}: {}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            out.status.success(),
+            "{args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
 }
 
@@ -71,22 +93,35 @@ fn shared_function_gets_two_sorted_files() {
     let Some(tree) = Tree::new("two") else { return };
     assert!(tree.run(&["--write"]).0);
     for language in ["go", "python"] {
-        assert_eq!(tree.read(&format!("tools/language_gaps/{language}.txt")), format!("{HEAD}beta\n"));
+        assert_eq!(
+            tree.read(&format!("tools/language_gaps/{language}.txt")),
+            format!("{HEAD}beta\n")
+        );
     }
-    assert_eq!(fs::read_dir(tree.0.join("tools/language_gaps")).unwrap().count(), 2);
+    assert_eq!(
+        fs::read_dir(tree.0.join("tools/language_gaps"))
+            .unwrap()
+            .count(),
+        2
+    );
     assert!(tree.run(&[]).0);
 }
 
 #[test]
 fn completed_function_changes_only_its_language_file() {
     // Given a completed function, when checked and written, then only that language loses its gap.
-    let Some(tree) = Tree::new("complete") else { return };
+    let Some(tree) = Tree::new("complete") else {
+        return;
+    };
     assert!(tree.run(&["--write"]).0);
     let other = "# keep these bytes\nbeta\n";
     tree.write("tools/language_gaps/go.txt", other);
     tree.write("python/functions.py", "alpha beta\n");
     let (ok, text) = tree.run(&[]);
-    assert!(!ok && text.contains("python: beta is there: run --write"), "{text}");
+    assert!(
+        !ok && text.contains("python: beta is there: run --write"),
+        "{text}"
+    );
     assert!(tree.run(&["--write"]).0);
     assert!(!tree.0.join("tools/language_gaps/python.txt").exists());
     assert_eq!(tree.read("tools/language_gaps/go.txt"), other);
@@ -100,21 +135,37 @@ fn completed_function_changes_only_its_language_file() {
 #[test]
 fn write_never_adds_a_gap_and_preserves_unchanged_bytes() {
     // Given an existing register, when a new function is absent, then writing reports it without adding it.
-    let Some(tree) = Tree::new("shorter") else { return };
+    let Some(tree) = Tree::new("shorter") else {
+        return;
+    };
     assert!(tree.run(&["--write"]).0);
     let before = tree.read("tools/language_gaps/python.txt");
-    let modified = fs::metadata(tree.0.join("tools/language_gaps/python.txt")).unwrap().modified().unwrap();
+    let modified = fs::metadata(tree.0.join("tools/language_gaps/python.txt"))
+        .unwrap()
+        .modified()
+        .unwrap();
     tree.write("capi/include/special.h", "double rm_special_alpha(void);\ndouble rm_special_beta(void);\ndouble rm_special_delta(void);\n");
     let (ok, text) = tree.run(&["--write"]);
-    assert!(!ok && text.contains("python: delta is absent") && text.contains("go: delta is absent"), "{text}");
+    assert!(
+        !ok && text.contains("python: delta is absent") && text.contains("go: delta is absent"),
+        "{text}"
+    );
     assert_eq!(tree.read("tools/language_gaps/python.txt"), before);
-    assert_eq!(fs::metadata(tree.0.join("tools/language_gaps/python.txt")).unwrap().modified().unwrap(), modified);
+    assert_eq!(
+        fs::metadata(tree.0.join("tools/language_gaps/python.txt"))
+            .unwrap()
+            .modified()
+            .unwrap(),
+        modified
+    );
 }
 
 #[test]
 fn wrong_names_and_legacy_list_are_errors() {
     // Given an invalid file name or the old register, when read or written, then migration guidance is reported.
-    let Some(tree) = Tree::new("invalid") else { return };
+    let Some(tree) = Tree::new("invalid") else {
+        return;
+    };
     tree.write("tools/language_gaps/unknown.txt", "beta\n");
     for args in [&[][..], &["--write"][..]] {
         let (ok, text) = tree.run(args);
@@ -124,17 +175,31 @@ fn wrong_names_and_legacy_list_are_errors() {
     tree.write("tools/language_gaps.txt", "beta: go python\n");
     for args in [&[][..], &["--write"][..]] {
         let (ok, text) = tree.run(args);
-        assert!(!ok && text.contains("tools/language_gaps.txt") && text.contains("git rm") && text.contains("python3 -I tools/check_language_functions.py --write"), "{text}");
+        assert!(
+            !ok && text.contains("tools/language_gaps.txt")
+                && text.contains("git rm")
+                && text.contains("python3 -I tools/check_language_functions.py --write"),
+            "{text}"
+        );
     }
 }
 
 #[test]
 fn exception_checks_remain_strict() {
     // Given a vague or unused exception, when checked, then the original diagnostic is kept.
-    let Some(tree) = Tree::new("exceptions") else { return };
-    tree.write("docs/language-coverage.md", "| go | beta | later |\n| python | alpha | unsupported representation |\n");
+    let Some(tree) = Tree::new("exceptions") else {
+        return;
+    };
+    tree.write(
+        "docs/language-coverage.md",
+        "| go | beta | later |\n| python | alpha | unsupported representation |\n",
+    );
     let (ok, text) = tree.run(&["--write"]);
-    assert!(!ok && text.contains("go: beta: this is no reason: later") && text.contains("python: alpha: the exception is not necessary"), "{text}");
+    assert!(
+        !ok && text.contains("go: beta: this is no reason: later")
+            && text.contains("python: alpha: the exception is not necessary"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -143,7 +208,9 @@ fn independent_language_completions_merge_without_conflict() {
     if Command::new("git").arg("--version").output().is_err() {
         return;
     }
-    let Some(tree) = Tree::new("merge") else { return };
+    let Some(tree) = Tree::new("merge") else {
+        return;
+    };
     assert!(tree.run(&["--write"]).0);
     tree.git_ok(&["init", "-q"]);
     tree.git_ok(&["add", "."]);
