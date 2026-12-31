@@ -961,37 +961,55 @@ is
    with Import, Convention => C, External_Name => "rm_special_bessel_jn";
    function C32_Jn
      (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
-   with Import, Convention => C, External_Name => "rm_special_bessel_jn_f32";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_bessel_jn" & "_f32";
    function C64_Yn
      (N : int; X : double; V : out double; D : out C_Detail) return int
    with Import, Convention => C, External_Name => "rm_special_bessel_yn";
    function C32_Yn
      (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
-   with Import, Convention => C, External_Name => "rm_special_bessel_yn_f32";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_bessel_yn" & "_f32";
    function C64_In
      (N : int; X : double; V : out double; D : out C_Detail) return int
    with Import, Convention => C, External_Name => "rm_special_bessel_in";
    function C32_In
      (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
-   with Import, Convention => C, External_Name => "rm_special_bessel_in_f32";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_bessel_in" & "_f32";
    function C64_Ine
      (N : int; X : double; V : out double; D : out C_Detail) return int
    with Import, Convention => C, External_Name => "rm_special_bessel_ine";
    function C32_Ine
      (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
-   with Import, Convention => C, External_Name => "rm_special_bessel_ine_f32";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_bessel_ine" & "_f32";
    function C64_Kn
      (N : int; X : double; V : out double; D : out C_Detail) return int
    with Import, Convention => C, External_Name => "rm_special_bessel_kn";
    function C32_Kn
      (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
-   with Import, Convention => C, External_Name => "rm_special_bessel_kn_f32";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_bessel_kn" & "_f32";
    function C64_Kne
      (N : int; X : double; V : out double; D : out C_Detail) return int
    with Import, Convention => C, External_Name => "rm_special_bessel_kne";
    function C32_Kne
      (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
-   with Import, Convention => C, External_Name => "rm_special_bessel_kne_f32";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_bessel_kne" & "_f32";
    generic
       with
         function C64

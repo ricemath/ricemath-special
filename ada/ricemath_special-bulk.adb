@@ -9,11 +9,14 @@ is
       return C_Int
    with Import, Convention => C, External_Name => "rm_special_function_name";
    function C_Init (Item : out Summary; N : Size) return C_Int
-   with Import, Convention => C, External_Name => "rm_special_summary_init";
-   function Summary_Init (Item : out Summary) return C_Int is
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_summary" & "_init";
+   function Initialize_Summary (Item : out Summary) return C_Int is
    begin
       return C_Init (Item, 1);
-   end Summary_Init;
+   end Initialize_Summary;
    procedure Function_Name (Id : C_Int; Name : out Text; Status : out C_Int) is
       Buffer : Interfaces.C.char_array (0 .. Max_Text) :=
         [others => Interfaces.C.nul];

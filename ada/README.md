@@ -84,8 +84,8 @@ status before using its value. The arrays remain owned by the caller.
 
 `Call_Batch_Stats` also takes `First_Row` and a caller-owned `Bulk_Stats`.
 Set `Struct_Size` to `Bulk_Stats'Size / System.Storage_Unit`. Call
-`Summary_Init` for each summary, then assign its address to `Total` or to a
-group summary array. `Summary_Values_Get` reads the count, failed count,
+`Initialize_Summary` for each summary, then assign its address to `Total` or to a
+group summary array. `Read_Summary` reads the count, failed count,
 mean, sample standard deviation, extrema and original row indexes.
 `Bulk_Stats_Merge` merges matching statistics layouts. Optional limit,
 histogram and group storage use C-compatible records and addresses: initialize

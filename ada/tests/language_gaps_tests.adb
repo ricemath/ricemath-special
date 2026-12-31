@@ -392,9 +392,9 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
         (K.Call_Batch (Id, [X'Unchecked_Access], Got, Status (1 .. 2)) /= 0,
          "shape mismatch");
       Check
-        (K.Summary_Init (Sum) = 0
-         and then K.Summary_Init (Left) = 0
-         and then K.Summary_Init (Right) = 0,
+        (K.Initialize_Summary (Sum) = 0
+         and then K.Initialize_Summary (Left) = 0
+         and then K.Initialize_Summary (Right) = 0,
          "initialize summaries");
       Whole.Struct_Size := K.Bulk_Stats'Size / System.Storage_Unit;
       Whole.Total := Sum'Address;
@@ -433,8 +433,7 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
       end;
       Check (K.Bulk_Stats_Merge (Part_1, Part_2) = 0, "merge chunks");
       Check
-        (K.Summary_Values_Get (Sum, V) = 0
-         and then K.Summary_Values_Get (Left, M) = 0,
+        (K.Read_Summary (Sum, V) = 0 and then K.Read_Summary (Left, M) = 0,
          "summary values");
       Check
         (V.Count = 6
