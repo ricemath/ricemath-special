@@ -144,7 +144,10 @@ def check_page(name: str, text: str, funcs: list[str], ref: dict[str, str]) -> l
     lower = text.lower()
     for registry in REGISTRY_NAMES:
         if re.search(rf"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:the\s+)?{re.escape(registry)}\b", lower):
-            errs.append(f"{name}: registry availability claim for {registry}; give the install command first")
+            errs.append(
+                f"{name}: registry availability claim for {registry}; "
+                "give the install command first"
+            )
     if PREP not in text and Path(name).name not in SKIP_NOTES + NO_FUNCS:
         errs += check_functions(name, text, funcs, ref)
     return errs
@@ -213,7 +216,9 @@ def self_test() -> None:
     assert check_page("kotlin/README.md", prep.replace(PREP, ""), funcs, ref), "marker gone"
     bad_registry = good + "\nThe package is not on NuGet yet.\n"
     errors = check_page("bad-page.md", bad_registry, funcs, ref)
-    assert any("bad-page.md" in error and "nuget" in error for error in errors), "registry claim names page"
+    assert any(
+        "bad-page.md" in error and "nuget" in error for error in errors
+    ), "registry claim names page"
     wanted = {
         "r/README.md",
         "java/README.md",
