@@ -5,7 +5,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-
 #[test]
 fn an_integer_that_f64_cannot_hold_is_refused() {
     let limit = 9_007_199_254_740_992_i64; // 2^53
