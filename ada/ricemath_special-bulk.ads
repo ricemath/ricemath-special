@@ -65,7 +65,8 @@ is
    with Convention => C;
    --  Set Struct_Size to Bulk_Stats'Size / System.Storage_Unit.
    --  Referenced storage is caller-owned and must stay alive during calls.
-   --  Initialize each Summary through Initialize_Summary. Limits/bin counts start
+   --  Initialize each Summary through Initialize_Summary.
+   --  Limits/bin counts start
    --  at zero. Max 16 limits, 256 bins; group IDs address a uint32_t array.
    --  Group_Ids covers the whole file, including First_Row skipped entries.
    function Initialize_Summary (Item : out Summary) return C_Int;
