@@ -2,6 +2,42 @@
 
 use std::process::Command;
 
+#[test]
+fn given_tuple_uncertainty_forms_when_c_coverage_checked_then_scalar_abi_limits_are_explicit() {
+    python(
+        r"
+import runpy
+tool = runpy.run_path('tools/check_capi_uncertain.py')
+exceptions = tool['EXCEPTIONS']
+assert set(exceptions) == {'airy', 'airy_scaled', 'bessel_ik_nu', 'bessel_jy_nu'}
+assert not tool['bad_exceptions'](exceptions)
+for reason in exceptions.values():
+    assert 'correlated outputs' in reason and 'one scalar output' in reason, reason
+assert tool['main']() == 0
+",
+    );
+}
+
+#[test]
+fn given_tuple_exceptions_when_scalar_c_call_removed_then_coverage_still_fails() {
+    python(
+        r"
+import runpy
+tool = runpy.run_path('tools/check_capi_uncertain.py')
+names = {'airy', 'airy_scaled', 'bessel_ik_nu', 'bessel_jy_nu', 'bessel_i_nu'}
+plain = ''.join(f'int32_t rm_special_{name}(void);\n' for name in names)
+header = 'int32_t rm_special_bessel_i_nu_u(rm_measured x);\n'
+check = tool['check']
+exceptions = tool['EXCEPTIONS']
+assert check(names, plain, header, exceptions) == []
+assert check(names, plain, '', exceptions) == ['no _u or _propagate C call: bessel_i_nu']
+for name in exceptions:
+    remaining = {key: reason for key, reason in exceptions.items() if key != name}
+    assert check(names, plain, header, remaining) == [f'no _u or _propagate C call: {name}']
+",
+    );
+}
+
 fn python(script: &str) {
     let output = match Command::new("python3")
         .args(["-I", "-c", script])
