@@ -3,7 +3,6 @@ with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixture_Reader;
-with Interfaces.C;
 with Ricemath_Special.Bessel;
 with Ricemath_Special.Bulk;
 with Ricemath_Special.Extended;
@@ -20,6 +19,7 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
    package U is new Ricemath_Special.Uncertain (Long_Float);
    package K renames Ricemath_Special.Bulk;
    use type K.C_Int;
+   use type K.Size;
    use type K.U64;
    use type K.Double;
    use type U.Note_Kind;
@@ -165,7 +165,7 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
             if Line'Length > 0 and then Line (1) /= '#' and then Tab > 0 then
                declare
                   Name  : constant String := Line (1 .. Tab - 1);
-                  First : Positive := Tab + 1;
+                  First : constant Positive := Tab + 1;
                   Part  : Positive := First;
                   Index : Positive := 1;
                   P     : Point := [others => 0.0];
@@ -337,7 +337,7 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
    procedure Bulk_Replay is
       Data                  : constant Read_Result :=
         Read ("tests/data/polylog/polylog.tsv");
-      X                     : aliased K.Values (1 .. 6);
+      X                     : aliased K.Values := [1 .. 6 => 0.0];
       Want                  : K.Values (X'Range);
       Got                   : K.Values (X'Range) := [others => -1.0];
       Status                : K.Statuses (X'Range) := [others => -1];
