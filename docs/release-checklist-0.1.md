@@ -56,6 +56,7 @@ functions, not the tests of the repository), each by an entry `"!/<file>"` at th
 - `tests/doc_examples.rs`: reads `docs/metadata.toml` and `docs/guide/`.
 - `tests/sverif.rs`: reads `docs/sverif/`, `spec/`, `go/`, `capi/include/` and `wasm/js/` (`capi/` and
   `wasm/` hold their own `Cargo.toml`, so cargo never packs them).
+- `tests/sverif_closure.rs`: reads `docs/sverif/followups.md` and `tests/sverif/generated/fresh_points.tsv`, neither in the package.
 - `tests/fn_docs.rs`, `tests/gate_checkers.rs`, `tests/lint_standard.rs`, `tests/oracle_density.rs`: read
   or run files under `tools/`.
 
