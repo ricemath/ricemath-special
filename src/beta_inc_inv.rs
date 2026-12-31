@@ -8,7 +8,10 @@
 //! rules, the citations and the routes):
 //!
 //! ```text
-//! pub fn beta_inc_inv<T: Float>(a: T, b: T, p: T) -> Result<T, Error>
+//! /// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_inc_inv.yaml`.
+pub fn beta_inc_inv<T: Float>(a: T, b: T, p: T) -> Result<T, Error>
 //! ```
 //!
 //! | Spec | Functions | Fixture |
@@ -90,6 +93,9 @@ use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, n
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_inc_inv.yaml`.
 pub fn beta_inc_inv<T: Float>(a: T, b: T, p: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;

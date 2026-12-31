@@ -8,7 +8,10 @@
 //! rules, the citations and the routes):
 //!
 //! ```text
-//! pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error>
+//! /// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/incomplete_beta.yaml`.
+pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error>
 //! ```
 //!
 //! | Spec | Functions | Fixture |
@@ -100,6 +103,9 @@ use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, n
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/incomplete_beta.yaml`.
 pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
     let (v, swap) = beta_inc_parts(a, b, x)?;
     value(if swap { T::ONE - v } else { v })
@@ -153,6 +159,9 @@ pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_inc_c.yaml`.
 pub fn beta_inc_c<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
     let (v, swap) = beta_inc_parts(a, b, x)?;
     value(if swap { v } else { T::ONE - v })
@@ -237,6 +246,9 @@ fn beta_inc_parts<T: Float>(a: T, b: T, x: T) -> Result<(T, bool), Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_distributions.yaml`.
 pub fn student_t_cdf<T: Float>(df: T, t: T) -> Result<T, Error> {
     check_positive("df", df)?;
     check_finite("t", t)?;
@@ -277,6 +289,9 @@ pub fn student_t_cdf<T: Float>(df: T, t: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_distributions.yaml`.
 pub fn f_cdf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
     let (a, b, z, swap) = f_coordinate(d1, d2, x)?;
     if swap {
@@ -312,6 +327,9 @@ pub fn f_cdf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_distributions.yaml`.
 pub fn f_sf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
     let (a, b, z, swap) = f_coordinate(d1, d2, x)?;
     if swap {
@@ -365,6 +383,9 @@ fn f_coordinate<T: Float>(d1: T, d2: T, x: T) -> Result<(T, T, T, bool), Error> 
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_distributions.yaml`.
 pub fn binomial_cdf<T: Float>(k: T, n: T, p: T) -> Result<T, Error> {
     check_finite("k", k)?;
     check_range("k", k, k.floor(), k.floor())?;

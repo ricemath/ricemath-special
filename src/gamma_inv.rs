@@ -8,8 +8,14 @@
 //! input rules, the citations and the routes):
 //!
 //! ```text
-//! pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error>
-//! pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error>
+//! /// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/gamma_inv.yaml`.
+pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error>
+//! /// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/gamma_inv.yaml`.
+pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error>
 //! ```
 //!
 //! | Spec | Functions | Fixture |
@@ -240,6 +246,9 @@ fn inverse<T: Float>(a: T, probability: T, lower: bool) -> Result<T, Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/gamma_inv.yaml`.
 pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
     inverse(a, p, true)
 }
@@ -292,6 +301,9 @@ pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/gamma_inv.yaml`.
 pub fn gamma_q_inv<T: Float>(a: T, q: T) -> Result<T, Error> {
     inverse(a, q, false)
 }

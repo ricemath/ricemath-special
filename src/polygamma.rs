@@ -7,8 +7,14 @@
 //! input rules, the citations and the routes):
 //!
 //! ```text
-//! pub fn digamma<T: Float>(x: T) -> Result<T, Error>
-//! pub fn trigamma<T: Float>(x: T) -> Result<T, Error>
+//! /// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/polygamma.yaml`.
+pub fn digamma<T: Float>(x: T) -> Result<T, Error>
+//! /// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/polygamma.yaml`.
+pub fn trigamma<T: Float>(x: T) -> Result<T, Error>
 //! ```
 //!
 //! | Spec | Functions | Fixture |
@@ -98,6 +104,9 @@ use crate::generated::consts as k;
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
 /// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 5.2.2; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/polygamma.yaml`.
 pub fn digamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -179,6 +188,9 @@ fn digamma_core<T: Float>(x: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/polygamma.yaml`.
 pub fn trigamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -253,6 +265,9 @@ fn trigamma_core<T: Float>(x: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/polygamma_n.yaml`.
 pub fn polygamma<T: Float>(n: u32, x: T) -> Result<T, Error> {
     if n == 0 {
         return digamma(x);
@@ -339,6 +354,9 @@ fn factorial_power<T: Float>(n: u32, u: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/zeta.yaml`.
 pub fn hurwitz_zeta<T: Float>(s: T, q: T) -> Result<T, Error> {
     check_finite("s", s)?;
     if s <= T::ONE {
@@ -410,6 +428,9 @@ fn zeta_sum<T: Float>(s: T, q: T, pole_distance: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/zeta.yaml`.
 pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
     check_finite("s", s)?;
     if s == T::ONE {
@@ -465,6 +486,9 @@ pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/zeta.yaml`.
 pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
     check_finite("s", s)?;
     if s >= T::TWO {
@@ -501,6 +525,9 @@ pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
 /// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 25.12.1, 25.12.2; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/dilog.yaml`.
 pub fn dilog<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x > T::ONE {
@@ -570,6 +597,9 @@ pub fn dilog<T: Float>(x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/dilog.yaml`.
 pub fn dirichlet_eta<T: Float>(s: T) -> Result<T, Error> {
     check_finite("s", s)?;
     let log_two = T::TWO.ln();

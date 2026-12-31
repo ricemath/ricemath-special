@@ -9,8 +9,14 @@
 //! input rules, the citations and the routes):
 //!
 //! ```text
-//! pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error>
-//! pub fn gamma_q<T: Float>(a: T, x: T) -> Result<T, Error>
+//! /// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/incomplete_gamma.yaml`.
+pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error>
+//! /// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/incomplete_gamma.yaml`.
+pub fn gamma_q<T: Float>(a: T, x: T) -> Result<T, Error>
 //! ```
 //!
 //! | Spec | Functions | Fixture |
@@ -122,6 +128,9 @@ fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/expint.yaml`.
 pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
     if n > 1000 {
         return Err(Error::InvalidInput {
@@ -187,6 +196,9 @@ pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/expint.yaml`.
 pub fn expint_e1<T: Float>(x: T) -> Result<T, Error> {
     expint_en(1, x)
 }
@@ -317,6 +329,9 @@ pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/incomplete_gamma.yaml`.
 pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
     gamma_pq(a, x).map(|(p, _)| p)
 }
@@ -375,6 +390,9 @@ pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/incomplete_gamma.yaml`.
 pub fn gamma_q<T: Float>(a: T, x: T) -> Result<T, Error> {
     gamma_pq(a, x).map(|(_, q)| q)
 }

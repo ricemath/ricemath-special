@@ -7,8 +7,14 @@
 //! input rules, the citations and the routes):
 //!
 //! ```text
-//! pub fn erf<T: Float>(x: T) -> Result<T, Error>
-//! pub fn erfc<T: Float>(x: T) -> Result<T, Error>
+//! /// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf.yaml`.
+pub fn erf<T: Float>(x: T) -> Result<T, Error>
+//! /// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf.yaml`.
+pub fn erfc<T: Float>(x: T) -> Result<T, Error>
 //! ```
 //!
 //! | Spec | Functions | Fixture |
@@ -126,6 +132,9 @@ fn cfx<T: Float>(x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf.yaml`.
 pub fn erf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x.abs() <= T::ONE {
@@ -183,6 +192,9 @@ pub fn erf<T: Float>(x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf.yaml`.
 pub fn erfc<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x.abs() <= T::ONE {

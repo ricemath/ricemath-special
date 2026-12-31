@@ -121,6 +121,12 @@ pub use incomplete_gamma::{gamma_p, gamma_q};
 pub use polygamma::{digamma, trigamma};
 
 /// The crate version, from `Cargo.toml`.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_special::VERSION, env!("CARGO_PKG_VERSION"));
+/// ```
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]

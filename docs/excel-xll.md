@@ -51,7 +51,7 @@ names, `SPECIAL.<ID>`, so load only one route at a time.
 
 ## Functions
 
-All arguments and results are dimensionless; inputs must be finite. Rows list
+All arguments and results are dimensionless; inputs must be finite. Rows list The exception is `ln_erfc(+infinity)`: it reports `NoValue` (an infinite logarithmic limit), as specified in `spec/erfi_normal.yaml`.
 arguments in call order and the double-precision C function. See [the C API](c-api.md)
 for domains. Function Wizard labels are generic; the table gives their meanings.
 

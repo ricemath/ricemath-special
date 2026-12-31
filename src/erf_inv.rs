@@ -8,8 +8,14 @@
 //! input rules, the citations and the routes):
 //!
 //! ```text
-//! pub fn erf_inv<T: Float>(p: T) -> Result<T, Error>
-//! pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error>
+//! /// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf_inv.yaml`.
+pub fn erf_inv<T: Float>(p: T) -> Result<T, Error>
+//! /// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf_inv.yaml`.
+pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error>
 //! ```
 //!
 //! | Spec | Functions | Fixture |
@@ -208,6 +214,9 @@ fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf_inv.yaml`.
 pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
     check_range("p", p, -T::ONE, T::ONE)?;
     if p == T::ONE || p == -T::ONE {
@@ -280,6 +289,9 @@ pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf_inv.yaml`.
 pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
     check_range("q", q, T::ZERO, T::TWO)?;
     if q == T::ZERO || q == T::TWO {
@@ -329,6 +341,9 @@ pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/normal_quantile.yaml`.
 pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
     check_range("p", p, T::ZERO, T::ONE)?;
     if p == T::ZERO || p == T::ONE {
@@ -372,6 +387,9 @@ pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/normal_quantile.yaml`.
 pub fn normal_quantile_upper<T: Float>(q: T) -> Result<T, Error> {
     check_range("q", q, T::ZERO, T::ONE)?;
     value(-normal_quantile(q)?)
@@ -407,6 +425,9 @@ pub fn normal_quantile_upper<T: Float>(q: T) -> Result<T, Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/normal_quantile.yaml`.
 pub fn ln_normal_quantile<T: Float>(ln_p: T) -> Result<T, Error> {
     check_range("ln_p", ln_p, -T::MAX, T::ZERO)?;
     if ln_p == T::ZERO {
