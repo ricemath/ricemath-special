@@ -45,6 +45,15 @@ def lint_format_constants(text: str) -> str:
     return re.sub(r"\b[0-9]+\.[0-9]{5,}", separate, text)
 
 
+def sync_go_fixtures(root: pathlib.Path) -> None:
+    """Refresh the Go package's byte-for-byte copies of the oracle fixtures."""
+    source = root / "tests/fixtures"
+    destination = root / "go/testdata/fixtures"
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in ("MANIFEST", "values.tsv", "values_f32.tsv"):
+        (destination / name).write_bytes((source / name).read_bytes())
+
+
 def lint_format_only() -> None:
     """Regenerate formatting and provenance hashes using existing oracle values."""
     root = pathlib.Path(__file__).resolve().parents[2]
@@ -69,6 +78,7 @@ def lint_format_only() -> None:
                 digest = hashlib.sha256((root / rel).read_bytes()).hexdigest()
                 lines[i] = f"{digest}  {rows}  {rel}"
     manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    sync_go_fixtures(root)
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["--lint-format"]:
@@ -785,6 +795,7 @@ def write_manifest(files: list[tuple[str, int]]) -> None:
         digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         lines.append(f"{digest}  {rows}  {rel}")
     (FIX / "MANIFEST").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    sync_go_fixtures(ROOT)
 
 
 def log(s: str) -> None:
