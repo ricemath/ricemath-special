@@ -166,8 +166,7 @@ def example_test(row: dict[str, str], f: forms.Function, signature: str) -> str:
             integers.append(x)
     # Integer calls use their own integral example, compared to the plain function.
     integer_reference = [
-        float64(int(x)) if p.kind == "real" else x
-        for p, x in zip(f.params, integers, strict=True)
+        float64(int(x)) if p.kind == "real" else x for p, x in zip(f.params, integers, strict=True)
     ]
     for kind, args, reference in (
         ("ratio", ratios, plain_args),
