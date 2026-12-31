@@ -1,6 +1,7 @@
 with AUnit.Assertions;
 with Ricemath_Special.Bessel;
 with Ricemath_Special.Extended;
+
 procedure Language_Gaps_Tests with SPARK_Mode => Off is
    --  Float arithmetic and foreign calls are tested, not proved.
    package B is new Ricemath_Special.Bessel (Long_Float);
