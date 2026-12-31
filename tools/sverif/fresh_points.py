@@ -386,6 +386,22 @@ def adjacent_rows(gen: types.ModuleType, seen: set, upstream: str, rows: list[st
                     seen.add((name, *a))
 
 
+def hurwitz_probe_k(cols: list[str]) -> int:
+    """Calibrate this probe in both numpy mirrors, with the existing fourfold margin."""
+    sys.path.insert(0, str(ORACLE))
+    mirror = importlib.import_module("gen_zeta")
+    np, mp = mirror.np, mirror.mp
+    worst = 0.0
+    with mp.workdps(80):
+        for t in (np.float64, np.float32):
+            s, q = t(float(cols[1])), t(float(cols[2]))
+            o = mp.zeta(mp.mpf(float(s)), mp.mpf(float(q)))
+            y = mirror.mirror("hurwitz_zeta", s, q)
+            units = abs(mp.mpf(float(y))-o) / (float(np.finfo(t).eps)*float(cols[5]))
+            worst = max(worst, float(units))
+    return 2 ** math.ceil(math.log2(max(16, 4*worst)))
+
+
 def refresh_bounds() -> None:
     """Refresh only tolerance multipliers, preserving every independent oracle value."""
     out = ROOT / "tests/sverif/generated/fresh_points.tsv"
@@ -394,9 +410,13 @@ def refresh_bounds() -> None:
         updated = line
         if not line.startswith(("#", "function")):
             cols = line.split("\t")
-            cols[7] = str(fixture_k(cols[0]))
+            cols[7] = str(hurwitz_probe_k(cols) if cols[0] == "hurwitz_zeta"
+                          else fixture_k(cols[0]))
             updated = "\t".join(cols)
         lines.append(updated)
+    note = "# Refreshed k: existing calibration; Hurwitz per-probe numpy mirror, fourfold margin, minimum 16"
+    if note not in lines:
+        lines.insert(2, note)
     out.write_text("\n".join(lines) + "\n")
     print("fresh-point bounds refreshed from independent calibration")
 
