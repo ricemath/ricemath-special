@@ -1,1 +1,1 @@
-procedure Language_Gaps_Tests;
+procedure Language_Gaps_Tests with SPARK_Mode => Off;
