@@ -175,7 +175,8 @@ def read_gaps(folder: Path) -> set[tuple[str, str]]:
 def write_gaps(folder: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
     """Write the gap files; a list that exists only becomes shorter."""
     now = {(x, n) for x, n in lost if not any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
-    if not folder.is_dir():
+    fresh = not folder.is_dir()
+    if fresh:
         folder.mkdir(parents=True)
         old: dict[str, list[str]] = {}
         for x in sorted({x for x, _ in now}):
@@ -194,7 +195,7 @@ def write_gaps(folder: Path, lost: set[tuple[str, str]], rows: list[Row]) -> Non
         path = folder / f"{x}.txt"
         if not any(not line.startswith("#") for line in keep):
             path.unlink(missing_ok=True)
-        elif keep != lines:
+        elif fresh or keep != lines:
             path.write_text("".join(line + "\n" for line in keep), encoding="utf-8")
 
 
