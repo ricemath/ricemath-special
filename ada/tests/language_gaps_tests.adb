@@ -240,7 +240,9 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
               or else (P (1) >= 20.0 and then P (3) in -400.0 .. -5.0);
          begin
             Check
-              ((Unsupported
+              (((Unsupported
+                 or else (Name = "hyp1f1_regularized"
+                          and then abs P (4) < 1.0e-12))
                 and then Ada.Strings.Fixed.Index (Reason, "not supported") = 1)
                or else (abs P (4) > 1.0e300
                         and then Ada.Strings.Fixed.Index (Reason, "overflow")

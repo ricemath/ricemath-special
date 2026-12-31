@@ -1019,8 +1019,8 @@ is
           (N : int; X : C_float; V : out C_float; D : out C_Detail) return int;
    function Integer_Order (N : Integer; X : Real) return R.Result;
    function Integer_Order (N : Integer; X : Real) return R.Result is
-      V    : double;
-      Vf   : C_float;
+      V    : double := 0.0;
+      Vf   : C_float := 0.0;
       D    : C_Detail;
       Code : int;
    begin

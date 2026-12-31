@@ -21,8 +21,10 @@ is
             return No_Value_Error (Reason);
       end case;
    end Failure;
-   function Finish (Code : int; V : double; D : C_Detail) return R.Result;
-   function Finish (Code : int; V : double; D : C_Detail) return R.Result is
+   function Finish
+     (Code : int; V : double := 0.0; D : C_Detail) return R.Result;
+   function Finish
+     (Code : int; V : double := 0.0; D : C_Detail) return R.Result is
    begin
       if Code /= 0 then
          return R.Fail (Failure (Integer (Code), D));
@@ -35,7 +37,7 @@ is
      (S, X : double; V : out double; D : out C_Detail) return int
    with Import, Convention => C, External_Name => "rm_special_fermi_dirac";
    function Fermi_Dirac (S, X : Real) return R.Result is
-      V    : double;
+      V    : double := 0.0;
       D    : C_Detail;
       Code : constant int := C_Fermi_Dirac (double (S), double (X), V, D);
    begin
@@ -45,7 +47,7 @@ is
      (S, X : double; V : out double; D : out C_Detail) return int
    with Import, Convention => C, External_Name => "rm_special_bose_einstein";
    function Bose_Einstein (S, X : Real) return R.Result is
-      V    : double;
+      V    : double := 0.0;
       D    : C_Detail;
       Code : constant int := C_Bose_Einstein (double (S), double (X), V, D);
    begin
@@ -58,7 +60,7 @@ is
      Convention    => C,
      External_Name => "rm_special_fermi_dirac_half";
    function Fermi_Dirac_Half (X : Real) return R.Result is
-      V    : double;
+      V    : double := 0.0;
       D    : C_Detail;
       Code : constant int := C_Fermi_Dirac_Half (double (X), V, D);
    begin
@@ -71,7 +73,7 @@ is
      Convention    => C,
      External_Name => "rm_special_fermi_dirac_minus_half";
    function Fermi_Dirac_Minus_Half (X : Real) return R.Result is
-      V    : double;
+      V    : double := 0.0;
       D    : C_Detail;
       Code : constant int := C_Fermi_Dirac_Minus_Half (double (X), V, D);
    begin
@@ -84,7 +86,7 @@ is
      Convention    => C,
      External_Name => "rm_special_fermi_dirac_three_halves";
    function Fermi_Dirac_Three_Halves (X : Real) return R.Result is
-      V    : double;
+      V    : double := 0.0;
       D    : C_Detail;
       Code : constant int := C_Fermi_Dirac_Three_Halves (double (X), V, D);
    begin
@@ -94,7 +96,7 @@ is
      (A, B, X : double; V : out double; D : out C_Detail) return int
    with Import, Convention => C, External_Name => "rm_special_hyp1f1";
    function Hyp1f1 (A, B, X : Real) return R.Result is
-      V    : double;
+      V    : double := 0.0;
       D    : C_Detail;
       Code : constant int :=
         C_Hyp1f1 (double (A), double (B), double (X), V, D);
@@ -108,7 +110,7 @@ is
      Convention    => C,
      External_Name => "rm_special_hyp1f1_regularized";
    function Hyp1f1_Regularized (A, B, X : Real) return R.Result is
-      V    : double;
+      V    : double := 0.0;
       D    : C_Detail;
       Code : constant int :=
         C_Hyp1f1_Regularized (double (A), double (B), double (X), V, D);
@@ -119,7 +121,7 @@ is
      (Re, Im : double; V : out Pair; D : out C_Detail) return int
    with Import, Convention => C, External_Name => "rm_special_faddeeva_w";
    function Faddeeva_W (Re, Im : Real) return Complex_Result is
-      V    : Pair;
+      V    : Pair := [others => 0.0];
       D    : C_Detail;
       Code : constant int := C_Faddeeva_W (double (Re), double (Im), V, D);
    begin
@@ -138,7 +140,7 @@ is
      (Re, Im : double; V : out Pair; D : out C_Detail) return int
    with Import, Convention => C, External_Name => "rm_special_erf_complex";
    function Erf_Complex (Re, Im : Real) return Complex_Result is
-      V    : Pair;
+      V    : Pair := [others => 0.0];
       D    : C_Detail;
       Code : constant int := C_Erf_Complex (double (Re), double (Im), V, D);
    begin
@@ -157,7 +159,7 @@ is
      (Re, Im : double; V : out Pair; D : out C_Detail) return int
    with Import, Convention => C, External_Name => "rm_special_erfc_complex";
    function Erfc_Complex (Re, Im : Real) return Complex_Result is
-      V    : Pair;
+      V    : Pair := [others => 0.0];
       D    : C_Detail;
       Code : constant int := C_Erfc_Complex (double (Re), double (Im), V, D);
    begin
@@ -176,7 +178,7 @@ is
      (Re, Im : double; V : out Pair; D : out C_Detail) return int
    with Import, Convention => C, External_Name => "rm_special_erfi_complex";
    function Erfi_Complex (Re, Im : Real) return Complex_Result is
-      V    : Pair;
+      V    : Pair := [others => 0.0];
       D    : C_Detail;
       Code : constant int := C_Erfi_Complex (double (Re), double (Im), V, D);
    begin
