@@ -1,0 +1,7 @@
+SPECIAL-TESTS-RUN-ON-WINDOWS-ALPINE-AND-EMULATED-SYSTEMS: record findings and owner question
+
+The unix-only lint test and the SONAME test search order were already in the base.
+The release-ci template equality check conflicts with building the C library before
+the tests. The owner decision is in NEEDS_OWNER.json.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
