@@ -804,6 +804,15 @@ pub fn airy_bip_zeros<T: Float>(out: &mut [T]) -> Result<(), Error> {
 mod forms;
 pub use forms::*;
 
+/// The four Airy outputs with their marginal standard deviations.
+/// Each output depends on the same input, so these outputs are correlated.
+pub type UncertainAiry<T> = (
+    crate::uncertain::Uncertain<T>,
+    crate::uncertain::Uncertain<T>,
+    crate::uncertain::Uncertain<T>,
+    crate::uncertain::Uncertain<T>,
+);
+
 /// [`airy`] for measured `x`, with an independent uncertainty for each output.
 ///
 /// # Usage
@@ -826,15 +835,7 @@ pub use forms::*;
 /// [`airy`].
 pub fn airy_u<T: Float>(
     x: crate::uncertain::Measured<T>,
-) -> Result<
-    (
-        crate::uncertain::Uncertain<T>,
-        crate::uncertain::Uncertain<T>,
-        crate::uncertain::Uncertain<T>,
-        crate::uncertain::Uncertain<T>,
-    ),
-    crate::uncertain::UncertainError,
-> {
+) -> Result<UncertainAiry<T>, crate::uncertain::UncertainError> {
     let plain = airy(x.value())?;
     let mut r0 = crate::uncertain_rest::airy_ai_u(x)?;
     r0.value = plain.0;
@@ -869,15 +870,7 @@ pub fn airy_u<T: Float>(
 /// [`airy_scaled`].
 pub fn airy_scaled_u<T: Float>(
     x: crate::uncertain::Measured<T>,
-) -> Result<
-    (
-        crate::uncertain::Uncertain<T>,
-        crate::uncertain::Uncertain<T>,
-        crate::uncertain::Uncertain<T>,
-        crate::uncertain::Uncertain<T>,
-    ),
-    crate::uncertain::UncertainError,
-> {
+) -> Result<UncertainAiry<T>, crate::uncertain::UncertainError> {
     let plain = airy_scaled(x.value())?;
     let mut r0 = crate::uncertain_rest::airy_aie_u(x)?;
     r0.value = plain.0;

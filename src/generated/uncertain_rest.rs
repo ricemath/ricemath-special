@@ -61,7 +61,7 @@ pub fn airy_aip_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainErr
         x,
         crate::airy::airy_aip,
         &crate::uncertain::Rule {
-            deriv: |x, _y| crate::airy::airy_ai(x).map(|v| x * v).unwrap_or(f64::NAN),
+            deriv: |x, _y| crate::airy::airy_ai(x).map_or(f64::NAN, |v| x * v),
             plain64: crate::airy::airy_aip,
             range: None,
             poles: false,
@@ -125,7 +125,7 @@ pub fn airy_bip_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainErr
         x,
         crate::airy::airy_bip,
         &crate::uncertain::Rule {
-            deriv: |x, _y| crate::airy::airy_bi(x).map(|v| x * v).unwrap_or(f64::NAN),
+            deriv: |x, _y| crate::airy::airy_bi(x).map_or(f64::NAN, |v| x * v),
             plain64: crate::airy::airy_bip,
             range: None,
             poles: false,
@@ -157,11 +157,7 @@ pub fn airy_aie_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainErr
         x,
         crate::airy::airy_aie,
         &crate::uncertain::Rule {
-            deriv: |x, y| {
-                crate::airy::airy_aipe(x)
-                    .map(|v| v + libm::sqrt(x) * y)
-                    .unwrap_or(f64::NAN)
-            },
+            deriv: |x, y| crate::airy::airy_aipe(x).map_or(f64::NAN, |v| v + libm::sqrt(x) * y),
             plain64: crate::airy::airy_aie,
             range: Some(("x", 0.0, f64::INFINITY)),
             poles: false,
@@ -193,11 +189,7 @@ pub fn airy_aipe_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
         x,
         crate::airy::airy_aipe,
         &crate::uncertain::Rule {
-            deriv: |x, y| {
-                crate::airy::airy_aie(x)
-                    .map(|v| x * v + libm::sqrt(x) * y)
-                    .unwrap_or(f64::NAN)
-            },
+            deriv: |x, y| crate::airy::airy_aie(x).map_or(f64::NAN, |v| x * v + libm::sqrt(x) * y),
             plain64: crate::airy::airy_aipe,
             range: Some(("x", 0.0, f64::INFINITY)),
             poles: false,
@@ -229,11 +221,7 @@ pub fn airy_bie_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainErr
         x,
         crate::airy::airy_bie,
         &crate::uncertain::Rule {
-            deriv: |x, y| {
-                crate::airy::airy_bipe(x)
-                    .map(|v| v - libm::sqrt(x) * y)
-                    .unwrap_or(f64::NAN)
-            },
+            deriv: |x, y| crate::airy::airy_bipe(x).map_or(f64::NAN, |v| v - libm::sqrt(x) * y),
             plain64: crate::airy::airy_bie,
             range: Some(("x", 0.0, f64::INFINITY)),
             poles: false,
@@ -265,11 +253,7 @@ pub fn airy_bipe_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
         x,
         crate::airy::airy_bipe,
         &crate::uncertain::Rule {
-            deriv: |x, y| {
-                crate::airy::airy_bie(x)
-                    .map(|v| x * v - libm::sqrt(x) * y)
-                    .unwrap_or(f64::NAN)
-            },
+            deriv: |x, y| crate::airy::airy_bie(x).map_or(f64::NAN, |v| x * v - libm::sqrt(x) * y),
             plain64: crate::airy::airy_bipe,
             range: Some(("x", 0.0, f64::INFINITY)),
             poles: false,
@@ -342,7 +326,7 @@ pub fn bessel_j0_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
         x,
         crate::bessel::bessel_j0,
         &crate::uncertain::Rule {
-            deriv: |x, _y| crate::bessel::bessel_j1(x).map(|v| -v).unwrap_or(f64::NAN),
+            deriv: |x, _y| crate::bessel::bessel_j1(x).map_or(f64::NAN, |v| -v),
             plain64: crate::bessel::bessel_j0,
             range: None,
             poles: false,
@@ -376,8 +360,7 @@ pub fn bessel_j1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
         &crate::uncertain::Rule {
             deriv: |x, y| {
                 crate::bessel::bessel_j0(x)
-                    .map(|v| if x == 0.0 { 0.5 } else { v - y / x })
-                    .unwrap_or(f64::NAN)
+                    .map_or(f64::NAN, |v| if x == 0.0 { 0.5 } else { v - y / x })
             },
             plain64: crate::bessel::bessel_j1,
             range: None,
@@ -451,7 +434,7 @@ pub fn bessel_y0_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
         x,
         crate::bessel::bessel_y0,
         &crate::uncertain::Rule {
-            deriv: |x, _y| crate::bessel::bessel_y1(x).map(|v| -v).unwrap_or(f64::NAN),
+            deriv: |x, _y| crate::bessel::bessel_y1(x).map_or(f64::NAN, |v| -v),
             plain64: crate::bessel::bessel_y0,
             range: Some(("x", 0.0, f64::INFINITY)),
             poles: false,
@@ -483,11 +466,7 @@ pub fn bessel_y1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
         x,
         crate::bessel::bessel_y1,
         &crate::uncertain::Rule {
-            deriv: |x, y| {
-                crate::bessel::bessel_y0(x)
-                    .map(|v| v - y / x)
-                    .unwrap_or(f64::NAN)
-            },
+            deriv: |x, y| crate::bessel::bessel_y0(x).map_or(f64::NAN, |v| v - y / x),
             plain64: crate::bessel::bessel_y1,
             range: Some(("x", 0.0, f64::INFINITY)),
             poles: false,
@@ -635,8 +614,7 @@ pub fn bessel_i1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
         &crate::uncertain::Rule {
             deriv: |x, y| {
                 crate::bessel::bessel_i0(x)
-                    .map(|v| if x == 0.0 { 0.5 } else { v - y / x })
-                    .unwrap_or(f64::NAN)
+                    .map_or(f64::NAN, |v| if x == 0.0 { 0.5 } else { v - y / x })
             },
             plain64: crate::bessel::bessel_i1,
             range: None,
@@ -833,7 +811,7 @@ pub fn bessel_k0_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
         x,
         crate::bessel::bessel_k0,
         &crate::uncertain::Rule {
-            deriv: |x, _y| crate::bessel::bessel_k1(x).map(|v| -v).unwrap_or(f64::NAN),
+            deriv: |x, _y| crate::bessel::bessel_k1(x).map_or(f64::NAN, |v| -v),
             plain64: crate::bessel::bessel_k0,
             range: Some(("x", 0.0, f64::INFINITY)),
             poles: false,
@@ -865,11 +843,7 @@ pub fn bessel_k1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainEr
         x,
         crate::bessel::bessel_k1,
         &crate::uncertain::Rule {
-            deriv: |x, y| {
-                crate::bessel::bessel_k0(x)
-                    .map(|v| -v - y / x)
-                    .unwrap_or(f64::NAN)
-            },
+            deriv: |x, y| crate::bessel::bessel_k0(x).map_or(f64::NAN, |v| -v - y / x),
             plain64: crate::bessel::bessel_k1,
             range: Some(("x", 0.0, f64::INFINITY)),
             poles: false,

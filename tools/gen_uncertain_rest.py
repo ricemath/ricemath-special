@@ -71,6 +71,11 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> str:
     sd = ", ".join(f"{p}.std_dev().to_f64()" for p in real)
     if name in ANALYTIC:
         expression = ANALYTIC[name]
+        derivative = (
+            expression.replace(".map(", ".map_or(f64::NAN, ")
+            if ".map(" in expression
+            else expression + ".unwrap_or(f64::NAN)"
+        )
         dx = "x" if re.search(r"\bx\b", expression) else "_x"
         dy = "y" if re.search(r"\by\b", expression) else "_y"
         range_rule = (
@@ -81,7 +86,7 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> str:
         )
         body = f"""    crate::uncertain::unary(
         x, crate::{module}::{name}, &crate::uncertain::Rule {{
-        deriv: |{dx}, {dy}| {expression}.unwrap_or(f64::NAN),
+        deriv: |{dx}, {dy}| {derivative},
         plain64: crate::{module}::{name}, range: {range_rule}, poles: false,
     }})"""
     else:
