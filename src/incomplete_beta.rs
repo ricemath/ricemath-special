@@ -1157,6 +1157,11 @@ pub fn binomial_cdf_propagate<T: Float>(
     })
 }
 
+#[rustfmt::skip]
+#[path = "generated/incomplete_beta.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutation_tests {
     use super::f_coordinate;

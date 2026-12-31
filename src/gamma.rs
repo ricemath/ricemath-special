@@ -501,6 +501,11 @@ pub fn ln_gamma_propagate<T: Float>(
     unary_propagate(value, std_dev, correlation, ln_gamma::<T>, &LN_GAMMA_RULE)
 }
 
+#[rustfmt::skip]
+#[path = "generated/gamma.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{cos_pi, gamma_core, ln_gamma_1p, ln_gamma_core, ln_gamma_difference, sin_pi};

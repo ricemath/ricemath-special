@@ -434,3 +434,8 @@ pub fn fresnel_s_propagate<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     unary_propagate(value, std_dev, correlation, fresnel_s::<T>, &FRESNEL_S_RULE)
 }
+
+#[rustfmt::skip]
+#[path = "generated/fresnel.rs"]
+mod forms;
+pub use forms::*;
