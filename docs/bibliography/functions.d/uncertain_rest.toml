@@ -1,0 +1,224 @@
+["uncertain_rest::airy_ai_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#airy_ai_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::airy_aip_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#airy_aip_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::airy_bi_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#airy_bi_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::airy_bip_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#airy_bip_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::airy_aie_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#airy_aie_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::airy_aipe_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#airy_aipe_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::airy_bie_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#airy_bie_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::airy_bipe_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#airy_bipe_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["airy_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#airy_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["airy_scaled_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#airy_scaled_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_jn_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_jn_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_j0_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_j0_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_j1_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_j1_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_yn_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_yn_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_y0_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_y0_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_y1_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_y1_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_in_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_in_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_ine_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_ine_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_i0_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_i0_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_i1_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_i1_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_i0e_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_i0e_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_i1e_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_i1e_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_kn_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_kn_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_kne_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_kne_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_k0_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_k0_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_k1_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_k1_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_k0e_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_k0e_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::bessel_k1e_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_k1e_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::spherical_bessel_j_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#spherical_bessel_j_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::spherical_bessel_y_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#spherical_bessel_y_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["bessel_ik_nu_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_ik_nu_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["bessel_jy_nu_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#bessel_jy_nu_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::chi2_cdf_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#chi2_cdf_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::chi2_sf_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#chi2_sf_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::chi_square_quantile_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#chi_square_quantile_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::chi_square_quantile_upper_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#chi_square_quantile_upper_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::gamma_dist_cdf_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#gamma_dist_cdf_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::gamma_dist_sf_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#gamma_dist_sf_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::gamma_dist_quantile_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#gamma_dist_quantile_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::poisson_cdf_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#poisson_cdf_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::poisson_sf_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#poisson_sf_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::student_t_sf_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#student_t_sf_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::student_t_ppf_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#student_t_ppf_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::student_t_two_sided_quantile_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#student_t_two_sided_quantile_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::f_quantile_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#f_quantile_u"
+note = "First-order propagation derived from the plain function; no external source read."

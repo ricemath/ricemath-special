@@ -2,8 +2,6 @@
 //!
 //! The first-order rule is `s^2 = sum (df/dx_i s_i)^2` for independent inputs.
 //! Left and right slopes and two step widths must agree.
-#[cfg(not(feature = "std"))]
-use crate::Float;
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 
 /// Largest step relative to the input or its standard deviation.
