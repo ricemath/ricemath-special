@@ -570,7 +570,7 @@ def main() -> int:
     head = head.replace("{{LANGUAGES}}", check_pages.LANGUAGES)
     tail = tail.replace("{{FOOTER}}", check_pages.FOOTER)
     (ROOT / "csharp/README.md").write_text(
-        head + readme_functions(decls) + "\n" + tail, encoding="utf-8"
+        head + readme_functions([*decls, *udecls]) + "\n" + tail, encoding="utf-8"
     )
     print(f"gen_csharp: {len(decls)} C functions")
     return 0
