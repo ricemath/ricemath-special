@@ -173,7 +173,14 @@ exit 73
         .replaceAll('pyrmathroots', 'pyrmathspecial')
         .replaceAll('catalog_results', 'fixture_results');
       // This library also packs the optional uncertainty header; the shared template does not.
-      const uncertain = name !== 'c-release.yml' ? template : template
+      // This library builds the C library before the Rust tests that read its SONAME (native and musl jobs),
+      // so that the soname test is not skipped for lack of a file; the shared template builds it after them.
+      const moveSonameBuild = (text) => text
+        .replace('      - run: cargo fetch --locked\n      - run: cargo test --release --locked --workspace --exclude "$LIB_CRATE"\n', '      - run: cargo fetch --locked\n      - name: Build the C library for the SONAME tests\n        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"\n      - run: cargo test --release --locked --workspace --exclude "$LIB_CRATE"\n')
+        .replace("      - name: Build the C library\n        if: hashFiles('capi/tests/smoke.c') != ''\n        run: cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"\n", '')
+        .replace('              cargo fetch --locked\n              cargo test --release --locked --workspace --exclude "$LIB_CRATE"\n', '              cargo fetch --locked\n              cargo build --release --locked -p "$LIB_CAPI_PACKAGE"\n              cargo test --release --locked --workspace --exclude "$LIB_CRATE"\n')
+        .replace('              cargo build --release --locked -p "$LIB_CAPI_PACKAGE"\n            \'\n', '            \'\n');
+      const uncertain = name !== 'c-release.yml' ? moveSonameBuild(template) : template
         .replace('  LIB_HEADER: ricemath_special.h\n', '  LIB_HEADER: ricemath_special.h\n  LIB_HEADER_UNCERTAIN: ricemath_special_uncertain.h\n')
         .replace('          cp capi/include/"$LIB_HEADER" "$package/include/"\n', '          cp capi/include/"$LIB_HEADER" "$package/include/"\n          cp capi/include/"$LIB_HEADER_UNCERTAIN" "$package/include/"\n')
         .replace('          if [[ "$TARGET" != x86_64-apple-darwin ]]; then\n            target/capi-smoke-static\n', '          cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/examples/uncertain_note.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/capi-uncertain-static\n          if [[ "$TARGET" != x86_64-apple-darwin ]]; then\n            target/capi-uncertain-static\n            target/capi-smoke-static\n')
