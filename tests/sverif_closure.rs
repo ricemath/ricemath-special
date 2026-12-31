@@ -107,3 +107,13 @@ fn upstream_inventory_maps_only_existing_scoped_functions() {
     }
     assert_eq!(counts, [367, 363]);
 }
+
+#[test]
+fn every_finding_has_repair_evidence_or_an_explicit_limit() {
+    let text = include_str!("../docs/sverif/followups.md");
+    for id in 1..=9 {
+        let row = text.lines().find(|l| l.starts_with(&format!("| F{id} "))).unwrap();
+        assert!(row.contains("repaired") && row.contains('`'), "F{id}");
+    }
+    assert!(text.contains("cannot be closed") && text.contains("GATE GREEN"));
+}
