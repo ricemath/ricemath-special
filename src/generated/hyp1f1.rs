@@ -3,15 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`hyp1f1`](super::hyp1f1) with `f32` numbers. It calculates in `f64` and rounds the result one time.
-///
-/// # Errors
-/// As the plain form, and `NoResult` when the result is outside the range of `f32`.
-pub fn hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
-    let value = super::hyp1f1(f64::from(a), f64::from(b), f64::from(x))?;
-    number::single(value)
-}
-
 /// [`hyp1f1`](super::hyp1f1) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -22,15 +13,6 @@ pub fn hyp1f1_ratio(
     x: impl ExactNumber,
 ) -> Result<f64, Error> {
     super::hyp1f1(number::real(a, "a")?, number::real(b, "b")?, number::real(x, "x")?)
-}
-
-/// [`hyp1f1_regularized`](super::hyp1f1_regularized) with `f32` numbers. It calculates in `f64` and rounds the result one time.
-///
-/// # Errors
-/// As the plain form, and `NoResult` when the result is outside the range of `f32`.
-pub fn hyp1f1_regularized_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
-    let value = super::hyp1f1_regularized(f64::from(a), f64::from(b), f64::from(x))?;
-    number::single(value)
 }
 
 /// [`hyp1f1_regularized`](super::hyp1f1_regularized) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -45,15 +27,6 @@ pub fn hyp1f1_regularized_ratio(
     super::hyp1f1_regularized(number::real(a, "a")?, number::real(b, "b")?, number::real(x, "x")?)
 }
 
-/// [`ln_hyp1f1`](super::ln_hyp1f1) with `f32` numbers. It calculates in `f64` and rounds the result one time.
-///
-/// # Errors
-/// As the plain form, and `NoResult` when the result is outside the range of `f32`.
-pub fn ln_hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<(f32, f32), Error> {
-    let value = super::ln_hyp1f1(f64::from(a), f64::from(b), f64::from(x))?;
-    Ok((number::single(value.0)?, number::single(value.1)?))
-}
-
 /// [`ln_hyp1f1`](super::ln_hyp1f1) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -64,15 +37,6 @@ pub fn ln_hyp1f1_ratio(
     x: impl ExactNumber,
 ) -> Result<(f64, f64), Error> {
     super::ln_hyp1f1(number::real(a, "a")?, number::real(b, "b")?, number::real(x, "x")?)
-}
-
-/// [`hyperu`](super::hyperu) with `f32` numbers. It calculates in `f64` and rounds the result one time.
-///
-/// # Errors
-/// As the plain form, and `NoResult` when the result is outside the range of `f32`.
-pub fn hyperu_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
-    let value = super::hyperu(f64::from(a), f64::from(b), f64::from(x))?;
-    number::single(value)
 }
 
 /// [`hyperu`](super::hyperu) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -93,8 +57,6 @@ mod tests {
 
     #[test]
     fn hyp1f1_forms() {
-        let single = hyp1f1_f32(number::rounded(0.5), number::rounded(1.5), number::rounded(-1.0));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::hyp1f1(f64::from(number::rounded(0.5)), f64::from(number::rounded(1.5)), f64::from(number::rounded(-1.0))).unwrap()).to_bits());
         assert_eq!(hyp1f1_ratio((1, 2), (3, 2), -1_i64), super::super::hyp1f1(0.5, 1.5, -1.0));
         let big = hyp1f1_ratio(9_007_199_254_740_993_i64, (3, 2), -1_i64);
         assert_eq!(big.err(), Some(number::refused("a")));
@@ -102,8 +64,6 @@ mod tests {
 
     #[test]
     fn hyp1f1_regularized_forms() {
-        let single = hyp1f1_regularized_f32(number::rounded(1.0), number::rounded(0.0), number::rounded(1.0));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::hyp1f1_regularized(f64::from(number::rounded(1.0)), f64::from(number::rounded(0.0)), f64::from(number::rounded(1.0))).unwrap()).to_bits());
         assert_eq!(hyp1f1_regularized_ratio(1_i64, 0_i64, 1_i64), super::super::hyp1f1_regularized(1.0, 0.0, 1.0));
         let big = hyp1f1_regularized_ratio(9_007_199_254_740_993_i64, 0_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("a")));
@@ -111,8 +71,6 @@ mod tests {
 
     #[test]
     fn ln_hyp1f1_forms() {
-        let single = ln_hyp1f1_f32(number::rounded(1.0), number::rounded(2.0), number::rounded(1.0));
-        assert!(single.is_ok());
         assert_eq!(ln_hyp1f1_ratio(1_i64, 2_i64, 1_i64), super::super::ln_hyp1f1(1.0, 2.0, 1.0));
         let big = ln_hyp1f1_ratio(9_007_199_254_740_993_i64, 2_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("a")));
@@ -120,8 +78,6 @@ mod tests {
 
     #[test]
     fn hyperu_forms() {
-        let single = hyperu_f32(number::rounded(0.5), number::rounded(0.5), number::rounded(1.0));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::hyperu(f64::from(number::rounded(0.5)), f64::from(number::rounded(0.5)), f64::from(number::rounded(1.0))).unwrap()).to_bits());
         assert_eq!(hyperu_ratio((1, 2), (1, 2), 1_i64), super::super::hyperu(0.5, 0.5, 1.0));
         let big = hyperu_ratio(9_007_199_254_740_993_i64, (1, 2), 1_i64);
         assert_eq!(big.err(), Some(number::refused("a")));
