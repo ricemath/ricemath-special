@@ -114,7 +114,7 @@ fn header_functions(text: &str) -> BTreeSet<String> {
         };
         let name = rest.strip_suffix("_f32").unwrap_or(rest);
         // The forms of this language come with its own task.
-        if in_scope(name) && !line.contains("rm_ratio") && !line.contains("int64_t") {
+        if in_scope(name) && !name.ends_with("_i64") && !name.ends_with("_ratio") {
             set.insert(name.to_string());
         }
     }

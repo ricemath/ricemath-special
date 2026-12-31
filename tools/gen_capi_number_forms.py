@@ -3,6 +3,7 @@
 import argparse
 import csv
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -148,7 +149,7 @@ def example_test(row: dict[str, str], f: forms.Function, signature: str) -> str:
                 message = f"{f.name}: nonnumeric example {x}"
                 raise ValueError(message)
             plain_args.append(f"{float(n)!r}_f64")
-            singles.append(f"{float(n)!r}_f32")
+            singles.append(f"f32::from_bits({struct.unpack('<I', struct.pack('<f', float(n)))[0]})")
             ratios.append(f"RmRatio {{ num: {n.numerator}, den: {n.denominator} }}")
             integers.append(str(int(n)))
         else:
@@ -249,11 +250,12 @@ def outputs() -> dict[str, str]:
         )
         + "\n".join(source),
         "capi/tests/number_forms_generated.rs": BANNER
-        + "//! Examples of every generated C number form.\n"
+        + "//! Examples of every generated C number form.\n#[rustfmt::skip]\nmod cases {\n"
         + "use ricemath_special_capi::{"
         + ", ".join(imports(found))
         + "};\n\n"
-        + "\n".join(tests),
+        + "\n".join(tests)
+        + "}\n",
         "docs/c-number-form-exceptions.md": page,
     }
 
