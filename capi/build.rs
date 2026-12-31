@@ -14,11 +14,11 @@ fn main() {
     }
     println!(
         "cargo:rustc-env=RM_HOST_TRIPLE={}",
-        env::var("HOST").unwrap()
+        env::var("HOST").unwrap_or_else(|error| panic!("Cargo did not set HOST: {error}"))
     );
     println!(
         "cargo:rustc-env=RM_TARGET_TRIPLE={}",
-        env::var("TARGET").unwrap()
+        env::var("TARGET").unwrap_or_else(|error| panic!("Cargo did not set TARGET: {error}"))
     );
     println!("cargo:rerun-if-changed=build.rs");
 }
