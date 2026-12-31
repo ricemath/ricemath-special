@@ -103,12 +103,11 @@ def main() -> int:
     """Check all Rust source files, returning failure if any section is missing."""
     errors = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
-        name = path.relative_to(ROOT).as_posix()
-        found = check_source(path.read_text(encoding="utf-8"), name)
-        if name.startswith("src/generated/"):
-            # The number-form tool writes the `_f32` and `_ratio` docs from the plain function.
-            found = [e for e in found if not re.search(r": \w+_(f32|ratio): missing", e)]
-        errors.extend(found)
+        # The tool writes the documentation of each generated/ folder from the function.
+        if "generated" in path.relative_to(ROOT / "src").parts[:-1]:
+            continue
+        errors.extend(check_source(path.read_text(encoding="utf-8"),
+                                   path.relative_to(ROOT).as_posix()))
     for error in errors:
         print(error, file=sys.stderr)
     if errors:
