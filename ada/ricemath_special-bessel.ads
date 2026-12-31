@@ -86,4 +86,12 @@ is
      (X : Real; Values : out Real_Array; Status : out R.Result);
    --  exp(x) K_k(x), x > 0. Errors: as Bessel_Y_Fill.
 
+   --  Signed integer orders, with the same domain and errors as order zero.
+   function Bessel_Jn (N : Integer; X : Real) return R.Result;
+   function Bessel_Yn (N : Integer; X : Real) return R.Result;
+   function Bessel_In (N : Integer; X : Real) return R.Result;
+   function Bessel_Ine (N : Integer; X : Real) return R.Result;
+   function Bessel_Kn (N : Integer; X : Real) return R.Result;
+   function Bessel_Kne (N : Integer; X : Real) return R.Result;
+
 end Ricemath_Special.Bessel;

@@ -950,4 +950,17 @@ is
    function Bessel_K1e (X : Real) return R.Result
    is (K_Eval (1, X, True));
 
+   function Bessel_Jn (N : Integer; X : Real) return R.Result
+   is (J_Eval (N, X));
+   function Bessel_Yn (N : Integer; X : Real) return R.Result
+   is (Y_Eval (N, X));
+   function Bessel_In (N : Integer; X : Real) return R.Result
+   is (I_Eval (N, X, False));
+   function Bessel_Ine (N : Integer; X : Real) return R.Result
+   is (I_Eval (N, X, True));
+   function Bessel_Kn (N : Integer; X : Real) return R.Result
+   is (K_Eval (N, X, False));
+   function Bessel_Kne (N : Integer; X : Real) return R.Result
+   is (K_Eval (N, X, True));
+
 end Ricemath_Special.Bessel;
