@@ -1061,3 +1061,913 @@ fn f_quantile_u_agrees_with_monte_carlo() {
     assert_eq!(r.value.to_bits(), p.to_bits());
     assert_eq!(r.std_dev, 0.0);
 }
+
+#[test]
+fn f_quantile_upper_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::f_quantile_upper_u(
+        m(0.3, 0.0006),
+        m(5.0, 0.01),
+        m(8.0, 0.016),
+    )
+    .unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        [ricemath_special::distributions::f_quantile_upper(*a0, *a1, *a2).unwrap()]
+    };
+    check(
+        "f_quantile_upper",
+        [0.3, 5.0, 8.0],
+        [0.0006, 0.01, 0.016],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::distributions::f_quantile_upper(0.3_f64, 5.0_f64, 8.0_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::f_quantile_upper_u(
+        Measured::exact(0.3_f64),
+        Measured::exact(5.0_f64),
+        Measured::exact(8.0_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::distributions::f_quantile_upper(0.3_f32, 5.0_f32, 8.0_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::f_quantile_upper_u(
+        Measured::exact(0.3_f32),
+        Measured::exact(5.0_f32),
+        Measured::exact(8.0_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn binomial_sf_u_agrees_with_monte_carlo() {
+    let r =
+        ricemath_special::uncertain_rest::binomial_sf_u(m(3.0, 0.0), m(10.0, 0.0), m(0.4, 0.001))
+            .unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        [ricemath_special::distributions::binomial_sf(*a0, *a1, *a2).unwrap()]
+    };
+    check(
+        "binomial_sf",
+        [3.0, 10.0, 0.4],
+        [0.0, 0.0, 0.001],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::distributions::binomial_sf(3.0_f64, 10.0_f64, 0.4_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::binomial_sf_u(
+        Measured::exact(3.0_f64),
+        Measured::exact(10.0_f64),
+        Measured::exact(0.4_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::distributions::binomial_sf(3.0_f32, 10.0_f32, 0.4_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::binomial_sf_u(
+        Measured::exact(3.0_f32),
+        Measured::exact(10.0_f32),
+        Measured::exact(0.4_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn neg_binomial_cdf_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::neg_binomial_cdf_u(
+        m(3.0, 0.0),
+        m(4.0, 0.0),
+        m(0.5, 0.001),
+    )
+    .unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        [ricemath_special::distributions::neg_binomial_cdf(*a0, *a1, *a2).unwrap()]
+    };
+    check(
+        "neg_binomial_cdf",
+        [3.0, 4.0, 0.5],
+        [0.0, 0.0, 0.001],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::distributions::neg_binomial_cdf(3.0_f64, 4.0_f64, 0.5_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::neg_binomial_cdf_u(
+        Measured::exact(3.0_f64),
+        Measured::exact(4.0_f64),
+        Measured::exact(0.5_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::distributions::neg_binomial_cdf(3.0_f32, 4.0_f32, 0.5_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::neg_binomial_cdf_u(
+        Measured::exact(3.0_f32),
+        Measured::exact(4.0_f32),
+        Measured::exact(0.5_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn voigt_profile_dx_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::voigt_profile_dx_u(
+        m(0.8, 0.0016),
+        m(1.2, 0.0024),
+        m(0.7, 0.0014),
+    )
+    .unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        [ricemath_special::faddeeva::voigt_profile_dx(*a0, *a1, *a2).unwrap()]
+    };
+    check(
+        "voigt_profile_dx",
+        [0.8, 1.2, 0.7],
+        [0.0016, 0.0024, 0.0014],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::faddeeva::voigt_profile_dx(0.8_f64, 1.2_f64, 0.7_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::voigt_profile_dx_u(
+        Measured::exact(0.8_f64),
+        Measured::exact(1.2_f64),
+        Measured::exact(0.7_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::faddeeva::voigt_profile_dx(0.8_f32, 1.2_f32, 0.7_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::voigt_profile_dx_u(
+        Measured::exact(0.8_f32),
+        Measured::exact(1.2_f32),
+        Measured::exact(0.7_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn voigt_profile_dsigma_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::voigt_profile_dsigma_u(
+        m(0.8, 0.0016),
+        m(1.2, 0.0024),
+        m(0.7, 0.0014),
+    )
+    .unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        [ricemath_special::faddeeva::voigt_profile_dsigma(*a0, *a1, *a2).unwrap()]
+    };
+    check(
+        "voigt_profile_dsigma",
+        [0.8, 1.2, 0.7],
+        [0.0016, 0.0024, 0.0014],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::faddeeva::voigt_profile_dsigma(0.8_f64, 1.2_f64, 0.7_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::voigt_profile_dsigma_u(
+        Measured::exact(0.8_f64),
+        Measured::exact(1.2_f64),
+        Measured::exact(0.7_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::faddeeva::voigt_profile_dsigma(0.8_f32, 1.2_f32, 0.7_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::voigt_profile_dsigma_u(
+        Measured::exact(0.8_f32),
+        Measured::exact(1.2_f32),
+        Measured::exact(0.7_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn voigt_profile_dgamma_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::voigt_profile_dgamma_u(
+        m(0.8, 0.0016),
+        m(1.2, 0.0024),
+        m(0.7, 0.0014),
+    )
+    .unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        [ricemath_special::faddeeva::voigt_profile_dgamma(*a0, *a1, *a2).unwrap()]
+    };
+    check(
+        "voigt_profile_dgamma",
+        [0.8, 1.2, 0.7],
+        [0.0016, 0.0024, 0.0014],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::faddeeva::voigt_profile_dgamma(0.8_f64, 1.2_f64, 0.7_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::voigt_profile_dgamma_u(
+        Measured::exact(0.8_f64),
+        Measured::exact(1.2_f64),
+        Measured::exact(0.7_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::faddeeva::voigt_profile_dgamma(0.8_f32, 1.2_f32, 0.7_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::voigt_profile_dgamma_u(
+        Measured::exact(0.8_f32),
+        Measured::exact(1.2_f32),
+        Measured::exact(0.7_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn fresnel_f_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::fresnel_f_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::fresnel::fresnel_f(*a0).unwrap()];
+    check("fresnel_f", [1.2], [0.0024], f, [(r.value, r.std_dev)]);
+    let p = ricemath_special::fresnel::fresnel_f(1.2_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::fresnel_f_u(Measured::exact(1.2_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::fresnel::fresnel_f(1.2_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::fresnel_f_u(Measured::exact(1.2_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn fresnel_g_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::fresnel_g_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::fresnel::fresnel_g(*a0).unwrap()];
+    check("fresnel_g", [1.2], [0.0024], f, [(r.value, r.std_dev)]);
+    let p = ricemath_special::fresnel::fresnel_g(1.2_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::fresnel_g_u(Measured::exact(1.2_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::fresnel::fresnel_g(1.2_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::fresnel_g_u(Measured::exact(1.2_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn hyp2f1_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::hyp2f1_u(
+        m(0.5, 0.001),
+        m(1.5, 0.003),
+        m(2.5, 0.005),
+        m(0.3, 0.0006),
+    )
+    .unwrap();
+    let f = |[a0, a1, a2, a3]: &[f64; 4]| {
+        [ricemath_special::hyp2f1::hyp2f1(*a0, *a1, *a2, *a3).unwrap()]
+    };
+    check(
+        "hyp2f1",
+        [0.5, 1.5, 2.5, 0.3],
+        [0.001, 0.003, 0.005, 0.0006],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::hyp2f1::hyp2f1(0.5_f64, 1.5_f64, 2.5_f64, 0.3_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::hyp2f1_u(
+        Measured::exact(0.5_f64),
+        Measured::exact(1.5_f64),
+        Measured::exact(2.5_f64),
+        Measured::exact(0.3_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::hyp2f1::hyp2f1(0.5_f32, 1.5_f32, 2.5_f32, 0.3_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::hyp2f1_u(
+        Measured::exact(0.5_f32),
+        Measured::exact(1.5_f32),
+        Measured::exact(2.5_f32),
+        Measured::exact(0.3_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn hyp2f1_regularized_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::hyp2f1_regularized_u(
+        m(0.5, 0.001),
+        m(1.5, 0.003),
+        m(2.5, 0.005),
+        m(0.3, 0.0006),
+    )
+    .unwrap();
+    let f = |[a0, a1, a2, a3]: &[f64; 4]| {
+        [ricemath_special::hyp2f1::hyp2f1_regularized(*a0, *a1, *a2, *a3).unwrap()]
+    };
+    check(
+        "hyp2f1_regularized",
+        [0.5, 1.5, 2.5, 0.3],
+        [0.001, 0.003, 0.005, 0.0006],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p =
+        ricemath_special::hyp2f1::hyp2f1_regularized(0.5_f64, 1.5_f64, 2.5_f64, 0.3_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::hyp2f1_regularized_u(
+        Measured::exact(0.5_f64),
+        Measured::exact(1.5_f64),
+        Measured::exact(2.5_f64),
+        Measured::exact(0.3_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p =
+        ricemath_special::hyp2f1::hyp2f1_regularized(0.5_f32, 1.5_f32, 2.5_f32, 0.3_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::hyp2f1_regularized_u(
+        Measured::exact(0.5_f32),
+        Measured::exact(1.5_f32),
+        Measured::exact(2.5_f32),
+        Measured::exact(0.3_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn lambert_w0_branch_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::lambert_w0_branch_u(m(0.3, 0.0006)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::lambert_w::lambert_w0_branch(*a0).unwrap()];
+    check(
+        "lambert_w0_branch",
+        [0.3],
+        [0.0006],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::lambert_w::lambert_w0_branch(0.3_f64).unwrap();
+    let r =
+        ricemath_special::uncertain_rest::lambert_w0_branch_u(Measured::exact(0.3_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::lambert_w::lambert_w0_branch(0.3_f32).unwrap();
+    let r =
+        ricemath_special::uncertain_rest::lambert_w0_branch_u(Measured::exact(0.3_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn lambert_wm1_branch_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::lambert_wm1_branch_u(m(0.2, 0.0004)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::lambert_w::lambert_wm1_branch(*a0).unwrap()];
+    check(
+        "lambert_wm1_branch",
+        [0.2],
+        [0.0004],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::lambert_w::lambert_wm1_branch(0.2_f64).unwrap();
+    let r =
+        ricemath_special::uncertain_rest::lambert_wm1_branch_u(Measured::exact(0.2_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::lambert_w::lambert_wm1_branch(0.2_f32).unwrap();
+    let r =
+        ricemath_special::uncertain_rest::lambert_wm1_branch_u(Measured::exact(0.2_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn lambert_w0_prime_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::lambert_w0_prime_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::lambert_w::lambert_w0_prime(*a0).unwrap()];
+    check(
+        "lambert_w0_prime",
+        [1.2],
+        [0.0024],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::lambert_w::lambert_w0_prime(1.2_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::lambert_w0_prime_u(Measured::exact(1.2_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::lambert_w::lambert_w0_prime(1.2_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::lambert_w0_prime_u(Measured::exact(1.2_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn lambert_wm1_prime_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::lambert_wm1_prime_u(m(-0.2, 0.0004)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::lambert_w::lambert_wm1_prime(*a0).unwrap()];
+    check(
+        "lambert_wm1_prime",
+        [-0.2],
+        [0.0004],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::lambert_w::lambert_wm1_prime(-0.2_f64).unwrap();
+    let r =
+        ricemath_special::uncertain_rest::lambert_wm1_prime_u(Measured::exact(-0.2_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::lambert_w::lambert_wm1_prime(-0.2_f32).unwrap();
+    let r =
+        ricemath_special::uncertain_rest::lambert_wm1_prime_u(Measured::exact(-0.2_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn lambert_w0_prime_branch_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::lambert_w0_prime_branch_u(m(0.3, 0.0006)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::lambert_w::lambert_w0_prime_branch(*a0).unwrap()];
+    check(
+        "lambert_w0_prime_branch",
+        [0.3],
+        [0.0006],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::lambert_w::lambert_w0_prime_branch(0.3_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::lambert_w0_prime_branch_u(Measured::exact(0.3_f64))
+        .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::lambert_w::lambert_w0_prime_branch(0.3_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::lambert_w0_prime_branch_u(Measured::exact(0.3_f32))
+        .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn lambert_wm1_prime_branch_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::lambert_wm1_prime_branch_u(m(0.2, 0.0004)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::lambert_w::lambert_wm1_prime_branch(*a0).unwrap()];
+    check(
+        "lambert_wm1_prime_branch",
+        [0.2],
+        [0.0004],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::lambert_w::lambert_wm1_prime_branch(0.2_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::lambert_wm1_prime_branch_u(Measured::exact(0.2_f64))
+        .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::lambert_w::lambert_wm1_prime_branch(0.2_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::lambert_wm1_prime_branch_u(Measured::exact(0.2_f32))
+        .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn wright_omega_prime_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::wright_omega_prime_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::lambert_w::wright_omega_prime(*a0).unwrap()];
+    check(
+        "wright_omega_prime",
+        [1.2],
+        [0.0024],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::lambert_w::wright_omega_prime(1.2_f64).unwrap();
+    let r =
+        ricemath_special::uncertain_rest::wright_omega_prime_u(Measured::exact(1.2_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::lambert_w::wright_omega_prime(1.2_f32).unwrap();
+    let r =
+        ricemath_special::uncertain_rest::wright_omega_prime_u(Measured::exact(1.2_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn fermi_dirac_minus_half_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::fermi_dirac_minus_half_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::polylog::fermi_dirac_minus_half(*a0).unwrap()];
+    check(
+        "fermi_dirac_minus_half",
+        [1.2],
+        [0.0024],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::polylog::fermi_dirac_minus_half(1.2_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::fermi_dirac_minus_half_u(Measured::exact(1.2_f64))
+        .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::polylog::fermi_dirac_minus_half(1.2_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::fermi_dirac_minus_half_u(Measured::exact(1.2_f32))
+        .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn fermi_dirac_half_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::fermi_dirac_half_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::polylog::fermi_dirac_half(*a0).unwrap()];
+    check(
+        "fermi_dirac_half",
+        [1.2],
+        [0.0024],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::polylog::fermi_dirac_half(1.2_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::fermi_dirac_half_u(Measured::exact(1.2_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::polylog::fermi_dirac_half(1.2_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::fermi_dirac_half_u(Measured::exact(1.2_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn fermi_dirac_three_halves_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::fermi_dirac_three_halves_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::polylog::fermi_dirac_three_halves(*a0).unwrap()];
+    check(
+        "fermi_dirac_three_halves",
+        [1.2],
+        [0.0024],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::polylog::fermi_dirac_three_halves(1.2_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::fermi_dirac_three_halves_u(Measured::exact(1.2_f64))
+        .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::polylog::fermi_dirac_three_halves(1.2_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::fermi_dirac_three_halves_u(Measured::exact(1.2_f32))
+        .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn log1mexp_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::log1mexp_u(m(-1.5, 0.003)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::stable::log1mexp(*a0).unwrap()];
+    check("log1mexp", [-1.5], [0.003], f, [(r.value, r.std_dev)]);
+    let p = ricemath_special::stable::log1mexp(-1.5_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::log1mexp_u(Measured::exact(-1.5_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::log1mexp(-1.5_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::log1mexp_u(Measured::exact(-1.5_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn logaddexp_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::logaddexp_u(m(1.2, 0.0024), m(0.7, 0.0014)).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| [ricemath_special::stable::logaddexp(*a0, *a1)];
+    check(
+        "logaddexp",
+        [1.2, 0.7],
+        [0.0024, 0.0014],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::stable::logaddexp(1.2_f64, 0.7_f64);
+    let r = ricemath_special::uncertain_rest::logaddexp_u(
+        Measured::exact(1.2_f64),
+        Measured::exact(0.7_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::logaddexp(1.2_f32, 0.7_f32);
+    let r = ricemath_special::uncertain_rest::logaddexp_u(
+        Measured::exact(1.2_f32),
+        Measured::exact(0.7_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn logsubexp_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::logsubexp_u(m(1.2, 0.0024), m(0.5, 0.001)).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| [ricemath_special::stable::logsubexp(*a0, *a1).unwrap()];
+    check(
+        "logsubexp",
+        [1.2, 0.5],
+        [0.0024, 0.001],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::stable::logsubexp(1.2_f64, 0.5_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::logsubexp_u(
+        Measured::exact(1.2_f64),
+        Measured::exact(0.5_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::logsubexp(1.2_f32, 0.5_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::logsubexp_u(
+        Measured::exact(1.2_f32),
+        Measured::exact(0.5_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn log_expit_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::log_expit_u(m(0.8, 0.0016)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::stable::log_expit(*a0)];
+    check("log_expit", [0.8], [0.0016], f, [(r.value, r.std_dev)]);
+    let p = ricemath_special::stable::log_expit(0.8_f64);
+    let r = ricemath_special::uncertain_rest::log_expit_u(Measured::exact(0.8_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::log_expit(0.8_f32);
+    let r = ricemath_special::uncertain_rest::log_expit_u(Measured::exact(0.8_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn xlog1py_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::xlog1py_u(m(1.5, 0.003), m(0.4, 0.0008)).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| [ricemath_special::stable::xlog1py(*a0, *a1)];
+    check(
+        "xlog1py",
+        [1.5, 0.4],
+        [0.003, 0.0008],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::stable::xlog1py(1.5_f64, 0.4_f64);
+    let r = ricemath_special::uncertain_rest::xlog1py_u(
+        Measured::exact(1.5_f64),
+        Measured::exact(0.4_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::xlog1py(1.5_f32, 0.4_f32);
+    let r = ricemath_special::uncertain_rest::xlog1py_u(
+        Measured::exact(1.5_f32),
+        Measured::exact(0.4_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn entr_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::entr_u(m(0.3, 0.0006)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::stable::entr(*a0)];
+    check("entr", [0.3], [0.0006], f, [(r.value, r.std_dev)]);
+    let p = ricemath_special::stable::entr(0.3_f64);
+    let r = ricemath_special::uncertain_rest::entr_u(Measured::exact(0.3_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::entr(0.3_f32);
+    let r = ricemath_special::uncertain_rest::entr_u(Measured::exact(0.3_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn rel_entr_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::rel_entr_u(m(0.3, 0.0006), m(0.6, 0.0012)).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| [ricemath_special::stable::rel_entr(*a0, *a1)];
+    check(
+        "rel_entr",
+        [0.3, 0.6],
+        [0.0006, 0.0012],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::stable::rel_entr(0.3_f64, 0.6_f64);
+    let r = ricemath_special::uncertain_rest::rel_entr_u(
+        Measured::exact(0.3_f64),
+        Measured::exact(0.6_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::rel_entr(0.3_f32, 0.6_f32);
+    let r = ricemath_special::uncertain_rest::rel_entr_u(
+        Measured::exact(0.3_f32),
+        Measured::exact(0.6_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn sinc_pi_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::sinc_pi_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::stable::sinc_pi(*a0)];
+    check("sinc_pi", [1.2], [0.0024], f, [(r.value, r.std_dev)]);
+    let p = ricemath_special::stable::sinc_pi(1.2_f64);
+    let r = ricemath_special::uncertain_rest::sinc_pi_u(Measured::exact(1.2_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::sinc_pi(1.2_f32);
+    let r = ricemath_special::uncertain_rest::sinc_pi_u(Measured::exact(1.2_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn cosm1_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::cosm1_u(m(0.8, 0.0016)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::stable::cosm1(*a0)];
+    check("cosm1", [0.8], [0.0016], f, [(r.value, r.std_dev)]);
+    let p = ricemath_special::stable::cosm1(0.8_f64);
+    let r = ricemath_special::uncertain_rest::cosm1_u(Measured::exact(0.8_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::cosm1(0.8_f32);
+    let r = ricemath_special::uncertain_rest::cosm1_u(Measured::exact(0.8_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn powm1_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::powm1_u(m(1.5, 0.003), m(0.7, 0.0014)).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| [ricemath_special::stable::powm1(*a0, *a1).unwrap()];
+    check(
+        "powm1",
+        [1.5, 0.7],
+        [0.003, 0.0014],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::stable::powm1(1.5_f64, 0.7_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::powm1_u(
+        Measured::exact(1.5_f64),
+        Measured::exact(0.7_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::powm1(1.5_f32, 0.7_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::powm1_u(
+        Measured::exact(1.5_f32),
+        Measured::exact(0.7_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn sqrt1pm1_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::sqrt1pm1_u(m(0.4, 0.0008)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::stable::sqrt1pm1(*a0).unwrap()];
+    check("sqrt1pm1", [0.4], [0.0008], f, [(r.value, r.std_dev)]);
+    let p = ricemath_special::stable::sqrt1pm1(0.4_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::sqrt1pm1_u(Measured::exact(0.4_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::sqrt1pm1(0.4_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::sqrt1pm1_u(Measured::exact(0.4_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn log1pmx_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::log1pmx_u(m(0.5, 0.001)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::stable::log1pmx(*a0).unwrap()];
+    check("log1pmx", [0.5], [0.001], f, [(r.value, r.std_dev)]);
+    let p = ricemath_special::stable::log1pmx(0.5_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::log1pmx_u(Measured::exact(0.5_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::log1pmx(0.5_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::log1pmx_u(Measured::exact(0.5_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn hypot3_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::hypot3_u(m(1.0, 0.002), m(2.0, 0.004), m(3.0, 0.006))
+        .unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| [ricemath_special::stable::hypot3(*a0, *a1, *a2)];
+    check(
+        "hypot3",
+        [1.0, 2.0, 3.0],
+        [0.002, 0.004, 0.006],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::stable::hypot3(1.0_f64, 2.0_f64, 3.0_f64);
+    let r = ricemath_special::uncertain_rest::hypot3_u(
+        Measured::exact(1.0_f64),
+        Measured::exact(2.0_f64),
+        Measured::exact(3.0_f64),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::stable::hypot3(1.0_f32, 2.0_f32, 3.0_f32);
+    let r = ricemath_special::uncertain_rest::hypot3_u(
+        Measured::exact(1.0_f32),
+        Measured::exact(2.0_f32),
+        Measured::exact(3.0_f32),
+    )
+    .unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn sin_integral_si_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::sin_integral_si_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::trig_integrals::sin_integral_si(*a0).unwrap()];
+    check(
+        "sin_integral_si",
+        [1.2],
+        [0.0024],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::trig_integrals::sin_integral_si(1.2_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::sin_integral_si_u(Measured::exact(1.2_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::trig_integrals::sin_integral_si(1.2_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::sin_integral_si_u(Measured::exact(1.2_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn cos_integral_cin_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::cos_integral_cin_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::trig_integrals::cos_integral_cin(*a0).unwrap()];
+    check(
+        "cos_integral_cin",
+        [1.2],
+        [0.0024],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::trig_integrals::cos_integral_cin(1.2_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::cos_integral_cin_u(Measured::exact(1.2_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::trig_integrals::cos_integral_cin(1.2_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::cos_integral_cin_u(Measured::exact(1.2_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn trig_integral_f_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::trig_integral_f_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::trig_integrals::trig_integral_f(*a0).unwrap()];
+    check(
+        "trig_integral_f",
+        [1.2],
+        [0.0024],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::trig_integrals::trig_integral_f(1.2_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::trig_integral_f_u(Measured::exact(1.2_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::trig_integrals::trig_integral_f(1.2_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::trig_integral_f_u(Measured::exact(1.2_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
