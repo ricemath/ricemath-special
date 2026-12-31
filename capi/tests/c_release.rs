@@ -19,8 +19,8 @@ fn root() -> PathBuf {
 
 fn library() -> Result<PathBuf, Box<dyn core::error::Error>> {
     let repo_target = root().join("target");
-    let build_target = std::env::var_os("CARGO_TARGET_DIR")
-        .map_or_else(|| repo_target.clone(), PathBuf::from);
+    let build_target =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| repo_target.clone(), PathBuf::from);
     let mut targets = vec![build_target.clone()];
     if !targets.contains(&repo_target) {
         targets.push(repo_target);
