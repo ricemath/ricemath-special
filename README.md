@@ -968,8 +968,8 @@ See [the error contract](https://github.com/ricemath/ricemath-special/blob/main/
 For a function named `name`, `name` takes `f64`, `name_f32` takes `f32` and rounds inputs one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. The ratio result is exact for exact arithmetic formulas; other ratio forms return `f64`. An integer that `f64` cannot hold exactly, such as `9_007_199_254_740_993_i64`, is an error.
 
 ```rust
-use ricemath_special::{log1pexp, stable};
-let a = log1pexp(0.0_f64);             // 0.6931471805599453
+use ricemath_special::stable;
+let a = stable::log1pexp(0.0_f64);     // 0.6931471805599453
 let b = stable::log1pexp(0.0_f32);     // 0.6931472
 let c = stable::log1pexp_u(ricemath_special::Measured::exact(0.0_f64))?;
 let d = stable::log1pexp_ratio(0_i32)?; // 0.6931471805599453
