@@ -20,7 +20,7 @@ Two add-ins give the same `SPECIAL.<NAME>` functions. Choose one and load only o
 - **Office add-in (this page):** a web add-in that runs the library as WebAssembly. Use it for Excel on the web, Mac and Windows. It needs a small local web server for sideloading.
 - **XLL add-in:** a native file for 64-bit Excel on Windows only. It needs no web server. Read [the XLL page](https://github.com/ricemath/ricemath-special/blob/main/docs/excel-xll.md) for its install steps.
 
-The Office add-in install command is `npm install @ricemath/special`. If the registry does not have this version, build it from the source using the steps below.
+Install the Office add-in with `npm install @ricemath/special`. If the registry does not have this version, build it from the source using the steps below.
 
 ### Build and sideload
 

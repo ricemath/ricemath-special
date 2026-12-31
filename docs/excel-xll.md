@@ -2,7 +2,7 @@
 
 ## Install
 
-The XLL supports **64-bit Excel for Windows only**. It is not signed.
+Install from a source build. If the registry does not have this version, build it from the source using the steps below. The XLL supports **64-bit Excel for Windows only**. It is not signed.
 
 ### Build
 

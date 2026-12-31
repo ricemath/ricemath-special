@@ -13,7 +13,7 @@ The crate `capi/` (`ricemath-special-capi`) gives these functions to C, in `f64`
 
 ## Install
 
-If the registry does not have this version, build it from the source. you need git and a Rust toolchain.
+Use the C library from a source build. If the registry does not have this version, build it from the source. you need git and a Rust toolchain.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-special.git

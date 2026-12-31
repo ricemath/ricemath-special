@@ -9,7 +9,7 @@ It needs Java 22 or later. The jar includes the native C library and has no Java
 
 ## Install
 
-Until then, build it from the source. Run these commands in a copy of this repository:
+Install it with Maven: `com.ricemath:ricemath-special:0.1.2`, or with Gradle: `implementation 'com.ricemath:ricemath-special:0.1.2'`. If the registry does not have this version, build it from the source. Run these commands in a copy of this repository:
 
 ```sh
 cargo build --release -p ricemath-special-capi
@@ -26,9 +26,7 @@ javac --release 22 -cp ricemath-special.jar Example.java
 java --enable-native-access=ALL-UNNAMED -Dricemath.special.lib=target/release/libricemath_special_capi.so -cp ricemath-special.jar:. Example
 ```
 
-When the package is on Maven Central, this command installs it:
-
-Maven:
+Maven dependency:
 
 ```xml
 <dependency>
@@ -36,12 +34,6 @@ Maven:
   <artifactId>ricemath-special</artifactId>
   <version>0.1.2</version>
 </dependency>
-```
-
-Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-special:0.1.2'
 ```
 
 The jar contains Linux (glibc) x86_64 and aarch64, macOS x86_64 and aarch64,

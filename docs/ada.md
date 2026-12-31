@@ -1111,7 +1111,7 @@ The inverse error functions are not in the Ada package. Results can differ from 
 
 Newest first.
 
-- **Unreleased:** the Ada package with this page, a checked example and the Alire description.
+- This page documents the Ada package, a checked example and its Alire description.
 
 ## Licence
 
