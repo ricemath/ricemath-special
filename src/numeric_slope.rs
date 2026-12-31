@@ -33,7 +33,11 @@ fn both_sides(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64) -> Optio
 }
 
 fn one_side(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64, side: f64) -> Option<f64> {
-    let (a, b, c) = (g(x + side * h)?, g(x + side * 0.5 * h)?, g(x + side * 0.25 * h)?);
+    let (a, b, c) = (
+        g(x + side * h)?,
+        g(x + side * 0.5 * h)?,
+        g(x + side * 0.25 * h)?,
+    );
     let wide = (4.0 * b - 3.0 * f0 - a) / h;
     let narrow = (4.0 * c - 3.0 * f0 - b) / (0.5 * h);
     let slope = side * (4.0 * narrow - wide) / 3.0;
@@ -58,7 +62,9 @@ fn slope(g: &impl Fn(f64) -> Option<f64>, x: f64, u: f64) -> Option<f64> {
 
 fn with_input<const N: usize>(x: &[f64; N], i: usize, v: f64) -> [f64; N] {
     let mut y = *x;
-    if let Some(c) = y.get_mut(i) { *c = v; }
+    if let Some(c) = y.get_mut(i) {
+        *c = v;
+    }
     y
 }
 
@@ -75,18 +81,31 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
     let mut out = [0.0_f64; M];
     let mut warning = None;
     for (i, ((xi, ui), name)) in x.iter().zip(u).zip(names).enumerate() {
-        if *ui <= 0.0 { continue; }
+        if *ui <= 0.0 {
+            continue;
+        }
         for (j, o) in out.iter_mut().enumerate() {
-            let g = |v: f64| f(&with_input(x, i, v)).and_then(|r| r.get(j).copied()).filter(|r| r.is_finite());
+            let g = |v: f64| {
+                f(&with_input(x, i, v))
+                    .and_then(|r| r.get(j).copied())
+                    .filter(|r| r.is_finite())
+            };
             let part = slope(&g, *xi, *ui).ok_or(NO_SLOPE)? * ui;
             *o = libm::hypot(*o, part);
         }
         let outside = |v: f64| f(&with_input(x, i, v)).is_none();
         if warning.is_none() && (outside(xi - 2.0 * ui) || outside(xi + 2.0 * ui)) {
-            warning = Some(Warning { kind: WarningKind::NearLimit, input: name });
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            });
         }
     }
-    if out.iter().all(|s| s.is_finite()) { Ok((out, warning)) } else { Err(NO_SLOPE) }
+    if out.iter().all(|s| s.is_finite()) {
+        Ok((out, warning))
+    } else {
+        Err(NO_SLOPE)
+    }
 }
 
 #[cfg(test)]
@@ -96,11 +115,19 @@ mod tests {
 
     #[test]
     fn smooth_functions_have_the_analytic_slope() {
-        let near = |a: Option<f64>, b: f64| assert!((a.unwrap() - b).abs() <= 1e-8 * b.abs().max(1.0), "{a:?} {b}");
+        let near = |a: Option<f64>, b: f64| {
+            assert!(
+                (a.unwrap() - b).abs() <= 1e-8 * b.abs().max(1.0),
+                "{a:?} {b}"
+            )
+        };
         near(slope(&|x| Some(libm::sin(x)), 1.2, 0.01), libm::cos(1.2));
         near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
         near(slope(&|x| Some(libm::exp(x)), 5.0, 1e-9), libm::exp(5.0));
-        near(slope(&|x| (x >= 0.0).then(|| libm::pow(x, 1.5)), 4.0, 9.0), 3.0);
+        near(
+            slope(&|x| (x >= 0.0).then(|| libm::pow(x, 1.5)), 4.0, 9.0),
+            3.0,
+        );
         near(slope(&|x: f64| Some((x - 1.0).abs()), 1.0001, 0.1), 1.0);
     }
     #[test]
@@ -113,18 +140,42 @@ mod tests {
     #[test]
     fn a_corner_a_step_and_an_infinite_slope_have_no_result() {
         assert_eq!(slope(&|x: f64| Some(x.abs()), 0.0, 0.1), None);
-        assert_eq!(slope(&|x: f64| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }), 1.0, 0.1), None);
-        assert_eq!(slope(&|x: f64| Some(if x < 3.0 { 0.0 } else { 1.0 }), 3.0, 0.1), None);
-        assert_eq!(slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, 0.1), None);
+        assert_eq!(
+            slope(
+                &|x: f64| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }),
+                1.0,
+                0.1
+            ),
+            None
+        );
+        assert_eq!(
+            slope(&|x: f64| Some(if x < 3.0 { 0.0 } else { 1.0 }), 3.0, 0.1),
+            None
+        );
+        assert_eq!(
+            slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, 0.1),
+            None
+        );
     }
     #[test]
     fn independent_inputs_exact_inputs_and_warnings() {
-        let (s, w) = std_devs(|[x, y]| Some([3.0 * x + 4.0 * y]), &["x", "y"], &[1.0, 2.0], &[0.1, 0.2]).unwrap();
+        let (s, w) = std_devs(
+            |[x, y]| Some([3.0 * x + 4.0 * y]),
+            &["x", "y"],
+            &[1.0, 2.0],
+            &[0.1, 0.2],
+        )
+        .unwrap();
         assert!((s[0] - libm::hypot(0.3, 0.8)).abs() < 1e-10);
         assert!(w.is_none());
         let (s, w) = std_devs(|[x]| (*x >= 0.0).then_some([*x]), &["x"], &[0.1], &[0.1]).unwrap();
         assert!((s[0] - 0.1).abs() < 1e-10);
         assert_eq!(w.unwrap().input, "x");
-        assert_eq!(std_devs(|[_]| Some([f64::NAN]), &["x"], &[0.0], &[0.0]).unwrap().0, [0.0]);
+        assert_eq!(
+            std_devs(|[_]| Some([f64::NAN]), &["x"], &[0.0], &[0.0])
+                .unwrap()
+                .0,
+            [0.0]
+        );
     }
 }

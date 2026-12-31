@@ -1033,3 +1033,79 @@ pub fn bessel_k_nu_scaled_u<T: Float>(
 #[path = "generated/bessel_real.rs"]
 mod forms;
 pub use forms::*;
+
+/// [`bessel_ik_nu`] for measured `x`, with an independent uncertainty for each output.
+///
+/// # Usage
+/// Uses the analytic scalar forms. Units and range are those of [`bessel_ik_nu`].
+/// The order is exact where present. Outputs share the same uncertain input;
+/// their standard deviations do not imply that the outputs are independent.
+///
+/// # Errors
+/// Those of the plain function or its scalar uncertainty forms.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = Measured::new(1.2_f64, 0.0024).unwrap();
+/// let r = ricemath_special::bessel_real::bessel_ik_nu_u(0.5_f64, m).unwrap();
+/// assert!(r.0.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+/// [`bessel_ik_nu`].
+pub fn bessel_ik_nu_u<T: Float>(
+    nu: T,
+    x: crate::uncertain::Measured<T>,
+) -> Result<
+    (
+        crate::uncertain::Uncertain<T>,
+        crate::uncertain::Uncertain<T>,
+    ),
+    crate::uncertain::UncertainError,
+> {
+    let plain = bessel_ik_nu(nu, x.value())?;
+    let mut r0 = bessel_i_nu_u(nu, x)?;
+    r0.value = plain.0;
+    let mut r1 = bessel_k_nu_u(nu, x)?;
+    r1.value = plain.1;
+    Ok((r0, r1))
+}
+
+/// [`bessel_jy_nu`] for measured `x`, with an independent uncertainty for each output.
+///
+/// # Usage
+/// Uses the analytic scalar forms. Units and range are those of [`bessel_jy_nu`].
+/// The order is exact where present. Outputs share the same uncertain input;
+/// their standard deviations do not imply that the outputs are independent.
+///
+/// # Errors
+/// Those of the plain function or its scalar uncertainty forms.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = Measured::new(1.2_f64, 0.0024).unwrap();
+/// let r = ricemath_special::bessel_real::bessel_jy_nu_u(0.5_f64, m).unwrap();
+/// assert!(r.0.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+/// [`bessel_jy_nu`].
+pub fn bessel_jy_nu_u<T: Float>(
+    nu: T,
+    x: crate::uncertain::Measured<T>,
+) -> Result<
+    (
+        crate::uncertain::Uncertain<T>,
+        crate::uncertain::Uncertain<T>,
+    ),
+    crate::uncertain::UncertainError,
+> {
+    let plain = bessel_jy_nu(nu, x.value())?;
+    let mut r0 = bessel_j_nu_u(nu, x)?;
+    r0.value = plain.0;
+    let mut r1 = bessel_y_nu_u(nu, x)?;
+    r1.value = plain.1;
+    Ok((r0, r1))
+}
