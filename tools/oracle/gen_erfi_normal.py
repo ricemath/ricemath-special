@@ -55,7 +55,7 @@ def main() -> None:
               (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
                f"numpy {np.__version__}; scipy {scipy.__version__}; precision 80 digits"),
               "# O: mpmath; X: scipy erfi, log(erfcx)-x^2 (x<0.5: log1p(-erf)), ndtr, log_ndtr",
-              ("# bound: |y-o| <= k eps scale; scale = |o| + |x do/dx|; "
+              ("# bound: |y-o| <= k eps scale + one smallest subnormal; scale = |o| + |x do/dx|; "
                "k = pow2 >= 4 max mirror error after half a subnormal ulp, >= 16; "
                "positive log CDF mirror uses log1p of the negative tail"),
               "function\ta1\terror\to\tx\tscale\tk"]

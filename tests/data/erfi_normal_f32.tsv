@@ -1,4 +1,4 @@
-# generator: gen_erfi_normal.py version 1; date 2026-12-31 # Python 3.14.4; mpmath 1.3.0; numpy 2.3.5; scipy 1.16.3; precision 80 digits # O: mpmath; X: scipy erfi, log(erfcx)-x^2 (x<0.5: log1p(-erf)), ndtr, log_ndtr # bound: |y-o| <= k eps scale; scale = |o| + |x do/dx|; k = pow2 >= 4 max mirror error after half a subnormal ulp, >= 16; positive log CDF mirror uses log1p of the negative tail
+# generator: gen_erfi_normal.py version 1; date 2026-12-31 # Python 3.14.4; mpmath 1.3.0; numpy 2.3.5; scipy 1.16.3; precision 80 digits # O: mpmath; X: scipy erfi, log(erfcx)-x^2 (x<0.5: log1p(-erf)), ndtr, log_ndtr # bound: |y-o| <= k eps scale + one smallest subnormal; scale = |o| + |x do/dx|; k = pow2 >= 4 max mirror error after half a subnormal ulp, >= 16; positive log CDF mirror uses log1p of the negative tail
 function	a1	error	o	x	scale	k
 erfi	-40.0	NoValue	-	-	-	16
 erfi	-8.0	-	-4.432449746002335e+26	-4.432449746002334e+26	5.672814358678074e+28	16

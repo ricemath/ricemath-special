@@ -413,7 +413,13 @@ def main() -> None:
                     help="keep the rows of the file; add only new adjacent rows")
     args = ap.parse_args()
     if args.refresh_bounds:
-        return refresh_bounds()
+        refresh_bounds()
+    else:
+        generate(args)
+
+
+def generate(args: argparse.Namespace) -> None:
+    """Generate or append numerical probes after parsing options."""
     upstream = upstream_route(args.upstream_src)
     gen = load()
     seen = fixture_keys()
