@@ -102,3 +102,48 @@ await test("Given invalid domains or integer labels, when Excel bindings run, th
     assert.throws((): number[] => result(name, args), { name: "#NUM!" }, name);
   }
 });
+
+await test("Given the assigned C functions, when coverage is checked, then each has a replayed binding or an exact wasm boundary reason and no Excel gap", (): void => {
+  const assigned = `bose_einstein bose_einstein_propagate bose_einstein_u bulk_stats_merge
+    call_batch call_batch_stats dirichlet_character_info dirichlet_character_value dirichlet_l
+    erf_complex erfc_complex erfi_complex faddeeva_w fermi_dirac fermi_dirac_propagate
+    fermi_dirac_u fermi_dirac_half fermi_dirac_minus_half fermi_dirac_three_halves
+    function_arity function_count function_id function_name gram_point hardy_z
+    hurwitz_zeta_complex hyp1f1 hyp1f1_u hyp1f1_regularized hyp2f1 hyp2f1_regularized`.split(
+    /\s+/u,
+  );
+  const document = readFileSync(
+    new URL("../../docs/language-coverage.md", import.meta.url),
+    "utf8",
+  );
+  const reasons = new Map(
+    document
+      .split("\n")
+      .filter((line): boolean => line.startsWith("| excel |"))
+      .map((line): [string, string] => {
+        const fields = line.split("|");
+        return [fields[2]?.trim() ?? "", fields[3]?.trim() ?? ""];
+      }),
+  );
+  const gaps = new Set(
+    readFileSync(new URL("../../tools/language_gaps/excel.txt", import.meta.url), "utf8")
+      .split("\n")
+      .filter((line): boolean => !line.startsWith("#"))
+      .join(" ")
+      .split(/\s+/u),
+  );
+  let excluded = 0;
+  for (const name of assigned) {
+    assert.ok(!gaps.has(name), `${name} is still a gap`);
+    if (name in functions) {
+      assert.ok(!reasons.has(name), `Unnecessary exception: ${name}`);
+      continue;
+    }
+    assert.match(reasons.get(name) ?? "", /wasm|C addresses/u, name);
+    assert.ok(!(`rm_special_${name}` in special.exports), `${name} has a native wasm export`);
+    assert.throws((): Float64Array => special.f64.call(name, []), /unknown function name/u, name);
+    excluded++;
+  }
+  assert.equal(assigned.length, 31);
+  assert.equal(excluded, 25);
+});
