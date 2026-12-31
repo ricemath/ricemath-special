@@ -969,7 +969,7 @@ For a function named `name`, `name` takes `f64`, `name_f32` takes `f32` and roun
 
 For example, `stable::log1pexp(0.0_f64)` returns `0.6931471805599453`, `stable::log1pexp(0.0_f32)` returns about `0.6931472`, `stable::log1pexp_u(Measured::exact(0.0_f64))` returns a measured value of `0.6931471805599453`, and `stable::log1pexp_ratio(0_i32)` returns `0.6931471805599453`.
 
-The full list is in [docs/number-forms.tsv](docs/number-forms.tsv).
+The full list is in `docs/number-forms.tsv`.
 
 ## Accuracy
 
@@ -1031,4 +1031,6 @@ To report a problem or ask a question, open an issue: https://github.com/ricemat
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
 
