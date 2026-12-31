@@ -147,7 +147,6 @@ def example_test(row: dict[str, str], f: forms.Function, signature: str) -> str:
     output_count = signature.count("*") - 1
     lines = ["#[test]", f"fn {f.name}_forms() {{"]
     plain_args = []
-    integer_reference = []
     ratios, integers, singles = [], [], []
     for p, x in zip(f.params, examples, strict=True):
         if p.kind == "real":
@@ -160,14 +159,16 @@ def example_test(row: dict[str, str], f: forms.Function, signature: str) -> str:
             singles.append(f"f32::from_bits({bits:_})")
             ratios.append(f"RmRatio {{ num: {n.numerator:_}, den: {n.denominator:_} }}")
             integers.append(f"{int(n):_}")
-            integer_reference.append(float64(int(n)))
         else:
             plain_args.append(x)
             singles.append(x)
             ratios.append(x)
             integers.append(x)
-            integer_reference.append(x)
     # Integer calls use their own integral example, compared to the plain function.
+    integer_reference = [
+        float64(int(x)) if p.kind == "real" else x
+        for p, x in zip(f.params, integers, strict=True)
+    ]
     for kind, args, reference in (
         ("ratio", ratios, plain_args),
         ("i64", integers, integer_reference),
