@@ -3,8 +3,11 @@
 Usage: check_language_functions.py [--write | --self-test | --exports]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps.txt has the functions that are not written yet: `function: language language`.
-This list only becomes shorter: --write takes lines away, and makes the file when there is none.
+tools/language_gaps/LANGUAGE.txt has the functions of that language that are not written yet: names with
+the same first word are on one line, separated by spaces (one name on each line reads the same way).
+The file name is the language; a language with no gap has no file. A list only becomes shorter:
+--write changes only the file of a language whose list changes, takes names away, removes an empty
+file, and makes the folder when there is none.
 --exports compares the header with the names in the compiled C library.
 It reads the output of `nm --dynamic --defined-only --format=posix LIBRARY.so` on stdin.
 """
@@ -17,7 +20,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
-GAPS = "tools/language_gaps.txt"
+GAPS = "tools/language_gaps"
+OLD_GAPS = "tools/language_gaps.txt"
+HEAD = (
+    "# Functions of the C header that this language does not have yet. Write them; add no line."
+    " Names with the same first word are on one line, sorted; one name on each line reads the same way.\n"
+)
 LANGUAGES = {  # folder: the endings of its source files
     "wasm": (".rs", ".js", ".ts", ".mjs"),
     "python": (".py", ".pyi", ".rs"),
@@ -133,25 +141,61 @@ def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]
     return out + [f"{r[0]}: {r[1]}: the exception is not necessary" for r in unused]
 
 
-def read_gaps(path: Path) -> set[tuple[str, str]]:
-    """Return the list of functions that are not written yet."""
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    lines = [x.split(":", 1) for x in text.splitlines() if ":" in x and not x.startswith("#")]
-    return {(x, name) for name, where in lines for x in where.split()}
+def gap_files(folder: Path) -> dict[str, list[str]]:
+    """Return the names of each file of the gap folder, line by line; refuse a wrong file."""
+    old = folder.parent / "language_gaps.txt"
+    if old.exists():
+        sys.exit(
+            f"{OLD_GAPS} must not exist: take the version of the base (git rm it when the base has no such file), "
+            "then run: python3 -I tools/check_language_functions.py --write"
+        )
+    out: dict[str, list[str]] = {}
+    for path in sorted(folder.iterdir()) if folder.is_dir() else []:
+        if path.suffix != ".txt" or path.stem not in LANGUAGES:
+            sys.exit(
+                f"{path.relative_to(folder.parent.parent)}: the file name is not a language: "
+                "take the version of the base (git rm it when the base has no such file), "
+                "then run: python3 -I tools/check_language_functions.py --write"
+            )
+        out[path.stem] = path.read_text(encoding="utf-8").splitlines()
+    return out
 
 
-def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
-    """Write the gap list; a list that exists only becomes shorter."""
+def read_gaps(folder: Path) -> set[tuple[str, str]]:
+    """Return the list of functions that are not written yet: (language, function)."""
+    return {
+        (x, name)
+        for x, lines in gap_files(folder).items()
+        for line in lines
+        if not line.startswith("#")
+        for name in line.split()
+    }
+
+
+def write_gaps(folder: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
+    """Write the gap files; a list that exists only becomes shorter."""
     now = {(x, n) for x, n in lost if not any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
-    if path.is_file():
-        now &= read_gaps(path)
-    lines = [
-        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}" for n in sorted({n for _, n in now})
-    ]
-    head = (
-        "# Functions of the C header that a language does not have yet. Write them; add no line.\n"
-    )
-    path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
+    if not folder.is_dir():
+        folder.mkdir(parents=True)
+        old: dict[str, list[str]] = {}
+        for x in sorted({x for x, _ in now}):
+            groups: dict[str, list[str]] = {}
+            for n in sorted(n for y, n in now if y == x):
+                groups.setdefault(n.split("_")[0], []).append(n)
+            old[x] = [HEAD.rstrip("\n")] + [" ".join(v) for _, v in sorted(groups.items())]
+    else:
+        old = gap_files(folder)
+    for x, lines in old.items():
+        keep = [
+            " ".join(n for n in line.split() if (x, n) in now) if not line.startswith("#") else line
+            for line in lines
+        ]
+        keep = [line for line in keep if line]
+        path = folder / f"{x}.txt"
+        if not any(not line.startswith("#") for line in keep):
+            path.unlink(missing_ok=True)
+        elif keep != lines:
+            path.write_text("".join(line + "\n" for line in keep), encoding="utf-8")
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
