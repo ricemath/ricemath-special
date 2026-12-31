@@ -157,8 +157,12 @@ fn every_scoped_function_has_both_measured_forms() -> TestResult {
             .split('(')
             .next()
             .unwrap_or("");
+        // Number-form wrappers have no measured forms. Inspect their input types so that
+        // the plain gamma_ratio quotient remains covered despite its _ratio ending.
+        let exact_inputs = line.contains("rm_ratio ") || line.contains("int64_t ");
         // The distribution functions (docs/expansion/distribution-functions-rs.md) have no uncertainty forms yet.
-        if name.ends_with("_f32")
+        if exact_inputs
+            || name.ends_with("_f32")
             || STABLE.contains(&name)
             || DISTRIBUTIONS.iter().any(|p| name.starts_with(p))
             || name == "gamma_sign"
