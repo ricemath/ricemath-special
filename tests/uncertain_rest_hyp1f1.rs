@@ -8,7 +8,10 @@ fn hyp1f1_regularized_u_matches_analytic_slope() {
     let r = hyp1f1_regularized_u(a, b, Measured::new(x, s).unwrap()).unwrap();
     let slope = a * hyp1f1_regularized(a + 1.0, b + 1.0, x).unwrap();
     assert!((r.std_dev - slope.abs() * s).abs() <= 1e-6 * r.std_dev);
-    assert_eq!(r.value.to_bits(), hyp1f1_regularized(a, b, x).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        hyp1f1_regularized(a, b, x).unwrap().to_bits()
+    );
 }
 
 #[test]
