@@ -1,0 +1,1 @@
+- Build: the list of functions that a language does not have yet is one file for each language, `tools/language_gaps/LANGUAGE.txt`, so two languages never change the same line. `check_language_functions.py --write` changes only the file of a language whose list changes.
