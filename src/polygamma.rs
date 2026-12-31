@@ -44,6 +44,11 @@ use crate::gamma::{cos_pi, is_pole, poly, shift, sin_pi};
 use crate::generated::consts as k;
 
 /// The digamma function `psi(x) = d ln Gamma(x) / dx`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/polygamma.yaml`.
+///
 /// It is the rate of change of the logarithm of gamma: use it to fit gamma or beta models in
 /// statistics.
 ///
@@ -98,10 +103,6 @@ use crate::generated::consts as k;
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
 /// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 5.2.2; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/polygamma.yaml`.
 pub fn digamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -128,6 +129,11 @@ fn digamma_core<T: Float>(x: T) -> T {
 }
 
 /// The trigamma function `psi'(x)`, the derivative of [`digamma`].
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/polygamma.yaml`.
+///
 /// It is the rate of change of digamma: use it for the variance of an estimate in a gamma or beta
 /// model.
 ///
@@ -183,10 +189,6 @@ fn digamma_core<T: Float>(x: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/polygamma.yaml`.
 pub fn trigamma<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if is_pole(x) {
@@ -217,6 +219,11 @@ fn trigamma_core<T: Float>(x: T) -> T {
 }
 
 /// The order `n` derivative of digamma, `psi^(n)(x)`, for `0 <= n <= 64`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/polygamma_n.yaml`.
+///
 ///
 /// # Usage
 ///
@@ -261,10 +268,6 @@ fn trigamma_core<T: Float>(x: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/polygamma_n.yaml`.
 pub fn polygamma<T: Float>(n: u32, x: T) -> Result<T, Error> {
     if n == 0 {
         return digamma(x);
@@ -321,6 +324,11 @@ fn factorial_power<T: Float>(n: u32, u: T) -> T {
 
 /// The Hurwitz zeta function, `sum (q + k)^(-s)` for nonnegative integer `k`.
 ///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/zeta.yaml`.
+///
+///
 /// # Usage
 /// Use dimensionless `s > 1` and `q > 0` for a convergent power sum.
 /// Eight Euler-Maclaurin corrections follow the sum through `q + N >= 10 + s`.
@@ -351,10 +359,6 @@ fn factorial_power<T: Float>(n: u32, u: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/zeta.yaml`.
 pub fn hurwitz_zeta<T: Float>(s: T, q: T) -> Result<T, Error> {
     check_finite("s", s)?;
     if s <= T::ONE {
@@ -395,6 +399,11 @@ fn zeta_sum<T: Float>(s: T, q: T, pole_distance: T) -> T {
 
 /// The Riemann zeta function for finite real arguments other than its pole at 1.
 ///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/zeta.yaml`.
+///
+///
 /// # Usage
 /// Use for dimensionless power sums and their real analytic continuation.
 /// Negative arguments use reflection in logarithmic form; negative even integers
@@ -426,10 +435,6 @@ fn zeta_sum<T: Float>(s: T, q: T, pole_distance: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/zeta.yaml`.
 pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
     check_finite("s", s)?;
     if s == T::ONE {
@@ -456,6 +461,11 @@ pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
 }
 
 /// `zeta(s) - 1`, retaining small positive tails at large `s`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/zeta.yaml`.
+///
 ///
 /// # Usage
 /// Use for the power sum starting at 2. For `s >= 2`, summation starts at 2
@@ -485,10 +495,6 @@ pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/zeta.yaml`.
 pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
     check_finite("s", s)?;
     if s >= T::TWO {
@@ -499,6 +505,11 @@ pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
 }
 
 /// The real dilogarithm `Li_2(x)` for finite `x <= 1`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/dilog.yaml`.
+///
 ///
 /// # Usage
 /// Use for the dimensionless integral of `-ln(1-x)/x`. Functional equations
@@ -525,10 +536,6 @@ pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
 /// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 25.12.1, 25.12.2; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/dilog.yaml`.
 pub fn dilog<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x > T::ONE {
@@ -569,6 +576,11 @@ pub fn dilog<T: Float>(x: T) -> Result<T, Error> {
 
 /// The Dirichlet eta function `(1 - 2^(1-s)) zeta(s)` for finite real `s`.
 ///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/dilog.yaml`.
+///
+///
 /// # Usage
 /// Use for alternating power sums and their real analytic continuation.
 /// `exp_m1` preserves the factor near `s = 1`, where the value is `ln(2)`.
@@ -598,10 +610,6 @@ pub fn dilog<T: Float>(x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/dilog.yaml`.
 pub fn dirichlet_eta<T: Float>(s: T) -> Result<T, Error> {
     check_finite("s", s)?;
     let log_two = T::TWO.ln();

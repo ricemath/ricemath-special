@@ -78,6 +78,11 @@ fn cfx<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The error function `erf(x)`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf.yaml`.
+///
 /// It gives the chance that a normal random value lies within a set distance of its mean, after a
 /// scale change: use it in statistics and heat flow.
 ///
@@ -126,10 +131,6 @@ fn cfx<T: Float>(x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/erf.yaml`.
 pub fn erf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x.abs() <= T::ONE {
@@ -140,6 +141,11 @@ pub fn erf<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The complementary error function `erfc(x) = 1 - erf(x)`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf.yaml`.
+///
 /// It gives 1 minus the error function: use it for a small tail value that keeps all its digits.
 ///
 /// # Usage
@@ -187,10 +193,6 @@ pub fn erf<T: Float>(x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/erf.yaml`.
 pub fn erfc<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x.abs() <= T::ONE {

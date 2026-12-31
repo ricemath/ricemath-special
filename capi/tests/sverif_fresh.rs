@@ -20,13 +20,22 @@ macro_rules! dispatch {
 }
 
 fn first<T: Copy>(a: &[T], _: u32) -> T {
-    a[0]
+    match a {
+        [x, ..] => *x,
+        _ => std::process::abort(),
+    }
 }
 fn second<T: Copy>(a: &[T], _: u32) -> T {
-    a[1]
+    match a {
+        [_, x, ..] => *x,
+        _ => std::process::abort(),
+    }
 }
 fn third<T: Copy>(a: &[T], _: u32) -> T {
-    a[2]
+    match a {
+        [_, _, x, ..] => *x,
+        _ => std::process::abort(),
+    }
 }
 fn integer<T>(_: &[T], order: u32) -> u32 {
     order

@@ -124,6 +124,11 @@ fn dawson_asymptotic<T: Float>(x: T) -> T {
 }
 
 /// The scaled complementary error function `erfcx(x) = exp(x^2) erfc(x)`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erfcx.yaml`.
+///
 /// It gives the complementary error function times a growth factor that cancels its fast fall: use
 /// it when `erfc(x)` is too small to store.
 ///
@@ -176,10 +181,6 @@ fn dawson_asymptotic<T: Float>(x: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/erfcx.yaml`.
 pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let y = if x > T::ONE {
@@ -193,6 +194,11 @@ pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The Dawson function `F(x) = exp(-x^2) * integral from 0 to x of exp(t^2) dt`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/dawson.yaml`.
+///
 /// It gives Dawson's integral: use it in plasma physics and in spectral line shapes.
 ///
 /// # Usage
@@ -236,10 +242,6 @@ pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/dawson.yaml`.
 pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     let y = if x.abs() < T::from_f64(6.5) {
@@ -250,6 +252,11 @@ pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
     Ok(y)
 }
 /// The imaginary error function, real on real inputs.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erfi_normal.yaml`.
+///
 /// # Usage
 /// Computes `2 exp(x^2) dawson(x) / sqrt(pi)` for finite `x`.
 /// # Errors
@@ -277,10 +284,6 @@ pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/erfi_normal.yaml`.
 pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     // Split the exponential to avoid overflow before multiplying by the small Dawson value.
@@ -288,6 +291,11 @@ pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
     value(((T::FRAC_2_SQRT_PI * dawson(x)?) * half_exp) * half_exp)
 }
 /// Natural logarithm of the complementary error function, without tail underflow.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erfi_normal.yaml`.
+///
 /// # Usage
 /// Uses `ln_1p(-erf(x))` below 0.5 and `ln(erfcx(x)) - x^2` otherwise.
 /// # Errors
@@ -315,10 +323,6 @@ pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/erfi_normal.yaml`.
 pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
     if x == T::INFINITY {
         return value(-T::INFINITY);
@@ -331,6 +335,11 @@ pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
     })
 }
 /// Standard normal cumulative distribution function.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erfi_normal.yaml`.
+///
 /// # Usage
 /// Computes `erfc(-x / sqrt(2)) / 2` for finite `x`; far tails can round to zero or one.
 /// # Errors
@@ -360,15 +369,16 @@ pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/erfi_normal.yaml`.
 pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     Ok(crate::erf::erfc(-x / T::TWO.sqrt())? * T::HALF)
 }
 /// Natural logarithm of the standard normal cumulative distribution function.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erfi_normal.yaml`.
+///
 /// # Usage
 /// Uses `log1p(-normal_cdf(-x))` for positive `x` to retain a small logarithm.
 /// Otherwise computes `ln_erfc(-x / sqrt(2)) - ln(2)` without tail underflow.
@@ -399,10 +409,6 @@ pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
-///
-/// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/erfi_normal.yaml`.
 pub fn ln_normal_cdf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x > T::ZERO {
