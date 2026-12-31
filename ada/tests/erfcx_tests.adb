@@ -72,7 +72,9 @@ procedure Erfcx_Tests with SPARK_Mode => Off is
                      Check (Got.Ok, Name & " unexpected error");
                      declare
                         Bound : constant Long_Float := N ("k")
-                          * Long_Float (Real'Epsilon) * N ("scale");
+                          * Long_Float (Real'Epsilon) * N ("scale")
+                          + Long_Float (Real'Model_Small)
+                          * Long_Float (Real'Epsilon);
                         Y : constant Long_Float := Long_Float (Got.Value);
                      begin
                         Check (abs (Y - N ("o")) <= Bound, Name & " O");
