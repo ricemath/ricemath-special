@@ -1045,11 +1045,11 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 For a function named `name`, `name` takes `f64`, `name_f32` takes `f32` and rounds its inputs one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. The ratio form returns an exact ratio when the function is an exact arithmetic formula; otherwise it returns the `f64` result. An integer that `f64` cannot hold exactly, such as `9_007_199_254_740_993_i64`, is an error in a ratio-form input.
 
 ```rust
-use ricemath_special::{gamma, gamma_f32, gamma_ratio, gamma_u, Measured};
-let a = gamma(2.0_f64)?;                 // 1.0
-let b = gamma_f32(2.0_f32)?;             // 1.0
-let c = gamma_u(Measured::exact(2.0_f64))?; // measured result
-let d = gamma_ratio(2_i32)?;             // 1.0
+use ricemath_special::{stable, Measured};
+let a = stable::log1pexp(0.0_f64);                         // 0.6931471805599453
+let b = stable::log1pexp(0.0_f32);                         // about 0.6931472
+let c = stable::log1pexp_u(Measured::exact(0.0_f64))?;     // measured result
+let d = stable::log1pexp_ratio(0_i32)?;                    // 0.6931471805599453
 ```
 
 The complete list of available forms is in [docs/number-forms.tsv](docs/number-forms.tsv).
