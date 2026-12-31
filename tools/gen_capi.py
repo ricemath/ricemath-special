@@ -541,7 +541,9 @@ def generate(source: str) -> str:
             r"fs?(?:\d+(?:_pair)?|" + KINDS + r"|_ok\d)!\((?!@)", line
         ):
             output.extend(functions(line, number))
-    return "\n".join([*output, BULK, gen_capi_number_forms.declarations(), "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
+    return "\n".join(
+        [*output, BULK, gen_capi_number_forms.declarations(),
+         "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
 
 def main() -> int:
