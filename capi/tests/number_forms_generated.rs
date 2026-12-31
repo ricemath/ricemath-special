@@ -8,7 +8,7 @@ use ricemath_special_capi::{RmRatio, rm_special_airy, rm_special_airy_ai, rm_spe
 fn airy_ai_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_ai(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_ai_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -16,7 +16,7 @@ fn airy_ai_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_ai(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_ai_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -24,8 +24,11 @@ fn airy_ai_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_airy_ai_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::airy::airy_ai(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_ai_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -51,7 +54,7 @@ fn airy_ai_forms() {
 fn airy_aip_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_aip(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_aip_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -59,7 +62,7 @@ fn airy_aip_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_aip(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_aip_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -67,8 +70,11 @@ fn airy_aip_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_airy_aip_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::airy::airy_aip(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_aip_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -94,7 +100,7 @@ fn airy_aip_forms() {
 fn airy_bi_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_bi(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_bi_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -102,7 +108,7 @@ fn airy_bi_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_bi(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_bi_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -110,8 +116,11 @@ fn airy_bi_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_airy_bi_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::airy::airy_bi(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_bi_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -137,7 +146,7 @@ fn airy_bi_forms() {
 fn airy_bip_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_bip(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_bip_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -145,7 +154,7 @@ fn airy_bip_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_bip(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_bip_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -153,8 +162,11 @@ fn airy_bip_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_airy_bip_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::airy::airy_bip(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_bip_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -180,7 +192,7 @@ fn airy_bip_forms() {
 fn airy_aie_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_aie(f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_aie_ratio(RmRatio { num: 2, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -188,7 +200,7 @@ fn airy_aie_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_aie(f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_aie_i64(2, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -196,8 +208,11 @@ fn airy_aie_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_airy_aie_f32(f32::from_bits(1_073_741_824), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::airy::airy_aie(f32::from_bits(1_073_741_824));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_aie_f32(f32::from_bits(1_073_741_824), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -223,7 +238,7 @@ fn airy_aie_forms() {
 fn airy_aipe_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_aipe(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_aipe_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -231,7 +246,7 @@ fn airy_aipe_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_aipe(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_aipe_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -239,8 +254,11 @@ fn airy_aipe_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_airy_aipe_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::airy::airy_aipe(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_aipe_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -266,7 +284,7 @@ fn airy_aipe_forms() {
 fn airy_bie_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_bie(f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_bie_ratio(RmRatio { num: 2, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -274,7 +292,7 @@ fn airy_bie_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_bie(f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_bie_i64(2, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -282,8 +300,11 @@ fn airy_bie_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_airy_bie_f32(f32::from_bits(1_073_741_824), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::airy::airy_bie(f32::from_bits(1_073_741_824));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_bie_f32(f32::from_bits(1_073_741_824), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -309,7 +330,7 @@ fn airy_bie_forms() {
 fn airy_bipe_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_bipe(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_bipe_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -317,7 +338,7 @@ fn airy_bipe_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_bipe(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_bipe_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -325,8 +346,11 @@ fn airy_bipe_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_airy_bipe_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::airy::airy_bipe(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_bipe_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -352,7 +376,7 @@ fn airy_bipe_forms() {
 fn airy_forms() {
     let mut expected = [42.0_f64; 4];
     let mut got = [42.0_f64; 4];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -360,7 +384,7 @@ fn airy_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 4];
     let mut got = [42.0_f64; 4];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -368,8 +392,11 @@ fn airy_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 4];
     let mut got = [42.0_f32; 4];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_airy_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::airy::airy(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1, value.2, value.3]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -395,7 +422,7 @@ fn airy_forms() {
 fn airy_scaled_forms() {
     let mut expected = [42.0_f64; 4];
     let mut got = [42.0_f64; 4];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_scaled(f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_scaled_ratio(RmRatio { num: 2, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -403,7 +430,7 @@ fn airy_scaled_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 4];
     let mut got = [42.0_f64; 4];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_airy_scaled(f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_scaled_i64(2, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -411,8 +438,11 @@ fn airy_scaled_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 4];
     let mut got = [42.0_f32; 4];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_airy_scaled_f32(f32::from_bits(1_073_741_824), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::airy::airy_scaled(f32::from_bits(1_073_741_824));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1, value.2, value.3]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_airy_scaled_f32(f32::from_bits(1_073_741_824), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -438,7 +468,7 @@ fn airy_scaled_forms() {
 fn bessel_jn_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_jn(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_jn_ratio(2, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -446,7 +476,7 @@ fn bessel_jn_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_jn(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_jn_i64(2, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -454,8 +484,11 @@ fn bessel_jn_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_jn_f32(2, f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_jn(2, f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_jn_f32(2, f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -481,7 +514,7 @@ fn bessel_jn_forms() {
 fn bessel_j0_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_j0(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_j0_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -489,7 +522,7 @@ fn bessel_j0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_j0(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_j0_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -497,8 +530,11 @@ fn bessel_j0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_j0_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_j0(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_j0_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -524,7 +560,7 @@ fn bessel_j0_forms() {
 fn bessel_j1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_j1(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_j1_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -532,7 +568,7 @@ fn bessel_j1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_j1(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_j1_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -540,8 +576,11 @@ fn bessel_j1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_j1_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_j1(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_j1_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -567,7 +606,7 @@ fn bessel_j1_forms() {
 fn bessel_yn_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_yn(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_yn_ratio(2, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -575,7 +614,7 @@ fn bessel_yn_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_yn(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_yn_i64(2, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -583,8 +622,11 @@ fn bessel_yn_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_yn_f32(2, f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_yn(2, f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_yn_f32(2, f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -610,7 +652,7 @@ fn bessel_yn_forms() {
 fn bessel_y0_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_y0(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_y0_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -618,7 +660,7 @@ fn bessel_y0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_y0(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_y0_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -626,8 +668,11 @@ fn bessel_y0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_y0_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_y0(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_y0_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -653,7 +698,7 @@ fn bessel_y0_forms() {
 fn bessel_y1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_y1(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_y1_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -661,7 +706,7 @@ fn bessel_y1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_y1(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_y1_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -669,8 +714,11 @@ fn bessel_y1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_y1_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_y1(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_y1_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -696,7 +744,7 @@ fn bessel_y1_forms() {
 fn bessel_in_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_in(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_in_ratio(2, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -704,7 +752,7 @@ fn bessel_in_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_in(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_in_i64(2, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -712,8 +760,11 @@ fn bessel_in_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_in_f32(2, f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_in(2, f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_in_f32(2, f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -739,7 +790,7 @@ fn bessel_in_forms() {
 fn bessel_ine_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_ine(0, f64::from_bits(4_652_007_308_841_189_376), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_ine_ratio(0, RmRatio { num: 1_000, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -747,7 +798,7 @@ fn bessel_ine_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_ine(0, f64::from_bits(4_652_007_308_841_189_376), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_ine_i64(0, 1_000, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -755,8 +806,11 @@ fn bessel_ine_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_ine_f32(0, f32::from_bits(1_148_846_080), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_ine(0, f32::from_bits(1_148_846_080));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_ine_f32(0, f32::from_bits(1_148_846_080), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -782,7 +836,7 @@ fn bessel_ine_forms() {
 fn bessel_i0_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_i0(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i0_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -790,7 +844,7 @@ fn bessel_i0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_i0(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i0_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -798,8 +852,11 @@ fn bessel_i0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_i0_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_i0(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i0_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -825,7 +882,7 @@ fn bessel_i0_forms() {
 fn bessel_i1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_i1(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i1_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -833,7 +890,7 @@ fn bessel_i1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_i1(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i1_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -841,8 +898,11 @@ fn bessel_i1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_i1_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_i1(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i1_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -868,7 +928,7 @@ fn bessel_i1_forms() {
 fn bessel_i0e_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_i0e(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i0e_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -876,7 +936,7 @@ fn bessel_i0e_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_i0e(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i0e_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -884,8 +944,11 @@ fn bessel_i0e_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_i0e_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_i0e(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i0e_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -911,7 +974,7 @@ fn bessel_i0e_forms() {
 fn bessel_i1e_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_i1e(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i1e_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -919,7 +982,7 @@ fn bessel_i1e_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_i1e(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i1e_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -927,8 +990,11 @@ fn bessel_i1e_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_i1e_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_i1e(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i1e_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -954,7 +1020,7 @@ fn bessel_i1e_forms() {
 fn bessel_kn_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_kn(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_kn_ratio(2, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -962,7 +1028,7 @@ fn bessel_kn_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_kn(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_kn_i64(2, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -970,8 +1036,11 @@ fn bessel_kn_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_kn_f32(2, f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_kn(2, f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_kn_f32(2, f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -997,7 +1066,7 @@ fn bessel_kn_forms() {
 fn bessel_kne_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_kne(0, f64::from_bits(4_652_007_308_841_189_376), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_kne_ratio(0, RmRatio { num: 1_000, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1005,7 +1074,7 @@ fn bessel_kne_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_kne(0, f64::from_bits(4_652_007_308_841_189_376), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_kne_i64(0, 1_000, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1013,8 +1082,11 @@ fn bessel_kne_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_kne_f32(0, f32::from_bits(1_148_846_080), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_kne(0, f32::from_bits(1_148_846_080));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_kne_f32(0, f32::from_bits(1_148_846_080), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1040,7 +1112,7 @@ fn bessel_kne_forms() {
 fn bessel_k0_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_k0(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k0_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1048,7 +1120,7 @@ fn bessel_k0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_k0(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k0_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1056,8 +1128,11 @@ fn bessel_k0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_k0_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_k0(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k0_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1083,7 +1158,7 @@ fn bessel_k0_forms() {
 fn bessel_k1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_k1(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k1_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1091,7 +1166,7 @@ fn bessel_k1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_k1(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k1_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1099,8 +1174,11 @@ fn bessel_k1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_k1_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_k1(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k1_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1126,7 +1204,7 @@ fn bessel_k1_forms() {
 fn bessel_k0e_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_k0e(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k0e_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1134,7 +1212,7 @@ fn bessel_k0e_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_k0e(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k0e_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1142,8 +1220,11 @@ fn bessel_k0e_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_k0e_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_k0e(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k0e_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1169,7 +1250,7 @@ fn bessel_k0e_forms() {
 fn bessel_k1e_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_k1e(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k1e_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1177,7 +1258,7 @@ fn bessel_k1e_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_k1e(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k1e_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1185,8 +1266,11 @@ fn bessel_k1e_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_k1e_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::bessel_k1e(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k1e_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1212,7 +1296,7 @@ fn bessel_k1e_forms() {
 fn spherical_bessel_j_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_spherical_bessel_j(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_spherical_bessel_j_ratio(2, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1220,7 +1304,7 @@ fn spherical_bessel_j_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_spherical_bessel_j(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_spherical_bessel_j_i64(2, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1228,8 +1312,11 @@ fn spherical_bessel_j_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_spherical_bessel_j_f32(2, f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::spherical_bessel_j(2, f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_spherical_bessel_j_f32(2, f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1255,7 +1342,7 @@ fn spherical_bessel_j_forms() {
 fn spherical_bessel_y_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_spherical_bessel_y(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_spherical_bessel_y_ratio(2, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1263,7 +1350,7 @@ fn spherical_bessel_y_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_spherical_bessel_y(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_spherical_bessel_y_i64(2, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1271,8 +1358,11 @@ fn spherical_bessel_y_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_spherical_bessel_y_f32(2, f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel::spherical_bessel_y(2, f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_spherical_bessel_y_f32(2, f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1298,7 +1388,7 @@ fn spherical_bessel_y_forms() {
 fn bessel_i_nu_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_i_nu(f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i_nu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1306,7 +1396,7 @@ fn bessel_i_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_i_nu(f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i_nu_i64(0, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1314,8 +1404,11 @@ fn bessel_i_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_i_nu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel_real::bessel_i_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i_nu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1341,7 +1434,7 @@ fn bessel_i_nu_forms() {
 fn bessel_i_nu_scaled_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_i_nu_scaled(f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i_nu_scaled_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1349,7 +1442,7 @@ fn bessel_i_nu_scaled_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_i_nu_scaled(f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i_nu_scaled_i64(0, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1357,8 +1450,11 @@ fn bessel_i_nu_scaled_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_i_nu_scaled_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel_real::bessel_i_nu_scaled(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_i_nu_scaled_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1384,7 +1480,7 @@ fn bessel_i_nu_scaled_forms() {
 fn bessel_k_nu_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_k_nu(f64::from_bits(4_599_676_419_421_066_581), f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k_nu_ratio(RmRatio { num: 1, den: 3 }, RmRatio { num: 2, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1392,7 +1488,7 @@ fn bessel_k_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_k_nu(f64::from_bits(0), f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k_nu_i64(0, 2, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1400,8 +1496,11 @@ fn bessel_k_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_k_nu_f32(f32::from_bits(1_051_372_203), f32::from_bits(1_073_741_824), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel_real::bessel_k_nu(f32::from_bits(1_051_372_203), f32::from_bits(1_073_741_824));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k_nu_f32(f32::from_bits(1_051_372_203), f32::from_bits(1_073_741_824), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1427,7 +1526,7 @@ fn bessel_k_nu_forms() {
 fn bessel_k_nu_scaled_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_k_nu_scaled(f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k_nu_scaled_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1435,7 +1534,7 @@ fn bessel_k_nu_scaled_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_k_nu_scaled(f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k_nu_scaled_i64(0, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1443,8 +1542,11 @@ fn bessel_k_nu_scaled_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_k_nu_scaled_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel_real::bessel_k_nu_scaled(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_k_nu_scaled_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1470,7 +1572,7 @@ fn bessel_k_nu_scaled_forms() {
 fn bessel_ik_nu_forms() {
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_ik_nu(f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), expected.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_ik_nu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), got.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
@@ -1478,7 +1580,7 @@ fn bessel_ik_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_ik_nu(f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), expected.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_ik_nu_i64(0, 1, got.as_mut_ptr(), got.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
@@ -1486,8 +1588,11 @@ fn bessel_ik_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_ik_nu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), expected.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel_real::bessel_ik_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_ik_nu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), got.as_mut_ptr(), got.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1513,7 +1618,7 @@ fn bessel_ik_nu_forms() {
 fn bessel_j_nu_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_j_nu(f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_j_nu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1521,7 +1626,7 @@ fn bessel_j_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_j_nu(f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_j_nu_i64(0, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1529,8 +1634,11 @@ fn bessel_j_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_j_nu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel_real::bessel_j_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_j_nu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1556,7 +1664,7 @@ fn bessel_j_nu_forms() {
 fn bessel_y_nu_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_y_nu(f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_y_nu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1564,7 +1672,7 @@ fn bessel_y_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_y_nu(f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_y_nu_i64(0, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1572,8 +1680,11 @@ fn bessel_y_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_y_nu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel_real::bessel_y_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_y_nu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1599,7 +1710,7 @@ fn bessel_y_nu_forms() {
 fn bessel_jy_nu_forms() {
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_jy_nu(f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), expected.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_jy_nu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), got.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
@@ -1607,7 +1718,7 @@ fn bessel_jy_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bessel_jy_nu(f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), expected.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_jy_nu_i64(0, 1, got.as_mut_ptr(), got.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
@@ -1615,8 +1726,11 @@ fn bessel_jy_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bessel_jy_nu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), expected.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
+    let core = ricemath_special::bessel_real::bessel_jy_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bessel_jy_nu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), got.as_mut_ptr(), got.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1642,7 +1756,7 @@ fn bessel_jy_nu_forms() {
 fn beta_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_beta(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_beta_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1650,7 +1764,7 @@ fn beta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_beta(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_beta_i64(2, 3, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1658,8 +1772,11 @@ fn beta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_beta_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::beta::beta(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_beta_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1685,7 +1802,7 @@ fn beta_forms() {
 fn ln_beta_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_beta(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_756_540_486_875_873_280), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_beta_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 10_000_000_000, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1693,7 +1810,7 @@ fn ln_beta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_beta(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_756_540_486_875_873_280), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_beta_i64(1, 10_000_000_000, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1701,8 +1818,11 @@ fn ln_beta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_ln_beta_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_343_554_297), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::beta::ln_beta(f32::from_bits(1_065_353_216), f32::from_bits(1_343_554_297));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_beta_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_343_554_297), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1728,7 +1848,7 @@ fn ln_beta_forms() {
 fn beta_inc_inv_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_beta_inc_inv(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_beta_inc_inv_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1736,7 +1856,7 @@ fn beta_inc_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_beta_inc_inv(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_beta_inc_inv_i64(2, 3, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1744,8 +1864,11 @@ fn beta_inc_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_beta_inc_inv_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::beta_inc_inv::beta_inc_inv(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_beta_inc_inv_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1771,7 +1894,7 @@ fn beta_inc_inv_forms() {
 fn chi2_cdf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_chi2_cdf(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_chi2_cdf_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1779,7 +1902,7 @@ fn chi2_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_chi2_cdf(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_chi2_cdf_i64(2, 2, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1787,8 +1910,11 @@ fn chi2_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_chi2_cdf_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_073_741_824), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::chi2_cdf(f32::from_bits(1_073_741_824), f32::from_bits(1_073_741_824));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "k"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_chi2_cdf_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_073_741_824), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1814,7 +1940,7 @@ fn chi2_cdf_forms() {
 fn chi2_sf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_chi2_sf(f64::from_bits(4_636_737_291_354_636_288), f64::from_bits(4_613_937_818_241_073_152), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_chi2_sf_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 3, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1822,7 +1948,7 @@ fn chi2_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_chi2_sf(f64::from_bits(4_636_737_291_354_636_288), f64::from_bits(4_613_937_818_241_073_152), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_chi2_sf_i64(100, 3, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1830,8 +1956,11 @@ fn chi2_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_chi2_sf_f32(f32::from_bits(1_120_403_456), f32::from_bits(1_077_936_128), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::chi2_sf(f32::from_bits(1_120_403_456), f32::from_bits(1_077_936_128));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "k"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_chi2_sf_f32(f32::from_bits(1_120_403_456), f32::from_bits(1_077_936_128), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1857,7 +1986,7 @@ fn chi2_sf_forms() {
 fn chi_square_quantile_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_chi_square_quantile(f64::from_bits(4_606_732_058_837_280_358), f64::from_bits(4_621_256_167_635_550_208), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_chi_square_quantile_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 9, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1865,7 +1994,7 @@ fn chi_square_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_chi_square_quantile(f64::from_bits(0), f64::from_bits(4_621_256_167_635_550_208), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_chi_square_quantile_i64(0, 9, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1873,8 +2002,11 @@ fn chi_square_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_chi_square_quantile_f32(f32::from_bits(1_064_514_355), f32::from_bits(1_091_567_616), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::chi_square_quantile(f32::from_bits(1_064_514_355), f32::from_bits(1_091_567_616));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["p", "k"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_chi_square_quantile_f32(f32::from_bits(1_064_514_355), f32::from_bits(1_091_567_616), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1900,7 +2032,7 @@ fn chi_square_quantile_forms() {
 fn chi_square_quantile_upper_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_chi_square_quantile_upper(f64::from_bits(4_587_366_580_439_587_226), f64::from_bits(4_621_256_167_635_550_208), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_chi_square_quantile_upper_ratio(RmRatio { num: 1, den: 20 }, RmRatio { num: 9, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1908,7 +2040,7 @@ fn chi_square_quantile_upper_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_chi_square_quantile_upper(f64::from_bits(0), f64::from_bits(4_621_256_167_635_550_208), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_chi_square_quantile_upper_i64(0, 9, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1916,8 +2048,11 @@ fn chi_square_quantile_upper_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_chi_square_quantile_upper_f32(f32::from_bits(1_028_443_341), f32::from_bits(1_091_567_616), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::chi_square_quantile_upper(f32::from_bits(1_028_443_341), f32::from_bits(1_091_567_616));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["q", "k"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_chi_square_quantile_upper_f32(f32::from_bits(1_028_443_341), f32::from_bits(1_091_567_616), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1943,7 +2078,7 @@ fn chi_square_quantile_upper_forms() {
 fn gamma_dist_cdf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_dist_cdf(f64::from_bits(4_616_189_618_054_758_400), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_dist_cdf_ratio(RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1951,7 +2086,7 @@ fn gamma_dist_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_dist_cdf(f64::from_bits(4_616_189_618_054_758_400), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_dist_cdf_i64(4, 2, 3, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1959,8 +2094,11 @@ fn gamma_dist_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_gamma_dist_cdf_f32(f32::from_bits(1_082_130_432), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::gamma_dist_cdf(f32::from_bits(1_082_130_432), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "shape", "scale"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_dist_cdf_f32(f32::from_bits(1_082_130_432), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -1986,7 +2124,7 @@ fn gamma_dist_cdf_forms() {
 fn gamma_dist_sf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_dist_sf(f64::from_bits(4_616_189_618_054_758_400), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_dist_sf_ratio(RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -1994,7 +2132,7 @@ fn gamma_dist_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_dist_sf(f64::from_bits(4_616_189_618_054_758_400), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_dist_sf_i64(4, 2, 3, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2002,8 +2140,11 @@ fn gamma_dist_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_gamma_dist_sf_f32(f32::from_bits(1_082_130_432), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::gamma_dist_sf(f32::from_bits(1_082_130_432), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "shape", "scale"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_dist_sf_f32(f32::from_bits(1_082_130_432), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2029,7 +2170,7 @@ fn gamma_dist_sf_forms() {
 fn gamma_dist_quantile_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_dist_quantile(f64::from_bits(4_600_606_082_679_444_686), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_dist_quantile_ratio(RmRatio { num: 1_924_700_055_316_521, den: 5_000_000_000_000_000 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2037,7 +2178,7 @@ fn gamma_dist_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_dist_quantile(f64::from_bits(0), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_dist_quantile_i64(0, 2, 3, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2045,8 +2186,11 @@ fn gamma_dist_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_gamma_dist_quantile_f32(f32::from_bits(1_053_103_835), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::gamma_dist_quantile(f32::from_bits(1_053_103_835), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["p", "shape", "scale"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_dist_quantile_f32(f32::from_bits(1_053_103_835), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2072,7 +2216,7 @@ fn gamma_dist_quantile_forms() {
 fn poisson_cdf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_poisson_cdf(f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(4_612_811_918_334_230_528), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_poisson_cdf_ratio(RmRatio { num: 3, den: 1 }, RmRatio { num: 5, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2080,7 +2224,7 @@ fn poisson_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_poisson_cdf(f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_poisson_cdf_i64(3, 2, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2088,8 +2232,11 @@ fn poisson_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_poisson_cdf_f32(f32::from_bits(1_077_936_128), f32::from_bits(1_075_838_976), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::poisson_cdf(f32::from_bits(1_077_936_128), f32::from_bits(1_075_838_976));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["k", "mean"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_poisson_cdf_f32(f32::from_bits(1_077_936_128), f32::from_bits(1_075_838_976), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2115,7 +2262,7 @@ fn poisson_cdf_forms() {
 fn poisson_sf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_poisson_sf(f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(4_612_811_918_334_230_528), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_poisson_sf_ratio(RmRatio { num: 3, den: 1 }, RmRatio { num: 5, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2123,7 +2270,7 @@ fn poisson_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_poisson_sf(f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_poisson_sf_i64(3, 2, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2131,8 +2278,11 @@ fn poisson_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_poisson_sf_f32(f32::from_bits(1_077_936_128), f32::from_bits(1_075_838_976), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::poisson_sf(f32::from_bits(1_077_936_128), f32::from_bits(1_075_838_976));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["k", "mean"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_poisson_sf_f32(f32::from_bits(1_077_936_128), f32::from_bits(1_075_838_976), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2158,7 +2308,7 @@ fn poisson_sf_forms() {
 fn student_t_sf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_student_t_sf(f64::from_bits(0), f64::from_bits(4_617_315_517_961_601_024), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_student_t_sf_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 5, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2166,7 +2316,7 @@ fn student_t_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_student_t_sf(f64::from_bits(0), f64::from_bits(4_617_315_517_961_601_024), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_student_t_sf_i64(0, 5, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2174,8 +2324,11 @@ fn student_t_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_student_t_sf_f32(f32::from_bits(0), f32::from_bits(1_084_227_584), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::student_t_sf(f32::from_bits(0), f32::from_bits(1_084_227_584));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["t", "df"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_student_t_sf_f32(f32::from_bits(0), f32::from_bits(1_084_227_584), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2201,7 +2354,7 @@ fn student_t_sf_forms() {
 fn student_t_ppf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_student_t_ppf(f64::from_bits(4_606_957_238_818_648_883), f64::from_bits(4_644_442_668_842_090_496), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_student_t_ppf_ratio(RmRatio { num: 39, den: 40 }, RmRatio { num: 326, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2209,7 +2362,7 @@ fn student_t_ppf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_student_t_ppf(f64::from_bits(0), f64::from_bits(4_644_442_668_842_090_496), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_student_t_ppf_i64(0, 326, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2217,8 +2370,11 @@ fn student_t_ppf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_student_t_ppf_f32(f32::from_bits(1_064_933_786), f32::from_bits(1_134_755_840), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::student_t_ppf(f32::from_bits(1_064_933_786), f32::from_bits(1_134_755_840));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["p", "df"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_student_t_ppf_f32(f32::from_bits(1_064_933_786), f32::from_bits(1_134_755_840), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2244,7 +2400,7 @@ fn student_t_ppf_forms() {
 fn student_t_two_sided_quantile_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_student_t_two_sided_quantile(f64::from_bits(4_606_732_058_837_280_358), f64::from_bits(4_644_442_668_842_090_496), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_student_t_two_sided_quantile_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 326, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2252,7 +2408,7 @@ fn student_t_two_sided_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_student_t_two_sided_quantile(f64::from_bits(0), f64::from_bits(4_644_442_668_842_090_496), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_student_t_two_sided_quantile_i64(0, 326, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2260,8 +2416,11 @@ fn student_t_two_sided_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_student_t_two_sided_quantile_f32(f32::from_bits(1_064_514_355), f32::from_bits(1_134_755_840), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::student_t_two_sided_quantile(f32::from_bits(1_064_514_355), f32::from_bits(1_134_755_840));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["confidence", "df"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_student_t_two_sided_quantile_f32(f32::from_bits(1_064_514_355), f32::from_bits(1_134_755_840), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2287,7 +2446,7 @@ fn student_t_two_sided_quantile_forms() {
 fn f_quantile_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_f_quantile(f64::from_bits(4_606_732_058_837_280_358), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_622_945_017_495_814_144), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_f_quantile_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 12, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2295,7 +2454,7 @@ fn f_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_f_quantile(f64::from_bits(0), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_622_945_017_495_814_144), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_f_quantile_i64(0, 2, 12, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2303,8 +2462,11 @@ fn f_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_f_quantile_f32(f32::from_bits(1_064_514_355), f32::from_bits(1_073_741_824), f32::from_bits(1_094_713_344), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::f_quantile(f32::from_bits(1_064_514_355), f32::from_bits(1_073_741_824), f32::from_bits(1_094_713_344));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["p", "d1", "d2"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_f_quantile_f32(f32::from_bits(1_064_514_355), f32::from_bits(1_073_741_824), f32::from_bits(1_094_713_344), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2330,7 +2492,7 @@ fn f_quantile_forms() {
 fn f_quantile_upper_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_f_quantile_upper(f64::from_bits(4_587_366_580_439_587_226), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_622_945_017_495_814_144), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_f_quantile_upper_ratio(RmRatio { num: 1, den: 20 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 12, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2338,7 +2500,7 @@ fn f_quantile_upper_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_f_quantile_upper(f64::from_bits(0), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_622_945_017_495_814_144), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_f_quantile_upper_i64(0, 2, 12, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2346,8 +2508,11 @@ fn f_quantile_upper_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_f_quantile_upper_f32(f32::from_bits(1_028_443_341), f32::from_bits(1_073_741_824), f32::from_bits(1_094_713_344), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::f_quantile_upper(f32::from_bits(1_028_443_341), f32::from_bits(1_073_741_824), f32::from_bits(1_094_713_344));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["q", "d1", "d2"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_f_quantile_upper_f32(f32::from_bits(1_028_443_341), f32::from_bits(1_073_741_824), f32::from_bits(1_094_713_344), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2373,7 +2538,7 @@ fn f_quantile_upper_forms() {
 fn binomial_sf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_binomial_sf(f64::from_bits(4_619_567_317_775_286_272), f64::from_bits(4_621_819_117_588_971_520), f64::from_bits(4_602_678_819_172_646_912), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_binomial_sf_ratio(RmRatio { num: 7, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2381,7 +2546,7 @@ fn binomial_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_binomial_sf(f64::from_bits(4_619_567_317_775_286_272), f64::from_bits(4_621_819_117_588_971_520), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_binomial_sf_i64(7, 10, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2389,8 +2554,11 @@ fn binomial_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_binomial_sf_f32(f32::from_bits(1_088_421_888), f32::from_bits(1_092_616_192), f32::from_bits(1_056_964_608), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::binomial_sf(f32::from_bits(1_088_421_888), f32::from_bits(1_092_616_192), f32::from_bits(1_056_964_608));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["k", "n", "p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_binomial_sf_f32(f32::from_bits(1_088_421_888), f32::from_bits(1_092_616_192), f32::from_bits(1_056_964_608), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2416,7 +2584,7 @@ fn binomial_sf_forms() {
 fn neg_binomial_cdf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_neg_binomial_cdf(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(4_602_678_819_172_646_912), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_neg_binomial_cdf_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2424,7 +2592,7 @@ fn neg_binomial_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_neg_binomial_cdf(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_neg_binomial_cdf_i64(2, 3, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2432,8 +2600,11 @@ fn neg_binomial_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_neg_binomial_cdf_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(1_056_964_608), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::distributions::neg_binomial_cdf(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(1_056_964_608));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["k", "r", "p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_neg_binomial_cdf_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(1_056_964_608), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2459,7 +2630,7 @@ fn neg_binomial_cdf_forms() {
 fn erf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erf(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erf_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2467,7 +2638,7 @@ fn erf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erf(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erf_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2475,8 +2646,11 @@ fn erf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_erf_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erf::erf(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erf_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2502,7 +2676,7 @@ fn erf_forms() {
 fn erfc_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erfc(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfc_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2510,7 +2684,7 @@ fn erfc_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erfc(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfc_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2518,8 +2692,11 @@ fn erfc_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_erfc_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erf::erfc(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfc_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2545,7 +2722,7 @@ fn erfc_forms() {
 fn erf_inv_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erf_inv(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erf_inv_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2553,7 +2730,7 @@ fn erf_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erf_inv(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erf_inv_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2561,8 +2738,11 @@ fn erf_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_erf_inv_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erf_inv::erf_inv(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erf_inv_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2588,7 +2768,7 @@ fn erf_inv_forms() {
 fn erfc_inv_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erfc_inv(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfc_inv_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2596,7 +2776,7 @@ fn erfc_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erfc_inv(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfc_inv_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2604,8 +2784,11 @@ fn erfc_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_erfc_inv_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erf_inv::erfc_inv(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["q"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfc_inv_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2631,7 +2814,7 @@ fn erfc_inv_forms() {
 fn normal_quantile_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_normal_quantile(f64::from_bits(4_602_678_819_172_646_912), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_normal_quantile_ratio(RmRatio { num: 1, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2639,7 +2822,7 @@ fn normal_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_normal_quantile(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_normal_quantile_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2647,8 +2830,11 @@ fn normal_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_normal_quantile_f32(f32::from_bits(1_056_964_608), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erf_inv::normal_quantile(f32::from_bits(1_056_964_608));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_normal_quantile_f32(f32::from_bits(1_056_964_608), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2674,7 +2860,7 @@ fn normal_quantile_forms() {
 fn normal_quantile_upper_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_normal_quantile_upper(f64::from_bits(4_591_870_180_066_957_722), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_normal_quantile_upper_ratio(RmRatio { num: 1, den: 10 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2682,7 +2868,7 @@ fn normal_quantile_upper_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_normal_quantile_upper(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_normal_quantile_upper_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2690,8 +2876,11 @@ fn normal_quantile_upper_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_normal_quantile_upper_f32(f32::from_bits(1_036_831_949), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erf_inv::normal_quantile_upper(f32::from_bits(1_036_831_949));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["q"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_normal_quantile_upper_f32(f32::from_bits(1_036_831_949), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2717,7 +2906,7 @@ fn normal_quantile_upper_forms() {
 fn ln_normal_quantile_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_normal_quantile(f64::from_bits(13_875_379_345_695_965_184), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_normal_quantile_ratio(RmRatio { num: -1_000, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2725,7 +2914,7 @@ fn ln_normal_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_normal_quantile(f64::from_bits(13_875_379_345_695_965_184), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_normal_quantile_i64(-1_000, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2733,8 +2922,11 @@ fn ln_normal_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_ln_normal_quantile_f32(f32::from_bits(3_296_329_728), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erf_inv::ln_normal_quantile(f32::from_bits(3_296_329_728));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["ln_p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_normal_quantile_f32(f32::from_bits(3_296_329_728), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2760,7 +2952,7 @@ fn ln_normal_quantile_forms() {
 fn erfcx_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erfcx(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfcx_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2768,7 +2960,7 @@ fn erfcx_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erfcx(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfcx_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2776,8 +2968,11 @@ fn erfcx_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_erfcx_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erfcx::erfcx(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfcx_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2803,7 +2998,7 @@ fn erfcx_forms() {
 fn dawson_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_dawson(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_dawson_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2811,7 +3006,7 @@ fn dawson_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_dawson(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_dawson_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2819,8 +3014,11 @@ fn dawson_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_dawson_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erfcx::dawson(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_dawson_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2846,7 +3044,7 @@ fn dawson_forms() {
 fn erfi_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erfi(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfi_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2854,7 +3052,7 @@ fn erfi_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erfi(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfi_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2862,8 +3060,11 @@ fn erfi_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_erfi_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erfcx::erfi(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfi_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2889,7 +3090,7 @@ fn erfi_forms() {
 fn ln_erfc_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_erfc(f64::from_bits(4_630_826_316_843_712_512), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_erfc_ratio(RmRatio { num: 40, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2897,7 +3098,7 @@ fn ln_erfc_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_erfc(f64::from_bits(4_630_826_316_843_712_512), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_erfc_i64(40, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2905,8 +3106,11 @@ fn ln_erfc_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_ln_erfc_f32(f32::from_bits(1_109_393_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erfcx::ln_erfc(f32::from_bits(1_109_393_408));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_erfc_f32(f32::from_bits(1_109_393_408), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2932,7 +3136,7 @@ fn ln_erfc_forms() {
 fn normal_cdf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_normal_cdf(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_normal_cdf_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2940,7 +3144,7 @@ fn normal_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_normal_cdf(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_normal_cdf_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2948,8 +3152,11 @@ fn normal_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_normal_cdf_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erfcx::normal_cdf(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_normal_cdf_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -2975,7 +3182,7 @@ fn normal_cdf_forms() {
 fn ln_normal_cdf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_normal_cdf(f64::from_bits(13_854_198_353_698_488_320), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_normal_cdf_ratio(RmRatio { num: -40, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2983,7 +3190,7 @@ fn ln_normal_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_normal_cdf(f64::from_bits(13_854_198_353_698_488_320), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_normal_cdf_i64(-40, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -2991,8 +3198,11 @@ fn ln_normal_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_ln_normal_cdf_f32(f32::from_bits(3_256_877_056), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::erfcx::ln_normal_cdf(f32::from_bits(3_256_877_056));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_normal_cdf_f32(f32::from_bits(3_256_877_056), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3018,7 +3228,7 @@ fn ln_normal_cdf_forms() {
 fn expint_ein_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_expint_ein(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_ein_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3026,7 +3236,7 @@ fn expint_ein_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_expint_ein(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_ein_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3034,8 +3244,11 @@ fn expint_ein_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_expint_ein_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::expint_ei::expint_ein(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_ein_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3061,7 +3274,7 @@ fn expint_ein_forms() {
 fn expint_ei_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_expint_ei(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_ei_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3069,7 +3282,7 @@ fn expint_ei_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_expint_ei(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_ei_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3077,8 +3290,11 @@ fn expint_ei_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_expint_ei_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::expint_ei::expint_ei(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_ei_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3104,7 +3320,7 @@ fn expint_ei_forms() {
 fn expint_ei_scaled_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_expint_ei_scaled(f64::from_bits(4_652_007_308_841_189_376), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_ei_scaled_ratio(RmRatio { num: 1_000, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3112,7 +3328,7 @@ fn expint_ei_scaled_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_expint_ei_scaled(f64::from_bits(4_652_007_308_841_189_376), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_ei_scaled_i64(1_000, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3120,8 +3336,11 @@ fn expint_ei_scaled_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_expint_ei_scaled_f32(f32::from_bits(1_148_846_080), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::expint_ei::expint_ei_scaled(f32::from_bits(1_148_846_080));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_ei_scaled_f32(f32::from_bits(1_148_846_080), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3147,7 +3366,7 @@ fn expint_ei_scaled_forms() {
 fn log_integral_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_log_integral(f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log_integral_ratio(RmRatio { num: 2, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3155,7 +3374,7 @@ fn log_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_log_integral(f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log_integral_i64(2, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3163,8 +3382,11 @@ fn log_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_log_integral_f32(f32::from_bits(1_073_741_824), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::expint_ei::log_integral(f32::from_bits(1_073_741_824));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log_integral_f32(f32::from_bits(1_073_741_824), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3190,7 +3412,7 @@ fn log_integral_forms() {
 fn log_integral_offset_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_log_integral_offset(f64::from_bits(4_696_837_146_684_686_336), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log_integral_offset_ratio(RmRatio { num: 1_000_000, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3198,7 +3420,7 @@ fn log_integral_offset_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_log_integral_offset(f64::from_bits(4_696_837_146_684_686_336), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log_integral_offset_i64(1_000_000, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3206,8 +3428,11 @@ fn log_integral_offset_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_log_integral_offset_f32(f32::from_bits(1_232_348_160), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::expint_ei::log_integral_offset(f32::from_bits(1_232_348_160));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log_integral_offset_f32(f32::from_bits(1_232_348_160), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3233,7 +3458,7 @@ fn log_integral_offset_forms() {
 fn faddeeva_w_forms() {
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_faddeeva_w(f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_faddeeva_w_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3241,7 +3466,7 @@ fn faddeeva_w_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_faddeeva_w(f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_faddeeva_w_i64(0, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3249,8 +3474,11 @@ fn faddeeva_w_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_faddeeva_w_f32(f32::from_bits(0), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::faddeeva::faddeeva_w(f32::from_bits(0), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["re", "im"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_faddeeva_w_f32(f32::from_bits(0), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3276,7 +3504,7 @@ fn faddeeva_w_forms() {
 fn erf_complex_forms() {
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erf_complex(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erf_complex_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3284,7 +3512,7 @@ fn erf_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erf_complex(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erf_complex_i64(1, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3292,8 +3520,11 @@ fn erf_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_erf_complex_f32(f32::from_bits(1_065_353_216), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::faddeeva::erf_complex(f32::from_bits(1_065_353_216), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["re", "im"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erf_complex_f32(f32::from_bits(1_065_353_216), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3319,7 +3550,7 @@ fn erf_complex_forms() {
 fn erfc_complex_forms() {
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erfc_complex(f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfc_complex_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3327,7 +3558,7 @@ fn erfc_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erfc_complex(f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfc_complex_i64(0, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3335,8 +3566,11 @@ fn erfc_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_erfc_complex_f32(f32::from_bits(0), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::faddeeva::erfc_complex(f32::from_bits(0), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["re", "im"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfc_complex_f32(f32::from_bits(0), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3362,7 +3596,7 @@ fn erfc_complex_forms() {
 fn erfi_complex_forms() {
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erfi_complex(f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfi_complex_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3370,7 +3604,7 @@ fn erfi_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_erfi_complex(f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfi_complex_i64(0, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3378,8 +3612,11 @@ fn erfi_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_erfi_complex_f32(f32::from_bits(0), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::faddeeva::erfi_complex(f32::from_bits(0), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["re", "im"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_erfi_complex_f32(f32::from_bits(0), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3405,7 +3642,7 @@ fn erfi_complex_forms() {
 fn voigt_profile_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_voigt_profile(f64::from_bits(0), f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_voigt_profile_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3413,7 +3650,7 @@ fn voigt_profile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_voigt_profile(f64::from_bits(0), f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_voigt_profile_i64(0, 0, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3421,8 +3658,11 @@ fn voigt_profile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_voigt_profile_f32(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::faddeeva::voigt_profile(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "sigma", "gamma"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_voigt_profile_f32(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3448,7 +3688,7 @@ fn voigt_profile_forms() {
 fn voigt_profile_dx_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_voigt_profile_dx(f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_voigt_profile_dx_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3456,7 +3696,7 @@ fn voigt_profile_dx_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_voigt_profile_dx(f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_voigt_profile_dx_i64(0, 1, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3464,8 +3704,11 @@ fn voigt_profile_dx_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_voigt_profile_dx_f32(f32::from_bits(0), f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::faddeeva::voigt_profile_dx(f32::from_bits(0), f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "sigma", "gamma"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_voigt_profile_dx_f32(f32::from_bits(0), f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3491,7 +3734,7 @@ fn voigt_profile_dx_forms() {
 fn voigt_profile_dsigma_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_voigt_profile_dsigma(f64::from_bits(0), f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_voigt_profile_dsigma_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3499,7 +3742,7 @@ fn voigt_profile_dsigma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_voigt_profile_dsigma(f64::from_bits(0), f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_voigt_profile_dsigma_i64(0, 0, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3507,8 +3750,11 @@ fn voigt_profile_dsigma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_voigt_profile_dsigma_f32(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::faddeeva::voigt_profile_dsigma(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "sigma", "gamma"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_voigt_profile_dsigma_f32(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3534,7 +3780,7 @@ fn voigt_profile_dsigma_forms() {
 fn voigt_profile_dgamma_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_voigt_profile_dgamma(f64::from_bits(0), f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_voigt_profile_dgamma_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3542,7 +3788,7 @@ fn voigt_profile_dgamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_voigt_profile_dgamma(f64::from_bits(0), f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_voigt_profile_dgamma_i64(0, 0, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3550,8 +3796,11 @@ fn voigt_profile_dgamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_voigt_profile_dgamma_f32(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::faddeeva::voigt_profile_dgamma(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "sigma", "gamma"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_voigt_profile_dgamma_f32(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3577,7 +3826,7 @@ fn voigt_profile_dgamma_forms() {
 fn fresnel_c_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fresnel_c(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_c_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3585,7 +3834,7 @@ fn fresnel_c_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fresnel_c(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_c_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3593,8 +3842,11 @@ fn fresnel_c_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_fresnel_c_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::fresnel::fresnel_c(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_c_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3620,7 +3872,7 @@ fn fresnel_c_forms() {
 fn fresnel_s_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fresnel_s(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_s_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3628,7 +3880,7 @@ fn fresnel_s_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fresnel_s(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_s_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3636,8 +3888,11 @@ fn fresnel_s_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_fresnel_s_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::fresnel::fresnel_s(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_s_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3663,7 +3918,7 @@ fn fresnel_s_forms() {
 fn fresnel_forms() {
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fresnel(f64::from_bits(4_612_811_918_334_230_528), expected.as_mut_ptr(), expected.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_ratio(RmRatio { num: 5, den: 2 }, got.as_mut_ptr(), got.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
@@ -3671,7 +3926,7 @@ fn fresnel_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fresnel(f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), expected.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_i64(2, got.as_mut_ptr(), got.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
@@ -3679,8 +3934,11 @@ fn fresnel_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_fresnel_f32(f32::from_bits(1_075_838_976), expected.as_mut_ptr(), expected.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
+    let core = ricemath_special::fresnel::fresnel(f32::from_bits(1_075_838_976));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_f32(f32::from_bits(1_075_838_976), got.as_mut_ptr(), got.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3706,7 +3964,7 @@ fn fresnel_forms() {
 fn fresnel_f_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fresnel_f(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_f_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3714,7 +3972,7 @@ fn fresnel_f_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fresnel_f(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_f_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3722,8 +3980,11 @@ fn fresnel_f_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_fresnel_f_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::fresnel::fresnel_f(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_f_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3749,7 +4010,7 @@ fn fresnel_f_forms() {
 fn fresnel_g_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fresnel_g(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_g_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3757,7 +4018,7 @@ fn fresnel_g_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fresnel_g(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_g_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3765,8 +4026,11 @@ fn fresnel_g_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_fresnel_g_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::fresnel::fresnel_g(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fresnel_g_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3792,7 +4056,7 @@ fn fresnel_g_forms() {
 fn gamma_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma(f64::from_bits(4_617_315_517_961_601_024), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_as_ratio(RmRatio { num: 5, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3800,7 +4064,7 @@ fn gamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma(f64::from_bits(4_617_315_517_961_601_024), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_i64(5, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3808,8 +4072,11 @@ fn gamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_gamma_f32(f32::from_bits(1_084_227_584), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::gamma::gamma(f32::from_bits(1_084_227_584));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_f32(f32::from_bits(1_084_227_584), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3835,7 +4102,7 @@ fn gamma_forms() {
 fn ln_gamma_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_gamma(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_gamma_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3843,7 +4110,7 @@ fn ln_gamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_gamma(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_gamma_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3851,8 +4118,11 @@ fn ln_gamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_ln_gamma_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::gamma::ln_gamma(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_gamma_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3878,7 +4148,7 @@ fn ln_gamma_forms() {
 fn gamma_sign_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_sign(f64::from_bits(13_826_050_856_027_422_720), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_sign_ratio(RmRatio { num: -1, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3886,7 +4156,7 @@ fn gamma_sign_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_sign(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_sign_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3894,8 +4164,11 @@ fn gamma_sign_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_gamma_sign_f32(f32::from_bits(3_204_448_256), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::gamma::gamma_sign(f32::from_bits(3_204_448_256));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_sign_f32(f32::from_bits(3_204_448_256), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3921,7 +4194,7 @@ fn gamma_sign_forms() {
 fn gamma_p_inv_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_p_inv(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_p_inv_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3929,7 +4202,7 @@ fn gamma_p_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_p_inv(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_p_inv_i64(2, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3937,8 +4210,11 @@ fn gamma_p_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_gamma_p_inv_f32(f32::from_bits(1_073_741_824), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::gamma_inv::gamma_p_inv(f32::from_bits(1_073_741_824), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_p_inv_f32(f32::from_bits(1_073_741_824), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -3964,7 +4240,7 @@ fn gamma_p_inv_forms() {
 fn gamma_q_inv_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_q_inv(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_602_678_819_172_646_912), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_q_inv_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3972,7 +4248,7 @@ fn gamma_q_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_q_inv(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_q_inv_i64(1, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -3980,8 +4256,11 @@ fn gamma_q_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_gamma_q_inv_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_056_964_608), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::gamma_inv::gamma_q_inv(f32::from_bits(1_065_353_216), f32::from_bits(1_056_964_608));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "q"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_q_inv_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_056_964_608), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4007,7 +4286,7 @@ fn gamma_q_inv_forms() {
 fn pochhammer_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_pochhammer(f64::from_bits(4_612_811_918_334_230_528), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_pochhammer_ratio(RmRatio { num: 5, den: 2 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4015,7 +4294,7 @@ fn pochhammer_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_pochhammer(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_pochhammer_i64(2, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4023,8 +4302,11 @@ fn pochhammer_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_pochhammer_f32(f32::from_bits(1_075_838_976), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::gamma_ratio::pochhammer(f32::from_bits(1_075_838_976), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "n"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_pochhammer_f32(f32::from_bits(1_075_838_976), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4050,7 +4332,7 @@ fn pochhammer_forms() {
 fn binomial_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_binomial(f64::from_bits(4_617_315_517_961_601_024), f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_binomial_ratio(RmRatio { num: 5, den: 1 }, RmRatio { num: 2, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4058,7 +4340,7 @@ fn binomial_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_binomial(f64::from_bits(4_617_315_517_961_601_024), f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_binomial_i64(5, 2, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4066,8 +4348,11 @@ fn binomial_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_binomial_f32(f32::from_bits(1_084_227_584), f32::from_bits(1_073_741_824), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::gamma_ratio::binomial(f32::from_bits(1_084_227_584), f32::from_bits(1_073_741_824));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["n", "k"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_binomial_f32(f32::from_bits(1_084_227_584), f32::from_bits(1_073_741_824), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4093,7 +4378,7 @@ fn binomial_forms() {
 fn ln_binomial_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_binomial(f64::from_bits(4_696_837_146_684_686_336), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_binomial_ratio(RmRatio { num: 1_000_000, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4101,7 +4386,7 @@ fn ln_binomial_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_binomial(f64::from_bits(4_696_837_146_684_686_336), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_binomial_i64(1_000_000, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4109,8 +4394,11 @@ fn ln_binomial_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_ln_binomial_f32(f32::from_bits(1_232_348_160), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::gamma_ratio::ln_binomial(f32::from_bits(1_232_348_160), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["n", "k"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_binomial_f32(f32::from_bits(1_232_348_160), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4136,7 +4424,7 @@ fn ln_binomial_forms() {
 fn ln_pochhammer_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_pochhammer(f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_pochhammer_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4144,7 +4432,7 @@ fn ln_pochhammer_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_pochhammer(f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_pochhammer_i64(0, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4152,8 +4440,11 @@ fn ln_pochhammer_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_ln_pochhammer_f32(f32::from_bits(1_056_964_608), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::gamma_ratio::ln_pochhammer(f32::from_bits(1_056_964_608), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "n"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_pochhammer_f32(f32::from_bits(1_056_964_608), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4179,7 +4470,7 @@ fn ln_pochhammer_forms() {
 fn hyp1f1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hyp1f1(f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(4_609_434_218_613_702_656), f64::from_bits(13_830_554_455_654_793_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyp1f1_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 3, den: 2 }, RmRatio { num: -1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4187,7 +4478,7 @@ fn hyp1f1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hyp1f1(f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(13_830_554_455_654_793_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyp1f1_i64(0, 1, -1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4195,8 +4486,11 @@ fn hyp1f1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_hyp1f1_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_069_547_520), f32::from_bits(3_212_836_864), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::hyp1f1::hyp1f1_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_069_547_520), f32::from_bits(3_212_836_864));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyp1f1_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_069_547_520), f32::from_bits(3_212_836_864), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4222,7 +4516,7 @@ fn hyp1f1_forms() {
 fn hyp1f1_regularized_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hyp1f1_regularized(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyp1f1_regularized_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4230,7 +4524,7 @@ fn hyp1f1_regularized_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hyp1f1_regularized(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyp1f1_regularized_i64(1, 0, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4238,8 +4532,11 @@ fn hyp1f1_regularized_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_hyp1f1_regularized_f32(f32::from_bits(1_065_353_216), f32::from_bits(0), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::hyp1f1::hyp1f1_regularized_f32(f32::from_bits(1_065_353_216), f32::from_bits(0), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyp1f1_regularized_f32(f32::from_bits(1_065_353_216), f32::from_bits(0), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4265,7 +4562,7 @@ fn hyp1f1_regularized_forms() {
 fn ln_hyp1f1_forms() {
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_hyp1f1(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_hyp1f1_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4273,7 +4570,7 @@ fn ln_hyp1f1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_ln_hyp1f1(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_hyp1f1_i64(1, 2, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4281,8 +4578,11 @@ fn ln_hyp1f1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_ln_hyp1f1_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::hyp1f1::ln_hyp1f1_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_ln_hyp1f1_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4308,7 +4608,7 @@ fn ln_hyp1f1_forms() {
 fn hyperu_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hyperu(f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyperu_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4316,7 +4616,7 @@ fn hyperu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hyperu(f64::from_bits(0), f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyperu_i64(0, 0, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4324,8 +4624,11 @@ fn hyperu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_hyperu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::hyp1f1::hyperu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyperu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4351,7 +4654,7 @@ fn hyperu_forms() {
 fn hyp2f1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hyp2f1(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_602_678_819_172_646_912), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyp2f1_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4359,7 +4662,7 @@ fn hyp2f1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hyp2f1(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyp2f1_i64(1, 1, 2, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4367,8 +4670,11 @@ fn hyp2f1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_hyp2f1_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::hyp2f1::hyp2f1(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "c", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyp2f1_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4394,7 +4700,7 @@ fn hyp2f1_forms() {
 fn hyp2f1_regularized_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hyp2f1_regularized(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_602_678_819_172_646_912), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyp2f1_regularized_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4402,7 +4708,7 @@ fn hyp2f1_regularized_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hyp2f1_regularized(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyp2f1_regularized_i64(1, 1, 2, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4410,8 +4716,11 @@ fn hyp2f1_regularized_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_hyp2f1_regularized_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::hyp2f1::hyp2f1_regularized(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "c", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hyp2f1_regularized_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4437,7 +4746,7 @@ fn hyp2f1_regularized_forms() {
 fn beta_inc_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_beta_inc(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_beta_inc_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4445,7 +4754,7 @@ fn beta_inc_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_beta_inc(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_beta_inc_i64(2, 3, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4453,8 +4762,11 @@ fn beta_inc_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_beta_inc_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::incomplete_beta::beta_inc(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_beta_inc_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4480,7 +4792,7 @@ fn beta_inc_forms() {
 fn beta_inc_c_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_beta_inc_c(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_beta_inc_c_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4488,7 +4800,7 @@ fn beta_inc_c_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_beta_inc_c(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_beta_inc_c_i64(2, 3, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4496,8 +4808,11 @@ fn beta_inc_c_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_beta_inc_c_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::incomplete_beta::beta_inc_c(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_beta_inc_c_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4523,7 +4838,7 @@ fn beta_inc_c_forms() {
 fn student_t_cdf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_student_t_cdf(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_student_t_cdf_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4531,7 +4846,7 @@ fn student_t_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_student_t_cdf(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_student_t_cdf_i64(2, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4539,8 +4854,11 @@ fn student_t_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_student_t_cdf_f32(f32::from_bits(1_073_741_824), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::incomplete_beta::student_t_cdf(f32::from_bits(1_073_741_824), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["df", "t"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_student_t_cdf_f32(f32::from_bits(1_073_741_824), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4566,7 +4884,7 @@ fn student_t_cdf_forms() {
 fn f_cdf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_f_cdf(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_f_cdf_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4574,7 +4892,7 @@ fn f_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_f_cdf(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_f_cdf_i64(2, 3, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4582,8 +4900,11 @@ fn f_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_f_cdf_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::incomplete_beta::f_cdf(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["d1", "d2", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_f_cdf_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4609,7 +4930,7 @@ fn f_cdf_forms() {
 fn f_sf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_f_sf(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_f_sf_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4617,7 +4938,7 @@ fn f_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_f_sf(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_f_sf_i64(2, 3, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4625,8 +4946,11 @@ fn f_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_f_sf_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::incomplete_beta::f_sf(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["d1", "d2", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_f_sf_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4652,7 +4976,7 @@ fn f_sf_forms() {
 fn binomial_cdf_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_binomial_cdf(f64::from_bits(4_621_819_117_588_971_520), f64::from_bits(4_621_819_117_588_971_520), f64::from_bits(4_602_678_819_172_646_912), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_binomial_cdf_ratio(RmRatio { num: 10, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4660,7 +4984,7 @@ fn binomial_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_binomial_cdf(f64::from_bits(4_621_819_117_588_971_520), f64::from_bits(4_621_819_117_588_971_520), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_binomial_cdf_i64(10, 10, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4668,8 +4992,11 @@ fn binomial_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_binomial_cdf_f32(f32::from_bits(1_092_616_192), f32::from_bits(1_092_616_192), f32::from_bits(1_056_964_608), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::incomplete_beta::binomial_cdf(f32::from_bits(1_092_616_192), f32::from_bits(1_092_616_192), f32::from_bits(1_056_964_608));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["k", "n", "p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_binomial_cdf_f32(f32::from_bits(1_092_616_192), f32::from_bits(1_092_616_192), f32::from_bits(1_056_964_608), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4695,7 +5022,7 @@ fn binomial_cdf_forms() {
 fn expint_en_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_expint_en(3, f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_en_ratio(3, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4703,7 +5030,7 @@ fn expint_en_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_expint_en(3, f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_en_i64(3, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4711,8 +5038,11 @@ fn expint_en_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_expint_en_f32(3, f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::incomplete_gamma::expint_en(3, f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_en_f32(3, f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4738,7 +5068,7 @@ fn expint_en_forms() {
 fn expint_e1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_expint_e1(f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_e1_ratio(RmRatio { num: 2, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4746,7 +5076,7 @@ fn expint_e1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_expint_e1(f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_e1_i64(2, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4754,8 +5084,11 @@ fn expint_e1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_expint_e1_f32(f32::from_bits(1_073_741_824), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::incomplete_gamma::expint_e1(f32::from_bits(1_073_741_824));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expint_e1_f32(f32::from_bits(1_073_741_824), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4781,7 +5114,7 @@ fn expint_e1_forms() {
 fn gamma_p_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_p(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_p_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4789,7 +5122,7 @@ fn gamma_p_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_p(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_p_i64(2, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4797,8 +5130,11 @@ fn gamma_p_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_gamma_p_f32(f32::from_bits(1_073_741_824), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::incomplete_gamma::gamma_p(f32::from_bits(1_073_741_824), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_p_f32(f32::from_bits(1_073_741_824), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4824,7 +5160,7 @@ fn gamma_p_forms() {
 fn gamma_q_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_q(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_q_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4832,7 +5168,7 @@ fn gamma_q_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_gamma_q(f64::from_bits(4_607_182_418_800_017_408), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_q_i64(1, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4840,8 +5176,11 @@ fn gamma_q_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_gamma_q_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::incomplete_gamma::gamma_q(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_gamma_q_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4867,7 +5206,7 @@ fn gamma_q_forms() {
 fn lambert_w0_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_w0(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_w0_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4875,7 +5214,7 @@ fn lambert_w0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_w0(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_w0_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4883,8 +5222,11 @@ fn lambert_w0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_lambert_w0_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::lambert_w::lambert_w0(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_w0_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4910,7 +5252,7 @@ fn lambert_w0_forms() {
 fn lambert_wm1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_wm1(f64::from_bits(13_819_745_816_549_104_026), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_wm1_ratio(RmRatio { num: -1, den: 5 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4918,7 +5260,7 @@ fn lambert_wm1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_wm1(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_wm1_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4926,8 +5268,11 @@ fn lambert_wm1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_lambert_wm1_f32(f32::from_bits(3_192_704_205), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::lambert_w::lambert_wm1(f32::from_bits(3_192_704_205));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_wm1_f32(f32::from_bits(3_192_704_205), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4953,7 +5298,7 @@ fn lambert_wm1_forms() {
 fn lambert_w0_branch_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_w0_branch(f64::from_bits(4_532_020_583_610_935_537), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_w0_branch_ratio(RmRatio { num: 1, den: 100_000 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4961,7 +5306,7 @@ fn lambert_w0_branch_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_w0_branch(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_w0_branch_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -4969,8 +5314,11 @@ fn lambert_w0_branch_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_lambert_w0_branch_f32(f32::from_bits(925_353_388), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::lambert_w::lambert_w0_branch(f32::from_bits(925_353_388));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_w0_branch_f32(f32::from_bits(925_353_388), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -4996,7 +5344,7 @@ fn lambert_w0_branch_forms() {
 fn lambert_wm1_branch_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_wm1_branch(f64::from_bits(4_532_020_583_610_935_537), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_wm1_branch_ratio(RmRatio { num: 1, den: 100_000 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5004,7 +5352,7 @@ fn lambert_wm1_branch_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_wm1_branch(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_wm1_branch_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5012,8 +5360,11 @@ fn lambert_wm1_branch_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_lambert_wm1_branch_f32(f32::from_bits(925_353_388), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::lambert_w::lambert_wm1_branch(f32::from_bits(925_353_388));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_wm1_branch_f32(f32::from_bits(925_353_388), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5039,7 +5390,7 @@ fn lambert_wm1_branch_forms() {
 fn lambert_w0_prime_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_w0_prime(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_w0_prime_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5047,7 +5398,7 @@ fn lambert_w0_prime_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_w0_prime(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_w0_prime_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5055,8 +5406,11 @@ fn lambert_w0_prime_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_lambert_w0_prime_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::lambert_w::lambert_w0_prime(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_w0_prime_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5082,7 +5436,7 @@ fn lambert_w0_prime_forms() {
 fn lambert_wm1_prime_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_wm1_prime(f64::from_bits(13_819_745_816_549_104_026), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_wm1_prime_ratio(RmRatio { num: -1, den: 5 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5090,7 +5444,7 @@ fn lambert_wm1_prime_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_wm1_prime(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_wm1_prime_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5098,8 +5452,11 @@ fn lambert_wm1_prime_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_lambert_wm1_prime_f32(f32::from_bits(3_192_704_205), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::lambert_w::lambert_wm1_prime(f32::from_bits(3_192_704_205));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_wm1_prime_f32(f32::from_bits(3_192_704_205), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5125,7 +5482,7 @@ fn lambert_wm1_prime_forms() {
 fn lambert_w0_prime_branch_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_w0_prime_branch(f64::from_bits(4_532_020_583_610_935_537), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_w0_prime_branch_ratio(RmRatio { num: 1, den: 100_000 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5133,7 +5490,7 @@ fn lambert_w0_prime_branch_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_w0_prime_branch(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_w0_prime_branch_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5141,8 +5498,11 @@ fn lambert_w0_prime_branch_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_lambert_w0_prime_branch_f32(f32::from_bits(925_353_388), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::lambert_w::lambert_w0_prime_branch(f32::from_bits(925_353_388));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_w0_prime_branch_f32(f32::from_bits(925_353_388), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5168,7 +5528,7 @@ fn lambert_w0_prime_branch_forms() {
 fn lambert_wm1_prime_branch_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_wm1_prime_branch(f64::from_bits(4_532_020_583_610_935_537), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_wm1_prime_branch_ratio(RmRatio { num: 1, den: 100_000 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5176,7 +5536,7 @@ fn lambert_wm1_prime_branch_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_lambert_wm1_prime_branch(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_wm1_prime_branch_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5184,8 +5544,11 @@ fn lambert_wm1_prime_branch_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_lambert_wm1_prime_branch_f32(f32::from_bits(925_353_388), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::lambert_w::lambert_wm1_prime_branch(f32::from_bits(925_353_388));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_lambert_wm1_prime_branch_f32(f32::from_bits(925_353_388), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5211,7 +5574,7 @@ fn lambert_wm1_prime_branch_forms() {
 fn wright_omega_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_wright_omega(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_wright_omega_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5219,7 +5582,7 @@ fn wright_omega_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_wright_omega(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_wright_omega_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5227,8 +5590,11 @@ fn wright_omega_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_wright_omega_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::lambert_w::wright_omega(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_wright_omega_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5254,7 +5620,7 @@ fn wright_omega_forms() {
 fn wright_omega_prime_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_wright_omega_prime(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_wright_omega_prime_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5262,7 +5628,7 @@ fn wright_omega_prime_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_wright_omega_prime(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_wright_omega_prime_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5270,8 +5636,11 @@ fn wright_omega_prime_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_wright_omega_prime_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::lambert_w::wright_omega_prime(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_wright_omega_prime_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5297,7 +5666,7 @@ fn wright_omega_prime_forms() {
 fn digamma_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_digamma(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_digamma_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5305,7 +5674,7 @@ fn digamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_digamma(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_digamma_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5313,8 +5682,11 @@ fn digamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_digamma_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polygamma::digamma(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_digamma_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5340,7 +5712,7 @@ fn digamma_forms() {
 fn trigamma_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_trigamma(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_trigamma_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5348,7 +5720,7 @@ fn trigamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_trigamma(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_trigamma_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5356,8 +5728,11 @@ fn trigamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_trigamma_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polygamma::trigamma(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_trigamma_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5383,7 +5758,7 @@ fn trigamma_forms() {
 fn polygamma_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_polygamma(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_polygamma_ratio(2, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5391,7 +5766,7 @@ fn polygamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_polygamma(2, f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_polygamma_i64(2, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5399,8 +5774,11 @@ fn polygamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_polygamma_f32(2, f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polygamma::polygamma(2, f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_polygamma_f32(2, f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5426,7 +5804,7 @@ fn polygamma_forms() {
 fn hurwitz_zeta_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hurwitz_zeta(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hurwitz_zeta_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5434,7 +5812,7 @@ fn hurwitz_zeta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hurwitz_zeta(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hurwitz_zeta_i64(2, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5442,8 +5820,11 @@ fn hurwitz_zeta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_hurwitz_zeta_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polygamma::hurwitz_zeta(f32::from_bits(1_073_741_824), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["s", "q"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hurwitz_zeta_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5469,7 +5850,7 @@ fn hurwitz_zeta_forms() {
 fn zeta_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_zeta(f64::from_bits(13_835_058_055_282_163_712), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_zeta_ratio(RmRatio { num: -2, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5477,7 +5858,7 @@ fn zeta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_zeta(f64::from_bits(13_835_058_055_282_163_712), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_zeta_i64(-2, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5485,8 +5866,11 @@ fn zeta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_zeta_f32(f32::from_bits(3_221_225_472), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polygamma::zeta(f32::from_bits(3_221_225_472));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["s"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_zeta_f32(f32::from_bits(3_221_225_472), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5512,7 +5896,7 @@ fn zeta_forms() {
 fn zetac_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_zetac(f64::from_bits(4_612_811_918_334_230_528), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_zetac_ratio(RmRatio { num: 5, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5520,7 +5904,7 @@ fn zetac_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_zetac(f64::from_bits(4_611_686_018_427_387_904), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_zetac_i64(2, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5528,8 +5912,11 @@ fn zetac_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_zetac_f32(f32::from_bits(1_075_838_976), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polygamma::zetac(f32::from_bits(1_075_838_976));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["s"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_zetac_f32(f32::from_bits(1_075_838_976), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5555,7 +5942,7 @@ fn zetac_forms() {
 fn dilog_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_dilog(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_dilog_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5563,7 +5950,7 @@ fn dilog_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_dilog(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_dilog_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5571,8 +5958,11 @@ fn dilog_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_dilog_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polygamma::dilog(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_dilog_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5598,7 +5988,7 @@ fn dilog_forms() {
 fn dirichlet_eta_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_dirichlet_eta(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_dirichlet_eta_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5606,7 +5996,7 @@ fn dirichlet_eta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_dirichlet_eta(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_dirichlet_eta_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5614,8 +6004,11 @@ fn dirichlet_eta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_dirichlet_eta_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polygamma::dirichlet_eta(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["s"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_dirichlet_eta_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5641,7 +6034,7 @@ fn dirichlet_eta_forms() {
 fn polylog_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_polylog(f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(4_602_678_819_172_646_912), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_polylog_ratio(RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5649,7 +6042,7 @@ fn polylog_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_polylog(f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_polylog_i64(3, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5657,8 +6050,11 @@ fn polylog_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_polylog_f32(f32::from_bits(1_077_936_128), f32::from_bits(1_056_964_608), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polylog::polylog(f32::from_bits(1_077_936_128), f32::from_bits(1_056_964_608));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["s", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_polylog_f32(f32::from_bits(1_077_936_128), f32::from_bits(1_056_964_608), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5684,7 +6080,7 @@ fn polylog_forms() {
 fn fermi_dirac_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fermi_dirac(f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fermi_dirac_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5692,7 +6088,7 @@ fn fermi_dirac_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fermi_dirac(f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fermi_dirac_i64(0, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5700,8 +6096,11 @@ fn fermi_dirac_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_fermi_dirac_f32(f32::from_bits(1_056_964_608), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polylog::fermi_dirac(f32::from_bits(1_056_964_608), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["s", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fermi_dirac_f32(f32::from_bits(1_056_964_608), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5727,7 +6126,7 @@ fn fermi_dirac_forms() {
 fn fermi_dirac_minus_half_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fermi_dirac_minus_half(f64::from_bits(13_855_605_728_582_041_600), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fermi_dirac_minus_half_ratio(RmRatio { num: -50, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5735,7 +6134,7 @@ fn fermi_dirac_minus_half_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fermi_dirac_minus_half(f64::from_bits(13_855_605_728_582_041_600), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fermi_dirac_minus_half_i64(-50, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5743,8 +6142,11 @@ fn fermi_dirac_minus_half_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_fermi_dirac_minus_half_f32(f32::from_bits(3_259_498_496), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polylog::fermi_dirac_minus_half(f32::from_bits(3_259_498_496));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fermi_dirac_minus_half_f32(f32::from_bits(3_259_498_496), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5770,7 +6172,7 @@ fn fermi_dirac_minus_half_forms() {
 fn fermi_dirac_half_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fermi_dirac_half(f64::from_bits(4_617_315_517_961_601_024), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fermi_dirac_half_ratio(RmRatio { num: 5, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5778,7 +6180,7 @@ fn fermi_dirac_half_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fermi_dirac_half(f64::from_bits(4_617_315_517_961_601_024), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fermi_dirac_half_i64(5, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5786,8 +6188,11 @@ fn fermi_dirac_half_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_fermi_dirac_half_f32(f32::from_bits(1_084_227_584), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polylog::fermi_dirac_half(f32::from_bits(1_084_227_584));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fermi_dirac_half_f32(f32::from_bits(1_084_227_584), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5813,7 +6218,7 @@ fn fermi_dirac_half_forms() {
 fn fermi_dirac_three_halves_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fermi_dirac_three_halves(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fermi_dirac_three_halves_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5821,7 +6226,7 @@ fn fermi_dirac_three_halves_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_fermi_dirac_three_halves(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fermi_dirac_three_halves_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5829,8 +6234,11 @@ fn fermi_dirac_three_halves_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_fermi_dirac_three_halves_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polylog::fermi_dirac_three_halves(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_fermi_dirac_three_halves_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5856,7 +6264,7 @@ fn fermi_dirac_three_halves_forms() {
 fn bose_einstein_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bose_einstein(f64::from_bits(4_602_678_819_172_646_912), f64::from_bits(13_830_554_455_654_793_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bose_einstein_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: -1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5864,7 +6272,7 @@ fn bose_einstein_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_bose_einstein(f64::from_bits(0), f64::from_bits(13_830_554_455_654_793_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bose_einstein_i64(0, -1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5872,8 +6280,11 @@ fn bose_einstein_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_bose_einstein_f32(f32::from_bits(1_056_964_608), f32::from_bits(3_212_836_864), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::polylog::bose_einstein(f32::from_bits(1_056_964_608), f32::from_bits(3_212_836_864));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["s", "x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_bose_einstein_f32(f32::from_bits(1_056_964_608), f32::from_bits(3_212_836_864), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5899,7 +6310,7 @@ fn bose_einstein_forms() {
 fn log1pexp_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_log1pexp(f64::from_bits(13_854_198_353_698_488_320), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log1pexp_ratio(RmRatio { num: -40, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5907,7 +6318,7 @@ fn log1pexp_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_log1pexp(f64::from_bits(13_854_198_353_698_488_320), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log1pexp_i64(-40, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5915,8 +6326,11 @@ fn log1pexp_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_log1pexp_f32(f32::from_bits(3_256_877_056), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::log1pexp(f32::from_bits(3_256_877_056)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log1pexp_f32(f32::from_bits(3_256_877_056), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5942,7 +6356,7 @@ fn log1pexp_forms() {
 fn log1mexp_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_log1mexp(f64::from_bits(13_680_665_593_942_359_483), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log1mexp_ratio(RmRatio { num: -1, den: 10_000_000_000 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5950,7 +6364,7 @@ fn log1mexp_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_log1mexp(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log1mexp_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5958,8 +6372,11 @@ fn log1mexp_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_log1mexp_f32(f32::from_bits(2_933_647_103), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::stable::log1mexp(f32::from_bits(2_933_647_103));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log1mexp_f32(f32::from_bits(2_933_647_103), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -5985,7 +6402,7 @@ fn log1mexp_forms() {
 fn logaddexp_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_logaddexp(f64::from_bits(4_652_007_308_841_189_376), f64::from_bits(4_652_007_308_841_189_376), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_logaddexp_ratio(RmRatio { num: 1_000, den: 1 }, RmRatio { num: 1_000, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -5993,7 +6410,7 @@ fn logaddexp_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_logaddexp(f64::from_bits(4_652_007_308_841_189_376), f64::from_bits(4_652_007_308_841_189_376), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_logaddexp_i64(1_000, 1_000, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6001,8 +6418,11 @@ fn logaddexp_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_logaddexp_f32(f32::from_bits(1_148_846_080), f32::from_bits(1_148_846_080), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::logaddexp(f32::from_bits(1_148_846_080), f32::from_bits(1_148_846_080)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_logaddexp_f32(f32::from_bits(1_148_846_080), f32::from_bits(1_148_846_080), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6028,7 +6448,7 @@ fn logaddexp_forms() {
 fn logsubexp_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_logsubexp(f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_logsubexp_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6036,7 +6456,7 @@ fn logsubexp_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_logsubexp(f64::from_bits(0), f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_logsubexp_i64(0, 1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6044,8 +6464,11 @@ fn logsubexp_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_logsubexp_f32(f32::from_bits(0), f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::stable::logsubexp(f32::from_bits(0), f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["a", "b"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_logsubexp_f32(f32::from_bits(0), f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6071,7 +6494,7 @@ fn logsubexp_forms() {
 fn logit_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_logit(f64::from_bits(4_602_678_819_172_646_912), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_logit_ratio(RmRatio { num: 1, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6079,7 +6502,7 @@ fn logit_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_logit(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_logit_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6087,8 +6510,11 @@ fn logit_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_logit_f32(f32::from_bits(1_056_964_608), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::stable::logit(f32::from_bits(1_056_964_608));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_logit_f32(f32::from_bits(1_056_964_608), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6114,7 +6540,7 @@ fn logit_forms() {
 fn expit_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_expit(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expit_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6122,7 +6548,7 @@ fn expit_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_expit(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expit_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6130,8 +6556,11 @@ fn expit_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_expit_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::expit(f32::from_bits(0)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_expit_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6157,7 +6586,7 @@ fn expit_forms() {
 fn log_expit_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_log_expit(f64::from_bits(13_875_379_345_695_965_184), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log_expit_ratio(RmRatio { num: -1_000, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6165,7 +6594,7 @@ fn log_expit_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_log_expit(f64::from_bits(13_875_379_345_695_965_184), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log_expit_i64(-1_000, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6173,8 +6602,11 @@ fn log_expit_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_log_expit_f32(f32::from_bits(3_296_329_728), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::log_expit(f32::from_bits(3_296_329_728)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log_expit_f32(f32::from_bits(3_296_329_728), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6200,7 +6632,7 @@ fn log_expit_forms() {
 fn xlogy_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_xlogy(f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_xlogy_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6208,7 +6640,7 @@ fn xlogy_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_xlogy(f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_xlogy_i64(0, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6216,8 +6648,11 @@ fn xlogy_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_xlogy_f32(f32::from_bits(0), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::xlogy(f32::from_bits(0), f32::from_bits(0)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "y"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_xlogy_f32(f32::from_bits(0), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6243,7 +6678,7 @@ fn xlogy_forms() {
 fn xlog1py_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_xlog1py(f64::from_bits(0), f64::from_bits(13_830_554_455_654_793_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_xlog1py_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: -1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6251,7 +6686,7 @@ fn xlog1py_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_xlog1py(f64::from_bits(0), f64::from_bits(13_830_554_455_654_793_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_xlog1py_i64(0, -1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6259,8 +6694,11 @@ fn xlog1py_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_xlog1py_f32(f32::from_bits(0), f32::from_bits(3_212_836_864), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::xlog1py(f32::from_bits(0), f32::from_bits(3_212_836_864)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "y"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_xlog1py_f32(f32::from_bits(0), f32::from_bits(3_212_836_864), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6286,7 +6724,7 @@ fn xlog1py_forms() {
 fn entr_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_entr(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_entr_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6294,7 +6732,7 @@ fn entr_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_entr(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_entr_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6302,8 +6740,11 @@ fn entr_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_entr_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::entr(f32::from_bits(0)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_entr_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6329,7 +6770,7 @@ fn entr_forms() {
 fn rel_entr_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_rel_entr(f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_rel_entr_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6337,7 +6778,7 @@ fn rel_entr_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_rel_entr(f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_rel_entr_i64(0, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6345,8 +6786,11 @@ fn rel_entr_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_rel_entr_f32(f32::from_bits(0), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::rel_entr(f32::from_bits(0), f32::from_bits(0)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "y"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_rel_entr_f32(f32::from_bits(0), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6372,7 +6816,7 @@ fn rel_entr_forms() {
 fn sinc_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sinc(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sinc_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6380,7 +6824,7 @@ fn sinc_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sinc(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sinc_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6388,8 +6832,11 @@ fn sinc_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_sinc_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::sinc(f32::from_bits(0)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sinc_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6415,7 +6862,7 @@ fn sinc_forms() {
 fn sinc_pi_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sinc_pi(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sinc_pi_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6423,7 +6870,7 @@ fn sinc_pi_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sinc_pi(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sinc_pi_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6431,8 +6878,11 @@ fn sinc_pi_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_sinc_pi_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::sinc_pi(f32::from_bits(0)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sinc_pi_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6458,7 +6908,7 @@ fn sinc_pi_forms() {
 fn cosm1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_cosm1(f64::from_bits(4_532_020_583_610_935_537), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_cosm1_ratio(RmRatio { num: 1, den: 100_000 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6466,7 +6916,7 @@ fn cosm1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_cosm1(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_cosm1_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6474,8 +6924,11 @@ fn cosm1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_cosm1_f32(f32::from_bits(925_353_388), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::cosm1(f32::from_bits(925_353_388)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_cosm1_f32(f32::from_bits(925_353_388), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6501,7 +6954,7 @@ fn cosm1_forms() {
 fn exprel_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_exprel(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_exprel_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6509,7 +6962,7 @@ fn exprel_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_exprel(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_exprel_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6517,8 +6970,11 @@ fn exprel_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_exprel_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::exprel(f32::from_bits(0)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_exprel_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6544,7 +7000,7 @@ fn exprel_forms() {
 fn powm1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_powm1(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_602_678_819_172_646_912), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_powm1_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6552,7 +7008,7 @@ fn powm1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_powm1(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_powm1_i64(2, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6560,8 +7016,11 @@ fn powm1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_powm1_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::stable::powm1(f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "y"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_powm1_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6587,7 +7046,7 @@ fn powm1_forms() {
 fn sqrt1pm1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sqrt1pm1(f64::from_bits(4_457_293_557_087_583_675), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sqrt1pm1_ratio(RmRatio { num: 1, den: 10_000_000_000 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6595,7 +7054,7 @@ fn sqrt1pm1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sqrt1pm1(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sqrt1pm1_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6603,8 +7062,11 @@ fn sqrt1pm1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_sqrt1pm1_f32(f32::from_bits(786_163_455), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::stable::sqrt1pm1(f32::from_bits(786_163_455));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sqrt1pm1_f32(f32::from_bits(786_163_455), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6630,7 +7092,7 @@ fn sqrt1pm1_forms() {
 fn log1pmx_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_log1pmx(f64::from_bits(4_547_007_122_018_943_789), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log1pmx_ratio(RmRatio { num: 1, den: 10_000 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6638,7 +7100,7 @@ fn log1pmx_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_log1pmx(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log1pmx_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6646,8 +7108,11 @@ fn log1pmx_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_log1pmx_f32(f32::from_bits(953_267_991), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::stable::log1pmx(f32::from_bits(953_267_991));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_log1pmx_f32(f32::from_bits(953_267_991), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6673,7 +7138,7 @@ fn log1pmx_forms() {
 fn hypot3_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hypot3(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(4_618_441_417_868_443_648), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hypot3_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 6, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6681,7 +7146,7 @@ fn hypot3_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hypot3(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(4_613_937_818_241_073_152), f64::from_bits(4_618_441_417_868_443_648), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hypot3_i64(2, 3, 6, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6689,8 +7154,11 @@ fn hypot3_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_hypot3_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(1_086_324_736), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = Ok(ricemath_special::stable::hypot3(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(1_086_324_736)));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x", "y", "z"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hypot3_f32(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(1_086_324_736), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6716,7 +7184,7 @@ fn hypot3_forms() {
 fn struve_h0_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_struve_h0(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_struve_h0_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6724,7 +7192,7 @@ fn struve_h0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_struve_h0(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_struve_h0_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6732,8 +7200,11 @@ fn struve_h0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_struve_h0_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::struve::struve_h0(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_struve_h0_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6759,7 +7230,7 @@ fn struve_h0_forms() {
 fn struve_h1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_struve_h1(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_struve_h1_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6767,7 +7238,7 @@ fn struve_h1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_struve_h1(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_struve_h1_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6775,8 +7246,11 @@ fn struve_h1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_struve_h1_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::struve::struve_h1(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_struve_h1_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6802,7 +7276,7 @@ fn struve_h1_forms() {
 fn struve_l0_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_struve_l0(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_struve_l0_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6810,7 +7284,7 @@ fn struve_l0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_struve_l0(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_struve_l0_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6818,8 +7292,11 @@ fn struve_l0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_struve_l0_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::struve::struve_l0(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_struve_l0_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6845,7 +7322,7 @@ fn struve_l0_forms() {
 fn struve_l1_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_struve_l1(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_struve_l1_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6853,7 +7330,7 @@ fn struve_l1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_struve_l1(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_struve_l1_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6861,8 +7338,11 @@ fn struve_l1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_struve_l1_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::struve::struve_l1(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_struve_l1_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6888,7 +7368,7 @@ fn struve_l1_forms() {
 fn sin_integral_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sin_integral(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sin_integral_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6896,7 +7376,7 @@ fn sin_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sin_integral(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sin_integral_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6904,8 +7384,11 @@ fn sin_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_sin_integral_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::trig_integrals::sin_integral(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sin_integral_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6931,7 +7414,7 @@ fn sin_integral_forms() {
 fn sin_integral_si_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sin_integral_si(f64::from_bits(4_621_819_117_588_971_520), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sin_integral_si_ratio(RmRatio { num: 10, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6939,7 +7422,7 @@ fn sin_integral_si_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sin_integral_si(f64::from_bits(4_621_819_117_588_971_520), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sin_integral_si_i64(10, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6947,8 +7430,11 @@ fn sin_integral_si_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_sin_integral_si_f32(f32::from_bits(1_092_616_192), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::trig_integrals::sin_integral_si(f32::from_bits(1_092_616_192));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sin_integral_si_f32(f32::from_bits(1_092_616_192), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -6974,7 +7460,7 @@ fn sin_integral_si_forms() {
 fn cos_integral_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_cos_integral(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_cos_integral_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6982,7 +7468,7 @@ fn cos_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_cos_integral(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_cos_integral_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -6990,8 +7476,11 @@ fn cos_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_cos_integral_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::trig_integrals::cos_integral(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_cos_integral_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -7017,7 +7506,7 @@ fn cos_integral_forms() {
 fn cos_integral_cin_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_cos_integral_cin(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_cos_integral_cin_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7025,7 +7514,7 @@ fn cos_integral_cin_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_cos_integral_cin(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_cos_integral_cin_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7033,8 +7522,11 @@ fn cos_integral_cin_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_cos_integral_cin_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::trig_integrals::cos_integral_cin(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_cos_integral_cin_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -7060,7 +7552,7 @@ fn cos_integral_cin_forms() {
 fn sinh_integral_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sinh_integral(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sinh_integral_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7068,7 +7560,7 @@ fn sinh_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sinh_integral(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sinh_integral_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7076,8 +7568,11 @@ fn sinh_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_sinh_integral_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::trig_integrals::sinh_integral(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sinh_integral_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -7103,7 +7598,7 @@ fn sinh_integral_forms() {
 fn cosh_integral_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_cosh_integral(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_cosh_integral_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7111,7 +7606,7 @@ fn cosh_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_cosh_integral(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_cosh_integral_i64(1, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7119,8 +7614,11 @@ fn cosh_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_cosh_integral_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::trig_integrals::cosh_integral(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_cosh_integral_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -7146,7 +7644,7 @@ fn cosh_integral_forms() {
 fn sin_cos_integral_forms() {
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sin_cos_integral(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), expected.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sin_cos_integral_ratio(RmRatio { num: 1, den: 1 }, got.as_mut_ptr(), got.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
@@ -7154,7 +7652,7 @@ fn sin_cos_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_sin_cos_integral(f64::from_bits(4_607_182_418_800_017_408), expected.as_mut_ptr(), expected.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sin_cos_integral_i64(1, got.as_mut_ptr(), got.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
@@ -7162,8 +7660,11 @@ fn sin_cos_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_sin_cos_integral_f32(f32::from_bits(1_065_353_216), expected.as_mut_ptr(), expected.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
+    let core = ricemath_special::trig_integrals::sin_cos_integral(f32::from_bits(1_065_353_216));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_sin_cos_integral_f32(f32::from_bits(1_065_353_216), got.as_mut_ptr(), got.as_mut_ptr().wrapping_add(1), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -7189,7 +7690,7 @@ fn sin_cos_integral_forms() {
 fn trig_integral_f_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_trig_integral_f(f64::from_bits(4_636_737_291_354_636_288), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_trig_integral_f_ratio(RmRatio { num: 100, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7197,7 +7698,7 @@ fn trig_integral_f_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_trig_integral_f(f64::from_bits(4_636_737_291_354_636_288), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_trig_integral_f_i64(100, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7205,8 +7706,11 @@ fn trig_integral_f_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_trig_integral_f_f32(f32::from_bits(1_120_403_456), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::trig_integrals::trig_integral_f(f32::from_bits(1_120_403_456));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_trig_integral_f_f32(f32::from_bits(1_120_403_456), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -7232,7 +7736,7 @@ fn trig_integral_f_forms() {
 fn trig_integral_g_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_trig_integral_g(f64::from_bits(4_636_737_291_354_636_288), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_trig_integral_g_ratio(RmRatio { num: 100, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7240,7 +7744,7 @@ fn trig_integral_g_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_trig_integral_g(f64::from_bits(4_636_737_291_354_636_288), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_trig_integral_g_i64(100, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7248,8 +7752,11 @@ fn trig_integral_g_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_trig_integral_g_f32(f32::from_bits(1_120_403_456), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::trig_integrals::trig_integral_g(f32::from_bits(1_120_403_456));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_trig_integral_g_f32(f32::from_bits(1_120_403_456), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -7275,7 +7782,7 @@ fn trig_integral_g_forms() {
 fn zeta_complex_forms() {
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_zeta_complex(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_zeta_complex_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7283,7 +7790,7 @@ fn zeta_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_zeta_complex(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_zeta_complex_i64(2, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7291,8 +7798,11 @@ fn zeta_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_zeta_complex_f32(f32::from_bits(1_073_741_824), f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::zeta_complex::zeta_complex(f32::from_bits(1_073_741_824), f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["re", "im"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_zeta_complex_f32(f32::from_bits(1_073_741_824), f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -7318,7 +7828,7 @@ fn zeta_complex_forms() {
 fn hurwitz_zeta_complex_forms() {
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hurwitz_zeta_complex(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), f64::from_bits(4_602_678_819_172_646_912), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hurwitz_zeta_complex_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7326,7 +7836,7 @@ fn hurwitz_zeta_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 2];
     let mut got = [42.0_f64; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hurwitz_zeta_complex(f64::from_bits(4_611_686_018_427_387_904), f64::from_bits(0), f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hurwitz_zeta_complex_i64(2, 0, 0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7334,8 +7844,11 @@ fn hurwitz_zeta_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_hurwitz_zeta_complex_f32(f32::from_bits(1_073_741_824), f32::from_bits(0), f32::from_bits(1_056_964_608), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::zeta_complex::hurwitz_zeta_complex(f32::from_bits(1_073_741_824), f32::from_bits(0), f32::from_bits(1_056_964_608));
+    let expected_code = match core {
+        Ok(value) => { expected = [value.0, value.1]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["re", "im", "a"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hurwitz_zeta_complex_f32(f32::from_bits(1_073_741_824), f32::from_bits(0), f32::from_bits(1_056_964_608), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -7361,7 +7874,7 @@ fn hurwitz_zeta_complex_forms() {
 fn riemann_siegel_theta_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_riemann_siegel_theta(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_riemann_siegel_theta_ratio(RmRatio { num: 0, den: 1 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7369,7 +7882,7 @@ fn riemann_siegel_theta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_riemann_siegel_theta(f64::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_riemann_siegel_theta_i64(0, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7377,8 +7890,11 @@ fn riemann_siegel_theta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_riemann_siegel_theta_f32(f32::from_bits(0), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::zeta_complex::riemann_siegel_theta(f32::from_bits(0));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["t"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_riemann_siegel_theta_f32(f32::from_bits(0), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);
@@ -7404,7 +7920,7 @@ fn riemann_siegel_theta_forms() {
 fn hardy_z_forms() {
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hardy_z(f64::from_bits(4_624_146_760_914_920_994), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hardy_z_ratio(RmRatio { num: 7_067_362_570_867_347, den: 500_000_000_000_000 }, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7412,7 +7928,7 @@ fn hardy_z_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f64; 1];
     let mut got = [42.0_f64; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
+    // SAFETY: expected holds the complete result and detail is null.
     let expected_code = unsafe { rm_special_hardy_z(f64::from_bits(4_624_070_917_402_656_768), expected.as_mut_ptr(), core::ptr::null_mut()) };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hardy_z_i64(14, got.as_mut_ptr(), core::ptr::null_mut()) };
@@ -7420,8 +7936,11 @@ fn hardy_z_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    // SAFETY: both arrays hold the complete plain result and detail is null.
-    let expected_code = unsafe { rm_special_hardy_z_f32(f32::from_bits(1_096_951_766), expected.as_mut_ptr(), core::ptr::null_mut()) };
+    let core = ricemath_special::zeta_complex::hardy_z(f32::from_bits(1_096_951_766));
+    let expected_code = match core {
+        Ok(value) => { expected = [value]; 0 },
+        Err(error) => ricemath_special_capi::error_code(&error, &["t"]),
+    };
     // SAFETY: got holds the complete plain result and detail is null.
     let code = unsafe { rm_special_hardy_z_f32(f32::from_bits(1_096_951_766), got.as_mut_ptr(), core::ptr::null_mut()) };
     assert_eq!(code, expected_code);

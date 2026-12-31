@@ -193,9 +193,28 @@ def example_test(row: dict[str, str], f: forms.Function, signature: str) -> str:
         target = base if kind == "f32" else name_of(f.name, kind)
         a = ", ".join(reference + pointers("expected") + ["core::ptr::null_mut()"])
         b = ", ".join(args + pointers("got") + ["core::ptr::null_mut()"])
+        if kind == "f32":
+            core_name = f.name if f.generic else f.name + "_f32"
+            core_call = (
+                f"ricemath_special::{row['module'].split('/')[0]}::{core_name}({', '.join(args)})"
+            )
+            if not f.result.startswith("Result"):
+                core_call = f"Ok({core_call})"
+            values = ", ".join("value" if count == 1 else f"value.{i}" for i in range(count))
+            names = ", ".join(f'"{p.name}"' for p in f.params)
+            lines += [
+                f"    let core = {core_call};",
+                "    let expected_code = match core {",
+                f"        Ok(value) => {{ expected = [{values}]; 0 }},",
+                f"        Err(error) => ricemath_special_capi::error_code(&error, &[{names}]),",
+                "    };",
+            ]
+        else:
+            lines += [
+                "    // SAFETY: expected holds the complete result and detail is null.",
+                f"    let expected_code = unsafe {{ {base}({a}) }};",
+            ]
         lines += [
-            "    // SAFETY: both arrays hold the complete plain result and detail is null.",
-            f"    let expected_code = unsafe {{ {base}({a}) }};",
             "    // SAFETY: got holds the complete plain result and detail is null.",
             f"    let code = unsafe {{ {target}({b}) }};",
             "    assert_eq!(code, expected_code);",
