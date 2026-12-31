@@ -34,6 +34,23 @@ function result(name: string, args: number[]): number[] {
   return typeof value === "number" ? [value] : (value[0] ?? []);
 }
 
+// The limits are the existing zeta replay bounds in wasm/tests/zeta_complex.mjs.
+function reference(name: string, r: number[], got: number[], line: string): void {
+  const re = r[4] ?? 0;
+  const im = r[5] ?? 0;
+  const error = Math.hypot((got[0] ?? 0) - re, got.length === 2 ? (got[1] ?? 0) - im : 0);
+  const limit =
+    name === "hardy_z"
+      ? (r[0] ?? 0) < 1e4
+        ? 1e-9
+        : 5e-8
+      : name === "gram_point"
+        ? 1e-8
+        : (name === "hurwitz_zeta_complex" ? 1e-10 : name === "dirichlet_value" ? 1e-14 : 1e-9) *
+          Math.max(1, Math.hypot(re, im));
+  assert.ok(error <= limit, line);
+}
+
 await test("Given generated zeta and character data, when the six Excel bindings replay it, then values and spill shapes match", (): void => {
   const seen = new Set<string>();
   const wrapper = special.f64 as unknown as Record<string, Run>;
@@ -62,22 +79,7 @@ await test("Given generated zeta and character data, when the six Excel bindings
           typeof expected === "number" ? [expected] : Array.from(expected as unknown as number[]),
           line,
         );
-        const re = r[4] ?? 0;
-        const im = r[5] ?? 0;
-        const error = Math.hypot((got[0] ?? 0) - re, got.length === 2 ? (got[1] ?? 0) - im : 0);
-        const limit =
-          name === "hardy_z"
-            ? (r[0] ?? 0) < 1e4
-              ? 1e-9
-              : 5e-8
-            : name === "gram_point"
-              ? 1e-8
-              : (name === "hurwitz_zeta_complex"
-                  ? 1e-10
-                  : name === "dirichlet_value"
-                    ? 1e-14
-                    : 1e-9) * Math.max(1, Math.hypot(re, im));
-        assert.ok(error <= limit, line);
+        reference(name, r, got, line);
       }
       seen.add(name);
     }
