@@ -50,7 +50,7 @@ ricemath-special = "0.1"
 - Features: the default feature is `std`. For `no_std`, set `default-features = false` on the dependency.
 - Import: `use ricemath_special::{gamma, erf};` (the crate name has an underscore in code).
 
-See [worked examples](docs/pages/examples.md) for applied examples in Rust and Python.
+See [worked examples](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/examples.md) for applied examples in Rust and Python.
 
 The same library is also available in other languages. Use the Languages line at the top of this page.
 
