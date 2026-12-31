@@ -4566,6 +4566,156 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "HURWITZ_ZETA_COMPLEX",
+      "name": "HURWITZ_ZETA_COMPLEX",
+      "description": "Computes the complex Hurwitz zeta function, spilling real and imaginary parts.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Real part of s, from 0 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "im",
+          "description": "Imaginary part of s, with absolute value at most 10000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Real shift, greater than 0 and at most 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HARDY_Z",
+      "name": "HARDY_Z",
+      "description": "Computes the Hardy function Z(t).",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Finite real coordinate with absolute value at most 1000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRAM_POINT",
+      "name": "GRAM_POINT",
+      "description": "Computes the Gram point with the given index.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole index from -1 to 10001.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIRICHLET_CHARACTER_VALUE",
+      "name": "DIRICHLET_CHARACTER_VALUE",
+      "description": "Computes a Dirichlet character value, spilling real and imaginary parts.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Whole modulus from 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Whole Conrey label coprime to q, from 1 to q.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Whole nonnegative argument of the character, at most 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIRICHLET_L",
+      "name": "DIRICHLET_L",
+      "description": "Computes a Dirichlet L-function, spilling real and imaginary parts.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Real part of s, from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "im",
+          "description": "Imaginary part of s, with absolute value at most 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Whole modulus from 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Whole Conrey label coprime to q, from 1 to q.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIRICHLET_CHARACTER_INFO",
+      "name": "DIRICHLET_CHARACTER_INFO",
+      "description": "Gives the properties of a Dirichlet character.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Whole modulus from 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Whole Conrey label coprime to q, from 1 to q.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

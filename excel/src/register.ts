@@ -3,6 +3,7 @@ import { setEngine, setErrorFactory } from "./engine.ts";
 import * as airyBessel from "./airy_bessel.ts";
 import * as functions from "./functions.ts";
 import * as uncertain from "./uncertain.ts";
+import * as zetaComplex from "./zeta_complex.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
@@ -167,6 +168,7 @@ export const registrations: Record<string, (...args: never[]) => unknown> = {
   F_QUANTILE_UPPER: functions.f_quantile_upper,
   BINOMIAL_SF: functions.binomial_sf,
   NEG_BINOMIAL_CDF: functions.neg_binomial_cdf,
+  ...Object.fromEntries(Object.entries(zetaComplex).map(([name, fn]) => [name.toUpperCase(), fn])),
   // Each _U function is named after its plain function: ERF_U beside ERF.
   ...Object.fromEntries(Object.entries(uncertain).map(([name, fn]) => [name.toUpperCase(), fn])),
 };
