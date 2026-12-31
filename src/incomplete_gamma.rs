@@ -9,14 +9,8 @@
 //! input rules, the citations and the routes):
 //!
 //! ```text
-//! /// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/incomplete_gamma.yaml`.
-pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error>
-//! /// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/incomplete_gamma.yaml`.
-pub fn gamma_q<T: Float>(a: T, x: T) -> Result<T, Error>
+//! pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error>
+//! pub fn gamma_q<T: Float>(a: T, x: T) -> Result<T, Error>
 //! ```
 //!
 //! | Spec | Functions | Fixture |

@@ -8,14 +8,8 @@
 //! input rules, the citations and the routes):
 //!
 //! ```text
-//! /// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/gamma_ratio.yaml`.
-pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error>
-//! /// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/gamma_ratio.yaml`.
-pub fn pochhammer<T: Float>(x: T, n: T) -> Result<T, Error>
+//! pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error>
+//! pub fn pochhammer<T: Float>(x: T, n: T) -> Result<T, Error>
 //! ```
 //!
 //! | Spec | Functions | Fixture |

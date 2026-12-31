@@ -8,10 +8,7 @@
 //! rules, the citations and the routes):
 //!
 //! ```text
-//! /// Inputs and results are dimensionless. The generic form computes in f32 for
-/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
-/// Formula, domain and citation record: `spec/beta_inc_inv.yaml`.
-pub fn beta_inc_inv<T: Float>(a: T, b: T, p: T) -> Result<T, Error>
+//! pub fn beta_inc_inv<T: Float>(a: T, b: T, p: T) -> Result<T, Error>
 //! ```
 //!
 //! | Spec | Functions | Fixture |
