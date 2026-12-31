@@ -17,6 +17,8 @@ This package gives these functions to JavaScript and TypeScript, for `f64` and `
 npm install @ricemath/special
 ```
 
+If the registry does not have this version, build it from the source; see the [source build steps](https://github.com/ricemath/ricemath-special/blob/main/docs/wasm.md).
+
 The package `@ricemath/special` is on npm. Use Node 22 or later, or a current browser with WebAssembly. The package is an ES module only. It has no dependencies.
 
 Import it with this line:
@@ -1503,7 +1505,7 @@ The module gives the same bits as the native Rust build, for both `f64` and `f32
 
 Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.d/_frame.md) has all notes.
 
-- Unreleased: this page, with a section for each function.
+- This page has a section for each function.
 - The package `@ricemath/special` has the WebAssembly module and JavaScript wrapper. Each function works in `f64` and `f32`, and the results match the Rust results bit for bit.
 
 ## Help
