@@ -270,9 +270,6 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line   : constant String := Ada.Text_IO.Get_Line (File);
-            Fields : constant Field_Vectors.Vector :=
-              Field_Vectors.Empty_Vector;
-            pragma Unreferenced (Fields);
             T1     : constant Natural :=
               Ada.Strings.Fixed.Index (Line, ASCII.HT & "");
          begin
