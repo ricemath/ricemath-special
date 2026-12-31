@@ -112,8 +112,6 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
 mod tests {
     use super::{slope, std_devs};
     use crate::Float;
-    #[cfg(not(feature = "std"))]
-    use crate::Float;
 
     #[test]
     fn smooth_functions_have_the_analytic_slope() {
@@ -121,7 +119,7 @@ mod tests {
             assert!(
                 Float::abs(a.unwrap() - b) <= 1e-8 * Float::abs(b).max(1.0),
                 "{a:?} {b}"
-            )
+            );
         };
         near(slope(&|x| Some(libm::sin(x)), 1.2, 0.01), libm::cos(1.2));
         near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
