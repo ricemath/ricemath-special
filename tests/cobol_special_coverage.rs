@@ -10,6 +10,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
 /// The 54 C names (without the prefix `rm_special_`) that the COBOL folder must call.
 const REQUIRED: &[&str] = &[
     "airy",
@@ -178,12 +181,7 @@ fn cobol_special_extra_replays_the_reference_files() {
     if !in_repo() {
         return;
     }
-    if !Command::new("cobc")
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success())
-    {
-        eprintln!("cobc not found: skipped");
+    if !tool_present::tool_present("cobc", "--version") {
         return;
     }
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("cobol_special_extra");

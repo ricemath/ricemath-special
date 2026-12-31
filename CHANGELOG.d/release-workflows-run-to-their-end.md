@@ -1,0 +1,1 @@
+- Release workflows: `cpan.yml` installs `cpanm` and sets PERL5LIB; `maven.yml` uses setup-java (Temurin 25) in the jobs that run Java; `release.yml` fetches the crates of each Cargo.lock; the COBOL and Fortran tests skip a missing program (an error with RICEMATH_REPO_TESTS=1); `tests/workflow_tools.rs` checks the workflows.

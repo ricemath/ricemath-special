@@ -359,7 +359,7 @@ with patch('urllib.request.urlopen', respond):
       const end = gate.indexOf('\nstep ', start);
       assert.ok(end > start, 'crates.io package step must precede another gate step');
       result = spawnSync('/bin/bash', ['-euc', gate.slice(start, end)], {
-        cwd: root, encoding: 'utf8', timeout: 20000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+        cwd: root, encoding: 'utf8', timeout: 120000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
       });
       assert.equal(result.error, undefined);
     });
@@ -396,7 +396,7 @@ with patch('urllib.request.urlopen', respond):
     assert.ok(check.length > 0 && publish.length > 0);
     assert.doesNotMatch(check, /tools\/gate\.sh/);
     assert.doesNotMatch(check, /id-token|environment:/);
-    assert.match(check, /run: cargo fetch --locked\n[\s\S]*run: cargo test --workspace --locked --release\n[\s\S]*run: cargo package --locked\n$/);
+    assert.match(check, /\(cd \"\$dir\" && cargo fetch --locked\)[\s\S]*run: cargo test --workspace --locked --release\n[\s\S]*run: cargo package --locked\n$/);
     assert.match(publish, /\n    needs: check\n    if: startsWith\(github\.ref, 'refs\/tags\/v'\)\n    runs-on: ubuntu-24\.04\n    environment: crates-io\n    permissions:\n      contents: read\n      id-token: write\n/);
     assert.match(publish, /id: exists[\s\S]*curl -sf "https:\/\/index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}"/);
     const publishSteps = publish.split(/^      - /m).slice(1)
