@@ -386,6 +386,21 @@ def adjacent_rows(gen: types.ModuleType, seen: set, upstream: str, rows: list[st
                     seen.add((name, *a))
 
 
+def refresh_bounds() -> None:
+    """Refresh only tolerance multipliers, preserving every independent oracle value."""
+    out = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    lines = []
+    for line in out.read_text().splitlines():
+        updated = line
+        if not line.startswith(("#", "function")):
+            cols = line.split("\t")
+            cols[7] = str(fixture_k(cols[0]))
+            updated = "\t".join(cols)
+        lines.append(updated)
+    out.write_text("\n".join(lines) + "\n")
+    print("fresh-point bounds refreshed from independent calibration")
+
+
 def main() -> None:
     """Write fresh probes using only the independent repository oracle."""
     ap = argparse.ArgumentParser()
@@ -398,16 +413,7 @@ def main() -> None:
                     help="keep the rows of the file; add only new adjacent rows")
     args = ap.parse_args()
     if args.refresh_bounds:
-        out = ROOT / "tests/sverif/generated/fresh_points.tsv"
-        lines = []
-        for line in out.read_text().splitlines():
-            if not line.startswith(("#", "function")):
-                cols = line.split("\t")
-                cols[7] = str(fixture_k(cols[0]))
-                line = "\t".join(cols)
-            lines.append(line)
-        out.write_text("\n".join(lines) + "\n")
-        print("fresh-point bounds refreshed from independent calibration")
+        refresh_bounds()
         return
     upstream = upstream_route(args.upstream_src)
     gen = load()

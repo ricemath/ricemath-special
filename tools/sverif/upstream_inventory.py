@@ -47,7 +47,8 @@ def inventory() -> str:
         module = importlib.import_module(package)
         actual = importlib.import_module(package.split(".")[0]).__version__
         if actual != version:
-            raise ValueError(f"{package}: expected {version}, got {actual}")
+            message = f"{package}: expected {version}, got {actual}"
+            raise ValueError(message)
         for name in sorted(dir(module)):
             if name.startswith("_") or not callable(getattr(module, name)):
                 continue
@@ -55,7 +56,7 @@ def inventory() -> str:
             kind = "neither" if local == "-" else "scoped"
             reason = NOTES.get(name, "real spec domain only" if kind == "scoped"
                                else "not classified by the 44-function SVERIF scope")
-            rows.append("\t".join([package, actual, name, kind, local, reason]))
+            rows.append(f"{package}\t{actual}\t{name}\t{kind}\t{local}\t{reason}")
     return "\n".join(rows) + "\n"
 
 
@@ -68,7 +69,8 @@ def main() -> None:
     text = inventory()
     if args.check:
         if path.read_text() != text:
-            raise ValueError("upstream inventory differs; regenerate it")
+            message = "upstream inventory differs; regenerate it"
+            raise ValueError(message)
     else:
         path.write_text(text)
     print(f"upstream inventory: {len(text.splitlines()) - 3} public callables")
