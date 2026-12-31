@@ -7,6 +7,13 @@ use std::process::{Command, Output};
 const HEAD: &str =
     "# Functions of the C header that this language does not have yet. Write them; add no line.\n";
 
+/// The unpacked crates.io package has no tools/ folder; the tests skip there.
+fn script_present() -> bool {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tools/check_language_functions.py")
+        .exists()
+}
+
 fn tree(tag: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("rm_parity_{}_{tag}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
@@ -51,6 +58,9 @@ fn read(root: &Path, lang: &str) -> String {
 
 #[test]
 fn write_makes_one_file_for_each_language() {
+    if !script_present() {
+        return;
+    }
     let root = tree("make");
     let out = run(&root, "--write");
     assert!(
@@ -71,6 +81,9 @@ fn write_makes_one_file_for_each_language() {
 
 #[test]
 fn write_takes_a_name_out_of_one_file_and_adds_nothing() {
+    if !script_present() {
+        return;
+    }
     let root = tree("take");
     gaps(&root, "go", "foo_bar foo_baz\n");
     gaps(&root, "java", "foo_bar foo_baz\nzzz_old\n");
@@ -90,6 +103,9 @@ fn write_takes_a_name_out_of_one_file_and_adds_nothing() {
 
 #[test]
 fn other_files_keep_their_bytes_and_empty_file_is_removed() {
+    if !script_present() {
+        return;
+    }
     let root = tree("bytes");
     gaps(&root, "go", "foo_bar\n");
     gaps(&root, "java", "foo_bar foo_baz\n");
@@ -104,6 +120,9 @@ fn other_files_keep_their_bytes_and_empty_file_is_removed() {
 
 #[test]
 fn wrong_file_name_and_old_list_are_errors() {
+    if !script_present() {
+        return;
+    }
     let root = tree("wrong");
     gaps(&root, "cobol2", "foo_bar\n");
     let out = run(&root, "");
@@ -121,6 +140,9 @@ fn wrong_file_name_and_old_list_are_errors() {
 
 #[test]
 fn two_branches_in_two_languages_merge_without_conflict() {
+    if !script_present() {
+        return;
+    }
     if Command::new("git").arg("--version").output().is_err() {
         return;
     }
