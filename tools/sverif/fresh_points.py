@@ -414,7 +414,8 @@ def refresh_bounds() -> None:
                           else fixture_k(cols[0]))
             updated = "\t".join(cols)
         lines.append(updated)
-    note = "# Refreshed k: existing calibration; Hurwitz per-probe numpy mirror, fourfold margin, minimum 16"
+    note = ("# Refreshed k: existing calibration; Hurwitz per-probe numpy mirror, "
+            "fourfold margin, minimum 16")
     if note not in lines:
         lines.insert(2, note)
     out.write_text("\n".join(lines) + "\n")
