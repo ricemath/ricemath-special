@@ -149,9 +149,9 @@ def example_test(row: dict[str, str], f: forms.Function, signature: str) -> str:
                 message = f"{f.name}: nonnumeric example {x}"
                 raise ValueError(message)
             plain_args.append(f"{float(n)!r}_f64")
-            singles.append(f"f32::from_bits({struct.unpack('<I', struct.pack('<f', float(n)))[0]})")
-            ratios.append(f"RmRatio {{ num: {n.numerator}, den: {n.denominator} }}")
-            integers.append(str(int(n)))
+            singles.append(f"f32::from_bits({struct.unpack('<I', struct.pack('<f', float(n)))[0]:_})")
+            ratios.append(f"RmRatio {{ num: {n.numerator:_}, den: {n.denominator:_} }}")
+            integers.append(f"{int(n):_}")
         else:
             plain_args.append(x)
             singles.append(x)
