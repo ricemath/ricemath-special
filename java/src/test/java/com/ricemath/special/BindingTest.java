@@ -69,7 +69,7 @@ public final class BindingTest {
         int count = 0;
         while (functions.find()) {
             // The forms of this language come with its own task.
-            if (functions.group(2).contains("rm_ratio") || functions.group(2).contains("int64_t")) continue;
+            if (functions.group(2).contains("rm_ratio") || (functions.group(2).startsWith("int64_t ") || functions.group(2).contains(", int64_t "))) continue;
             String name = functions.group(1).substring("rm_special_".length());
             // The C bulk entry points are for C and Python only; Java has no binding for them.
             if (name.startsWith("function_") || name.startsWith("call_batch")

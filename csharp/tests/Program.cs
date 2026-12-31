@@ -207,8 +207,7 @@ internal static class Program
         {
             string name = match.Groups[1].Value;
             // The forms of this language come with its own task.
-            if (match.Groups[2].Value.Contains("rm_ratio", StringComparison.Ordinal)
-                || match.Groups[2].Value.Contains("int64_t", StringComparison.Ordinal))
+            if (Regex.IsMatch(match.Groups[2].Value, @"\b(rm_ratio|int64_t)\b"))
             {
                 continue;
             }

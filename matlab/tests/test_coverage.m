@@ -7,7 +7,7 @@ function test_coverage()
     header = fileread(fullfile(root, 'capi', 'include', 'ricemath_special.h'));
     % The forms of this language come with its own task.
     header = regexprep(header, ...
-        'int32_t rm_special_[a-z0-9_]+\([^;]*(rm_ratio|int64_t)[^;]*;','');
+        'int32_t rm_special_[a-z0-9_]+\([^;]*\<(rm_ratio|int64_t)\>[^;]*;','');
     tokens = regexp(header, 'rm_special_([a-z0-9_]+)\(', 'tokens');
     names = unique(cellfun(@(t) t{1}, tokens, 'UniformOutput', false));
     names = names(cellfun(@isempty, regexp(names, '_f32$', 'once')));

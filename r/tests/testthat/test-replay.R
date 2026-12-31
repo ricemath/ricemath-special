@@ -434,7 +434,7 @@ test_that("Given each real-order Bessel function, when called in double and sing
 test_that("Given the header, when the package is loaded, then each function is called by the cases", {
   header <- readLines(need("RICEMATH_SPECIAL_HEADER"))
   # The forms of this language come with its own task.
-  header <- header[!grepl("rm_ratio|int64_t", header)]
+  header <- header[!grepl("\\b(rm_ratio|int64_t)\\b", header)]
   pattern <- "^int32_t rm_special_(\\w+)\\(.*\\*out, (\\w+ \\*sign, )?(uint64_t len, )?rm_special_error_detail.*"
   declared <- sub(pattern, "\\1", grep(pattern, header, value = TRUE))
   exported <- setdiff(getNamespaceExports("ricemathspecial"), c("rm_version", "rm_call_array", "rm_bulk_stats", "rm_bulk_stats_merge"))

@@ -224,7 +224,7 @@ def header_names() -> list[str]:
 def tsv_text(covered: set[str]) -> str:
     """Return the text of not-in-this-package.tsv."""
     header = (ROOT / "capi/include/ricemath_special.h").read_text(encoding="utf-8")
-    forms = set(re.findall(r"(rm_special_\w+)\([^;]*(?:rm_ratio|int64_t)[^;]*\);", header))
+    forms = set(re.findall(r"(rm_special_\w+)\([^;]*\b(?:rm_ratio|int64_t)\b[^;]*\);", header))
     reason = "the forms of this language come with its own task"
     rows = [f"{name}\t{reason if name in forms else NOT_JAVA}"
             for name in header_names() if name not in covered]
