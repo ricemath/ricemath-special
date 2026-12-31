@@ -1,0 +1,1 @@
+- Assistant descriptions: docs/assistant/functions.json and questions.tsv for 129 public functions, with a word search check; gate step added.
