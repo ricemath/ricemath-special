@@ -24,6 +24,7 @@ with Distributions_Tests;
 with Erf_Inv_Tests;
 with Polygamma_Tests;
 with Uncertain_Tests;
+with Language_Gaps_Tests;
 with Fixture_Reader;
 with Ada.Strings.Unbounded;
 
@@ -445,6 +446,7 @@ is
       pragma Unreferenced (T);
    begin
       Uncertain_Tests;
+      Language_Gaps_Tests;
    end Check_Uncertain;
 
    overriding procedure Register_Tests (T : in out Test) is
