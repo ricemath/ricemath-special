@@ -137,6 +137,19 @@ def example_test(row, f, signature):
                   f'    let code = unsafe {{ {target}({b}) }};',
                   '    assert_eq!(code, expected_code);',
                   '    assert_eq!(got.map(' + ty + '::to_bits), expected.map(' + ty + '::to_bits));']
+    first = next(i for i, p in enumerate(f.params) if p.kind == 'real')
+    for kind, bad in [('ratio', 'RmRatio { num: 1, den: 0 }'),
+                      ('ratio', 'RmRatio { num: 9_007_199_254_740_993, den: 1 }'),
+                      ('i64', '9_007_199_254_740_993')]:
+        args = list(ratios if kind == 'ratio' else integers)
+        args[first] = bad
+        ptrs = ['got.as_mut_ptr()' + (f'.wrapping_add({i})' if i else '') for i in range(output_count)]
+        call = ', '.join(args + ptrs + ['core::ptr::null_mut()'])
+        lines += [f'    let mut got = [42.0_f64; {count}];',
+                  '    // SAFETY: got holds the complete result and detail is null.',
+                  f'    let code = unsafe {{ {name_of(f.name, kind)}({call}) }};',
+                  f'    assert_eq!(code, {1 + 256 * (first + 1)});',
+                  f'    assert_eq!(got, [42.0_f64; {count}]);']
     return '\n'.join(lines + ['}\n'])
 
 
