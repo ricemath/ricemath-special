@@ -1433,90 +1433,6 @@ The library may reject orders within that range if the mathematical method does 
 
 **It fails when:** `x` is negative or not finite, or `n` is above 100000 (invalid input). `x` is 0 or the result is too large (no value).
 
-### BesselJFill
-
-`double BesselJFill(double x, double len)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** Fills a caller-owned slice `out` with J of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
-
-**Inputs:**
-- `x`: a real number, no unit (for the K forms it must be greater than 0).
-- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
-
-**Result:** `out[k]` holds the value of order `k`, the same as [bessel_jn](#bessel_jn) with `n = k`. The recurrence runs in the stable direction (stable direction: backward for large orders).
-
-**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
-
-### BesselYFill
-
-`double BesselYFill(double x, double len)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** Fills a caller-owned slice `out` with Y of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
-
-**Inputs:**
-- `x`: a real number, no unit (for the K forms it must be greater than 0).
-- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
-
-**Result:** `out[k]` holds the value of order `k`, the same as [bessel_yn](#bessel_yn) with `n = k`. The recurrence runs in the stable direction (forward).
-
-**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
-
-### BesselIFill
-
-`double BesselIFill(double x, double len)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** Fills a caller-owned slice `out` with I of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
-
-**Inputs:**
-- `x`: a real number, no unit (for the K forms it must be greater than 0).
-- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
-
-**Result:** `out[k]` holds the value of order `k`, the same as [bessel_in](#bessel_in) with `n = k`. The recurrence runs in the stable direction (backward).
-
-**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
-
-### BesselIeFill
-
-`double BesselIeFill(double x, double len)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** Fills a caller-owned slice `out` with the scaled I of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
-
-**Inputs:**
-- `x`: a real number, no unit (for the K forms it must be greater than 0).
-- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
-
-**Result:** `out[k]` holds the value of order `k`, the same as [bessel_ine](#bessel_ine) with `n = k`. The recurrence runs in the stable direction (backward).
-
-**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
-
-### BesselKFill
-
-`double BesselKFill(double x, double len)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** Fills a caller-owned slice `out` with K of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
-
-**Inputs:**
-- `x`: a real number, no unit (for the K forms it must be greater than 0).
-- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
-
-**Result:** `out[k]` holds the value of order `k`, the same as [bessel_kn](#bessel_kn) with `n = k`. The recurrence runs in the stable direction (forward).
-
-**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
-
-### BesselKeFill
-
-`double BesselKeFill(double x, double len)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** Fills a caller-owned slice `out` with the scaled K of every order from 0 to `out.len() - 1` in one call, at the same `x`. It is faster than one call per order.
-
-**Inputs:**
-- `x`: a real number, no unit (for the K forms it must be greater than 0).
-- `out`: a slice of the float type; the length is the number of orders (0 to 100001). The function allocates nothing.
-
-**Result:** `out[k]` holds the value of order `k`, the same as [bessel_kne](#bessel_kne) with `n = k`. The recurrence runs in the stable direction (forward).
-
-**It fails when:** `x` is not valid or `out` is longer than 100001 (invalid input); a value is too large for the type (no value).
-
 ### Airy
 
 `double Airy(double x)` and an overload with `float` arguments and a `float` result.
@@ -1542,58 +1458,6 @@ The library may reject orders within that range if the mathematical method does 
 **Result:** A tuple of the four scaled values.
 
 **It fails when:** `x` is negative or not finite (invalid input).
-
-### AiryAiZeros
-
-`double AiryAiZeros(double len)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** Fills a slice with the first zeros of `Ai`, from the nearest to 0 downward. All are negative.
-
-**Inputs:**
-- `out`: a slice that you give; its length is the number of zeros, at most 100000.
-
-**Result:** The slice holds the zeros in order.
-
-**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
-
-### AiryAipZeros
-
-`double AiryAipZeros(double len)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** Fills a slice with the first zeros of `Ai'`, from the nearest to 0 downward. All are negative.
-
-**Inputs:**
-- `out`: a slice that you give; its length is the number of zeros, at most 100000.
-
-**Result:** The slice holds the zeros in order.
-
-**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
-
-### AiryBiZeros
-
-`double AiryBiZeros(double len)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** Fills a slice with the first zeros of `Bi`, from the nearest to 0 downward. All are negative.
-
-**Inputs:**
-- `out`: a slice that you give; its length is the number of zeros, at most 100000.
-
-**Result:** The slice holds the zeros in order.
-
-**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
-
-### AiryBipZeros
-
-`double AiryBipZeros(double len)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** Fills a slice with the first zeros of `Bi'`, from the nearest to 0 downward. All are negative.
-
-**Inputs:**
-- `out`: a slice that you give; its length is the number of zeros, at most 100000.
-
-**Result:** The slice holds the zeros in order.
-
-**It fails when:** `out` is longer than 100000 (invalid input), or a refinement does not converge.
 
 ### Hyp1f1
 
@@ -2523,22 +2387,6 @@ Calls the C function `rm_special_bessel_y_zero`. An input that the library canno
 **It fails when:** `n` is above 100, `k` is 0 or above 1000 (not supported).
 
 Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library cannot use throws `SpecialException`.
-
-### BesselJZeros
-
-`double BesselJZeros(uint n, double len)` and an overload with `float` arguments and a `float` result.
-
-**In plain words:** Fills a slice with the first zeros of J of order `n`, in one pass.
-
-**Inputs:**
-- `n`: the order, a whole number from 0 to 100.
-- `out`: the slice to fill; its length (at most 1000) is the number of zeros.
-
-**Result:** Nothing; the slice `out` holds the first zeros in rising order.
-
-**It fails when:** `n` is above 100, `k` is 0 or above 1000, or `out` has more than 1000 places (not supported).
-
-Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
 ### bessel_j_nu_u
 

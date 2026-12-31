@@ -1,8 +1,8 @@
 """Generate the C99 interface from capi/src/lib.rs using only the standard library."""
 
 import argparse
-import sys
 import re
+import sys
 from pathlib import Path
 from typing import NoReturn
 
