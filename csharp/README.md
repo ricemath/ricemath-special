@@ -2540,6 +2540,78 @@ Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library
 
 Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
+### bessel_j_nu_u
+
+`MeasuredResult BesselJNu(Measured nu, Measured x)`.
+
+**In plain words:** Gives J of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_y_nu_u
+
+`MeasuredResult BesselYNu(Measured nu, Measured x)`.
+
+**In plain words:** Gives Y of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_i_nu_u
+
+`MeasuredResult BesselINu(Measured nu, Measured x)`.
+
+**In plain words:** Gives I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_k_nu_u
+
+`MeasuredResult BesselKNu(Measured nu, Measured x)`.
+
+**In plain words:** Gives K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_i_nu_scaled_u
+
+`MeasuredResult BesselINuScaled(Measured nu, Measured x)`.
+
+**In plain words:** Gives e^-x I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_k_nu_scaled_u
+
+`MeasuredResult BesselKNuScaled(Measured nu, Measured x)`.
+
+**In plain words:** Gives e^x K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### hyp1f1_u
+
+`MeasuredResult Hyp1f1(Measured a, Measured b, Measured x)`.
+
+**In plain words:** Gives M(a, b, x) and its first-order standard deviation for an uncertain `x`.
+
+### hyperu_u
+
+`MeasuredResult Hyperu(Measured a, Measured b, Measured x)`.
+
+**In plain words:** Gives U(a, b, x) and its first-order standard deviation for an uncertain `x`.
+
+### lambert_w0_u
+
+`MeasuredResult LambertW0(Measured x)`.
+
+**In plain words:** Gives `W0(x)` for a measured `x` (a value and a standard deviation) with the standard deviation of the result.
+
+### lambert_wm1_u
+
+`MeasuredResult LambertWm1(Measured x)`.
+
+**In plain words:** Gives `W-1(x)` for a measured `x` with the standard deviation of the result.
+
+### wright_omega_u
+
+`MeasuredResult WrightOmega(Measured x)`.
+
+**In plain words:** Gives `omega(x)` for a measured `x` with the standard deviation of the result.
+
+### voigt_profile_u
+
+`MeasuredResult VoigtProfile(Measured x, Measured sigma, Measured gamma)`.
+
+**In plain words:** Gives the Voigt profile for measured inputs, with its standard deviation.
+
 ### LogSumExp
 
 `double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.
