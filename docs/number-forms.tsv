@@ -117,7 +117,7 @@ gamma_ratio	ln_binomial	yes	native	yes	rounded	yes		1000000.0_f64, 0.0
 gamma_ratio	ln_pochhammer	yes	native	yes	rounded	yes		0.5_f64, 0.0	
 hyp1f1	hyp1f1	yes	-	yes	rounded	yes		0.5, 1.5, -1.0	the f32 form is written by hand in the module
 hyp1f1	hyp1f1_regularized	yes	-	yes	rounded	yes		1.0, 0.0, 1.0	the f32 form is written by hand in the module
-hyp1f1	ln_hyp1f1	yes	-	-	rounded	yes		1.0, 2.0, 1.0	the f32 form is written by hand in the module; uncertain: the second result is the sign class; the ln value alone has the form hyp1f1_u of the same settings
+hyp1f1	ln_hyp1f1	yes	-	-	rounded	yes		1.0, 2.0, 1.0	the f32 form is written by hand in the module; uncertain: the second result is the sign class, +1 or -1
 hyp1f1	hyperu	yes	-	yes	rounded	yes		0.5, 0.5, 1.0	the f32 form is written by hand in the module
 hyp2f1	hyp2f1	yes	native	yes	rounded	yes		1.0_f64, 1.0, 2.0, 0.5	
 hyp2f1	hyp2f1_regularized	yes	native	yes	rounded	yes		1.0_f64, 1.0, 2.0, 0.5	
