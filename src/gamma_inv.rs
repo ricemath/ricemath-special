@@ -493,6 +493,11 @@ pub fn gamma_q_inv_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/gamma_inv.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutation_tests {
     use super::{Bracket, bracket, tail};

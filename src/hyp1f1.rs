@@ -866,3 +866,8 @@ pub fn ln_hyp1f1_f32(a: f32, b: f32, x: f32) -> Result<(f32, f32), Error> {
 pub fn hyperu_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
     to32(hyperu(f64::from(a), f64::from(b), f64::from(x))?)
 }
+
+#[rustfmt::skip]
+#[path = "generated/hyp1f1.rs"]
+mod forms;
+pub use forms::*;

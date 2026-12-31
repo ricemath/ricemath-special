@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+hyp1f1	yes	-	yes	rounded	yes		0.5, 1.5, -1.0	the f32 form is written by hand in the module
+hyp1f1_regularized	yes	-	-	rounded	yes		1.0, 0.0, 1.0	the f32 form is written by hand in the module; uncertain: to do
+ln_hyp1f1	yes	-	-	rounded	yes		1.0, 2.0, 1.0	the f32 form is written by hand in the module; uncertain: to do
+hyperu	yes	-	yes	rounded	yes		0.5, 0.5, 1.0	the f32 form is written by hand in the module
