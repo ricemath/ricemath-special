@@ -3,7 +3,7 @@ bessel_i_nu	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64
 bessel_i_nu_scaled	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
 bessel_k_nu	yes	native	yes	rounded	yes		1.0_f64 / 3.0, 2.0_f64	
 bessel_k_nu_scaled	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
-bessel_ik_nu	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
+bessel_ik_nu	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	First-order propagation; see docs/methods/uncertain_rest.md
 bessel_j_nu	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
 bessel_y_nu	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
-bessel_jy_nu	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
+bessel_jy_nu	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	First-order propagation; see docs/methods/uncertain_rest.md
