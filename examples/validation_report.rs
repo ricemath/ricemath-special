@@ -7,10 +7,8 @@
 
 #![expect(
     clippy::indexing_slicing,
-    clippy::too_many_lines,
     reason = "stays: the table closures read arguments `a[0]`, `a[1]` of a row whose column \
-              layout the macros fix, and `entries` is one flat list of table entries that a \
-              split would only reorder"
+              layout the macros fix"
 )]
 
 #[cfg(test)]
@@ -146,9 +144,34 @@ fn compare_reference(got: replay::Report, reference: common::Report) {
     assert_eq!(got.worst.to_bits(), reference.worst.to_bits());
 }
 
-/// All entries, in the order of the modules in `src/lib.rs`.
-fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
-    let mut l = Vec::new();
+fn jy_bound(nu: f64, x: f64) -> f64 {
+    let a = nu.abs();
+    if (nu - nu.round()).abs() < 1e-12 {
+        1e-14
+    } else if a >= 1.0 && x >= 0.5 * a && x <= 2.0 * a {
+        1e-13
+    } else {
+        2.2e-15
+    }
+}
+fn jy_supported(nu: f64, x: f64) -> bool {
+    let d = (nu - nu.round()).abs();
+    d < 1e-12 || (d >= 0.25 && x <= 1.5 * (nu.abs() + 1.0).sqrt())
+}
+fn ik_bound(nu: f64, x: f64) -> f64 {
+    let a = nu.abs();
+    if a >= 1.0 && x >= 0.5 * a && x <= 2.0 * a {
+        1e-13
+    } else {
+        5e-15
+    }
+}
+fn ik_supported(_: f64, _: f64) -> bool {
+    true
+}
+
+/// Entries of group 1, in the order of the modules in `src/lib.rs`.
+fn entries_part_1(l: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
     entry!(l, beta(0, 1));
     entry!(l, ln_beta(0, 1));
     entry!(l, beta_inc_inv(0, 1, 2));
@@ -202,6 +225,11 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     ));
     airy!(l, "airy_bipe", |a| airy::airy_bipe(a[0]));
     airy!(l, "airy_scaled", |a| airy::airy_scaled(a[0]).map(|v| v.0));
+    Ok(())
+}
+
+/// Entries of group 2, in the order of the modules in `src/lib.rs`.
+fn entries_part_2(l: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
     // Bessel functions of integer order (src/bessel.rs).
     bessel!(l, "bessel_i0", &["x"], |a| bessel::bessel_i0(a[0]));
     bessel!(l, "bessel_i0e", &["x"], |a| bessel::bessel_i0e(a[0]));
@@ -263,6 +291,11 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
         a,
         bessel::bessel_y_fill
     ));
+    Ok(())
+}
+
+/// Entries of group 3, in the order of the modules in `src/lib.rs`.
+fn entries_part_3(l: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
     // Zeros of Bessel functions (src/bessel_zeros.rs).
     l.push(line(
         "bessel_j_prime_zero",
@@ -287,119 +320,115 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
         "f64",
         more::bessel_zeros("bessel_y_zero", bessel_zeros::bessel_y_zero::<f64>)?,
     ));
+    Ok(())
+}
+
+/// Entries of group 4, in the order of the modules in `src/lib.rs`.
+fn entries_part_4(l: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
     // Bessel functions of real order (src/bessel_real.rs): tables for f64 only; the bounds and
     // the listed region are those of tests/bessel_real_jy.rs and tests/bessel_real_ik.rs.
-    {
-        fn jy_bound(nu: f64, x: f64) -> f64 {
-            let a = nu.abs();
-            if (nu - nu.round()).abs() < 1e-12 {
-                1e-14
-            } else if a >= 1.0 && x >= 0.5 * a && x <= 2.0 * a {
-                1e-13
-            } else {
-                2.2e-15
-            }
-        }
-        fn jy_supported(nu: f64, x: f64) -> bool {
-            let d = (nu - nu.round()).abs();
-            d < 1e-12 || (d >= 0.25 && x <= 1.5 * (nu.abs() + 1.0).sqrt())
-        }
-        fn ik_bound(nu: f64, x: f64) -> f64 {
-            let a = nu.abs();
-            if a >= 1.0 && x >= 0.5 * a && x <= 2.0 * a {
-                1e-13
-            } else {
-                5e-15
-            }
-        }
-        fn ik_supported(_: f64, _: f64) -> bool {
-            true
-        }
-        use ricemath_special::bessel_real as br;
-        let jy = "bessel_real/jy.tsv";
-        let ik = "bessel_real/ik.tsv";
-        let pair = |r: Result<(f64, f64), Error>| match r {
-            Ok((a, b)) => vec![Ok(a), Ok(b)],
-            Err(e) => vec![Err(e), Err(e)],
-        };
-        let v = |f: Result<f64, Error>| vec![f];
-        l.push(line(
-            "bessel_i_nu",
-            "f64",
-            more::real_order(ik, "bessel_i_nu", &["i"], ik_bound, ik_supported, |n, x| {
-                v(br::bessel_i_nu(n, x))
-            })?,
-        ));
-        l.push(line(
+    use ricemath_special::bessel_real as br;
+    let jy = "bessel_real/jy.tsv";
+    let ik = "bessel_real/ik.tsv";
+    let pair = |r: Result<(f64, f64), Error>| match r {
+        Ok((a, b)) => vec![Ok(a), Ok(b)],
+        Err(e) => vec![Err(e), Err(e)],
+    };
+    let v = |f: Result<f64, Error>| vec![f];
+    l.push(line(
+        "bessel_i_nu",
+        "f64",
+        more::real_order(ik, "bessel_i_nu", &["i"], ik_bound, ik_supported, |n, x| {
+            v(br::bessel_i_nu(n, x))
+        })?,
+    ));
+    l.push(line(
+        "bessel_i_nu_scaled",
+        "f64",
+        more::real_order(
+            ik,
             "bessel_i_nu_scaled",
-            "f64",
-            more::real_order(
-                ik,
-                "bessel_i_nu_scaled",
-                &["is"],
-                ik_bound,
-                ik_supported,
-                |n, x| v(br::bessel_i_nu_scaled(n, x)),
-            )?,
-        ));
-        l.push(line(
+            &["is"],
+            ik_bound,
+            ik_supported,
+            |n, x| v(br::bessel_i_nu_scaled(n, x)),
+        )?,
+    ));
+    l.push(line(
+        "bessel_ik_nu",
+        "f64",
+        more::real_order(
+            ik,
             "bessel_ik_nu",
-            "f64",
-            more::real_order(
-                ik,
-                "bessel_ik_nu",
-                &["i", "k"],
-                ik_bound,
-                ik_supported,
-                |n, x| pair(br::bessel_ik_nu(n, x)),
-            )?,
-        ));
-        l.push(line(
-            "bessel_j_nu",
-            "f64",
-            more::real_order(jy, "bessel_j_nu", &["j"], jy_bound, jy_supported, |n, x| {
-                v(br::bessel_j_nu(n, x))
-            })?,
-        ));
-        l.push(line(
+            &["i", "k"],
+            ik_bound,
+            ik_supported,
+            |n, x| pair(br::bessel_ik_nu(n, x)),
+        )?,
+    ));
+    l.push(line(
+        "bessel_j_nu",
+        "f64",
+        more::real_order(jy, "bessel_j_nu", &["j"], jy_bound, jy_supported, |n, x| {
+            v(br::bessel_j_nu(n, x))
+        })?,
+    ));
+    Ok(())
+}
+
+/// Entries of the real-order tables, second part.
+fn entries_part_4b(l: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_special::bessel_real as br;
+    let jy = "bessel_real/jy.tsv";
+    let ik = "bessel_real/ik.tsv";
+    let pair = |r: Result<(f64, f64), Error>| match r {
+        Ok((a, b)) => vec![Ok(a), Ok(b)],
+        Err(e) => vec![Err(e), Err(e)],
+    };
+    let v = |f: Result<f64, Error>| vec![f];
+    l.push(line(
+        "bessel_jy_nu",
+        "f64",
+        more::real_order(
+            jy,
             "bessel_jy_nu",
-            "f64",
-            more::real_order(
-                jy,
-                "bessel_jy_nu",
-                &["j", "y"],
-                jy_bound,
-                jy_supported,
-                |n, x| pair(br::bessel_jy_nu(n, x)),
-            )?,
-        ));
-        l.push(line(
-            "bessel_k_nu",
-            "f64",
-            more::real_order(ik, "bessel_k_nu", &["k"], ik_bound, ik_supported, |n, x| {
-                v(br::bessel_k_nu(n, x))
-            })?,
-        ));
-        l.push(line(
+            &["j", "y"],
+            jy_bound,
+            jy_supported,
+            |n, x| pair(br::bessel_jy_nu(n, x)),
+        )?,
+    ));
+    l.push(line(
+        "bessel_k_nu",
+        "f64",
+        more::real_order(ik, "bessel_k_nu", &["k"], ik_bound, ik_supported, |n, x| {
+            v(br::bessel_k_nu(n, x))
+        })?,
+    ));
+    l.push(line(
+        "bessel_k_nu_scaled",
+        "f64",
+        more::real_order(
+            ik,
             "bessel_k_nu_scaled",
-            "f64",
-            more::real_order(
-                ik,
-                "bessel_k_nu_scaled",
-                &["ks"],
-                ik_bound,
-                ik_supported,
-                |n, x| v(br::bessel_k_nu_scaled(n, x)),
-            )?,
-        ));
-        l.push(line(
-            "bessel_y_nu",
-            "f64",
-            more::real_order(jy, "bessel_y_nu", &["y"], jy_bound, jy_supported, |n, x| {
-                v(br::bessel_y_nu(n, x))
-            })?,
-        ));
-    }
+            &["ks"],
+            ik_bound,
+            ik_supported,
+            |n, x| v(br::bessel_k_nu_scaled(n, x)),
+        )?,
+    ));
+    l.push(line(
+        "bessel_y_nu",
+        "f64",
+        more::real_order(jy, "bessel_y_nu", &["y"], jy_bound, jy_supported, |n, x| {
+            v(br::bessel_y_nu(n, x))
+        })?,
+    ));
+    Ok(())
+}
+
+/// Entries of group 5, in the order of the modules in `src/lib.rs`.
+fn entries_part_5(l: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
     // The exponential integral Ei (src/expint_ei.rs): a table for f64 only.
     only64!(
         l,
@@ -466,6 +495,11 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     voigt!("voigt_profile_dx", faddeeva::voigt_profile_dx);
     voigt!("voigt_profile_dsigma", faddeeva::voigt_profile_dsigma);
     voigt!("voigt_profile_dgamma", faddeeva::voigt_profile_dgamma);
+    Ok(())
+}
+
+/// Entries of group 6, in the order of the modules in `src/lib.rs`.
+fn entries_part_6(l: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
     // Fresnel integrals and the trigonometric integrals (src/fresnel.rs, src/trig_integrals.rs).
     macro_rules! trig {
         ($name:literal, $f:path) => {
@@ -524,6 +558,11 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
         "lambert_wm1_prime_branch",
         lambert_w::lambert_wm1_prime_branch
     );
+    Ok(())
+}
+
+/// Entries of group 7, in the order of the modules in `src/lib.rs`.
+fn entries_part_7(l: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
     // Polylogarithm and Fermi-Dirac integrals (src/polylog.rs): tables for f64 only.
     l.push(line(
         "polylog",
@@ -604,6 +643,11 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
     stable1r!("sqrt1pm1", stable::sqrt1pm1);
     stable2!("xlog1py", stable::xlog1py);
     stable2!("xlogy", stable::xlogy);
+    Ok(())
+}
+
+/// Entries of group 8, in the order of the modules in `src/lib.rs`.
+fn entries_part_8(l: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
     // Kummer functions (src/hyp1f1.rs): tables for f64 only; the bounds and the documented
     // refusals are those of tests/hyp1f1.rs and tests/hyperu.rs.
     {
@@ -683,6 +727,11 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
             ricemath_special::hyp2f1::hyp2f1_regularized::<f64>,
         )?,
     ));
+    Ok(())
+}
+
+/// Entries of group 9, in the order of the modules in `src/lib.rs`.
+fn entries_part_9(l: &mut Vec<String>) -> Result<(), Box<dyn core::error::Error>> {
     // Trigonometric and hyperbolic integrals (src/trig_integrals.rs): a table for f64 only.
     l.push(line(
         "cos_integral",
@@ -699,6 +748,22 @@ fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
         "f64",
         more::trig("cosh_integral", trig_integrals::cosh_integral::<f64>)?,
     ));
+    Ok(())
+}
+
+/// All entries, in the order of the modules in `src/lib.rs`.
+fn entries() -> Result<Vec<String>, Box<dyn core::error::Error>> {
+    let mut l = Vec::new();
+    entries_part_1(&mut l)?;
+    entries_part_2(&mut l)?;
+    entries_part_3(&mut l)?;
+    entries_part_4(&mut l)?;
+    entries_part_4b(&mut l)?;
+    entries_part_5(&mut l)?;
+    entries_part_6(&mut l)?;
+    entries_part_7(&mut l)?;
+    entries_part_8(&mut l)?;
+    entries_part_9(&mut l)?;
     Ok(l)
 }
 

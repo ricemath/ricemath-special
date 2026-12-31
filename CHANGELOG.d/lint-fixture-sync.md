@@ -1,0 +1,1 @@
+- Refresh the Go fixture copies when the oracle generator writes its manifest, including formatting-only runs, so lint cleanup leaves both manifests identical.
