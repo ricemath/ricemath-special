@@ -69,6 +69,9 @@ mod float;
 mod fresnel_trig_consts;
 mod lambert_w_consts;
 mod number;
+mod numeric_slope;
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
 mod generated {
     pub(crate) mod consts;
 }

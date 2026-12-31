@@ -4034,3 +4034,54 @@ These functions of the bulk table have a short section here: a plain-words line,
 **Inputs:** as `call_batch_stats`; see [bulk data](../guide/bulk-data.md).
 
 **Sources:** these functions are bindings: their sources are the "Sources" line of `call_batch_stats` above (`spec/bulk.yaml`: Welford 1962; Chan, Golub and LeVeque 1983; `locator: "missing"`, `read: none`).
+
+## Forms with standard deviations
+
+These forms propagate independent measured inputs to a value and standard deviation.
+See [the methods and validation](../methods/uncertain_rest.md).
+
+- `airy_ai_u`: `ricemath_special::uncertain_rest::airy_ai_u`.
+- `airy_aip_u`: `ricemath_special::uncertain_rest::airy_aip_u`.
+- `airy_bi_u`: `ricemath_special::uncertain_rest::airy_bi_u`.
+- `airy_bip_u`: `ricemath_special::uncertain_rest::airy_bip_u`.
+- `airy_aie_u`: `ricemath_special::uncertain_rest::airy_aie_u`.
+- `airy_aipe_u`: `ricemath_special::uncertain_rest::airy_aipe_u`.
+- `airy_bie_u`: `ricemath_special::uncertain_rest::airy_bie_u`.
+- `airy_bipe_u`: `ricemath_special::uncertain_rest::airy_bipe_u`.
+- `airy_u`: `ricemath_special::airy::airy_u`.
+- `airy_scaled_u`: `ricemath_special::airy::airy_scaled_u`.
+- `bessel_jn_u`: `ricemath_special::uncertain_rest::bessel_jn_u`.
+- `bessel_j0_u`: `ricemath_special::uncertain_rest::bessel_j0_u`.
+- `bessel_j1_u`: `ricemath_special::uncertain_rest::bessel_j1_u`.
+- `bessel_yn_u`: `ricemath_special::uncertain_rest::bessel_yn_u`.
+- `bessel_y0_u`: `ricemath_special::uncertain_rest::bessel_y0_u`.
+- `bessel_y1_u`: `ricemath_special::uncertain_rest::bessel_y1_u`.
+- `bessel_in_u`: `ricemath_special::uncertain_rest::bessel_in_u`.
+- `bessel_ine_u`: `ricemath_special::uncertain_rest::bessel_ine_u`.
+- `bessel_i0_u`: `ricemath_special::uncertain_rest::bessel_i0_u`.
+- `bessel_i1_u`: `ricemath_special::uncertain_rest::bessel_i1_u`.
+- `bessel_i0e_u`: `ricemath_special::uncertain_rest::bessel_i0e_u`.
+- `bessel_i1e_u`: `ricemath_special::uncertain_rest::bessel_i1e_u`.
+- `bessel_kn_u`: `ricemath_special::uncertain_rest::bessel_kn_u`.
+- `bessel_kne_u`: `ricemath_special::uncertain_rest::bessel_kne_u`.
+- `bessel_k0_u`: `ricemath_special::uncertain_rest::bessel_k0_u`.
+- `bessel_k1_u`: `ricemath_special::uncertain_rest::bessel_k1_u`.
+- `bessel_k0e_u`: `ricemath_special::uncertain_rest::bessel_k0e_u`.
+- `bessel_k1e_u`: `ricemath_special::uncertain_rest::bessel_k1e_u`.
+- `spherical_bessel_j_u`: `ricemath_special::uncertain_rest::spherical_bessel_j_u`.
+- `spherical_bessel_y_u`: `ricemath_special::uncertain_rest::spherical_bessel_y_u`.
+- `bessel_ik_nu_u`: `ricemath_special::bessel_real::bessel_ik_nu_u`.
+- `bessel_jy_nu_u`: `ricemath_special::bessel_real::bessel_jy_nu_u`.
+- `chi2_cdf_u`: `ricemath_special::uncertain_rest::chi2_cdf_u`.
+- `chi2_sf_u`: `ricemath_special::uncertain_rest::chi2_sf_u`.
+- `chi_square_quantile_u`: `ricemath_special::uncertain_rest::chi_square_quantile_u`.
+- `chi_square_quantile_upper_u`: `ricemath_special::uncertain_rest::chi_square_quantile_upper_u`.
+- `gamma_dist_cdf_u`: `ricemath_special::uncertain_rest::gamma_dist_cdf_u`.
+- `gamma_dist_sf_u`: `ricemath_special::uncertain_rest::gamma_dist_sf_u`.
+- `gamma_dist_quantile_u`: `ricemath_special::uncertain_rest::gamma_dist_quantile_u`.
+- `poisson_cdf_u`: `ricemath_special::uncertain_rest::poisson_cdf_u`.
+- `poisson_sf_u`: `ricemath_special::uncertain_rest::poisson_sf_u`.
+- `student_t_sf_u`: `ricemath_special::uncertain_rest::student_t_sf_u`.
+- `student_t_ppf_u`: `ricemath_special::uncertain_rest::student_t_ppf_u`.
+- `student_t_two_sided_quantile_u`: `ricemath_special::uncertain_rest::student_t_two_sided_quantile_u`.
+- `f_quantile_u`: `ricemath_special::uncertain_rest::f_quantile_u`.

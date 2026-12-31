@@ -1,0 +1,47 @@
+# Function	example arguments	standard deviations
+# Paired Bessel orders and integer orders are exact settings. Poisson counts have zero deviation.
+airy::airy_ai	1.2	0.0024
+airy::airy_aip	1.2	0.0024
+airy::airy_bi	1.2	0.0024
+airy::airy_bip	1.2	0.0024
+airy::airy_aie	1.2	0.0024
+airy::airy_aipe	1.2	0.0024
+airy::airy_bie	1.2	0.0024
+airy::airy_bipe	1.2	0.0024
+airy::airy	1.2	0.0024
+airy::airy_scaled	1.2	0.0024
+bessel::bessel_jn	2; 1.2	-; 0.0024
+bessel::bessel_j0	1.2	0.0024
+bessel::bessel_j1	1.2	0.0024
+bessel::bessel_yn	2; 1.2	-; 0.0024
+bessel::bessel_y0	1.2	0.0024
+bessel::bessel_y1	1.2	0.0024
+bessel::bessel_in	2; 1.2	-; 0.0024
+bessel::bessel_ine	2; 1.2	-; 0.0024
+bessel::bessel_i0	1.2	0.0024
+bessel::bessel_i1	1.2	0.0024
+bessel::bessel_i0e	1.2	0.0024
+bessel::bessel_i1e	1.2	0.0024
+bessel::bessel_kn	2; 1.2	-; 0.0024
+bessel::bessel_kne	2; 1.2	-; 0.0024
+bessel::bessel_k0	1.2	0.0024
+bessel::bessel_k1	1.2	0.0024
+bessel::bessel_k0e	1.2	0.0024
+bessel::bessel_k1e	1.2	0.0024
+bessel::spherical_bessel_j	2; 1.2	-; 0.0024
+bessel::spherical_bessel_y	2; 1.2	-; 0.0024
+bessel_real::bessel_ik_nu	0.5; 1.2	-; 0.0024
+bessel_real::bessel_jy_nu	0.5; 1.2	-; 0.0024
+distributions::chi2_cdf	3.0; 4.0	0.006; 0.008
+distributions::chi2_sf	3.0; 4.0	0.006; 0.008
+distributions::chi_square_quantile	0.3; 4.0	0.0006; 0.008
+distributions::chi_square_quantile_upper	0.3; 4.0	0.0006; 0.008
+distributions::gamma_dist_cdf	3.0; 2.5; 1.5	0.006; 0.005; 0.003
+distributions::gamma_dist_sf	3.0; 2.5; 1.5	0.006; 0.005; 0.003
+distributions::gamma_dist_quantile	0.3; 2.5; 1.5	0.0006; 0.005; 0.003
+distributions::poisson_cdf	3.0; 2.5	0.0; 0.005
+distributions::poisson_sf	3.0; 2.5	0.0; 0.005
+distributions::student_t_sf	1.2; 8.0	0.0024; 0.016
+distributions::student_t_ppf	0.8; 8.0	0.0016; 0.016
+distributions::student_t_two_sided_quantile	0.8; 8.0	0.0016; 0.016
+distributions::f_quantile	0.3; 5.0; 8.0	0.0006; 0.01; 0.016
