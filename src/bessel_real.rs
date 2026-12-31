@@ -1056,14 +1056,8 @@ pub use forms::*;
 /// [`bessel_ik_nu`].
 pub fn bessel_ik_nu_u<T: Float>(
     nu: T,
-    x: crate::uncertain::Measured<T>,
-) -> Result<
-    (
-        crate::uncertain::Uncertain<T>,
-        crate::uncertain::Uncertain<T>,
-    ),
-    crate::uncertain::UncertainError,
-> {
+    x: Measured<T>,
+) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
     let plain = bessel_ik_nu(nu, x.value())?;
     let mut r0 = bessel_i_nu_u(nu, x)?;
     r0.value = plain.0;
@@ -1094,14 +1088,8 @@ pub fn bessel_ik_nu_u<T: Float>(
 /// [`bessel_jy_nu`].
 pub fn bessel_jy_nu_u<T: Float>(
     nu: T,
-    x: crate::uncertain::Measured<T>,
-) -> Result<
-    (
-        crate::uncertain::Uncertain<T>,
-        crate::uncertain::Uncertain<T>,
-    ),
-    crate::uncertain::UncertainError,
-> {
+    x: Measured<T>,
+) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
     let plain = bessel_jy_nu(nu, x.value())?;
     let mut r0 = bessel_j_nu_u(nu, x)?;
     r0.value = plain.0;

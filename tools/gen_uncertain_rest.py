@@ -7,6 +7,7 @@ marks a discrete argument. Tuple forms are handwritten in their own modules.
 
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 
@@ -17,13 +18,17 @@ HEAD = "// Written by tools/gen_uncertain_rest.py from tools/uncertain_rest.tsv.
 def signature(module: str, name: str) -> dict:
     """Read a generic scalar or tuple signature from its source module."""
     source = (ROOT / "src" / f"{module}.rs").read_text()
-    match = re.search(r"\npub fn " + name + r"<T: Float>\(([^)]*)\) -> Result<(.+?), Error> \{", source)
+    match = re.search(
+        r"\npub fn " + name + r"<T: Float>\(([^)]*)\) -> Result<(.+?), Error> \{", source
+    )
     if not match:
-        raise SystemExit(f"{module}::{name}: signature not found")
+        message = f"{module}::{name}: signature not found"
+        raise SystemExit(message)
     params = [tuple(p.strip().split(": ", 1)) for p in match[1].split(",")]
     count = match[2].count("T")
     if match[2] != "T" and not re.fullmatch(r"\(T(?:, T)+\)", match[2]):
-        raise SystemExit(f"{module}::{name}: unsupported result {match[2]}")
+        message = f"{module}::{name}: unsupported result {match[2]}"
+        raise SystemExit(message)
     return {"module": module, "name": name, "params": params, "count": count}
 
 
@@ -58,7 +63,10 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> str:
     args = ", ".join(f"{p}: Measured<T>" if ty == "T" else f"{p}: {ty}" for p, ty in params)
     plain = ", ".join(f"{p}.value()" if ty == "T" else p for p, ty in params)
     call64 = ", ".join(f"*{p}" if ty == "T" else p for p, ty in params)
-    example = ", ".join(f"m({v}, {d})" if ty == "T" else v for (_, ty), v, d in zip(params, values, sds, strict=True))
+    example = ", ".join(
+        f"m({v}, {d})" if ty == "T" else v
+        for (_, ty), v, d in zip(params, values, sds, strict=True)
+    )
     names = ", ".join(f'"{p}"' for p in real)
     xv = ", ".join(f"{p}.value().to_f64()" for p in real)
     sd = ", ".join(f"{p}.std_dev().to_f64()" for p in real)
@@ -66,7 +74,12 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> str:
         expression = ANALYTIC[name]
         dx = "x" if re.search(r"\bx\b", expression) else "_x"
         dy = "y" if re.search(r"\by\b", expression) else "_y"
-        range_rule = 'Some(("x", 0.0, f64::INFINITY))' if name.endswith(("aie", "aipe", "bie", "bipe")) or name.startswith(("bessel_y", "bessel_k")) else "None"
+        range_rule = (
+            'Some(("x", 0.0, f64::INFINITY))'
+            if name.endswith(("aie", "aipe", "bie", "bipe"))
+            or name.startswith(("bessel_y", "bessel_k"))
+            else "None"
+        )
         body = f"""    crate::uncertain::unary(x, crate::{module}::{name}, &crate::uncertain::Rule {{
         deriv: |{dx}, {dy}| {expression}.unwrap_or(f64::NAN),
         plain64: crate::{module}::{name}, range: {range_rule}, poles: false,
@@ -74,7 +87,7 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> str:
     else:
         body = f"""    let plain_result = crate::{module}::{name}({plain})?;
     let (spread, warning) = std_devs(
-        |[{', '.join(real)}]: &[f64; {len(real)}]| crate::{module}::{name}::<f64>({call64}).ok().map(|r| [r]),
+        |[{", ".join(real)}]: &[f64; {len(real)}]| crate::{module}::{name}::<f64>({call64}).ok().map(|r| [r]),
         &[{names}], &[{xv}], &[{sd}],
     )?;
     let [d] = spread;
@@ -109,7 +122,7 @@ pub fn {name}_u<T: Float>({args}) -> Result<Uncertain<T>, UncertainError> {{
 """
 
 
-TEST_HEAD = '''//! Fixed-seed Monte Carlo checks for all requested uncertainty forms.
+TEST_HEAD = """//! Fixed-seed Monte Carlo checks for all requested uncertainty forms.
 use ricemath_special::uncertain::Measured;
 struct Random(u64);
 impl Random {
@@ -144,7 +157,7 @@ fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f
     }
 }
 fn m(v: f64, s: f64) -> Measured<f64> { Measured::new(v, s).unwrap() }
-'''
+"""
 
 
 def test(s: dict, values: list[str], sds: list[str]) -> str:
@@ -154,26 +167,45 @@ def test(s: dict, values: list[str], sds: list[str]) -> str:
     real = [i for i, (_, ty) in enumerate(params) if ty == "T" and not (count == 2 and i == 0)]
     names = {i: f"a{i}" for i in real}
     plain = ", ".join(f"*{names[i]}" if i in names else values[i] for i in range(len(params)))
-    args = ", ".join(f"m({v}, {d})" if i in real else v for i, (v, d) in enumerate(zip(values, sds, strict=True)))
+    args = ", ".join(
+        f"m({v}, {d})" if i in real else v for i, (v, d) in enumerate(zip(values, sds, strict=True))
+    )
     path = "uncertain_rest" if count == 1 else module
     call = f"ricemath_special::{module}::{name}({plain}).unwrap()"
-    output = f"[{call}]" if count == 1 else f"{{ let r = {call}; [{', '.join(f'r.{i}' for i in range(count))}] }}"
-    got = "[(r.value, r.std_dev)]" if count == 1 else "[" + ", ".join(f"(r.{i}.value, r.{i}.std_dev)" for i in range(count)) + "]"
+    output = (
+        f"[{call}]"
+        if count == 1
+        else f"{{ let r = {call}; [{', '.join(f'r.{i}' for i in range(count))}] }}"
+    )
+    got = (
+        "[(r.value, r.std_dev)]"
+        if count == 1
+        else "[" + ", ".join(f"(r.{i}.value, r.{i}.std_dev)" for i in range(count)) + "]"
+    )
     exact = []
     for ty in ("f64", "f32"):
-        plain_args = ", ".join(f"{v}_{ty}" if pty == "T" else v for (_, pty), v in zip(params, values, strict=True))
-        exact_args = ", ".join(f"Measured::exact({v}_{ty})" if i in real else (f"{v}_{ty}" if pty == "T" else v) for i, ((_, pty), v) in enumerate(zip(params, values, strict=True)))
-        exact.append(f"let p = ricemath_special::{module}::{name}({plain_args}).unwrap();\nlet r = ricemath_special::{path}::{name}_u({exact_args}).unwrap();")
+        plain_args = ", ".join(
+            f"{v}_{ty}" if pty == "T" else v for (_, pty), v in zip(params, values, strict=True)
+        )
+        exact_args = ", ".join(
+            f"Measured::exact({v}_{ty})" if i in real else (f"{v}_{ty}" if pty == "T" else v)
+            for i, ((_, pty), v) in enumerate(zip(params, values, strict=True))
+        )
+        exact.append(
+            f"let p = ricemath_special::{module}::{name}({plain_args}).unwrap();\nlet r = ricemath_special::{path}::{name}_u({exact_args}).unwrap();"
+        )
         for i in range(count):
             r, p = ("r", "p") if count == 1 else (f"r.{i}", f"p.{i}")
-            exact.append(f"assert_eq!({r}.value.to_bits(), {p}.to_bits()); assert_eq!({r}.std_dev, 0.0);")
+            exact.append(
+                f"assert_eq!({r}.value.to_bits(), {p}.to_bits()); assert_eq!({r}.std_dev, 0.0);"
+            )
     return f"""
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
     let r = ricemath_special::{path}::{name}_u({args}).unwrap();
-    let f = |[{', '.join(names.values())}]: &[f64; {len(real)}]| {output};
-    check("{name}", [{', '.join(values[i] for i in real)}], [{', '.join(sds[i] for i in real)}], f, {got});
-    {' '.join(exact)}
+    let f = |[{", ".join(names.values())}]: &[f64; {len(real)}]| {output};
+    check("{name}", [{", ".join(values[i] for i in real)}], [{", ".join(sds[i] for i in real)}], f, {got});
+    {" ".join(exact)}
 }}
 """
 
@@ -188,22 +220,40 @@ def main() -> int:
         values, sds = (part.split("; ") for part in (vs, ds))
         s = signature(*name.split("::"))
         if not len(values) == len(sds) == len(s["params"]):
-            raise SystemExit(f"{name}: argument count differs")
+            message = f"{name}: argument count differs"
+            raise SystemExit(message)
         src.append(wrapper(s, values, sds))
         tests.append(test(s, values, sds))
     bodies = {
-        "src/generated/uncertain_rest.rs": HEAD + "//! Generated uncertainty forms for independent inputs.\nuse crate::Float;\nuse crate::numeric_slope::std_devs;\nuse crate::uncertain::UncertainError;\nuse num_core::measured::{Measured, Uncertain};\n" + "".join(src),
+        "src/generated/uncertain_rest.rs": HEAD
+        + "//! Generated uncertainty forms for independent inputs.\nuse crate::Float;\nuse crate::numeric_slope::std_devs;\nuse crate::uncertain::UncertainError;\nuse num_core::measured::{Measured, Uncertain};\n"
+        + "".join(src),
         "tests/uncertain_rest.rs": HEAD + TEST_HEAD + "".join(tests),
     }
     stale = []
     for filename, body in bodies.items():
-        final = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=body, capture_output=True, text=True, check=True).stdout
+        final = subprocess.run(
+            [
+                shutil.which("rustfmt") or "/usr/bin/rustfmt",
+                "--edition",
+                "2024",
+                "--emit",
+                "stdout",
+            ],
+            input=body,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
         path = ROOT / filename
         if not path.exists() or path.read_text() != final:
             stale.append(filename)
             if "--check" not in sys.argv:
                 path.write_text(final)
-    print(f"{len(tests)} forms tested; {len(stale)} files " + ("stale" if "--check" in sys.argv else "written"))
+    print(
+        f"{len(tests)} forms tested; {len(stale)} files "
+        + ("stale" if "--check" in sys.argv else "written")
+    )
     return int(bool(stale) and "--check" in sys.argv)
 
 
