@@ -45,7 +45,9 @@ fn library_or_skip() -> Option<PathBuf> {
     }
     let cross_target = env!("RM_TARGET_TRIPLE") != env!("RM_HOST_TRIPLE");
     if cfg!(target_env = "musl") || cross_target {
-        println!("soname: shared C library is unavailable for this musl or emulated target; skipped");
+        println!(
+            "soname: shared C library is unavailable for this musl or emulated target; skipped"
+        );
         None
     } else {
         panic!("missing shared C library in the configured target directory or release/");
