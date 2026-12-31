@@ -13,7 +13,18 @@ PLAIN = Path("capi/include/ricemath_special.h")
 UNCERTAIN = Path("capi/include/ricemath_special_uncertain.h")
 
 # name -> technical reason. One line each. "not written yet" is not a reason.
-EXCEPTIONS: dict[str, str] = {}
+EXCEPTIONS: dict[str, str] = {
+    "airy": "Four correlated outputs; the C uncertainty ABI has one scalar output.",
+    "airy_scaled": "Four correlated outputs; the C uncertainty ABI has one scalar output.",
+    "bessel_ik_nu": (
+        "Two correlated outputs; the C uncertainty ABI has one scalar output. "
+        "Use bessel_i_nu_u and bessel_k_nu_u with exact order."
+    ),
+    "bessel_jy_nu": (
+        "Two correlated outputs; the C uncertainty ABI has one scalar output. "
+        "Use bessel_j_nu_u and bessel_y_nu_u with exact order."
+    ),
+}
 
 BAD_REASONS = ("not written yet", "todo", "later")
 MIN_REASON = 20

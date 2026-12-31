@@ -1,0 +1,1 @@
+- Add uncertainty forms for 45 Airy, Bessel and distribution functions, with analytic or checked numerical slopes and fixed-seed Monte Carlo tests.

@@ -1,17 +1,17 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-chi2_cdf	yes	native	-	rounded	yes		2.0, 2.0	uncertain: to do
-chi2_sf	yes	native	-	rounded	yes		100.0_f64, 3.0	uncertain: to do
-chi_square_quantile	yes	native	-	rounded	yes		0.95_f64, 9.0	uncertain: to do
-chi_square_quantile_upper	yes	native	-	rounded	yes		0.05_f64, 9.0	uncertain: to do
-gamma_dist_cdf	yes	native	-	rounded	yes		4.0_f64, 2.0, 3.0	uncertain: to do
-gamma_dist_sf	yes	native	-	rounded	yes		4.0_f64, 2.0, 3.0	uncertain: to do
-gamma_dist_quantile	yes	native	-	rounded	yes		0.3849400110633042_f64, 2.0, 3.0	uncertain: to do
-poisson_cdf	yes	native	-	rounded	yes		3.0_f64, 2.5	uncertain: to do
-poisson_sf	yes	native	-	rounded	yes		3.0_f64, 2.5	uncertain: to do
-student_t_sf	yes	native	-	rounded	yes		0.0_f64, 5.0	uncertain: to do
-student_t_ppf	yes	native	-	rounded	yes		0.975_f64, 326.0	uncertain: to do
-student_t_two_sided_quantile	yes	native	-	rounded	yes		0.95_f64, 326.0	uncertain: to do
-f_quantile	yes	native	-	rounded	yes		0.95_f64, 2.0, 12.0	uncertain: to do
+chi2_cdf	yes	native	yes	rounded	yes		2.0, 2.0	First-order propagation; see docs/methods/uncertain_rest.md
+chi2_sf	yes	native	yes	rounded	yes		100.0_f64, 3.0	First-order propagation; see docs/methods/uncertain_rest.md
+chi_square_quantile	yes	native	yes	rounded	yes		0.95_f64, 9.0	First-order propagation; see docs/methods/uncertain_rest.md
+chi_square_quantile_upper	yes	native	yes	rounded	yes		0.05_f64, 9.0	First-order propagation; see docs/methods/uncertain_rest.md
+gamma_dist_cdf	yes	native	yes	rounded	yes		4.0_f64, 2.0, 3.0	First-order propagation; see docs/methods/uncertain_rest.md
+gamma_dist_sf	yes	native	yes	rounded	yes		4.0_f64, 2.0, 3.0	First-order propagation; see docs/methods/uncertain_rest.md
+gamma_dist_quantile	yes	native	yes	rounded	yes		0.3849400110633042_f64, 2.0, 3.0	First-order propagation; see docs/methods/uncertain_rest.md
+poisson_cdf	yes	native	yes	rounded	yes		3.0_f64, 2.5	First-order propagation; see docs/methods/uncertain_rest.md
+poisson_sf	yes	native	yes	rounded	yes		3.0_f64, 2.5	First-order propagation; see docs/methods/uncertain_rest.md
+student_t_sf	yes	native	yes	rounded	yes		0.0_f64, 5.0	First-order propagation; see docs/methods/uncertain_rest.md
+student_t_ppf	yes	native	yes	rounded	yes		0.975_f64, 326.0	First-order propagation; see docs/methods/uncertain_rest.md
+student_t_two_sided_quantile	yes	native	yes	rounded	yes		0.95_f64, 326.0	First-order propagation; see docs/methods/uncertain_rest.md
+f_quantile	yes	native	yes	rounded	yes		0.95_f64, 2.0, 12.0	First-order propagation; see docs/methods/uncertain_rest.md
 f_quantile_upper	yes	native	-	rounded	yes		0.05_f64, 2.0, 12.0	uncertain: to do
 binomial_sf	yes	native	-	rounded	yes		7.0_f64, 10.0, 0.5	uncertain: to do
 neg_binomial_cdf	yes	native	-	rounded	yes		2.0_f64, 3.0, 0.5	uncertain: to do

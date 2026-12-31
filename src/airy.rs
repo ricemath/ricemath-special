@@ -803,3 +803,94 @@ pub fn airy_bip_zeros<T: Float>(out: &mut [T]) -> Result<(), Error> {
 #[path = "generated/airy.rs"]
 mod forms;
 pub use forms::*;
+
+/// The four Airy outputs with their marginal standard deviations.
+/// Each output depends on the same input, so these outputs are correlated.
+pub type UncertainAiry<T> = (
+    crate::uncertain::Uncertain<T>,
+    crate::uncertain::Uncertain<T>,
+    crate::uncertain::Uncertain<T>,
+    crate::uncertain::Uncertain<T>,
+);
+
+/// [`airy`] for measured `x`, with an independent uncertainty for each output.
+///
+/// # Usage
+/// Uses the analytic scalar forms. Units and range are those of [`airy`].
+/// The order is exact where present. Outputs share the same uncertain input;
+/// their standard deviations do not imply that the outputs are independent.
+///
+/// # Errors
+/// Those of the plain function or its scalar uncertainty forms.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = Measured::new(1.2_f64, 0.0024).unwrap();
+/// let r = ricemath_special::airy::airy_u(m).unwrap();
+/// assert!(r.0.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+/// [`airy`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#airy_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
+pub fn airy_u<T: Float>(
+    x: crate::uncertain::Measured<T>,
+) -> Result<UncertainAiry<T>, crate::uncertain::UncertainError> {
+    let plain = airy(x.value())?;
+    let mut r0 = crate::uncertain_rest::airy_ai_u(x)?;
+    r0.value = plain.0;
+    let mut r1 = crate::uncertain_rest::airy_aip_u(x)?;
+    r1.value = plain.1;
+    let mut r2 = crate::uncertain_rest::airy_bi_u(x)?;
+    r2.value = plain.2;
+    let mut r3 = crate::uncertain_rest::airy_bip_u(x)?;
+    r3.value = plain.3;
+    Ok((r0, r1, r2, r3))
+}
+
+/// [`airy_scaled`] for measured `x`, with an independent uncertainty for each output.
+///
+/// # Usage
+/// Uses the analytic scalar forms. Units and range are those of [`airy_scaled`].
+/// The order is exact where present. Outputs share the same uncertain input;
+/// their standard deviations do not imply that the outputs are independent.
+///
+/// # Errors
+/// Those of the plain function or its scalar uncertainty forms.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = Measured::new(1.2_f64, 0.0024).unwrap();
+/// let r = ricemath_special::airy::airy_scaled_u(m).unwrap();
+/// assert!(r.0.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+/// [`airy_scaled`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#airy_scaled_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
+pub fn airy_scaled_u<T: Float>(
+    x: crate::uncertain::Measured<T>,
+) -> Result<UncertainAiry<T>, crate::uncertain::UncertainError> {
+    let plain = airy_scaled(x.value())?;
+    let mut r0 = crate::uncertain_rest::airy_aie_u(x)?;
+    r0.value = plain.0;
+    let mut r1 = crate::uncertain_rest::airy_aipe_u(x)?;
+    r1.value = plain.1;
+    let mut r2 = crate::uncertain_rest::airy_bie_u(x)?;
+    r2.value = plain.2;
+    let mut r3 = crate::uncertain_rest::airy_bipe_u(x)?;
+    r3.value = plain.3;
+    Ok((r0, r1, r2, r3))
+}
