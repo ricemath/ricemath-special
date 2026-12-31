@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+struve_h0	yes	native	yes	rounded	yes		0.0_f64	
+struve_h1	yes	native	yes	rounded	yes		0.0_f64	
+struve_l0	yes	native	yes	rounded	yes		0.0_f64	
+struve_l1	yes	native	yes	rounded	yes		0.0_f64	

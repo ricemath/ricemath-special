@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 hyp1f1	yes	rounded	yes	rounded	yes		0.5, 1.5, -1.0	
-hyp1f1_regularized	yes	rounded	-	rounded	yes		1.0, 0.0, 1.0	?
-ln_hyp1f1	yes	rounded	-	rounded	yes		1.0, 2.0, 1.0	?
+hyp1f1_regularized	yes	rounded	-	rounded	yes		1.0, 0.0, 1.0	uncertain: to do
+ln_hyp1f1	yes	rounded	-	rounded	yes		1.0, 2.0, 1.0	uncertain: to do
 hyperu	yes	rounded	yes	rounded	yes		0.5, 0.5, 1.0	

@@ -891,3 +891,8 @@ pub fn cosh_integral_propagate<T: Float>(
         &COSH_INTEGRAL_RULE,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/trig_integrals.rs"]
+mod forms;
+pub use forms::*;

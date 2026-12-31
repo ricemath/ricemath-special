@@ -47,6 +47,13 @@ mod tests {
     }
 
     #[test]
+    fn expint_e1_forms() {
+        assert_eq!(expint_e1_ratio(2_i64), super::super::expint_e1(2.0));
+        let big = expint_e1_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn gamma_p_forms() {
         assert_eq!(gamma_p_ratio(2_i64, 0_i64), super::super::gamma_p(2.0, 0.0));
         let big = gamma_p_ratio(9_007_199_254_740_993_i64, 0_i64);
