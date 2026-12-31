@@ -15,6 +15,8 @@ The package needs no other package. You do not need to know Rust: the compiled c
 pip install pyrmathspecial
 ```
 
+If the registry does not have this version, build it from the source; see the [source build steps](https://github.com/ricemath/ricemath-special/blob/main/docs/python-install.md).
+
 The package is on PyPI. It supports CPython 3.11 and later versions.
 One wheel (`cp311-abi3`) works for all these Python versions.
 Wheels are built for these platforms:
@@ -26,8 +28,8 @@ Wheels are built for these platforms:
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS, Windows (CPython 3.11 and later) | wheel `cp311-abi3` | on PyPI |
-| Other platforms with a Rust compiler (for example FreeBSD, riscv64, ppc64le) | source package (`.tar.gz`) | if this version is unavailable, build from source |
-| Free-threaded Python 3.14t | wheel built with the `free-threaded` feature | built by the workflow; if this version is unavailable, build from source |
+| Other platforms with a Rust compiler (for example FreeBSD, riscv64, ppc64le) | source package (`.tar.gz`) | build from source |
+| Free-threaded Python 3.14t | wheel built with the `free-threaded` feature | install from source if needed |
 
 A wheel has no runtime dependency.
 You do not need a compiler to install a wheel.
