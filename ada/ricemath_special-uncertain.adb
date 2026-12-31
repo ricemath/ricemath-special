@@ -992,25 +992,40 @@ is
    function Fermi_Dirac (S, X : Measured) return Result is
       P : constant Exf.R.Result := Exf.Fermi_Dirac (S.Value, X.Value);
    begin
-      return Finish (F_Fermi_Dirac, "s,x", [S, X], P.Ok,
-         (if P.Ok then P.Value else 0.0),
-         (if P.Ok then Nothing else P.Failure));
+      return
+        Finish
+          (F_Fermi_Dirac,
+           "s,x",
+           [S, X],
+           P.Ok,
+           (if P.Ok then P.Value else 0.0),
+           (if P.Ok then Nothing else P.Failure));
    end Fermi_Dirac;
 
    function Bose_Einstein (S, X : Measured) return Result is
       P : constant Exf.R.Result := Exf.Bose_Einstein (S.Value, X.Value);
    begin
-      return Finish (F_Bose_Einstein, "s,x", [S, X], P.Ok,
-         (if P.Ok then P.Value else 0.0),
-         (if P.Ok then Nothing else P.Failure));
+      return
+        Finish
+          (F_Bose_Einstein,
+           "s,x",
+           [S, X],
+           P.Ok,
+           (if P.Ok then P.Value else 0.0),
+           (if P.Ok then Nothing else P.Failure));
    end Bose_Einstein;
 
    function Hyp1f1 (A, B, X : Measured) return Result is
       P : constant Exf.R.Result := Exf.Hyp1f1 (A.Value, B.Value, X.Value);
    begin
-      return Finish (F_Hyp1f1, "a,b,x", [A, B, X], P.Ok,
-         (if P.Ok then P.Value else 0.0),
-         (if P.Ok then Nothing else P.Failure));
+      return
+        Finish
+          (F_Hyp1f1,
+           "a,b,x",
+           [A, B, X],
+           P.Ok,
+           (if P.Ok then P.Value else 0.0),
+           (if P.Ok then Nothing else P.Failure));
    end Hyp1f1;
 
 end Ricemath_Special.Uncertain;

@@ -1,6 +1,7 @@
 --  C-backed special functions. Link ricemath_special_capi as for Uncertain.
 --  Computation uses C double; Real selects the Ada input and output type.
 with Ricemath_Special.Uncertain_C;
+
 generic
    type Real is digits <>;
 package Ricemath_Special.Extended with SPARK_Mode => Off is
@@ -11,8 +12,11 @@ package Ricemath_Special.Extended with SPARK_Mode => Off is
    --  Translate a caller-owned C detail to an Ada error value.
    type Complex_Result (Ok : Boolean := False) is record
       case Ok is
-         when True => Re, Im : Real := 0.0;
-         when False => Failure : Error;
+         when True =>
+            Re, Im : Real := 0.0;
+
+         when False =>
+            Failure : Error;
       end case;
    end record;
    function Fermi_Dirac (S, X : Real) return R.Result;
