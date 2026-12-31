@@ -798,3 +798,8 @@ pub fn airy_bi_zeros<T: Float>(out: &mut [T]) -> Result<(), Error> {
 pub fn airy_bip_zeros<T: Float>(out: &mut [T]) -> Result<(), Error> {
     zeros(Kind::Bip, out)
 }
+
+#[rustfmt::skip]
+#[path = "generated/airy.rs"]
+mod forms;
+pub use forms::*;

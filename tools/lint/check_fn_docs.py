@@ -103,6 +103,9 @@ def main() -> int:
     """Check all Rust source files, returning failure if any section is missing."""
     errors = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # The tool writes the documentation of each generated/ folder from the function.
+        if "generated" in path.relative_to(ROOT / "src").parts[:-1]:
+            continue
         errors.extend(check_source(path.read_text(encoding="utf-8"),
                                    path.relative_to(ROOT).as_posix()))
     for error in errors:

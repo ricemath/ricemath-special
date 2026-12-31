@@ -1,0 +1,27 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+bessel_jn	yes	native	-	rounded	yes		2, 1.0_f64	uncertain: to do
+bessel_j0	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+bessel_j1	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+bessel_yn	yes	native	-	rounded	yes		2, 1.0_f64	uncertain: to do
+bessel_y0	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+bessel_y1	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+bessel_in	yes	native	-	rounded	yes		2, 1.0_f64	uncertain: to do
+bessel_ine	yes	native	-	rounded	yes		0, 1000.0_f64	uncertain: to do
+bessel_i0	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+bessel_i1	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+bessel_i0e	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+bessel_i1e	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+bessel_kn	yes	native	-	rounded	yes		2, 1.0_f64	uncertain: to do
+bessel_kne	yes	native	-	rounded	yes		0, 1000.0_f64	uncertain: to do
+bessel_k0	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+bessel_k1	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+bessel_k0e	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+bessel_k1e	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+spherical_bessel_j	yes	native	-	rounded	yes		2, 1.0_f64	uncertain: to do
+spherical_bessel_y	yes	native	-	rounded	yes		2, 1.0_f64	uncertain: to do
+bessel_j_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_y_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_i_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_ie_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_k_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_ke_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile

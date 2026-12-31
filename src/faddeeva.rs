@@ -701,3 +701,8 @@ pub fn voigt_profile_u<T: Float>(
         &VOIGT_RULE,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/faddeeva.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+lambert_w0	yes	native	yes	rounded	yes		1.0_f64	
+lambert_wm1	yes	native	yes	rounded	yes		-0.2_f64	
+lambert_w0_branch	yes	native	-	rounded	yes		1e-5_f64	uncertain: to do
+lambert_wm1_branch	yes	native	-	rounded	yes		1e-5_f64	uncertain: to do
+lambert_w0_prime	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+lambert_wm1_prime	yes	native	-	rounded	yes		-0.2_f64	uncertain: to do
+lambert_w0_prime_branch	yes	native	-	rounded	yes		1e-5_f64	uncertain: to do
+lambert_wm1_prime_branch	yes	native	-	rounded	yes		1e-5_f64	uncertain: to do
+wright_omega	yes	native	yes	rounded	yes		1.0_f64	
+wright_omega_prime	yes	native	-	rounded	yes		1.0_f64	uncertain: to do

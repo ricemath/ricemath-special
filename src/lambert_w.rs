@@ -770,3 +770,8 @@ pub fn lambert_wm1_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, Uncertain
 pub fn wright_omega_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(x, wright_omega::<T>, &OMEGA_RULE)
 }
+
+#[rustfmt::skip]
+#[path = "generated/lambert_w.rs"]
+mod forms;
+pub use forms::*;

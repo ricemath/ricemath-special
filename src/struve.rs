@@ -675,3 +675,8 @@ pub fn struve_l1_propagate<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     unary_propagate(value, std_dev, correlation, struve_l1::<T>, &STRUVE_L1_RULE)
 }
+
+#[rustfmt::skip]
+#[path = "generated/struve.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+digamma	yes	native	yes	rounded	yes		1.0_f64	
+trigamma	yes	native	yes	rounded	yes		1.0_f64	
+polygamma	yes	native	yes	rounded	yes		2, 1.0_f64	
+hurwitz_zeta	yes	native	yes	rounded	yes		2.0_f64, 1.0	
+zeta	yes	native	yes	rounded	yes		-2.0_f64	
+zetac	yes	native	yes	rounded	yes		2.5_f64	
+dilog	yes	native	yes	rounded	yes		0.0_f64	
+dirichlet_eta	yes	native	yes	rounded	yes		0.0_f64	

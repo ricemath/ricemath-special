@@ -1219,3 +1219,8 @@ pub fn riemann_siegel_theta_u<T: Float>(t: Measured<T>) -> Result<Uncertain<T>, 
 pub fn hardy_z_u<T: Float>(t: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     unary(t, hardy_z::<T>, &HARDY_RULE)
 }
+
+#[rustfmt::skip]
+#[path = "generated/mod.rs"]
+mod forms;
+pub use forms::*;

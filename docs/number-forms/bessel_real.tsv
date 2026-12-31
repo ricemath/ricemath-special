@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+bessel_i_nu	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
+bessel_i_nu_scaled	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
+bessel_k_nu	yes	native	yes	rounded	yes		1.0_f64 / 3.0, 2.0_f64	
+bessel_k_nu_scaled	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
+bessel_ik_nu	yes	native	-	rounded	yes		0.5_f64, 1.0_f64	uncertain: to do
+bessel_j_nu	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
+bessel_y_nu	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
+bessel_jy_nu	yes	native	-	rounded	yes		0.5_f64, 1.0_f64	uncertain: to do

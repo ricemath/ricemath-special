@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+beta_inc	yes	native	yes	rounded	yes		2.0_f64, 3.0, 0.0	
+beta_inc_c	yes	native	yes	rounded	yes		2.0_f64, 3.0, 0.0	
+student_t_cdf	yes	native	yes	rounded	yes		2.0, 0.0	
+f_cdf	yes	native	yes	rounded	yes		2.0, 3.0, 0.0	
+f_sf	yes	native	yes	rounded	yes		2.0, 3.0, 0.0	
+binomial_cdf	yes	native	yes	rounded	yes		10.0, 10.0, 0.5	
