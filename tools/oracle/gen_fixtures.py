@@ -41,11 +41,6 @@ def separate(match: re.Match[str]) -> str:
 def lint_format_constants(text: str) -> str:
     """Format existing Rust literals without changing their values."""
     text = text.replace("B_2k are", "`B_2k` are")
-    text = text.replace(
-        "#![allow(dead_code)]",
-        "#![expect(\n    dead_code,\n"
-        '    reason = "later rows use some constants, so dead code stays"\n)]',
-    )
     # Only literal spellings change; exponent and sign remain intact.
     return re.sub(r"\b[0-9]+\.[0-9]{5,}", separate, text)
 
@@ -750,6 +745,10 @@ CONST_DOCS = {
 }
 
 
+# Constants that no code of the crate uses; the generator leaves them out.
+UNUSED_CONSTS = frozenset({"SQRT_PI"})
+
+
 def write_consts(args: argparse.Namespace) -> None:
     """Write the method constants of the crate to src/generated/consts.rs."""
     c = F.method_constants()
@@ -757,12 +756,10 @@ def write_consts(args: argparse.Namespace) -> None:
            f"//! mpmath {mp.__version__} at 60 digits ({args.date}). Do not edit:",
            "//! `tests/fixtures/MANIFEST` holds the sha256 of this file. B_2k are the Bernoulli",
            "//! numbers. Each value is the nearest `f64`; `Float::from_f64` gives the `f32` value.",
-           "//!",
-           ("//! Some constants are used only by modules that later rows write, so the dead-code "
-            "lint"),
-           "//! is off for this module.",
-           "#![allow(dead_code)]", ""]
+           ""]
     for name, doc in CONST_DOCS.items():
+        if name in UNUSED_CONSTS:
+            continue
         v = c[name]
         out.append(f"/// {doc}")
         if isinstance(v, list):
