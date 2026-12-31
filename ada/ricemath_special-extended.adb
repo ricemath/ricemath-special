@@ -21,10 +21,8 @@ is
             return No_Value_Error (Reason);
       end case;
    end Failure;
-   function Finish
-     (Code : int; V : double := 0.0; D : C_Detail) return R.Result;
-   function Finish
-     (Code : int; V : double := 0.0; D : C_Detail) return R.Result is
+   function Finish (Code : int; V : double; D : C_Detail) return R.Result;
+   function Finish (Code : int; V : double; D : C_Detail) return R.Result is
    begin
       if Code /= 0 then
          return R.Fail (Failure (Integer (Code), D));

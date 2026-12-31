@@ -343,7 +343,7 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
 
    procedure Bulk_Replay is
       Data                  : constant Read_Result :=
-        Read ("tests/data/polylog/polylog.tsv");
+        Read ("tests/fixtures/values.tsv");
       X                     : aliased K.Values := [1 .. 6 => 0.0];
       Want                  : K.Values (X'Range);
       Got                   : K.Values (X'Range) := [others => -1.0];
@@ -362,22 +362,22 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
          K.Function_Name (I, Name, Code);
          Check (Code = 0, "valid function name");
          Check (K.Function_Arity (I) in 1 .. 3, "arity");
-         if To_String (Name) = "fermi_dirac_half" then
+         if To_String (Name) = "gamma" then
             Id := I;
          end if;
       end loop;
-      Check (Id >= 0, "find half-order integral");
+      Check (Id >= 0, "find gamma");
       Check (K.Function_Arity (-1) < 0, "unknown arity");
       K.Function_Name (-1, Name, Code);
       Check (Code /= 0 and then Name.Length = 0, "unknown name");
       for Row of Data.Data.Rows loop
-         if Field (Row, 1) = "fermi_dirac_half"
-           and then Field (Row, 4) = "-"
+         if Field (Row, 1) = "gamma"
+           and then Field (Row, Col (Data.Data, "error")) = "-"
            and then N < X'Length
          then
             N := N + 1;
-            X (N) := K.Double (Num (Field (Row, 3)));
-            Want (N) := K.Double (Num (Field (Row, 5)));
+            X (N) := K.Double (Num (Field (Row, Col (Data.Data, "a1"))));
+            Want (N) := K.Double (Num (Field (Row, Col (Data.Data, "o"))));
             Mean := Mean + Want (N) / K.Double (X'Length);
          end if;
       end loop;
