@@ -43,7 +43,7 @@ def inventory() -> str:
     rows = ["# tools/sverif/upstream_inventory.py; public means callable and no leading underscore",
             "# scoped = formula/domain mapping only; neither = no decision, not an exclusion",
             "package\tversion\tupstream\tclass\tlocal\treason"]
-    for package, version in [("mpmath", "1.3.0"), ("scipy.special", "1.16.3")]:
+    for package, version in (("mpmath", "1.3.0"), ("scipy.special", "1.16.3")):
         module = importlib.import_module(package)
         actual = importlib.import_module(package.split(".")[0]).__version__
         if actual != version:
