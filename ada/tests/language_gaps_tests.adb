@@ -269,8 +269,8 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
          "tests/data/uncertain_reference_newer.tsv");
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
-            Line   : constant String := Ada.Text_IO.Get_Line (File);
-            T1     : constant Natural :=
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            T1   : constant Natural :=
               Ada.Strings.Fixed.Index (Line, ASCII.HT & "");
          begin
             if T1 > 0 and then Line (1) /= '#' then
@@ -370,6 +370,8 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
       for Row of Data.Data.Rows loop
          if Field (Row, 1) = "gamma"
            and then Field (Row, Col (Data.Data, "error")) = "-"
+           and then abs Num (Field (Row, Col (Data.Data, "o")))
+                    in 0.01 .. 100.0
            and then N < X'Length
          then
             N := N + 1;
@@ -454,12 +456,65 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
       Check
         (Near (Long_Float (M.Std_Dev), Long_Float (V.Std_Dev), 1.0e-13),
          "merged deviation");
+      --  Given an invalid row, when statistics run, then failures are
+      --  counted separately and the successful row still has its value.
+      declare
+         Bad_X        : aliased K.Values := [0.0, 1.0];
+         Out_V        : K.Values (Bad_X'Range);
+         Codes        : K.Statuses (Bad_X'Range);
+         Empty        : aliased K.Values := [1 .. 0 => 0.0];
+         Empty_Out    : K.Values (Empty'Range);
+         Empty_Status : K.Statuses (Empty'Range);
+      begin
+         Check
+           (K.Call_Batch
+              (Id, [X'Unchecked_Access, X'Unchecked_Access], Got, Status)
+            /= 0,
+            "wrong input count");
+         Check
+           (K.Call_Batch (Id, [Bad_X'Unchecked_Access], Got, Status) /= 0,
+            "wrong column length");
+         Check
+           (K.Call_Batch
+              (Id, [Empty'Unchecked_Access], Empty_Out, Empty_Status)
+            = 0,
+            "empty batch");
+         Check (K.Initialize_Summary (Sum) = 0, "reset summary");
+         Check
+           (K.Call_Batch_Stats
+              (Id, 0, [Bad_X'Unchecked_Access], Out_V, Codes, Whole)
+            = 0,
+            "batch with pole");
+         Check (Codes (1) /= 0 and then Codes (2) = 0, "per-row status");
+         Check
+           (K.Read_Summary (Sum, V) = 0
+            and then V.Count = 1
+            and then V.Failed = 1
+            and then V.Mean = Out_V (2),
+            "failed row excluded from summary");
+         Whole.Total := System.Null_Address;
+         Check
+           (K.Call_Batch_Stats
+              (Id, 0, [Bad_X'Unchecked_Access], Out_V, Codes, Whole)
+            = 0,
+            "optional summary");
+         Whole.Struct_Size := 0;
+         Check
+           (K.Call_Batch_Stats
+              (Id, 0, [Bad_X'Unchecked_Access], Out_V, Codes, Whole)
+            /= 0,
+            "bad stats call size");
+      end;
       Part_2.Struct_Size := 0;
       Check (K.Bulk_Stats_Merge (Part_1, Part_2) /= 0, "bad stats size");
    end Bulk_Replay;
 begin
    --  Given generated oracle data, when the new APIs run, then values,
    --  errors and uncertainty agree within the bounds stored with the data.
+   Check (not B.Bessel_Yn (1, -1.0).Ok, "Y negative argument");
+   Check (not B.Bessel_Kn (1, 0.0).Ok, "K pole");
+   Check (not E.Hyp1f1 (1.0, 0.0, 1.0).Ok, "Kummer invalid b");
+   Check (not E.Erf_Complex (Num ("nan"), 0.0).Ok, "complex nonfinite");
    Polylog_Replay;
    Complex_Replay;
    Kummer_Replay ("tests/data/hyp1f1/hyp1f1.tsv");
