@@ -851,3 +851,8 @@ pub fn gamma_q_propagate<T: Float>(
         &GAMMA_Q_RULE,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/incomplete_gamma.rs"]
+mod forms;
+pub use forms::*;

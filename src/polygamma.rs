@@ -1422,3 +1422,8 @@ pub fn zetac_propagate<T: Float>(
     zeta_pole(value[0], std_dev[0])?;
     unary_propagate(value, std_dev, correlation, zetac::<T>, &ZETAC_RULE)
 }
+
+#[rustfmt::skip]
+#[path = "generated/polygamma.rs"]
+mod forms;
+pub use forms::*;
