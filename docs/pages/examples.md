@@ -8,11 +8,9 @@ A process model has shape `a = 2` and limit `x = 3`. Both values are dimensionle
 
 ```rust
 use ricemath_special::{Error, gamma_q};
-fn main() -> Result<(), Error> {
-    let probability = gamma_q(2.0_f64, 3.0_f64)?;
-    println!("upper tail = {probability}");
-    Ok(())
-}
+let probability = gamma_q(2.0_f64, 3.0_f64)?;
+println!("upper tail = {probability}");
+Ok::<(), Error>(())
 ```
 
 ```python
@@ -34,11 +32,9 @@ A measured score is half a standard deviation above the center. The score and re
 
 ```rust
 use ricemath_special::{Error, erf};
-fn main() -> Result<(), Error> {
-    let probability = erf(0.5_f64)? / 2.0;
-    println!("probability = {probability}");
-    Ok(())
-}
+let probability = erf(0.5_f64)? / 2.0;
+println!("probability = {probability}");
+Ok::<(), Error>(())
 ```
 
 ```python
@@ -60,11 +56,9 @@ A beta model has shapes `a = 2` and `b = 3`. Find the probability below `x = 0.4
 
 ```rust
 use ricemath_special::{Error, beta_inc};
-fn main() -> Result<(), Error> {
-    let probability = beta_inc(2.0_f64, 3.0_f64, 0.4_f64)?;
-    println!("probability = {probability}");
-    Ok(())
-}
+let probability = beta_inc(2.0_f64, 3.0_f64, 0.4_f64)?;
+println!("probability = {probability}");
+Ok::<(), Error>(())
 ```
 
 ```python

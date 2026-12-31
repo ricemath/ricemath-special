@@ -198,21 +198,21 @@ fn worked_example_1() -> Result<(), Error> {
     use ricemath_special::{Error, gamma_q};
     let probability = gamma_q(2.0_f64, 3.0_f64)?;
     println!("upper tail = {probability}");
-    Ok(())
+    Ok::<(), Error>(())
 }
 
 fn worked_example_2() -> Result<(), Error> {
     use ricemath_special::{Error, erf};
     let probability = erf(0.5_f64)? / 2.0;
     println!("probability = {probability}");
-    Ok(())
+    Ok::<(), Error>(())
 }
 
 fn worked_example_3() -> Result<(), Error> {
     use ricemath_special::{Error, beta_inc};
     let probability = beta_inc(2.0_f64, 3.0_f64, 0.4_f64)?;
     println!("probability = {probability}");
-    Ok(())
+    Ok::<(), Error>(())
 }
 
 const EXAMPLES: [fn() -> Result<(), Error>; 23] = [
