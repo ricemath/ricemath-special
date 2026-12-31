@@ -856,6 +856,7 @@ step "Fortran: fpm test (replay, uncertain, errors, airy_bessel, stable, coverag
 (cd fortran && LIBRARY_PATH="$LANG_LIB" LD_LIBRARY_PATH="$LANG_LIB" RICEMATH_FIXTURES="$PWD/../tests/fixtures" RICEMATH_SPECIAL_RESULTS="$PWD/../target/langs/fixture_results.tsv" RICEMATH_SPECIAL_UNCERTAIN_REFERENCE="$PWD/../tests/data/uncertain_reference.tsv" RICEMATH_SPECIAL_DATA="$PWD/../tests/data" fpm test --profile release)
 step "Fortran: the complete program of fortran/README.md compiles, runs and prints its output block"
 cargo test --offline --locked $J --test fortran_readme_example
+cargo test --offline --locked $J --test fortran_page_frame
 step "COBOL: replay and uncertain tests with cobc"
 python3 -I cobol/tools/gen_dispatch.py capi/include/ricemath_special.h target/langs/cobol
 cc -c -Icapi/include target/langs/cobol/rmcob_f32.c -o target/langs/cobol/shim.o
