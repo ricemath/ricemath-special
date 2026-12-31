@@ -1054,6 +1054,12 @@ pub use forms::*;
 ///
 /// # See also
 /// [`bessel_ik_nu`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#bessel_ik_nu_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn bessel_ik_nu_u<T: Float>(
     nu: T,
     x: Measured<T>,
@@ -1086,6 +1092,12 @@ pub fn bessel_ik_nu_u<T: Float>(
 ///
 /// # See also
 /// [`bessel_jy_nu`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#bessel_jy_nu_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn bessel_jy_nu_u<T: Float>(
     nu: T,
     x: Measured<T>,

@@ -833,6 +833,12 @@ pub type UncertainAiry<T> = (
 ///
 /// # See also
 /// [`airy`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#airy_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn airy_u<T: Float>(
     x: crate::uncertain::Measured<T>,
 ) -> Result<UncertainAiry<T>, crate::uncertain::UncertainError> {
@@ -868,6 +874,12 @@ pub fn airy_u<T: Float>(
 ///
 /// # See also
 /// [`airy_scaled`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#airy_scaled_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn airy_scaled_u<T: Float>(
     x: crate::uncertain::Measured<T>,
 ) -> Result<UncertainAiry<T>, crate::uncertain::UncertainError> {

@@ -13,26 +13,26 @@ airy	airy_ai_zeros	-	native	-	-	-			no real number
 airy	airy_aip_zeros	-	native	-	-	-			no real number
 airy	airy_bi_zeros	-	native	-	-	-			no real number
 airy	airy_bip_zeros	-	native	-	-	-			no real number
-bessel	bessel_jn	yes	native	-	rounded	yes		2, 1.0_f64	?
-bessel	bessel_j0	yes	native	-	rounded	yes		1.0_f64	?
-bessel	bessel_j1	yes	native	-	rounded	yes		1.0_f64	?
-bessel	bessel_yn	yes	native	-	rounded	yes		2, 1.0_f64	?
-bessel	bessel_y0	yes	native	-	rounded	yes		1.0_f64	?
-bessel	bessel_y1	yes	native	-	rounded	yes		1.0_f64	?
-bessel	bessel_in	yes	native	-	rounded	yes		2, 1.0_f64	?
-bessel	bessel_ine	yes	native	-	rounded	yes		0, 1000.0_f64	?
-bessel	bessel_i0	yes	native	-	rounded	yes		1.0_f64	?
-bessel	bessel_i1	yes	native	-	rounded	yes		1.0_f64	?
-bessel	bessel_i0e	yes	native	-	rounded	yes		1.0_f64	?
-bessel	bessel_i1e	yes	native	-	rounded	yes		1.0_f64	?
-bessel	bessel_kn	yes	native	-	rounded	yes		2, 1.0_f64	?
-bessel	bessel_kne	yes	native	-	rounded	yes		0, 1000.0_f64	?
-bessel	bessel_k0	yes	native	-	rounded	yes		1.0_f64	?
-bessel	bessel_k1	yes	native	-	rounded	yes		1.0_f64	?
-bessel	bessel_k0e	yes	native	-	rounded	yes		1.0_f64	?
-bessel	bessel_k1e	yes	native	-	rounded	yes		1.0_f64	?
-bessel	spherical_bessel_j	yes	native	-	rounded	yes		2, 1.0_f64	?
-bessel	spherical_bessel_y	yes	native	-	rounded	yes		2, 1.0_f64	?
+bessel	bessel_jn	yes	native	yes	rounded	yes		2, 1.0_f64	
+bessel	bessel_j0	yes	native	yes	rounded	yes		1.0_f64	
+bessel	bessel_j1	yes	native	yes	rounded	yes		1.0_f64	
+bessel	bessel_yn	yes	native	yes	rounded	yes		2, 1.0_f64	
+bessel	bessel_y0	yes	native	yes	rounded	yes		1.0_f64	
+bessel	bessel_y1	yes	native	yes	rounded	yes		1.0_f64	
+bessel	bessel_in	yes	native	yes	rounded	yes		2, 1.0_f64	
+bessel	bessel_ine	yes	native	yes	rounded	yes		0, 1000.0_f64	
+bessel	bessel_i0	yes	native	yes	rounded	yes		1.0_f64	
+bessel	bessel_i1	yes	native	yes	rounded	yes		1.0_f64	
+bessel	bessel_i0e	yes	native	yes	rounded	yes		1.0_f64	
+bessel	bessel_i1e	yes	native	yes	rounded	yes		1.0_f64	
+bessel	bessel_kn	yes	native	yes	rounded	yes		2, 1.0_f64	
+bessel	bessel_kne	yes	native	yes	rounded	yes		0, 1000.0_f64	
+bessel	bessel_k0	yes	native	yes	rounded	yes		1.0_f64	
+bessel	bessel_k1	yes	native	yes	rounded	yes		1.0_f64	
+bessel	bessel_k0e	yes	native	yes	rounded	yes		1.0_f64	
+bessel	bessel_k1e	yes	native	yes	rounded	yes		1.0_f64	
+bessel	spherical_bessel_j	yes	native	yes	rounded	yes		2, 1.0_f64	
+bessel	spherical_bessel_y	yes	native	yes	rounded	yes		2, 1.0_f64	
 bessel	bessel_j_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
 bessel	bessel_y_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
 bessel	bessel_i_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
@@ -59,19 +59,19 @@ bulk	function_info	-	-	-	-	-			no real number
 bulk	function_id	-	-	-	-	-			no real number
 bulk	call_batch	yes	-	-	-	-			slices of values, no single real number; the f32 form is call_batch_f32 and call_batch_stats_f32; ratio and integer: slices have no exact number
 bulk	call_batch_stats	yes	-	-	-	-			slices of values, no single real number; the f32 form is call_batch_f32 and call_batch_stats_f32; ratio and integer: slices have no exact number
-distributions	chi2_cdf	yes	native	-	rounded	yes		2.0, 2.0	?
-distributions	chi2_sf	yes	native	-	rounded	yes		100.0_f64, 3.0	?
-distributions	chi_square_quantile	yes	native	-	rounded	yes		0.95_f64, 9.0	?
-distributions	chi_square_quantile_upper	yes	native	-	rounded	yes		0.05_f64, 9.0	?
-distributions	gamma_dist_cdf	yes	native	-	rounded	yes		4.0_f64, 2.0, 3.0	?
-distributions	gamma_dist_sf	yes	native	-	rounded	yes		4.0_f64, 2.0, 3.0	?
-distributions	gamma_dist_quantile	yes	native	-	rounded	yes		0.3849400110633042_f64, 2.0, 3.0	?
-distributions	poisson_cdf	yes	native	-	rounded	yes		3.0_f64, 2.5	?
-distributions	poisson_sf	yes	native	-	rounded	yes		3.0_f64, 2.5	?
-distributions	student_t_sf	yes	native	-	rounded	yes		0.0_f64, 5.0	?
-distributions	student_t_ppf	yes	native	-	rounded	yes		0.975_f64, 326.0	?
-distributions	student_t_two_sided_quantile	yes	native	-	rounded	yes		0.95_f64, 326.0	?
-distributions	f_quantile	yes	native	-	rounded	yes		0.95_f64, 2.0, 12.0	?
+distributions	chi2_cdf	yes	native	yes	rounded	yes		2.0, 2.0	
+distributions	chi2_sf	yes	native	yes	rounded	yes		100.0_f64, 3.0	
+distributions	chi_square_quantile	yes	native	yes	rounded	yes		0.95_f64, 9.0	
+distributions	chi_square_quantile_upper	yes	native	yes	rounded	yes		0.05_f64, 9.0	
+distributions	gamma_dist_cdf	yes	native	yes	rounded	yes		4.0_f64, 2.0, 3.0	
+distributions	gamma_dist_sf	yes	native	yes	rounded	yes		4.0_f64, 2.0, 3.0	
+distributions	gamma_dist_quantile	yes	native	yes	rounded	yes		0.3849400110633042_f64, 2.0, 3.0	
+distributions	poisson_cdf	yes	native	yes	rounded	yes		3.0_f64, 2.5	
+distributions	poisson_sf	yes	native	yes	rounded	yes		3.0_f64, 2.5	
+distributions	student_t_sf	yes	native	yes	rounded	yes		0.0_f64, 5.0	
+distributions	student_t_ppf	yes	native	yes	rounded	yes		0.975_f64, 326.0	
+distributions	student_t_two_sided_quantile	yes	native	yes	rounded	yes		0.95_f64, 326.0	
+distributions	f_quantile	yes	native	yes	rounded	yes		0.95_f64, 2.0, 12.0	
 distributions	f_quantile_upper	yes	native	-	rounded	yes		0.05_f64, 2.0, 12.0	uncertain: to do
 distributions	binomial_sf	yes	native	-	rounded	yes		7.0_f64, 10.0, 0.5	uncertain: to do
 distributions	neg_binomial_cdf	yes	native	-	rounded	yes		2.0_f64, 3.0, 0.5	uncertain: to do
