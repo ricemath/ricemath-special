@@ -1028,3 +1028,8 @@ pub fn bessel_k_nu_scaled_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     run_u(3, bessel_k_nu_scaled::<T>, nu, x)
 }
+
+#[rustfmt::skip]
+#[path = "generated/bessel_real.rs"]
+mod forms;
+pub use forms::*;

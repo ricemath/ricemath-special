@@ -1665,3 +1665,8 @@ pub fn bessel_k_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
 pub fn bessel_ke_fill<T: Float>(x: T, out: &mut [T]) -> Result<(), Error> {
     k_fill(x, out, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/bessel.rs"]
+mod forms;
+pub use forms::*;

@@ -873,6 +873,11 @@ pub fn ln_normal_cdf_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/erfcx.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{cfx, series};

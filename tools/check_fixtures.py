@@ -56,7 +56,9 @@ def main() -> None:
     errors.extend(
         f"{path.relative_to(ROOT)}: not listed in tests/fixtures/MANIFEST"
         for path in sorted(FIX.iterdir()) + sorted(GENERATED.iterdir())
-        if path.name != "MANIFEST" and path not in listed
+        # The number-forms tool writes the other files of src/generated/; they are not fixtures.
+        if path.name != "MANIFEST" and path not in listed and path != GENERATED / "consts.rs"
+        and (path.parent != GENERATED or path.name == "consts.rs")
     )
     errors.extend(
         f"{rel}: must be listed in tests/fixtures/MANIFEST"

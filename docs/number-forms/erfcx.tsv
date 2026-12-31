@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+erfcx	yes	native	yes	rounded	yes		0.0_f64	
+dawson	yes	native	yes	rounded	yes		0.0_f64	
+erfi	yes	native	yes	rounded	yes		0.0_f64	
+ln_erfc	yes	native	yes	rounded	yes		40.0_f64	
+normal_cdf	yes	native	yes	rounded	yes		0.0_f64	
+ln_normal_cdf	yes	native	yes	rounded	yes		-40.0_f64	
