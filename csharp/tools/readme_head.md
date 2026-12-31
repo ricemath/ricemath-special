@@ -10,6 +10,14 @@ You can call it from C#, F# and Visual Basic.
 
 ## Install
 
+Install the package with:
+
+```sh
+dotnet add package RiceMath.Special
+```
+
+If the registry does not have this version, build it from the source:
+
 Build the assembly and reference it from your project:
 
 ```sh
