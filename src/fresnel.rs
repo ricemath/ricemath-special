@@ -466,9 +466,7 @@ pub use forms::*;
 /// Method: `docs/methods/uncertain_rest.md#fresnel_u`. Sources (a locator is written only if it was read):
 ///
 /// - none: the method is written in the page named above.
-pub fn fresnel_u<T: Float>(
-    x: Measured<T>,
-) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
+pub fn fresnel_u<T: Float>(x: Measured<T>) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
     let plain = fresnel(x.value())?;
     let mut r0 = fresnel_s_u(x)?;
     r0.value = plain.0;

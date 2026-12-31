@@ -52,7 +52,7 @@
 use crate::erfcx::dawson;
 use crate::error::{Error, check_finite, check_non_negative, value};
 use crate::float::Float;
-use crate::uncertain::{Measured, NRule, Uncertain, UncertainError, nary_u};
+use crate::uncertain::{Measured, NRule, Unavailable, Uncertain, UncertainError, nary_u};
 use core::f64::consts::{PI, SQRT_2};
 
 type C = (f64, f64);
@@ -724,7 +724,11 @@ fn complex_u<T: Float>(
     let make = |value: T, s: f64| {
         let std_dev = T::from_f64(s);
         if std_dev.is_finite() {
-            Ok(Uncertain { value, std_dev, warning })
+            Ok(Uncertain {
+                value,
+                std_dev,
+                warning,
+            })
         } else {
             Err(UncertainError::Unavailable(Unavailable {
                 reason: "standard deviation is not finite in the result type",

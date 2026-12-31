@@ -1971,3 +1971,203 @@ fn trig_integral_f_u_agrees_with_monte_carlo() {
     assert_eq!(r.value.to_bits(), p.to_bits());
     assert_eq!(r.std_dev, 0.0);
 }
+
+#[test]
+fn faddeeva_w_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::faddeeva::faddeeva_w_u(m(0.8, 0.0016), m(0.6, 0.0012)).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| {
+        let r = ricemath_special::faddeeva::faddeeva_w(*a0, *a1).unwrap();
+        [r.0, r.1]
+    };
+    check(
+        "faddeeva_w",
+        [0.8, 0.6],
+        [0.0016, 0.0012],
+        f,
+        [(r.0.value, r.0.std_dev), (r.1.value, r.1.std_dev)],
+    );
+    let p = ricemath_special::faddeeva::faddeeva_w(0.8_f64, 0.6_f64).unwrap();
+    let r = ricemath_special::faddeeva::faddeeva_w_u(
+        Measured::exact(0.8_f64),
+        Measured::exact(0.6_f64),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+    let p = ricemath_special::faddeeva::faddeeva_w(0.8_f32, 0.6_f32).unwrap();
+    let r = ricemath_special::faddeeva::faddeeva_w_u(
+        Measured::exact(0.8_f32),
+        Measured::exact(0.6_f32),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+}
+
+#[test]
+fn erf_complex_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::faddeeva::erf_complex_u(m(0.8, 0.0016), m(0.6, 0.0012)).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| {
+        let r = ricemath_special::faddeeva::erf_complex(*a0, *a1).unwrap();
+        [r.0, r.1]
+    };
+    check(
+        "erf_complex",
+        [0.8, 0.6],
+        [0.0016, 0.0012],
+        f,
+        [(r.0.value, r.0.std_dev), (r.1.value, r.1.std_dev)],
+    );
+    let p = ricemath_special::faddeeva::erf_complex(0.8_f64, 0.6_f64).unwrap();
+    let r = ricemath_special::faddeeva::erf_complex_u(
+        Measured::exact(0.8_f64),
+        Measured::exact(0.6_f64),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+    let p = ricemath_special::faddeeva::erf_complex(0.8_f32, 0.6_f32).unwrap();
+    let r = ricemath_special::faddeeva::erf_complex_u(
+        Measured::exact(0.8_f32),
+        Measured::exact(0.6_f32),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+}
+
+#[test]
+fn erfc_complex_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::faddeeva::erfc_complex_u(m(0.8, 0.0016), m(0.6, 0.0012)).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| {
+        let r = ricemath_special::faddeeva::erfc_complex(*a0, *a1).unwrap();
+        [r.0, r.1]
+    };
+    check(
+        "erfc_complex",
+        [0.8, 0.6],
+        [0.0016, 0.0012],
+        f,
+        [(r.0.value, r.0.std_dev), (r.1.value, r.1.std_dev)],
+    );
+    let p = ricemath_special::faddeeva::erfc_complex(0.8_f64, 0.6_f64).unwrap();
+    let r = ricemath_special::faddeeva::erfc_complex_u(
+        Measured::exact(0.8_f64),
+        Measured::exact(0.6_f64),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+    let p = ricemath_special::faddeeva::erfc_complex(0.8_f32, 0.6_f32).unwrap();
+    let r = ricemath_special::faddeeva::erfc_complex_u(
+        Measured::exact(0.8_f32),
+        Measured::exact(0.6_f32),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+}
+
+#[test]
+fn erfi_complex_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::faddeeva::erfi_complex_u(m(0.8, 0.0016), m(0.6, 0.0012)).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| {
+        let r = ricemath_special::faddeeva::erfi_complex(*a0, *a1).unwrap();
+        [r.0, r.1]
+    };
+    check(
+        "erfi_complex",
+        [0.8, 0.6],
+        [0.0016, 0.0012],
+        f,
+        [(r.0.value, r.0.std_dev), (r.1.value, r.1.std_dev)],
+    );
+    let p = ricemath_special::faddeeva::erfi_complex(0.8_f64, 0.6_f64).unwrap();
+    let r = ricemath_special::faddeeva::erfi_complex_u(
+        Measured::exact(0.8_f64),
+        Measured::exact(0.6_f64),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+    let p = ricemath_special::faddeeva::erfi_complex(0.8_f32, 0.6_f32).unwrap();
+    let r = ricemath_special::faddeeva::erfi_complex_u(
+        Measured::exact(0.8_f32),
+        Measured::exact(0.6_f32),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+}
+
+#[test]
+fn fresnel_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::fresnel::fresnel_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| {
+        let r = ricemath_special::fresnel::fresnel(*a0).unwrap();
+        [r.0, r.1]
+    };
+    check(
+        "fresnel",
+        [1.2],
+        [0.0024],
+        f,
+        [(r.0.value, r.0.std_dev), (r.1.value, r.1.std_dev)],
+    );
+    let p = ricemath_special::fresnel::fresnel(1.2_f64).unwrap();
+    let r = ricemath_special::fresnel::fresnel_u(Measured::exact(1.2_f64)).unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+    let p = ricemath_special::fresnel::fresnel(1.2_f32).unwrap();
+    let r = ricemath_special::fresnel::fresnel_u(Measured::exact(1.2_f32)).unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+}
+
+#[test]
+fn sin_cos_integral_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::trig_integrals::sin_cos_integral_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| {
+        let r = ricemath_special::trig_integrals::sin_cos_integral(*a0).unwrap();
+        [r.0, r.1]
+    };
+    check(
+        "sin_cos_integral",
+        [1.2],
+        [0.0024],
+        f,
+        [(r.0.value, r.0.std_dev), (r.1.value, r.1.std_dev)],
+    );
+    let p = ricemath_special::trig_integrals::sin_cos_integral(1.2_f64).unwrap();
+    let r = ricemath_special::trig_integrals::sin_cos_integral_u(Measured::exact(1.2_f64)).unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+    let p = ricemath_special::trig_integrals::sin_cos_integral(1.2_f32).unwrap();
+    let r = ricemath_special::trig_integrals::sin_cos_integral_u(Measured::exact(1.2_f32)).unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+}
