@@ -194,6 +194,27 @@ fn readme_block_23() -> Result<(), Error> {
     Ok::<(), Error>(())
 }
 
+fn worked_example_1() -> Result<(), Error> {
+    use ricemath_special::{Error, gamma_q};
+    let probability = gamma_q(2.0_f64, 3.0_f64)?;
+    println!("upper tail = {probability}");
+    Ok(())
+}
+
+fn worked_example_2() -> Result<(), Error> {
+    use ricemath_special::{Error, erf};
+    let probability = erf(0.5_f64)? / 2.0;
+    println!("probability = {probability}");
+    Ok(())
+}
+
+fn worked_example_3() -> Result<(), Error> {
+    use ricemath_special::{Error, beta_inc};
+    let probability = beta_inc(2.0_f64, 3.0_f64, 0.4_f64)?;
+    println!("probability = {probability}");
+    Ok(())
+}
+
 const EXAMPLES: [fn() -> Result<(), Error>; 23] = [
     readme_block_1,
     readme_block_2,
@@ -317,6 +338,46 @@ fn readme_sections_and_example_stay_in_sync() {
         let got = OUT.with(|out| out.borrow().clone());
         assert_eq!(got, expected, "printed result of example {number}");
     }
+}
+
+// Given worked examples, when the documentation examples run, then Rust output matches the page.
+#[test]
+fn worked_examples_run_and_match_printed_results() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("docs/pages");
+    if !folder.is_dir() {
+        eprintln!("docs/pages is not present in this unpacked crate");
+        return Ok(());
+    }
+    let path = folder.join("examples.md");
+    let page = std::fs::read_to_string(path)?;
+    let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+    assert!(blocks.len() >= 3, "worked examples need at least three Rust blocks");
+    let runners: [fn() -> Result<(), Error>; 3] =
+        [worked_example_1, worked_example_2, worked_example_3];
+    for (index, block) in blocks.iter().enumerate() {
+        let (body, after) = block.split_once("```\n").ok_or("unclosed Rust block")?;
+        let (expected, _) = after
+            .split_once("```text\n")
+            .and_then(|(_, output)| output.split_once("```"))
+            .ok_or("missing printed result")?;
+        let function = format!("fn worked_example_{}()", index + 1);
+        let (_, tested) = include_str!("doc_examples.rs")
+            .split_once(&function)
+            .ok_or("missing tested example")?;
+        assert!(
+            tested.starts_with(&format!(" -> Result<(), Error> {{\n{}", indent_example(body))),
+            "worked example {} differs from tested code",
+            index + 1
+        );
+        OUT.with(|out| out.borrow_mut().clear());
+        runners[index]().expect("worked example runs");
+        let got = OUT.with(|out| out.borrow().clone());
+        assert_eq!(got, expected, "printed result of worked example {}", index + 1);
+    }
+    assert_eq!(blocks.len(), runners.len());
+    assert_eq!(page.matches("```python\n").count(), runners.len());
+    Ok(())
 }
 
 fn quoted_values<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
