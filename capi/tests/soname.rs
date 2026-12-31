@@ -33,9 +33,9 @@ fn shared_library() -> Option<PathBuf> {
     for dir in target_dirs() {
         let triple = env!("RM_TARGET_TRIPLE");
         candidates.push(dir.join(triple).join("release").join(LIB));
-        candidates.push(dir.join("release").join(triple).join(LIB));
         candidates.push(dir.join("release").join(LIB));
     }
+    candidates.push(root().join("release").join(LIB));
     candidates.into_iter().find(|path| path.is_file())
 }
 
