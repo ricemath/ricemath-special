@@ -73,11 +73,11 @@ def build(kind: object, value: object) -> object:
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+        return {k: simple(v) for k, v in getattr(value, "_asdict")().items()}
     if hasattr(value, "tolist"):  # an array of numbers
-        return simple(value.tolist())
+        return simple(getattr(value, "tolist")())
     if hasattr(value, "summary"):  # the statistics of a bulk call
-        return simple(value.summary)
+        return simple(getattr(value, "summary"))
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
@@ -186,6 +186,14 @@ def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Func
     ]
 
 
+def dump(data: Entry) -> str:
+    """Write the data with one line for each entry, to keep the file short."""
+    one = {"ensure_ascii": False}
+    head = {k: v for k, v in data.items() if k != "functions"}
+    rows = ",\n".join(" " + json.dumps(e, **one) for e in data["functions"])
+    return json.dumps(head, **one)[:-1] + ',"functions": [\n' + rows + "\n]}\n"
+
+
 def main() -> None:
     """Run the check that the arguments name."""
     package = importlib.import_module(sys.argv[1])
@@ -197,7 +205,7 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = dump(data)
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
