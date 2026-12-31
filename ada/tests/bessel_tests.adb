@@ -96,6 +96,8 @@ procedure Bessel_Tests with SPARK_Mode => Off is
                 | "bessel_i0" | "bessel_i1" | "bessel_i0e" | "bessel_i1e"
                 | "bessel_k0" | "bessel_k1" | "bessel_k0e" | "bessel_k1e"
                 | "spherical_bessel_j" | "spherical_bessel_y"
+                | "bessel_jn" | "bessel_yn" | "bessel_in" | "bessel_ine"
+                | "bessel_kn" | "bessel_kne"
                 | "bessel_j_fill" | "bessel_y_fill" | "bessel_i_fill"
                 | "bessel_ie_fill" | "bessel_k_fill" | "bessel_ke_fill";
          begin
@@ -103,7 +105,7 @@ procedure Bessel_Tests with SPARK_Mode => Off is
                declare
                   Res : constant B.R.Result :=
                     Call
-                      (Name, Natural (Num (To_String (Row (CN)))),
+                      (Name, Integer (Num (To_String (Row (CN)))),
                        Real (Num (To_String (Row (CX)))));
                   Err : constant String := To_String (Row (CE));
                   Os  : constant String := To_String (Row (CO));
