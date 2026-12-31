@@ -17,7 +17,7 @@ function run(path: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 10000,
   });
 }
-await test("Given JSDoc, when checked, then 156 plain and 47 _U functions agree with the registration map", (): void => {
+await test("Given JSDoc, when checked, then 162 plain and 47 _U functions agree with the registration map", (): void => {
   const path = fixture();
   assert.equal(run(path, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(
@@ -26,10 +26,12 @@ await test("Given JSDoc, when checked, then 156 plain and 47 _U functions agree 
     functions: { id: string; name: string; parameters: unknown[] }[];
   };
   const register = readFileSync(join(path, "excel/src/register.ts"), "utf8");
-  const ids = [...register.matchAll(/^  ([A-Z_0-9]+): (?:functions|airyBessel)\.(\w+),$/gm)];
+  const ids = [
+    ...register.matchAll(/^  ([A-Z_0-9]+): (?:functions|airyBessel|zetaComplex)\.(\w+),$/gm),
+  ];
   const plain = metadata.functions.filter((f) => !f.id.endsWith("_U"));
   const measured = metadata.functions.filter((f) => f.id.endsWith("_U"));
-  assert.equal(plain.length, 156);
+  assert.equal(plain.length, 162);
   assert.equal(measured.length, 47);
   assert.deepEqual(ids.map((m) => m[1]).sort(), plain.map((f) => f.id).sort());
   // Each _U function sits beside a plain function and takes its inputs, then one deviation each.
@@ -84,6 +86,7 @@ await test("Given sources, when built, then resources retain the wrapper layout"
     "excel/src/register.js",
     "excel/src/engine.js",
     "excel/src/functions.js",
+    "excel/src/zeta_complex.js",
     "wasm/js/special.js",
     "excel/src/ricemath_special_wasm.wasm",
     "excel/src/functions.html",

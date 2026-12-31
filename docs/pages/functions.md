@@ -4085,3 +4085,15 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `student_t_ppf_u`: `ricemath_special::uncertain_rest::student_t_ppf_u`.
 - `student_t_two_sided_quantile_u`: `ricemath_special::uncertain_rest::student_t_two_sided_quantile_u`.
 - `f_quantile_u`: `ricemath_special::uncertain_rest::f_quantile_u`.
+
+## Excel Office.js: complex zeta and Dirichlet calls
+
+The add-in exposes `SPECIAL.HURWITZ_ZETA_COMPLEX(re, im, a)`,
+`SPECIAL.HARDY_Z(t)`, `SPECIAL.GRAM_POINT(n)`,
+`SPECIAL.DIRICHLET_CHARACTER_VALUE(q, n, m)`,
+`SPECIAL.DIRICHLET_L(re, im, q, n)` and `SPECIAL.DIRICHLET_CHARACTER_INFO(q, n)`.
+Complex results spill as one row containing real and imaginary parts. Character
+information spills as order, conductor, even flag and principal flag, with flags
+encoded as 0 or 1. The scalar Hardy and Gram calls return one number.
+See [the Office.js function list](../../excel/README.md) for domains and errors,
+and [language coverage](../language-coverage.md) for native C interface exclusions.

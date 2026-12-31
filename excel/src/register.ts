@@ -168,7 +168,12 @@ export const registrations: Record<string, (...args: never[]) => unknown> = {
   F_QUANTILE_UPPER: functions.f_quantile_upper,
   BINOMIAL_SF: functions.binomial_sf,
   NEG_BINOMIAL_CDF: functions.neg_binomial_cdf,
-  ...Object.fromEntries(Object.entries(zetaComplex).map(([name, fn]) => [name.toUpperCase(), fn])),
+  HURWITZ_ZETA_COMPLEX: zetaComplex.hurwitz_zeta_complex,
+  HARDY_Z: zetaComplex.hardy_z,
+  GRAM_POINT: zetaComplex.gram_point,
+  DIRICHLET_CHARACTER_VALUE: zetaComplex.dirichlet_character_value,
+  DIRICHLET_L: zetaComplex.dirichlet_l,
+  DIRICHLET_CHARACTER_INFO: zetaComplex.dirichlet_character_info,
   // Each _U function is named after its plain function: ERF_U beside ERF.
   ...Object.fromEntries(Object.entries(uncertain).map(([name, fn]) => [name.toUpperCase(), fn])),
 };

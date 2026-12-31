@@ -22,8 +22,12 @@ const cases: [string, string, number][] = [
 ];
 
 function result(name: string, args: number[]): number[] {
-  const binding = name === "dirichlet_value" ? "dirichlet_character_value"
-    : name === "dirichlet_props" ? "dirichlet_character_info" : name;
+  const binding =
+    name === "dirichlet_value"
+      ? "dirichlet_character_value"
+      : name === "dirichlet_props"
+        ? "dirichlet_character_info"
+        : name;
   const run = functions[binding];
   assert.ok(run, `No function ${binding}`);
   const value = run(...args);
@@ -34,15 +38,18 @@ await test("Given generated zeta and character data, when the six Excel bindings
   const seen = new Set<string>();
   const wrapper = special.f64 as unknown as Record<string, Run>;
   for (const file of ["zeta_complex.tsv", "dirichlet_characters.tsv"]) {
-    const text = readFileSync(new URL(`../../tests/data/zeta_complex/${file}`, import.meta.url), "utf8");
+    const text = readFileSync(
+      new URL(`../../tests/data/zeta_complex/${file}`, import.meta.url),
+      "utf8",
+    );
     for (const line of text.split("\n")) {
       const [name = "", ...fields] = line.split("\t");
       const entry = cases.find(([candidate]): boolean => candidate === name);
       if (!entry) continue;
       const [, member, arity] = entry;
       const r = fields.map(Number);
-      const args = name === "dirichlet_l" ? [r[2] ?? 0, r[3] ?? 0, r[0] ?? 0, r[1] ?? 0]
-        : r.slice(0, arity);
+      const args =
+        name === "dirichlet_l" ? [r[2] ?? 0, r[3] ?? 0, r[0] ?? 0, r[1] ?? 0] : r.slice(0, arity);
       const got = result(name, args);
       if (name === "dirichlet_props") {
         assert.deepEqual(got, [r[2], r[3], r[4], r[5]], line);
@@ -50,13 +57,26 @@ await test("Given generated zeta and character data, when the six Excel bindings
         const fn = wrapper[member];
         assert.ok(fn, member);
         const expected = fn(...args);
-        assert.deepEqual(got, typeof expected === "number" ? [expected] : Array.from(expected as unknown as number[]), line);
+        assert.deepEqual(
+          got,
+          typeof expected === "number" ? [expected] : Array.from(expected as unknown as number[]),
+          line,
+        );
         const re = r[4] ?? 0;
         const im = r[5] ?? 0;
         const error = Math.hypot((got[0] ?? 0) - re, got.length === 2 ? (got[1] ?? 0) - im : 0);
-        const limit = name === "hardy_z" ? ((r[0] ?? 0) < 1e4 ? 1e-9 : 5e-8)
-          : name === "gram_point" ? 1e-8
-          : (name === "hurwitz_zeta_complex" ? 1e-10 : name === "dirichlet_value" ? 1e-14 : 1e-9) * Math.max(1, Math.hypot(re, im));
+        const limit =
+          name === "hardy_z"
+            ? (r[0] ?? 0) < 1e4
+              ? 1e-9
+              : 5e-8
+            : name === "gram_point"
+              ? 1e-8
+              : (name === "hurwitz_zeta_complex"
+                  ? 1e-10
+                  : name === "dirichlet_value"
+                    ? 1e-14
+                    : 1e-9) * Math.max(1, Math.hypot(re, im));
         assert.ok(error <= limit, line);
       }
       seen.add(name);

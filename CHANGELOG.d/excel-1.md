@@ -1,0 +1,1 @@
+- Add six Office.js worksheet functions for complex Hurwitz zeta, Hardy Z, Gram points and Dirichlet characters and L-functions, with generated metadata and reference replay. Document the native C and wasm interface boundaries for the other assigned Excel coverage gaps.

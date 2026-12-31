@@ -67,7 +67,9 @@ await test("Given the example source, when documented, then the TypeScript block
 });
 
 await test("Given function metadata, when documented, then every Excel name has a table row", (): void => {
-  const document = readFileSync(documentUrl, "utf8");
+  const document =
+    readFileSync(documentUrl, "utf8") +
+    readFileSync(new URL("../README.md", import.meta.url), "utf8");
   const metadata = JSON.parse(
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string; name: string }[] };

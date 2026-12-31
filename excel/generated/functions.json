@@ -4643,7 +4643,7 @@
         },
         {
           "name": "n",
-          "description": "Whole Conrey label coprime to q, from 1 to q.",
+          "description": "Positive whole Conrey label coprime to q, reduced modulo q.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -4684,7 +4684,7 @@
         },
         {
           "name": "n",
-          "description": "Whole Conrey label coprime to q, from 1 to q.",
+          "description": "Positive whole Conrey label coprime to q, reduced modulo q.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -4707,7 +4707,7 @@
         },
         {
           "name": "n",
-          "description": "Whole Conrey label coprime to q, from 1 to q.",
+          "description": "Positive whole Conrey label coprime to q, reduced modulo q.",
           "type": "number",
           "dimensionality": "scalar"
         }

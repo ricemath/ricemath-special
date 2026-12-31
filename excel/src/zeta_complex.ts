@@ -36,7 +36,7 @@ export function gram_point(n: number): number {
  * Computes a Dirichlet character value, spilling real and imaginary parts.
  * @customfunction DIRICHLET_CHARACTER_VALUE
  * @param q Whole modulus from 1 to 1000.
- * @param n Whole Conrey label coprime to q, from 1 to q.
+ * @param n Positive whole Conrey label coprime to q, reduced modulo q.
  * @param m Whole nonnegative argument of the character, at most 4294967295.
  * @returns One row: real part, imaginary part.
  */
@@ -50,7 +50,7 @@ export function dirichlet_character_value(q: number, n: number, m: number): numb
  * @param re Real part of s, from 0 to 100.
  * @param im Imaginary part of s, with absolute value at most 1000.
  * @param q Whole modulus from 1 to 1000.
- * @param n Whole Conrey label coprime to q, from 1 to q.
+ * @param n Positive whole Conrey label coprime to q, reduced modulo q.
  * @returns One row: real part, imaginary part.
  */
 export function dirichlet_l(re: number, im: number, q: number, n: number): number[][] {
@@ -61,7 +61,7 @@ export function dirichlet_l(re: number, im: number, q: number, n: number): numbe
  * Gives the properties of a Dirichlet character.
  * @customfunction DIRICHLET_CHARACTER_INFO
  * @param q Whole modulus from 1 to 1000.
- * @param n Whole Conrey label coprime to q, from 1 to q.
+ * @param n Positive whole Conrey label coprime to q, reduced modulo q.
  * @returns One row: order, conductor, even flag (0 or 1), principal flag (0 or 1).
  */
 export function dirichlet_character_info(q: number, n: number): number[][] {
