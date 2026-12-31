@@ -18,6 +18,8 @@ Each module instance serves one thread, allocates its argument and result lists,
 npm install @ricemath/special
 ```
 
+If the registry does not have this version, build it from the source:
+
 Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/special.
 The source repository is https://github.com/ricemath/ricemath-special.
 

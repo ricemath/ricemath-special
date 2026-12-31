@@ -10,19 +10,15 @@ You can call it from C#, F# and Visual Basic.
 
 ## Install
 
-The NuGet package `RiceMath.Special` is built and tested by `csharp/pack.sh`. It is not on nuget.org yet.
-When it is, you install it with:
+Install the package with:
 
 ```sh
 dotnet add package RiceMath.Special
 ```
 
-The package carries the C library for `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`
-as `runtimes/<rid>/native/<file>`. The loader finds it with no setting. The package has no package dependency.
-To use a package that you built, run `bash csharp/pack.sh` and add `target/csharp/pkg` as a local package source.
-The complete example below is built and run by `tools/gate.sh`.
+If the registry does not have this version, build it from the source:
 
-Or build the assembly and reference it from your project:
+Build the assembly and reference it from your project:
 
 ```sh
 dotnet build csharp/src/RiceMath.Special.csproj -c Release
@@ -2544,6 +2540,78 @@ Calls the C function `rm_special_bessel_j_prime_zero`. An input that the library
 
 Calls the C function `rm_special_bessel_j_zeros`. It returns an array that holds the values in order. An input that the library cannot use throws `SpecialException`.
 
+### bessel_j_nu_u
+
+`MeasuredResult BesselJNu(Measured nu, Measured x)`.
+
+**In plain words:** Gives J of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_y_nu_u
+
+`MeasuredResult BesselYNu(Measured nu, Measured x)`.
+
+**In plain words:** Gives Y of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_i_nu_u
+
+`MeasuredResult BesselINu(Measured nu, Measured x)`.
+
+**In plain words:** Gives I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_k_nu_u
+
+`MeasuredResult BesselKNu(Measured nu, Measured x)`.
+
+**In plain words:** Gives K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_i_nu_scaled_u
+
+`MeasuredResult BesselINuScaled(Measured nu, Measured x)`.
+
+**In plain words:** Gives e^-x I of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### bessel_k_nu_scaled_u
+
+`MeasuredResult BesselKNuScaled(Measured nu, Measured x)`.
+
+**In plain words:** Gives e^x K of real order with a standard uncertainty in `x`. The order has no uncertainty.
+
+### hyp1f1_u
+
+`MeasuredResult Hyp1f1(Measured a, Measured b, Measured x)`.
+
+**In plain words:** Gives M(a, b, x) and its first-order standard deviation for an uncertain `x`.
+
+### hyperu_u
+
+`MeasuredResult Hyperu(Measured a, Measured b, Measured x)`.
+
+**In plain words:** Gives U(a, b, x) and its first-order standard deviation for an uncertain `x`.
+
+### lambert_w0_u
+
+`MeasuredResult LambertW0(Measured x)`.
+
+**In plain words:** Gives `W0(x)` for a measured `x` (a value and a standard deviation) with the standard deviation of the result.
+
+### lambert_wm1_u
+
+`MeasuredResult LambertWm1(Measured x)`.
+
+**In plain words:** Gives `W-1(x)` for a measured `x` with the standard deviation of the result.
+
+### wright_omega_u
+
+`MeasuredResult WrightOmega(Measured x)`.
+
+**In plain words:** Gives `omega(x)` for a measured `x` with the standard deviation of the result.
+
+### voigt_profile_u
+
+`MeasuredResult VoigtProfile(Measured x, Measured sigma, Measured gamma)`.
+
+**In plain words:** Gives the Voigt profile for measured inputs, with its standard deviation.
+
 ### LogSumExp
 
 `double LogSumExp(ReadOnlySpan<double> x)` and an overload with `float`. It takes a span: a pointer and a length in C.
@@ -2641,78 +2709,6 @@ convergence). A bad row has NaN. A column of length 1 is used for every row. A w
 ```csharp bulk
 (double[] value, int[] status) = SpecialFunctions.CallArray("ln_gamma", [1, 2.5, double.NaN, 4]);
 ```
-
-### hyp1f1_u
-
-`MeasuredResult Hyp1f1(Measured a, Measured b, Measured x)`. The standard deviations of `a` and `b` must be 0.
-
-**In plain words:** Gives M(a, b, x) and its first-order standard deviation for an uncertain `x`.
-
-### hyperu_u
-
-`MeasuredResult Hyperu(Measured a, Measured b, Measured x)`. The standard deviations of `a` and `b` must be 0.
-
-**In plain words:** Gives U(a, b, x) and its first-order standard deviation for an uncertain `x`.
-
-### bessel_j_nu_u
-
-`MeasuredResult BesselJNu(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
-
-**In plain words:** Gives J of real order with a standard uncertainty in `x`. The order has no uncertainty.
-
-### bessel_y_nu_u
-
-`MeasuredResult BesselYNu(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
-
-**In plain words:** Gives Y of real order with a standard uncertainty in `x`. The order has no uncertainty.
-
-### bessel_i_nu_u
-
-`MeasuredResult BesselINu(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
-
-**In plain words:** Gives I of real order with a standard uncertainty in `x`. The order has no uncertainty.
-
-### bessel_k_nu_u
-
-`MeasuredResult BesselKNu(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
-
-**In plain words:** Gives K of real order with a standard uncertainty in `x`. The order has no uncertainty.
-
-### bessel_i_nu_scaled_u
-
-`MeasuredResult BesselINuScaled(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
-
-**In plain words:** Gives e^-x I of real order with a standard uncertainty in `x`. The order has no uncertainty.
-
-### bessel_k_nu_scaled_u
-
-`MeasuredResult BesselKNuScaled(Measured nu, Measured x)`. The standard deviation of `nu` must be 0.
-
-**In plain words:** Gives e^x K of real order with a standard uncertainty in `x`. The order has no uncertainty.
-
-### lambert_w0_u
-
-`MeasuredResult LambertW0(Measured x)`.
-
-**In plain words:** Gives `W0(x)` for a measured `x` (a value and a standard deviation) with the standard deviation of the result.
-
-### lambert_wm1_u
-
-`MeasuredResult LambertWm1(Measured x)`.
-
-**In plain words:** Gives `W-1(x)` for a measured `x` with the standard deviation of the result.
-
-### wright_omega_u
-
-`MeasuredResult WrightOmega(Measured x)`.
-
-**In plain words:** Gives `omega(x)` for a measured `x` with the standard deviation of the result.
-
-### voigt_profile_u
-
-`MeasuredResult VoigtProfile(Measured x, Measured sigma, Measured gamma)`.
-
-**In plain words:** Gives the Voigt profile for measured inputs, with its standard deviation.
 
 ## Release notes
 
