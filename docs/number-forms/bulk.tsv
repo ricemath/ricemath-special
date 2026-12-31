@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+status_code	-	-	-	-	-			no real number
+function_info	-	-	-	-	-			no real number
+function_id	-	-	-	-	-			no real number
+call_batch	yes	-	-	-	-			slices of values, no single real number; the f32 form is call_batch_f32 and call_batch_stats_f32; ratio and integer: slices have no exact number
+call_batch_stats	yes	-	-	-	-			slices of values, no single real number; the f32 form is call_batch_f32 and call_batch_stats_f32; ratio and integer: slices have no exact number

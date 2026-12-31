@@ -793,3 +793,8 @@ pub fn log_integral_offset_propagate<T: Float>(
         &LI_OFFSET_RULE,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/expint_ei.rs"]
+mod forms;
+pub use forms::*;

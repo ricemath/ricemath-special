@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+expint_ein	yes	native	yes	rounded	yes		1.0_f64	
+expint_ei	yes	native	yes	rounded	yes		1.0_f64	
+expint_ei_scaled	yes	native	yes	rounded	yes		1000.0_f64	
+log_integral	yes	native	yes	rounded	yes		2.0_f64	
+log_integral_offset	yes	native	yes	rounded	yes		1.0e6_f64	
