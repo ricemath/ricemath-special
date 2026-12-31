@@ -4,7 +4,7 @@ These examples use special functions to answer common questions.
 
 ## Check a high value from a gamma model
 
-A process model has shape `a = 2` and limit `x = 3`. Both values are dimensionless. Find the upper tail probability at that limit.
+A gamma model has shape `a = 2` and unit scale. The limit `x = 3` is dimensionless. Find the upper tail probability at that limit.
 
 ```rust
 use ricemath_special::{Error, gamma_q};
@@ -28,7 +28,7 @@ This is the model's chance of a value above the limit.
 
 ## Convert a normal score to a probability
 
-A measured score is half a standard deviation above the center. The score and result are dimensionless. Find the probability between the center and that score.
+A measured score is about 0.707 standard deviations above the center. The score and result are dimensionless. Find the probability between the center and that score.
 
 ```rust
 use ricemath_special::{Error, erf};
