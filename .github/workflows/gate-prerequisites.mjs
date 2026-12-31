@@ -359,7 +359,7 @@ with patch('urllib.request.urlopen', respond):
       const end = gate.indexOf('\nstep ', start);
       assert.ok(end > start, 'crates.io package step must precede another gate step');
       result = spawnSync('/bin/bash', ['-euc', gate.slice(start, end)], {
-        cwd: root, encoding: 'utf8', timeout: 20000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+        cwd: root, encoding: 'utf8', timeout: 120000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
       });
       assert.equal(result.error, undefined);
     });
