@@ -21,6 +21,8 @@ Install the Perl module from CPAN with [cpanm](https://metacpan.org/pod/Math::Ri
 cpanm Math::RiceMath::Special
 ```
 
+If the registry does not have this version, build it from the source:
+
 You can also build the shared library and module from a repository checkout:
 
 ```sh
@@ -2663,8 +2665,8 @@ The bulk call (`call_array`) is not in Perl yet.
 
 Newest first. Only changes that a Perl user can see are here.
 
-- **Unreleased:** every function accepts `{ value => ..., std_dev => ... }` records; see Measured inputs.
-- **Unreleased:** plain-language descriptions for the library and for each function, in this page.
+- Every function accepts `{ value => ..., std_dev => ... }` records; see Measured inputs.
+- This page has plain-language descriptions for the library and for each function.
 - The C library that the module calls has every function in `f64` and `f32`, with error details.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.d/_frame.md).

@@ -11,4 +11,6 @@ export RICEMATH_SPECIAL_LIB=/absolute/path/libricemath_special_capi.so
 perl -MMath::RiceMath::Special=erf,gamma -E 'say erf(0); say gamma(1)'
 ```
 
+If the registry does not have this version, build it from the source; see the [source build steps](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md).
+
 See the [Perl guide](https://github.com/ricemath/ricemath-special/blob/HEAD/docs/perl.md). This distribution is licensed under MIT OR Apache-2.0. See `LICENSE`.

@@ -620,7 +620,7 @@ Call `Special.trigamma` with a `Double` or a `Float`.
 
 ## Release notes
 
-No release yet.
+This page documents the Kotlin package and its checked example.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
