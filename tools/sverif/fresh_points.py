@@ -413,8 +413,7 @@ def main() -> None:
                     help="keep the rows of the file; add only new adjacent rows")
     args = ap.parse_args()
     if args.refresh_bounds:
-        refresh_bounds()
-        return
+        return refresh_bounds()
     upstream = upstream_route(args.upstream_src)
     gen = load()
     seen = fixture_keys()

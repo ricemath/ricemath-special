@@ -103,7 +103,7 @@ fn upstream_inventory_maps_only_existing_scoped_functions() {
             "excluded" => assert!(c[5].contains("PLAN.md")),
             _ => panic!("unknown classification"),
         }
-        assert!(!c[5].is_empty());
+        assert_ne!(c[5], "");
     }
     assert_eq!(counts, [367, 363]);
 }

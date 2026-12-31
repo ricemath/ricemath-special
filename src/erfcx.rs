@@ -370,7 +370,8 @@ pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
 }
 /// Natural logarithm of the standard normal cumulative distribution function.
 /// # Usage
-/// Computes `ln_erfc(-x / sqrt(2)) - ln(2)` without tail underflow, for finite `x`.
+/// Uses `log1p(-normal_cdf(-x))` for positive `x` to retain a small logarithm.
+/// Otherwise computes `ln_erfc(-x / sqrt(2)) - ln(2)` without tail underflow.
 /// # Errors
 /// NaN or infinity gives [`Error::InvalidInput`] `"x"`.
 /// An unrepresentable result gives [`Error::NoValue`]; iteration can give [`Error::NoConvergence`].
@@ -404,6 +405,9 @@ pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
 /// Formula, domain and citation record: `spec/erfi_normal.yaml`.
 pub fn ln_normal_cdf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
+    if x > T::ZERO {
+        return Ok((-normal_cdf(-x)?).ln_1p());
+    }
     value(ln_erfc(-x / T::TWO.sqrt())? - T::TWO.ln())
 }
 // Uncertain forms: `_u` takes a `Measured` number; `_propagate` takes arrays and gives the gradient.
