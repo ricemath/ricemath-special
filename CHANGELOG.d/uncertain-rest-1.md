@@ -1,0 +1,1 @@
+- Document the scalar C uncertainty ABI exceptions for the paired Bessel and four-output Airy forms, with regression tests that preserve scalar-call coverage.
