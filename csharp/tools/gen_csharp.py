@@ -303,7 +303,10 @@ def readme_functions(decls: list, measured: list) -> str:
         lines = part.split("\n")
         lines[0] = section_name
         args = ", ".join(f"Measured {name}" for _, name in params)
+        _, separator, constraint = lines[2].partition("). ")
         lines[2] = f"`MeasuredResult {pascal(base)}({args})`."
+        if separator:
+            lines[2] += f" {constraint}"
         out.append("### " + "\n".join(lines).strip("\n") + "\n")
     out.append(
         "### LogSumExp\n\n`double LogSumExp(ReadOnlySpan<double> x)` and an overload with "
