@@ -31,7 +31,7 @@ fn target_dirs() -> Vec<PathBuf> {
 fn shared_library() -> Option<PathBuf> {
     let mut candidates = Vec::new();
     for dir in target_dirs() {
-        let triple = env!("TARGET");
+        let triple = env!("RM_TARGET_TRIPLE");
         candidates.push(dir.join(triple).join("release").join(LIB));
         candidates.push(dir.join("release").join(triple).join(LIB));
         candidates.push(dir.join("release").join(LIB));
@@ -43,7 +43,7 @@ fn library_or_skip() -> Option<PathBuf> {
     if let Some(lib) = shared_library() {
         return Some(lib);
     }
-    let cross_target = env!("TARGET") != env!("HOST");
+    let cross_target = env!("RM_TARGET_TRIPLE") != env!("RM_HOST_TRIPLE");
     if cfg!(target_env = "musl") || cross_target {
         println!("soname: shared C library is unavailable for this musl or emulated target; skipped");
         None
