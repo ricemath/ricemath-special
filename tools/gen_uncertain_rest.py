@@ -7,7 +7,6 @@ marks a discrete argument. Tuple forms are handwritten in their own modules.
 
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 
@@ -80,20 +79,25 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> str:
             or name.startswith(("bessel_y", "bessel_k"))
             else "None"
         )
-        body = f"""    crate::uncertain::unary(x, crate::{module}::{name}, &crate::uncertain::Rule {{
+        body = f"""    crate::uncertain::unary(
+        x, crate::{module}::{name}, &crate::uncertain::Rule {{
         deriv: |{dx}, {dy}| {expression}.unwrap_or(f64::NAN),
         plain64: crate::{module}::{name}, range: {range_rule}, poles: false,
     }})"""
     else:
         body = f"""    let plain_result = crate::{module}::{name}({plain})?;
     let (spread, warning) = std_devs(
-        |[{", ".join(real)}]: &[f64; {len(real)}]| crate::{module}::{name}::<f64>({call64}).ok().map(|r| [r]),
+        |[{", ".join(real)}]: &[f64; {len(real)}]| {{
+            crate::{module}::{name}::<f64>({call64}).ok().map(|r| [r])
+        }},
         &[{names}], &[{xv}], &[{sd}],
     )?;
     let [d] = spread;
     let std_dev = T::from_f64(d);
     if !std_dev.is_finite() {{
-        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {{ reason: "standard deviation is not finite in the result type" }}));
+        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {{
+            reason: "standard deviation is not finite in the result type"
+        }}));
     }}
     Ok(Uncertain {{ value: plain_result, std_dev, warning }})"""
     return f"""
@@ -138,7 +142,10 @@ impl Random {
         libm::sqrt(-2.0 * libm::log(a)) * libm::cos(core::f64::consts::TAU * b)
     }
 }
-fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M]) {
+fn check<const N: usize, const M: usize>(
+    name: &str, x: [f64; N], u: [f64; N],
+    f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M],
+) {
     let mut random = Random(20_261_226);
     let centre = f(&x);
     let (mut sum, mut square) = ([0.0; M], [0.0; M]);
@@ -153,7 +160,8 @@ fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f
     for j in 0..M {
         let spread = libm::sqrt((square[j] - sum[j] * sum[j] / n) / (n - 1.0));
         assert_eq!(got[j].0.to_bits(), centre[j].to_bits(), "{name}: value {j}");
-        assert!((got[j].1 - spread).abs() <= 0.05 * spread + 1e-300, "{name}: result {j}: {} and {spread}", got[j].1);
+        assert!((got[j].1 - spread).abs() <= 0.05 * spread + 1e-300,
+            "{name}: result {j}: {} and {spread}", got[j].1);
     }
 }
 fn m(v: f64, s: f64) -> Measured<f64> { Measured::new(v, s).unwrap() }
@@ -192,7 +200,8 @@ def test(s: dict, values: list[str], sds: list[str]) -> str:
             for i, ((_, pty), v) in enumerate(zip(params, values, strict=True))
         )
         exact.append(
-            f"let p = ricemath_special::{module}::{name}({plain_args}).unwrap();\nlet r = ricemath_special::{path}::{name}_u({exact_args}).unwrap();"
+            f"let p = ricemath_special::{module}::{name}({plain_args}).unwrap();\n"
+            f"let r = ricemath_special::{path}::{name}_u({exact_args}).unwrap();"
         )
         for i in range(count):
             r, p = ("r", "p") if count == 1 else (f"r.{i}", f"p.{i}")
@@ -204,7 +213,8 @@ def test(s: dict, values: list[str], sds: list[str]) -> str:
 fn {name}_u_agrees_with_monte_carlo() {{
     let r = ricemath_special::{path}::{name}_u({args}).unwrap();
     let f = |[{", ".join(names.values())}]: &[f64; {len(real)}]| {output};
-    check("{name}", [{", ".join(values[i] for i in real)}], [{", ".join(sds[i] for i in real)}], f, {got});
+    check("{name}", [{", ".join(values[i] for i in real)}],
+        [{", ".join(sds[i] for i in real)}], f, {got});
     {" ".join(exact)}
 }}
 """
@@ -226,15 +236,18 @@ def main() -> int:
         tests.append(test(s, values, sds))
     bodies = {
         "src/generated/uncertain_rest.rs": HEAD
-        + "//! Generated uncertainty forms for independent inputs.\nuse crate::Float;\nuse crate::numeric_slope::std_devs;\nuse crate::uncertain::UncertainError;\nuse num_core::measured::{Measured, Uncertain};\n"
-        + "".join(src),
+        + "//! Generated uncertainty forms for independent inputs.\n"
+        "use crate::Float;\nuse crate::numeric_slope::std_devs;\n"
+        "use crate::uncertain::UncertainError;\n"
+        "use num_core::measured::{Measured, Uncertain};\n" + "".join(src),
         "tests/uncertain_rest.rs": HEAD + TEST_HEAD + "".join(tests),
     }
     stale = []
     for filename, body in bodies.items():
         final = subprocess.run(
             [
-                shutil.which("rustfmt") or "/usr/bin/rustfmt",
+                "/usr/bin/env",
+                "rustfmt",
                 "--edition",
                 "2024",
                 "--emit",
