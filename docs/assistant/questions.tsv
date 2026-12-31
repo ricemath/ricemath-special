@@ -1,0 +1,41 @@
+What is the factorial of 4.5?	gamma
+How do I get the number of ways to choose 2 items out of 5?	binomial
+What is the z-score for the 97.5th percentile of a normal population?	normal_quantile
+What share of a normal bell curve lies below 1.2?	normal_cdf
+What is the p-value of a chi-square statistic of 7 with 3 degrees of freedom?	chi2_sf
+What is the critical chi-square value for 5 percent and 4 degrees of freedom?	chi_square_quantile_upper
+What is the two-tailed critical t value for 95 percent confidence and 12 degrees of freedom?	student_t_two_sided_quantile
+What is the p-value of an F test with 3 and 20 degrees of freedom?	f_sf
+What is the chance of at most 3 successes in 10 trials?	binomial_cdf
+What is the chance of more than 2 events when the mean number is 3?	poisson_sf
+How do I compute log odds from a probability?	logit
+How do I avoid overflow when adding the logs of two numbers?	logaddexp
+How do I compute the sigmoid of a number?	expit
+How do I get the softplus of a number without overflow?	log1pexp
+What is the logarithm of a factorial of a large number?	ln_gamma
+What is the sine integral of 2?	sin_integral
+What are the Fresnel integrals used for a clothoid?	fresnel
+What is the first positive root of a Bessel J function of order zero?	bessel_j_zero
+What is the Bessel function of the second kind of order 1.5?	bessel_y_nu
+What is the modified Bessel function of the first kind of order 2?	bessel_i_nu
+What is the sum of 1/k squared over all k?	zeta
+What is the Hurwitz zeta sum of 1/(k+q)^s?	hurwitz_zeta
+What is the inverse error function of 0.3?	erf_inv
+What is the area under the bell curve between minus x and x?	erf
+How do I compute the dilogarithm of 0.5?	dilog
+What is the logarithmic integral used to estimate how many primes lie below a number?	log_integral
+How do I get the length of a three dimensional vector?	hypot3
+What is the digamma, the log derivative of the factorial function?	digamma
+How do I get the Kummer confluent hypergeometric function?	hyp1f1
+How do I get the Gauss hypergeometric series?	hyp2f1
+What is the incomplete beta ratio up to x?	beta_inc
+What is the inverse of the regularized lower incomplete gamma function?	gamma_p_inv
+How do I get the rising factorial of x with n factors?	pochhammer
+What is the chance of k or fewer failures before r successes?	neg_binomial_cdf
+How do I run one function over a whole column of numbers?	call_array
+What is the Fermi-Dirac integral of order one half?	fermi_dirac_half
+What is the Dawson integral of x?	dawson
+How do I get the weighted logarithm of a sum of exponentials with a sign?	logsumexp_weighted
+How do I compute x times log y with zero when x is zero?	xlogy
+How do I compute the entropy term minus x log x?	entr
+What is the t quantile for a share of 0.975 and 8 degrees of freedom?	student_t_ppf
