@@ -18,18 +18,18 @@ fn root() -> PathBuf {
 }
 
 fn library() -> Result<PathBuf, Box<dyn core::error::Error>> {
-    let mut targets = Vec::new();
-    if let Some(target) = std::env::var_os("CARGO_TARGET_DIR") {
-        targets.push(PathBuf::from(target));
-    }
     let repo_target = root().join("target");
+    let build_target = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| repo_target.clone());
+    let mut targets = vec![build_target.clone()];
     if !targets.contains(&repo_target) {
         targets.push(repo_target);
     }
     let triple = option_env!("TARGET").map(str::to_owned);
     for profile in ["release", "debug"] {
         for target in &targets {
-            for dir in std::iter::once(target.join(profile)).chain(
+            for dir in core::iter::once(target.join(profile)).chain(
                 triple
                     .as_deref()
                     .map(|triple| target.join(triple).join(profile)),
@@ -41,10 +41,6 @@ fn library() -> Result<PathBuf, Box<dyn core::error::Error>> {
             }
         }
     }
-    let target = targets
-        .first()
-        .cloned()
-        .expect("repository target directory is always present");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let status = Command::new(cargo)
         .args([
@@ -54,20 +50,22 @@ fn library() -> Result<PathBuf, Box<dyn core::error::Error>> {
             "-p",
             "ricemath-special-capi",
         ])
-        .env("CARGO_TARGET_DIR", &target)
+        .env("CARGO_TARGET_DIR", &build_target)
         .status()?;
     assert!(status.success(), "build of the static library");
-    let lib = target.join("debug").join("libricemath_special_capi.a");
-    if lib.exists() {
-        return Ok(lib);
+    for target in &targets {
+        for dir in core::iter::once(target.join("debug")).chain(
+            triple
+                .as_deref()
+                .map(|triple| target.join(triple).join("debug")),
+        ) {
+            let lib = dir.join("libricemath_special_capi.a");
+            if lib.exists() {
+                return Ok(lib);
+            }
+        }
     }
-    if let Some(triple) = triple {
-        return Ok(target
-            .join(triple)
-            .join("debug")
-            .join("libricemath_special_capi.a"));
-    }
-    Ok(lib)
+    Err("built static library was not found in either target directory".into())
 }
 
 /// Stage `include/` and `lib/` like the workflow, pack, extract; return the extracted package.
