@@ -1,0 +1,7 @@
+SPECIAL-TESTS-RUN-ON-WINDOWS-ALPINE-AND-EMULATED-SYSTEMS: fix platform workflow template check
+
+release-ci.yml builds the C library before the Rust tests that read its SONAME (native and musl jobs).
+The workflow check compared it with the shared template, which builds the library after the tests.
+The check now records that one documented move for this library, so the template equality still holds.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
