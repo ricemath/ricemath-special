@@ -903,4 +903,8 @@ python3 -I tools/check_pages.py
 step "lint of the languages other than Rust and Python (tools/lint.sh)"
 sh tools/lint.sh --all
 
+step "assistant descriptions: self-test, then entries, examples and word search (Python package)"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" python3 tools/check_assistant.py pyrmathspecial --self-test
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SPECIAL_LIB="$PWD/target/release/libricemath_special_capi.so" python3 tools/check_assistant.py pyrmathspecial
+
 printf '\nGATE GREEN\n'
