@@ -40,17 +40,23 @@ fn shared_library() -> Option<PathBuf> {
 }
 
 fn library_or_skip() -> Option<PathBuf> {
-    if let Some(lib) = shared_library() {
-        return Some(lib);
+    let library = shared_library();
+    if library.is_some() {
+        return library;
     }
     let cross_target = env!("RM_TARGET_TRIPLE") != env!("RM_HOST_TRIPLE");
     if cfg!(target_env = "musl") || cross_target {
-        println!(
-            "soname: shared C library is unavailable for this musl or emulated target; skipped"
+        use std::io::Write;
+        let _ = std::io::stdout().lock().write_all(
+            b"soname: shared C library is unavailable for this musl or emulated target; skipped\n",
         );
         None
     } else {
-        panic!("missing shared C library in the configured target directory or release/");
+        assert!(
+            library.is_some(),
+            "missing shared C library in the configured target directory or release/"
+        );
+        library
     }
 }
 
