@@ -41,13 +41,17 @@ def separate(match: re.Match[str]) -> str:
 def lint_format_constants(text: str) -> str:
     """Format existing Rust literals without changing their values."""
     text = text.replace("B_2k are", "`B_2k` are")
-    text = text.replace(
-        "#![allow(dead_code)]",
-        "#![expect(\n    dead_code,\n"
-        '    reason = "later rows use some constants, so dead code stays"\n)]',
-    )
     # Only literal spellings change; exponent and sign remain intact.
     return re.sub(r"\b[0-9]+\.[0-9]{5,}", separate, text)
+
+
+def sync_go_fixtures(root: pathlib.Path) -> None:
+    """Refresh the Go package's byte-for-byte copies of the oracle fixtures."""
+    source = root / "tests/fixtures"
+    destination = root / "go/testdata/fixtures"
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in ("MANIFEST", "values.tsv", "values_f32.tsv"):
+        (destination / name).write_bytes((source / name).read_bytes())
 
 
 def lint_format_only() -> None:
@@ -74,6 +78,7 @@ def lint_format_only() -> None:
                 digest = hashlib.sha256((root / rel).read_bytes()).hexdigest()
                 lines[i] = f"{digest}  {rows}  {rel}"
     manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    sync_go_fixtures(root)
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["--lint-format"]:
@@ -750,6 +755,10 @@ CONST_DOCS = {
 }
 
 
+# Constants that no code of the crate uses; the generator leaves them out.
+UNUSED_CONSTS = frozenset({"SQRT_PI"})
+
+
 def write_consts(args: argparse.Namespace) -> None:
     """Write the method constants of the crate to src/generated/consts.rs."""
     c = F.method_constants()
@@ -757,12 +766,10 @@ def write_consts(args: argparse.Namespace) -> None:
            f"//! mpmath {mp.__version__} at 60 digits ({args.date}). Do not edit:",
            "//! `tests/fixtures/MANIFEST` holds the sha256 of this file. B_2k are the Bernoulli",
            "//! numbers. Each value is the nearest `f64`; `Float::from_f64` gives the `f32` value.",
-           "//!",
-           ("//! Some constants are used only by modules that later rows write, so the dead-code "
-            "lint"),
-           "//! is off for this module.",
-           "#![allow(dead_code)]", ""]
+           ""]
     for name, doc in CONST_DOCS.items():
+        if name in UNUSED_CONSTS:
+            continue
         v = c[name]
         out.append(f"/// {doc}")
         if isinstance(v, list):
@@ -788,6 +795,7 @@ def write_manifest(files: list[tuple[str, int]]) -> None:
         digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         lines.append(f"{digest}  {rows}  {rel}")
     (FIX / "MANIFEST").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    sync_go_fixtures(ROOT)
 
 
 def log(s: str) -> None:

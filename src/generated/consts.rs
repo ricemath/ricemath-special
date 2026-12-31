@@ -2,13 +2,6 @@
 //! mpmath 1.3.0 at 60 digits (2026-11-30). Do not edit:
 //! `tests/fixtures/MANIFEST` holds the sha256 of this file. `B_2k` are the Bernoulli
 //! numbers. Each value is the nearest `f64`; `Float::from_f64` gives the `f32` value.
-//!
-//! Some constants are used only by modules that later rows write, so the dead-code lint
-//! is off for this module.
-#![expect(
-    dead_code,
-    reason = "later rows use some constants, so dead code stays"
-)]
 
 /// ln(sqrt(2 pi)).
 pub(crate) const LN_SQRT_2PI: f64 = 0.918_938_533_204_672_8;
@@ -18,9 +11,6 @@ pub(crate) const SQRT_2PI: f64 = 2.506_628_274_631_000_7;
 
 /// ln(pi).
 pub(crate) const LN_PI: f64 = 1.144_729_885_849_400_2;
-
-/// sqrt(pi).
-pub(crate) const SQRT_PI: f64 = 1.772_453_850_905_516;
 
 /// pi^2.
 pub(crate) const PI_SQUARED: f64 = 9.869_604_401_089_358;
