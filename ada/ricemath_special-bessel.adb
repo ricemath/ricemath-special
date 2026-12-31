@@ -1,4 +1,7 @@
 with Ada.Numerics.Long_Elementary_Functions;
+with Interfaces.C;
+with Ricemath_Special.Extended;
+with Ricemath_Special.Uncertain_C;
 
 package body Ricemath_Special.Bessel
   with SPARK_Mode => Off
@@ -950,48 +953,54 @@ is
    function Bessel_K1e (X : Real) return R.Result
    is (K_Eval (1, X, True));
 
+   package Exf is new Ricemath_Special.Extended (Real);
    generic
-      with
-        procedure Fill
-          (X : Real; Values : out Real_Array; Status : out R.Result);
-      Negate_Order : Boolean;
+      C_Name : String;
    function Integer_Order (N : Integer; X : Real) return R.Result;
    function Integer_Order (N : Integer; X : Real) return R.Result is
+      use Interfaces.C;
+      use Ricemath_Special.Uncertain_C;
+      function C64
+        (N : int; X : double; V : out double; D : out C_Detail) return int
+      with Import, Convention => C, External_Name => C_Name;
+      function C32
+        (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
+      with Import, Convention => C, External_Name => C_Name & "_f32";
+      V    : double;
+      Vf   : C_float;
+      D    : C_Detail;
+      Code : int;
    begin
       if N < -Max_Order or else N > Max_Order then
          return Order_Too_Large;
       end if;
-      declare
-         V  : Real_Array (0 .. abs N);
-         St : R.Result;
-      begin
-         Fill (X, V, St);
-         if not St.Ok then
-            return St;
-         end if;
-         return
-           R.Success
-             (if Negate_Order and then N < 0 and then N mod 2 = 1
-              then -V (abs N)
-              else V (abs N));
-      end;
+      if Real'Digits <= Float'Digits then
+         Code := C32 (int (N), C_float (X), Vf, D);
+         V := double (Vf);
+      else
+         Code := C64 (int (N), double (X), V, D);
+      end if;
+      if Code /= 0 then
+         return R.Fail (Exf.Failure (Integer (Code), D));
+      end if;
+      return R.Success (Real (V));
    end Integer_Order;
-   function Jn_Impl is new Integer_Order (Bessel_J_Fill, True);
+   function Jn_Impl is new Integer_Order ("rm_special_bessel_jn");
    function Bessel_Jn (N : Integer; X : Real) return R.Result
    is (Jn_Impl (N, X));
-   function Yn_Impl is new Integer_Order (Bessel_Y_Fill, True);
+   function Yn_Impl is new Integer_Order ("rm_special_bessel_yn");
    function Bessel_Yn (N : Integer; X : Real) return R.Result
    is (Yn_Impl (N, X));
-   function In_Impl is new Integer_Order (Bessel_I_Fill, False);
+   function In_Impl is new Integer_Order ("rm_special_bessel_in");
    function Bessel_In (N : Integer; X : Real) return R.Result
    is (In_Impl (N, X));
-   function Ine_Impl is new Integer_Order (Bessel_Ie_Fill, False);
+   function Ine_Impl is new Integer_Order ("rm_special_bessel_ine");
    function Bessel_Ine (N : Integer; X : Real) return R.Result
    is (Ine_Impl (N, X));
-   function Kn_Impl is new Integer_Order (Bessel_K_Fill, False);
+   function Kn_Impl is new Integer_Order ("rm_special_bessel_kn");
    function Bessel_Kn (N : Integer; X : Real) return R.Result
    is (Kn_Impl (N, X));
-   function Kne_Impl is new Integer_Order (Bessel_Ke_Fill, False);
+   function Kne_Impl is new Integer_Order ("rm_special_bessel_kne");
    function Bessel_Kne (N : Integer; X : Real) return R.Result
    is (Kne_Impl (N, X));
 end Ricemath_Special.Bessel;

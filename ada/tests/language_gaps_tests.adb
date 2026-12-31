@@ -22,7 +22,6 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
    use type K.Size;
    use type K.U64;
    use type K.Double;
-   use type U.Note_Kind;
    procedure Check (Good : Boolean; Label : String);
    procedure Check (Good : Boolean; Label : String) is
    begin
