@@ -26,7 +26,7 @@ fn library() -> Result<PathBuf, Box<dyn core::error::Error>> {
     if !targets.contains(&repo_target) {
         targets.push(repo_target);
     }
-    let triple = std::env::var("TARGET").ok();
+    let triple = option_env!("TARGET").map(str::to_owned);
     for profile in ["release", "debug"] {
         for target in &targets {
             for dir in std::iter::once(target.join(profile)).chain(
