@@ -1,0 +1,1 @@
+- Rust: the `_ratio` forms take exact input numbers: `i32`, `u32`, `i64`, `u64`, a `Fraction` and a pair of `i64` (numerator and denominator). An integer that `f64` cannot hold is refused, not rounded; a ratio is rounded one time.

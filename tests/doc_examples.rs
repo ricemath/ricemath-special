@@ -230,7 +230,10 @@ fn readme_indexes_every_root_function() {
         .filter_map(|line| line.strip_prefix("pub use "));
     let mut names = Vec::new();
     for export in exports {
-        if export.starts_with("error::") || export.starts_with("float::") {
+        if export.starts_with("error::")
+            || export.starts_with("float::")
+            || export.starts_with("number::")
+        {
             continue;
         }
         let (_, functions) = export.split_once("::").unwrap_or_default();
