@@ -675,7 +675,29 @@ fn inverse_and_tail_replay_rejects_broken_results() {
 #[test]
 fn replay_rejects_subtle_factor_mutations_in_both_types() {
     fn check<T: Float>(factor: f64) {
-        for name in ["gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma", "beta", "ln_beta", "gamma_ratio", "pochhammer", "erf", "erfc", "erfcx", "dawson", "erf_inv", "erfc_inv", "gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv", "beta_inc", "beta_inc_inv"] {
+        for name in [
+            "gamma",
+            "ln_gamma",
+            "gamma_sign",
+            "digamma",
+            "trigamma",
+            "beta",
+            "ln_beta",
+            "gamma_ratio",
+            "pochhammer",
+            "erf",
+            "erfc",
+            "erfcx",
+            "dawson",
+            "erf_inv",
+            "erfc_inv",
+            "gamma_p",
+            "gamma_q",
+            "gamma_p_inv",
+            "gamma_q_inv",
+            "beta_inc",
+            "beta_inc_inv",
+        ] {
             let caught = std::panic::catch_unwind(|| {
                 common::replay::<T, _>(name, |a| {
                     call::<T>(name, a).map(|v| v * T::from_f64(1.0 + factor))
@@ -875,17 +897,68 @@ fn wasm_scalar_mapping_inventory() {
 fn all_fresh_replays_reject_subtle_factors() {
     for (epsilon, factor, column) in [(eps::<f64>(), 1e-6, 5), (eps::<f32>(), 1e-3, 6)] {
         let mut rejected = std::collections::BTreeSet::new();
-        for line in include_str!("sverif/generated/fresh_points.tsv").lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+        for line in include_str!("sverif/generated/fresh_points.tsv")
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        {
             let c: Vec<_> = line.split('\t').collect();
-            let args: Vec<f64> = c[1..4].iter().filter(|v| **v != "-").map(|v| num(v)).collect();
-            let y = if column == 5 { call::<f64>(c[0], &args).unwrap() } else {
+            let args: Vec<f64> = c[1..4]
+                .iter()
+                .filter(|v| **v != "-")
+                .map(|v| num(v))
+                .collect();
+            let y = if column == 5 {
+                call::<f64>(c[0], &args).unwrap()
+            } else {
                 let a: Vec<f32> = args.iter().map(|v| <f32 as Float>::from_f64(*v)).collect();
                 f64::from(call::<f32>(c[0], &a).unwrap())
             };
             let bound = num(c[7]) * epsilon * num(c[column]);
-            assert!(within((y-num(c[4])).abs(), bound), "baseline {}", c[0]);
-            if !within((y*(1.0+factor)-num(c[4])).abs(), bound) { rejected.insert(c[0]); }
+            assert!(within((y - num(c[4])).abs(), bound), "baseline {}", c[0]);
+            if !within((y * (1.0 + factor) - num(c[4])).abs(), bound) {
+                rejected.insert(c[0]);
+            }
         }
         assert_eq!(rejected.len(), 44, "factor {factor}: {rejected:?}");
     }
+}
+
+/// Independently differentiated and reflected values at exact fresh inputs in both types.
+#[test]
+fn fresh_negative_reflection_and_dawson_derivative() {
+    fn check<T: Float>() {
+        for line in include_str!("sverif/generated/identity_points.tsv")
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        {
+            let c: Vec<_> = line.split('\t').collect();
+            let x = T::from_f64(num(c[1]));
+            let reference = num(c[2]);
+            let (got, scale) = if c[0] == "erfcx" {
+                let value = erfcx(-x).unwrap();
+                let reflected = T::TWO * (x * x).exp() - erfcx(x).unwrap();
+                assert!(within(
+                    (value - reflected).abs().to_f64(),
+                    16.0 * eps::<T>() * reference.abs()
+                ));
+                (
+                    value,
+                    reference.abs() * (1.0 + 2.0 * x.to_f64() * x.to_f64()),
+                )
+            } else {
+                let term = T::TWO * x * dawson(x).unwrap();
+                // Subtraction in 1-2*x*D(x) requires an absolute scale near a root.
+                (T::ONE - term, 1.0 + term.abs().to_f64())
+            };
+            // Same factor as the existing route-P erfcx/Dawson identity checks.
+            assert!(
+                within((got.to_f64() - reference).abs(), 16.0 * eps::<T>() * scale),
+                "{} {}",
+                c[0],
+                c[1]
+            );
+        }
+    }
+    check::<f64>();
+    check::<f32>();
 }

@@ -18,13 +18,23 @@ fn scoped_item_docs_state_units_precision_and_spec() {
         let mut found = false;
         for entry in std::fs::read_dir(root.join("src")).unwrap() {
             let path = entry.unwrap().path();
-            if path.extension().is_none_or(|e| e != "rs") { continue; }
+            if path.extension().is_none_or(|e| e != "rs") {
+                continue;
+            }
             let text = std::fs::read_to_string(path).unwrap();
             if let Some((before, _)) = text.split_once(&format!("\npub fn {name}<")) {
-                let docs = before.lines().rev().take_while(|l| l.starts_with("///") || l.starts_with("#[")).collect::<Vec<_>>().join("\n");
+                let docs = before
+                    .lines()
+                    .rev()
+                    .take_while(|l| l.starts_with("///") || l.starts_with("#["))
+                    .collect::<Vec<_>>()
+                    .join("\n");
                 assert!(docs.contains("dimensionless"), "{name}: units");
                 assert!(docs.contains("computes in f32"), "{name}: precision");
-                assert!(docs.contains("spec/") && docs.contains(".yaml"), "{name}: spec");
+                assert!(
+                    docs.contains("spec/") && docs.contains(".yaml"),
+                    "{name}: spec"
+                );
                 found = true;
             }
         }
@@ -35,10 +45,21 @@ fn scoped_item_docs_state_units_precision_and_spec() {
 
 #[test]
 fn support_items_have_executable_examples() {
-    for (text, item) in [(include_str!("../src/lib.rs"), "pub const VERSION"), (include_str!("../src/float.rs"), "pub trait Float")] {
+    for (text, item) in [
+        (include_str!("../src/lib.rs"), "pub const VERSION"),
+        (include_str!("../src/float.rs"), "pub trait Float"),
+    ] {
         let before = text.split_once(item).unwrap().0;
-        let docs = before.lines().rev().take_while(|l| l.starts_with("///")).collect::<Vec<_>>().join("\n");
-        assert!(docs.contains("# Examples") && docs.contains("/// ```"), "{item}");
+        let docs = before
+            .lines()
+            .rev()
+            .take_while(|l| l.starts_with("///"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(
+            docs.contains("# Examples") && docs.contains("/// ```"),
+            "{item}"
+        );
     }
 }
 
@@ -47,19 +68,33 @@ fn binding_documents_explain_infinite_log_erfc() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     for file in ["c-api", "python", "wasm", "excel", "excel-xll"] {
         let text = std::fs::read_to_string(root.join(format!("docs/{file}.md"))).unwrap();
-        assert!(text.contains("ln_erfc(+infinity)") && text.contains("NoValue"), "{file}");
+        assert!(
+            text.contains("ln_erfc(+infinity)") && text.contains("NoValue"),
+            "{file}"
+        );
     }
 }
 
 #[test]
 fn upstream_inventory_maps_only_existing_scoped_functions() {
-    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/sverif/upstream-inventory.tsv")).unwrap();
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/sverif/upstream-inventory.tsv"
+    ))
+    .unwrap();
     let mut unique = BTreeSet::new();
     let mut counts = [0, 0];
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("package")) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("package"))
+    {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 6);
-        let index = match (c[0], c[1]) { ("mpmath", "1.3.0") => 0, ("scipy.special", "1.16.3") => 1, _ => panic!("unexpected reference package") };
+        let index = match (c[0], c[1]) {
+            ("mpmath", "1.3.0") => 0,
+            ("scipy.special", "1.16.3") => 1,
+            _ => panic!("unexpected reference package"),
+        };
         counts[index] += 1;
         assert!(unique.insert((c[0], c[2])));
         match c[3] {
