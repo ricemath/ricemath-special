@@ -1,0 +1,15 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+airy_ai	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+airy_aip	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+airy_bi	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+airy_bip	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+airy_aie	yes	native	-	rounded	yes		2.0_f64	uncertain: to do
+airy_aipe	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
+airy_bie	yes	native	-	rounded	yes		2.0_f64	uncertain: to do
+airy_bipe	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
+airy	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+airy_scaled	yes	native	-	rounded	yes		2.0_f64	uncertain: to do
+airy_ai_zeros	-	native	-	-	-			no real number
+airy_aip_zeros	-	native	-	-	-			no real number
+airy_bi_zeros	-	native	-	-	-			no real number
+airy_bip_zeros	-	native	-	-	-			no real number

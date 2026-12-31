@@ -370,3 +370,8 @@ pub fn ln_beta_propagate<T: Float>(
         &LN_BETA_RULE,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/beta.rs"]
+mod forms;
+pub use forms::*;

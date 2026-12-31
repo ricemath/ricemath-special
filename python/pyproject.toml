@@ -52,4 +52,4 @@ module-name = "pyrmathspecial._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathspecial"]
-include = [{ path = "pyrmathspecial/_lib/*", format = "wheel" }]
+include = [{ path = "pyrmathspecial/_lib/*", format = "wheel" }, { path = "pyrmathspecial/assistant.json", format = "wheel" }]

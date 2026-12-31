@@ -35,6 +35,7 @@ include = [
     "!/tests/xll_uncertain_coverage.rs", "!/tests/repo_hyp2f1_transform_docs.rs",
     "!/tests/notice_licence.rs",
     "!/tests/bessel_native_coverage.rs", "!/tests/fortran_readme_example.rs",
+    "!/tests/fortran_page_frame.rs",
     # Support files that only the tests above use.
     "!/tests/support/**", "!/tests/sverif/**",
     # The bibliography test (in the package) uses this helper; the other tests that use it are excluded.
