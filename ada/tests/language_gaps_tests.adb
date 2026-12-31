@@ -245,7 +245,13 @@ procedure Language_Gaps_Tests with SPARK_Mode => Off is
                or else (abs P (4) > 1.0e300
                         and then Ada.Strings.Fixed.Index (Reason, "overflow")
                                  = 1),
-               Name & " documented failure");
+               Name
+               & " documented failure "
+               & P (1)'Image
+               & P (2)'Image
+               & P (3)'Image
+               & " "
+               & Reason);
          end;
       end if;
    end Kummer_Point;
