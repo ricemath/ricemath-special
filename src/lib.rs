@@ -14,6 +14,8 @@
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! ```
 //! use ricemath_special::{gamma, gamma_sign, ln_gamma};
 //! let g = gamma(4.5_f64).unwrap(); // 11.631728396567448...
@@ -66,6 +68,7 @@ mod error;
 mod float;
 mod fresnel_trig_consts;
 mod lambert_w_consts;
+mod number;
 mod generated {
     pub(crate) mod consts;
 }
@@ -102,6 +105,7 @@ pub mod zeta_complex;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the functions (design point C2).
 pub use beta::{beta, ln_beta};
