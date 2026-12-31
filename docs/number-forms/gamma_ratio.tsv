@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+pochhammer	yes	native	yes	rounded	yes		2.5_f64, 0.0	
+binomial	yes	native	yes	rounded	yes		5.0_f64, 2.0	
+ln_binomial	yes	native	yes	rounded	yes		1000000.0_f64, 0.0	
+ln_pochhammer	yes	native	yes	rounded	yes		0.5_f64, 0.0	

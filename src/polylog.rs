@@ -910,3 +910,8 @@ pub fn bose_einstein_propagate<T: Float>(
         &BOSE_RULE,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/polylog.rs"]
+mod forms;
+pub use forms::*;

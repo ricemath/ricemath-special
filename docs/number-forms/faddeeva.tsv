@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+faddeeva_w	yes	native	-	rounded	yes		0.0_f64, 0.0	uncertain: to do
+erf_complex	yes	native	-	rounded	yes		1.0_f64, 0.0	uncertain: to do
+erfc_complex	yes	native	-	rounded	yes		0.0_f64, 0.0	uncertain: to do
+erfi_complex	yes	native	-	rounded	yes		0.0_f64, 0.0	uncertain: to do
+voigt_profile	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0	
+voigt_profile_dx	yes	native	-	rounded	yes		0.0_f64, 1.0, 1.0	uncertain: to do
+voigt_profile_dsigma	yes	native	-	rounded	yes		0.0_f64, 0.0, 1.0	uncertain: to do
+voigt_profile_dgamma	yes	native	-	rounded	yes		0.0_f64, 0.0, 1.0	uncertain: to do

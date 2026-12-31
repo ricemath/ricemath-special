@@ -1,0 +1,1 @@
+- The `_f32` and `_ratio` forms of the modules faddeeva, fresnel, gamma, gamma_inv, gamma_ratio, hyp1f1, hyp2f1, incomplete_beta, incomplete_gamma, lambert_w, polygamma, polylog, stable, struve and trig_integrals.

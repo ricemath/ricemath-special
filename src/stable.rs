@@ -1325,3 +1325,8 @@ pub fn xlogy_propagate<T: Float>(
         &XLOGY_RULE,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/stable.rs"]
+mod forms;
+pub use forms::*;

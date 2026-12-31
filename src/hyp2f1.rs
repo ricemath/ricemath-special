@@ -351,6 +351,11 @@ pub fn hyp2f1_regularized<T: Float>(a: T, b: T, c: T, x: T) -> Result<T, Error> 
     value(T::from_f64(f / g))
 }
 
+#[rustfmt::skip]
+#[path = "generated/hyp2f1.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::*;

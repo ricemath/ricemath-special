@@ -827,6 +827,11 @@ pub fn ln_binomial_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/gamma_ratio.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutant_tests {
     use super::*;
