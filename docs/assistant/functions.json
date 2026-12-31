@@ -77,7 +77,7 @@
      "nu": 0.5,
      "x": 2.0
     },
-    "result": null
+    "result": 2.0462368630890553
    },
    "source": "definition"
   },
@@ -118,7 +118,7 @@
      "nu": 0.5,
      "x": 2.0
     },
-    "result": null
+    "result": 0.2769280454353551
    },
    "source": "definition"
   },
@@ -163,7 +163,10 @@
      "nu": 0.5,
      "x": 2.0
     },
-    "result": null
+    "result": [
+     2.0462368630890553,
+     0.1199377719680614
+    ]
    },
    "source": "definition"
   },
@@ -205,7 +208,7 @@
      "nu": 0.5,
      "x": 2.0
     },
-    "result": null
+    "result": 0.5130161365618278
    },
    "source": "definition"
   },
@@ -246,7 +249,7 @@
      "n": 0,
      "k": 1
     },
-    "result": null
+    "result": 3.8317059702075125
    },
    "source": "definition"
   },
@@ -287,7 +290,7 @@
      "n": 0,
      "k": 1
     },
-    "result": null
+    "result": 2.404825557695773
    },
    "source": "definition"
   },
@@ -328,7 +331,11 @@
      "n": 0,
      "count": 3
     },
-    "result": null
+    "result": [
+     2.404825557695773,
+     5.5200781102863115,
+     8.653727912911013
+    ]
    },
    "source": "definition"
   },
@@ -373,7 +380,10 @@
      "nu": 0.5,
      "x": 2.0
     },
-    "result": null
+    "result": [
+     0.5130161365618278,
+     0.2347857104062485
+    ]
    },
    "source": "definition"
   },
@@ -415,7 +425,7 @@
      "nu": 0.5,
      "x": 2.0
     },
-    "result": null
+    "result": 0.1199377719680614
    },
    "source": "definition"
   },
@@ -456,7 +466,7 @@
      "nu": 0.5,
      "x": 2.0
     },
-    "result": null
+    "result": 0.8862269254527576
    },
    "source": "definition"
   },
@@ -499,7 +509,7 @@
      "nu": 0.5,
      "x": 2.0
     },
-    "result": null
+    "result": 0.2347857104062485
    },
    "source": "definition"
   },
@@ -540,7 +550,7 @@
      "n": 0,
      "k": 1
     },
-    "result": null
+    "result": 0.8935769662791675
    },
    "source": "definition"
   },
@@ -582,7 +592,7 @@
      "a": 2.0,
      "b": 3.0
     },
-    "result": null
+    "result": 0.08333333333333333
    },
    "source": "definition"
   },
@@ -630,7 +640,7 @@
      "b": 3.0,
      "x": 0.4
     },
-    "result": null
+    "result": 0.5248
    },
    "source": "definition"
   },
@@ -677,7 +687,7 @@
      "b": 3.0,
      "x": 0.4
     },
-    "result": null
+    "result": 0.47519999999999996
    },
    "source": "definition"
   },
@@ -725,7 +735,7 @@
      "b": 3.0,
      "p": 0.5
     },
-    "result": null
+    "result": 0.38572756813238956
    },
    "source": "definition"
   },
@@ -767,7 +777,7 @@
      "n": 5.0,
      "k": 2.0
     },
-    "result": null
+    "result": 10.0
    },
    "source": "definition"
   },
@@ -814,7 +824,7 @@
      "n": 10.0,
      "p": 0.5
     },
-    "result": null
+    "result": 0.17187500000000056
    },
    "source": "definition"
   },
@@ -861,7 +871,7 @@
      "n": 10.0,
      "p": 0.5
     },
-    "result": null
+    "result": 0.8281249999999994
    },
    "source": "derivation"
   },
@@ -900,9 +910,9 @@
    "example": {
     "arguments": {
      "s": 2.0,
-     "x": 1.0
+     "x": -1.0
     },
-    "result": null
+    "result": 0.3869954242101997
    },
    "source": "derivation"
   },
@@ -966,24 +976,43 @@
    ],
    "outputs": [
     {
-     "name": "results",
+     "name": "values",
      "unit": "1",
-     "meaning": "the tuple of the result lists"
+     "meaning": "the result values"
+    },
+    {
+     "name": "status",
+     "unit": "1",
+     "meaning": "the status code of each row, 0 when good"
     }
    ],
    "forms": [],
    "example": {
     "arguments": {
-     "name": "erf",
+     "name": "gamma",
      "inputs": [
       [
-       0.0,
-       0.5,
-       1.0
+       1.0,
+       2.0,
+       3.0,
+       4.0
       ]
      ]
     },
-    "result": null
+    "result": [
+     [
+      1.0,
+      1.0,
+      2.0,
+      6.0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
    },
    "source": "derivation"
   },
@@ -1056,9 +1085,9 @@
    ],
    "outputs": [
     {
-     "name": "statistics",
+     "name": "summary",
      "unit": "1",
-     "meaning": "the summary statistics, or none"
+     "meaning": "the summary statistics of the results"
     }
    ],
    "forms": [],
@@ -1068,17 +1097,15 @@
      "inputs": [
       [
        0.0,
-       0.5
+       0.5,
+       1.0
       ]
      ],
-     "outputs": [
-      [
-       0.0,
-       0.0
-      ]
-     ]
+     "outputs": [],
+     "summary": true,
+     "values": false
     },
-    "result": null
+    "result": "Summary(count=3, failed=0, mean=0.45440022358758714, std_dev=0.42522115401995636, min_row=0, min=0.0, max_row=2, max=0.8427007929497148)"
    },
    "source": "derivation"
   },
@@ -1119,7 +1146,7 @@
      "x": 3.0,
      "k": 2.0
     },
-    "result": null
+    "result": 0.77686983985157
    },
    "source": "derivation"
   },
@@ -1161,7 +1188,7 @@
      "x": 3.0,
      "k": 2.0
     },
-    "result": null
+    "result": 0.22313016014843
    },
    "source": "derivation"
   },
@@ -1203,7 +1230,7 @@
      "p": 0.95,
      "k": 2.0
     },
-    "result": null
+    "result": 5.99146454710798
    },
    "source": "derivation"
   },
@@ -1245,7 +1272,7 @@
      "q": 0.05,
      "k": 2.0
     },
-    "result": null
+    "result": 5.991464547107982
    },
    "source": "derivation"
   },
@@ -1280,7 +1307,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.3374039229009682
    },
    "source": "derivation"
   },
@@ -1314,7 +1341,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.2398117420005647
    },
    "source": "derivation"
   },
@@ -1349,7 +1376,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.8378669409802082
    },
    "source": "derivation"
   },
@@ -1384,7 +1411,7 @@
     "arguments": {
      "x": 1e-05
     },
-    "result": null
+    "result": -4.9999999999583335e-11
    },
    "source": "derivation"
   },
@@ -1419,7 +1446,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.5380795069127683
    },
    "source": "dlmf"
   },
@@ -1455,7 +1482,7 @@
     "arguments": {
      "x": 2.0
     },
-    "result": null
+    "result": 0.42278433509846747
    },
    "source": "dlmf"
   },
@@ -1491,7 +1518,7 @@
     "arguments": {
      "x": 0.5
     },
-    "result": null
+    "result": 0.5822405264650125
    },
    "source": "dlmf"
   },
@@ -1526,7 +1553,7 @@
     "arguments": {
      "s": 2.0
     },
-    "result": null
+    "result": 0.8224670334241132
    },
    "source": "definition"
   },
@@ -1561,7 +1588,7 @@
     "arguments": {
      "x": 0.5
     },
-    "result": null
+    "result": 0.34657359027997264
    },
    "source": "derivation"
   },
@@ -1598,7 +1625,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.8427007929497148
    },
    "source": "dlmf"
   },
@@ -1633,7 +1660,7 @@
     "arguments": {
      "p": 0.5
     },
-    "result": null
+    "result": 0.4769362762044699
    },
    "source": "definition"
   },
@@ -1668,7 +1695,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.15729920705028522
    },
    "source": "dlmf"
   },
@@ -1703,7 +1730,7 @@
     "arguments": {
      "q": 0.5
     },
-    "result": null
+    "result": 0.4769362762044699
    },
    "source": "definition"
   },
@@ -1738,7 +1765,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.4275835761558073
    },
    "source": "dlmf"
   },
@@ -1774,7 +1801,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.2193839343955205
    },
    "source": "definition"
   },
@@ -1809,7 +1836,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 1.895117816355937
    },
    "source": "definition"
   },
@@ -1843,7 +1870,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.6971748832350662
    },
    "source": "definition"
   },
@@ -1877,7 +1904,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.7965995992970534
    },
    "source": "definition"
   },
@@ -1918,7 +1945,7 @@
      "n": 2,
      "x": 1.0
     },
-    "result": null
+    "result": 0.14849550677592194
    },
    "source": "definition"
   },
@@ -1954,7 +1981,7 @@
     "arguments": {
      "x": 0.5
     },
-    "result": null
+    "result": 0.6224593312018546
    },
    "source": "derivation"
   },
@@ -1989,7 +2016,7 @@
     "arguments": {
      "x": 1e-05
     },
-    "result": null
+    "result": 1.0000050000166667
    },
    "source": "derivation"
   },
@@ -2037,7 +2064,7 @@
      "d2": 5.0,
      "x": 2.0
     },
-    "result": null
+    "result": 0.7673760819999214
    },
    "source": "definition"
   },
@@ -2085,7 +2112,7 @@
      "d1": 3.0,
      "d2": 5.0
     },
-    "result": null
+    "result": 5.409451318056491
    },
    "source": "derivation"
   },
@@ -2133,7 +2160,7 @@
      "d1": 3.0,
      "d2": 5.0
     },
-    "result": null
+    "result": 5.409451318056491
    },
    "source": "derivation"
   },
@@ -2181,7 +2208,7 @@
      "d2": 5.0,
      "x": 2.0
     },
-    "result": null
+    "result": 0.23262391800007862
    },
    "source": "definition"
   },
@@ -2222,7 +2249,7 @@
      "s": 0.5,
      "x": 1.0
     },
-    "result": null
+    "result": 1.5756407761512998
    },
    "source": "derivation"
   },
@@ -2257,7 +2284,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 1.5756407761512998
    },
    "source": "definition"
   },
@@ -2291,7 +2318,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 1.0270571254743506
    },
    "source": "definition"
   },
@@ -2325,7 +2352,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 2.002258148778465
    },
    "source": "definition"
   },
@@ -2365,7 +2392,10 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": [
+     0.43825914739035476,
+     0.7798934003768228
+    ]
    },
    "source": "definition"
   },
@@ -2400,7 +2430,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.7798934003768228
    },
    "source": "definition"
   },
@@ -2434,7 +2464,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.2798934003768228
    },
    "source": "definition"
   },
@@ -2468,7 +2498,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.061740852609645236
    },
    "source": "definition"
   },
@@ -2503,7 +2533,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.43825914739035476
    },
    "source": "definition"
   },
@@ -2540,7 +2570,7 @@
     "arguments": {
      "x": 5.0
     },
-    "result": null
+    "result": 24.0
    },
    "source": "dlmf"
   },
@@ -2587,7 +2617,7 @@
      "shape": 2.0,
      "scale": 1.0
     },
-    "result": null
+    "result": 0.5939941502901618
    },
    "source": "derivation"
   },
@@ -2635,7 +2665,7 @@
      "shape": 2.0,
      "scale": 1.0
     },
-    "result": null
+    "result": 1.678346990016661
    },
    "source": "derivation"
   },
@@ -2682,7 +2712,7 @@
      "shape": 2.0,
      "scale": 1.0
     },
-    "result": null
+    "result": 0.4060058497098382
    },
    "source": "derivation"
   },
@@ -2724,7 +2754,7 @@
      "a": 2.0,
      "x": 1.5
     },
-    "result": null
+    "result": 0.4421745996289253
    },
    "source": "dlmf"
   },
@@ -2765,7 +2795,7 @@
      "a": 2.0,
      "p": 0.5
     },
-    "result": null
+    "result": 1.678346990016661
    },
    "source": "definition"
   },
@@ -2806,7 +2836,7 @@
      "a": 2.0,
      "x": 1.5
     },
-    "result": null
+    "result": 0.5578254003710748
    },
    "source": "dlmf"
   },
@@ -2846,7 +2876,7 @@
      "a": 2.0,
      "q": 0.5
     },
-    "result": null
+    "result": 1.678346990016661
    },
    "source": "definition"
   },
@@ -2887,7 +2917,7 @@
      "a": 3.0,
      "b": 2.0
     },
-    "result": null
+    "result": 2.0
    },
    "source": "dlmf"
   },
@@ -2922,7 +2952,7 @@
     "arguments": {
      "x": -1.5
     },
-    "result": null
+    "result": 1.0
    },
    "source": "dlmf"
   },
@@ -2964,7 +2994,7 @@
      "s": 2.0,
      "q": 1.0
     },
-    "result": null
+    "result": 1.6449340668482264
    },
    "source": "definition"
   },
@@ -3012,7 +3042,7 @@
      "b": 2.0,
      "x": 1.0
     },
-    "result": null
+    "result": 1.7182818284590453
    },
    "source": "definition"
   },
@@ -3058,7 +3088,7 @@
      "b": 2.0,
      "x": 1.0
     },
-    "result": null
+    "result": 1.7182818284590453
    },
    "source": "definition"
   },
@@ -3112,7 +3142,7 @@
      "c": 3.0,
      "x": 0.5
     },
-    "result": null
+    "result": 1.5451774444795625
    },
    "source": "dlmf"
   },
@@ -3164,7 +3194,7 @@
      "c": 3.0,
      "x": 0.5
     },
-    "result": null
+    "result": 0.7725887222397813
    },
    "source": "dlmf"
   },
@@ -3211,7 +3241,7 @@
      "b": 2.0,
      "x": 1.0
     },
-    "result": null
+    "result": 1.0
    },
    "source": "definition"
   },
@@ -3259,7 +3289,7 @@
      "y": 2.0,
      "z": 2.0
     },
-    "result": null
+    "result": 3.0
    },
    "source": "derivation"
   },
@@ -3300,7 +3330,7 @@
      "a": 2.0,
      "b": 3.0
     },
-    "result": null
+    "result": -2.4849066497880004
    },
    "source": "definition"
   },
@@ -3342,7 +3372,7 @@
      "n": 10.0,
      "k": 3.0
     },
-    "result": null
+    "result": 4.787491742782046
    },
    "source": "definition"
   },
@@ -3377,7 +3407,7 @@
     "arguments": {
      "x": 2.0
     },
-    "result": null
+    "result": -5.364941264616638
    },
    "source": "dlmf"
   },
@@ -3414,7 +3444,7 @@
     "arguments": {
      "x": 5.0
     },
-    "result": null
+    "result": 3.1780538303479458
    },
    "source": "dlmf"
   },
@@ -3466,7 +3496,10 @@
      "b": 2.0,
      "x": 1.0
     },
-    "result": null
+    "result": [
+     0.5413248546129181,
+     1.0
+    ]
    },
    "source": "definition"
   },
@@ -3501,7 +3534,7 @@
     "arguments": {
      "x": -3.0
     },
-    "result": null
+    "result": -6.607726221510349
    },
    "source": "dlmf"
   },
@@ -3536,7 +3569,7 @@
     "arguments": {
      "ln_p": -2.0
     },
-    "result": null
+    "result": -1.1015196284987503
    },
    "source": "definition"
   },
@@ -3577,7 +3610,7 @@
      "x": 3.0,
      "n": 2.0
     },
-    "result": null
+    "result": 2.484906649788
    },
    "source": "definition"
   },
@@ -3612,7 +3645,7 @@
     "arguments": {
      "x": -0.5
     },
-    "result": null
+    "result": -0.9327521295671886
    },
    "source": "derivation"
   },
@@ -3647,7 +3680,7 @@
     "arguments": {
      "x": 2.0
     },
-    "result": null
+    "result": 2.1269280110429727
    },
    "source": "derivation"
   },
@@ -3681,7 +3714,7 @@
     "arguments": {
      "x": 0.001
     },
-    "result": null
+    "result": -4.996669164668332e-07
    },
    "source": "derivation"
   },
@@ -3716,7 +3749,7 @@
     "arguments": {
      "x": -2.0
     },
-    "result": null
+    "result": -2.1269280110429727
    },
    "source": "derivation"
   },
@@ -3751,7 +3784,7 @@
     "arguments": {
      "x": 10.0
     },
-    "result": null
+    "result": 6.165599504787293
    },
    "source": "definition"
   },
@@ -3786,7 +3819,7 @@
     "arguments": {
      "x": 10.0
     },
-    "result": null
+    "result": 5.1204357246698
    },
    "source": "definition"
   },
@@ -3827,7 +3860,7 @@
      "a": 1.0,
      "b": 2.0
     },
-    "result": null
+    "result": 2.313261687518223
    },
    "source": "derivation"
   },
@@ -3863,7 +3896,7 @@
     "arguments": {
      "p": 0.25
     },
-    "result": null
+    "result": -1.0986122886681096
    },
    "source": "derivation"
   },
@@ -3903,7 +3936,7 @@
      "a": 2.0,
      "b": 1.0
     },
-    "result": null
+    "result": 1.5413248546129181
    },
    "source": "derivation"
   },
@@ -3943,7 +3976,7 @@
       3.0
      ]
     },
-    "result": null
+    "result": 3.40760596444438
    },
    "source": "derivation"
   },
@@ -3997,7 +4030,10 @@
       3.0
      ]
     },
-    "result": null
+    "result": [
+     4.353537197204962,
+     1.0
+    ]
    },
    "source": "derivation"
   },
@@ -4044,7 +4080,7 @@
      "r": 2.0,
      "p": 0.5
     },
-    "result": null
+    "result": 0.8125
    },
    "source": "derivation"
   },
@@ -4081,7 +4117,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.8413447460685428
    },
    "source": "dlmf"
   },
@@ -4119,7 +4155,7 @@
     "arguments": {
      "p": 0.975
     },
-    "result": null
+    "result": 1.9599639845400538
    },
    "source": "definition"
   },
@@ -4155,7 +4191,7 @@
     "arguments": {
      "q": 0.025
     },
-    "result": null
+    "result": 1.9599639845400547
    },
    "source": "definition"
   },
@@ -4197,7 +4233,7 @@
      "x": 3.0,
      "n": 2.0
     },
-    "result": null
+    "result": 11.999999999999993
    },
    "source": "dlmf"
   },
@@ -4238,7 +4274,7 @@
      "k": 2.0,
      "mean": 3.0
     },
-    "result": null
+    "result": 0.42319008112684375
    },
    "source": "derivation"
   },
@@ -4279,7 +4315,7 @@
      "k": 2.0,
      "mean": 3.0
     },
-    "result": null
+    "result": 0.5768099188731562
    },
    "source": "derivation"
   },
@@ -4321,7 +4357,7 @@
      "n": 1,
      "x": 2.0
     },
-    "result": null
+    "result": 0.6449340668482265
    },
    "source": "definition"
   },
@@ -4362,7 +4398,7 @@
      "s": 2.0,
      "x": 0.5
     },
-    "result": null
+    "result": 0.5822405264650125
    },
    "source": "derivation"
   },
@@ -4403,7 +4439,7 @@
      "x": 1.0001,
      "y": 0.5
     },
-    "result": null
+    "result": 4.9998750062490584e-05
    },
    "source": "derivation"
   },
@@ -4444,7 +4480,7 @@
      "x": 0.5,
      "y": 0.25
     },
-    "result": null
+    "result": 0.34657359027997264
    },
    "source": "derivation"
   },
@@ -4484,7 +4520,10 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": [
+     0.946083070367183,
+     0.3374039229009682
+    ]
    },
    "source": "derivation"
   },
@@ -4519,7 +4558,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.946083070367183
    },
    "source": "derivation"
   },
@@ -4554,7 +4593,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": -0.6247132564277136
    },
    "source": "derivation"
   },
@@ -4589,7 +4628,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.8414709848078965
    },
    "source": "derivation"
   },
@@ -4624,7 +4663,7 @@
     "arguments": {
      "x": 0.5
     },
-    "result": null
+    "result": 0.6366197723675814
    },
    "source": "derivation"
   },
@@ -4659,7 +4698,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 1.0572508753757286
    },
    "source": "derivation"
   },
@@ -4693,7 +4732,7 @@
     "arguments": {
      "x": 1e-05
     },
-    "result": null
+    "result": 4.9999875000625e-06
    },
    "source": "derivation"
   },
@@ -4728,7 +4767,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.568656627048288
    },
    "source": "definition"
   },
@@ -4763,7 +4802,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.19845733620194442
    },
    "source": "definition"
   },
@@ -4797,7 +4836,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.7102431859378909
    },
    "source": "definition"
   },
@@ -4831,7 +4870,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.22676438105580865
    },
    "source": "definition"
   },
@@ -4873,7 +4912,7 @@
      "df": 5.0,
      "t": 1.5
     },
-    "result": null
+    "result": 0.9030481598787633
    },
    "source": "definition"
   },
@@ -4915,7 +4954,7 @@
      "p": 0.975,
      "df": 5.0
     },
-    "result": null
+    "result": 2.570581835636314
    },
    "source": "derivation"
   },
@@ -4957,7 +4996,7 @@
      "t": 1.5,
      "df": 5.0
     },
-    "result": null
+    "result": 0.09695184012123668
    },
    "source": "derivation"
   },
@@ -4999,7 +5038,7 @@
      "confidence": 0.95,
      "df": 5.0
     },
-    "result": null
+    "result": 2.570581835636314
    },
    "source": "derivation"
   },
@@ -5033,7 +5072,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.6214496242358134
    },
    "source": "derivation"
   },
@@ -5067,7 +5106,7 @@
     "arguments": {
      "x": 1.0
     },
-    "result": null
+    "result": 0.34337796155642697
    },
    "source": "derivation"
   },
@@ -5102,7 +5141,7 @@
     "arguments": {
      "x": 2.0
     },
-    "result": null
+    "result": 0.6449340668482265
    },
    "source": "definition"
   },
@@ -5142,7 +5181,7 @@
      "x": 2.0,
      "y": 0.5
     },
-    "result": null
+    "result": 0.8109302162163288
    },
    "source": "derivation"
   },
@@ -5182,7 +5221,7 @@
      "x": 2.0,
      "y": 3.0
     },
-    "result": null
+    "result": 2.197224577336219
    },
    "source": "derivation"
   },
@@ -5217,7 +5256,7 @@
     "arguments": {
      "s": 2.0
     },
-    "result": null
+    "result": 1.6449340668482264
    },
    "source": "definition"
   },
@@ -5252,7 +5291,7 @@
     "arguments": {
      "s": 2.0
     },
-    "result": null
+    "result": 0.6449340668482265
    },
    "source": "definition"
   }

@@ -4,6 +4,7 @@ Usage: PYTHONPATH=python check_assistant.py PACKAGE [--write | --self-test]
 PACKAGE is the Python package. --write puts the results of the examples and the copy into it.
 """
 
+import array
 import copy
 import importlib
 import inspect
@@ -62,6 +63,8 @@ def build(kind: object, value: object) -> object:
     """Make the argument: an object of names is a record of the package."""
     if isinstance(value, dict) and isinstance(kind, type):
         return kind(**value)
+    if kind is typing.Any and isinstance(value, list) and value and isinstance(value[0], float):
+        return array.array("d", value)  # a column of numbers is a float64 buffer
     if isinstance(value, list) and typing.get_args(kind):
         return [build(typing.get_args(kind)[0], x) for x in value]
     return value
@@ -71,6 +74,10 @@ def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
+    if hasattr(value, "tolist"):  # an array of numbers
+        return simple(value.tolist())
+    if hasattr(value, "summary"):  # the statistics of a bulk call
+        return simple(value.summary)
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
