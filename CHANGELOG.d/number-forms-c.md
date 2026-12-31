@@ -1,1 +1,2 @@
 - Add generated C integer and ratio input forms, checked conversions, index coverage and C99 examples.
+- Keep measured C coverage scoped to plain inputs when ratio and integer forms are declared, including the existing gamma quotient.
