@@ -1,0 +1,1 @@
+- Add tools/gen_number_forms.py (number forms tool), its gate step, and the AGENTS.md section "Number forms".
