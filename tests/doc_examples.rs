@@ -387,7 +387,37 @@ fn worked_examples_run_and_match_printed_results() -> Result<(), Box<dyn core::e
         );
     }
     assert_eq!(blocks.len(), runners.len());
-    assert_eq!(page.matches("```python\n").count(), runners.len());
+    let python_blocks: Vec<_> = page.split("```python\n").skip(1).collect();
+    assert_eq!(python_blocks.len(), runners.len());
+    for (index, block) in python_blocks.iter().enumerate() {
+        let (body, after) = block.split_once("```\n").ok_or("unclosed Python block")?;
+        let (expected, _) = after
+            .split_once("```text\n")
+            .and_then(|(_, output)| output.split_once("```"))
+            .ok_or("missing printed result")?;
+        let output = std::process::Command::new("python3")
+            .arg("-c")
+            .arg(body)
+            .current_dir(root)
+            .env("PYTHONPATH", root.join("python"))
+            .env(
+                "RICEMATH_SPECIAL_LIB",
+                root.join("target/release/libricemath_special_capi.so"),
+            )
+            .output()?;
+        assert!(
+            output.status.success(),
+            "Python worked example {} failed: {}",
+            index + 1,
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(
+            String::from_utf8(output.stdout)?,
+            expected,
+            "Python printed result of worked example {}",
+            index + 1
+        );
+    }
     Ok(())
 }
 

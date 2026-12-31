@@ -17,7 +17,7 @@ Ok::<(), Error>(())
 import pyrmathspecial as special
 
 probability = special.gamma_q(2.0, 3.0)
-print(f"upper tail = {probability:.17g}")
+print(f"upper tail = {probability}")
 ```
 
 ```text
@@ -41,7 +41,7 @@ Ok::<(), Error>(())
 import pyrmathspecial as special
 
 probability = special.erf(0.5) / 2.0
-print(f"probability = {probability:.17g}")
+print(f"probability = {probability}")
 ```
 
 ```text
@@ -65,7 +65,7 @@ Ok::<(), Error>(())
 import pyrmathspecial as special
 
 probability = special.beta_inc(2.0, 3.0, 0.4)
-print(f"probability = {probability:.17g}")
+print(f"probability = {probability}")
 ```
 
 ```text
