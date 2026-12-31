@@ -19,9 +19,9 @@ bessel_k0e	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
 bessel_k1e	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
 spherical_bessel_j	yes	native	-	rounded	yes		2, 1.0_f64	uncertain: to do
 spherical_bessel_y	yes	native	-	rounded	yes		2, 1.0_f64	uncertain: to do
-bessel_j_fill	yes	native	-	rounded	yes		1.0_f64, &mut [0.0; 3]	uncertain: to do
-bessel_y_fill	yes	native	-	rounded	yes		1.0_f64, &mut [0.0; 3]	uncertain: to do
-bessel_i_fill	yes	native	-	rounded	yes		1.0_f64, &mut [0.0; 3]	uncertain: to do
-bessel_ie_fill	yes	native	-	rounded	yes		1.0_f64, &mut [0.0; 3]	uncertain: to do
-bessel_k_fill	yes	native	-	rounded	yes		1.0_f64, &mut [0.0; 3]	uncertain: to do
-bessel_ke_fill	yes	native	-	rounded	yes		1.0_f64, &mut [0.0; 3]	uncertain: to do
+bessel_j_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_y_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_i_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_ie_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_k_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_ke_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile

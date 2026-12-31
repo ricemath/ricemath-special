@@ -163,54 +163,6 @@ pub fn spherical_bessel_y_ratio(n: u32, x: impl ExactNumber) -> Result<f64, Erro
     super::spherical_bessel_y(n, number::real(x, "x")?)
 }
 
-/// [`bessel_j_fill`](super::bessel_j_fill) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn bessel_j_fill_ratio(x: impl ExactNumber, out: &mut [f64]) -> Result<(), Error> {
-    super::bessel_j_fill(number::real(x, "x")?, out)
-}
-
-/// [`bessel_y_fill`](super::bessel_y_fill) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn bessel_y_fill_ratio(x: impl ExactNumber, out: &mut [f64]) -> Result<(), Error> {
-    super::bessel_y_fill(number::real(x, "x")?, out)
-}
-
-/// [`bessel_i_fill`](super::bessel_i_fill) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn bessel_i_fill_ratio(x: impl ExactNumber, out: &mut [f64]) -> Result<(), Error> {
-    super::bessel_i_fill(number::real(x, "x")?, out)
-}
-
-/// [`bessel_ie_fill`](super::bessel_ie_fill) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn bessel_ie_fill_ratio(x: impl ExactNumber, out: &mut [f64]) -> Result<(), Error> {
-    super::bessel_ie_fill(number::real(x, "x")?, out)
-}
-
-/// [`bessel_k_fill`](super::bessel_k_fill) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn bessel_k_fill_ratio(x: impl ExactNumber, out: &mut [f64]) -> Result<(), Error> {
-    super::bessel_k_fill(number::real(x, "x")?, out)
-}
-
-/// [`bessel_ke_fill`](super::bessel_ke_fill) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn bessel_ke_fill_ratio(x: impl ExactNumber, out: &mut [f64]) -> Result<(), Error> {
-    super::bessel_ke_fill(number::real(x, "x")?, out)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -352,54 +304,6 @@ mod tests {
     fn spherical_bessel_y_forms() {
         assert_eq!(spherical_bessel_y_ratio(2, 1_i64), super::super::spherical_bessel_y(2, 1.0));
         let big = spherical_bessel_y_ratio(2, 9_007_199_254_740_993_i64);
-        assert_eq!(big.err(), Some(number::refused("x")));
-    }
-
-    #[test]
-    fn bessel_j_fill_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
-        assert_eq!(bessel_j_fill_ratio(1_i64, &mut out_f64), super::super::bessel_j_fill(1.0, &mut out_f64));
-        let big = bessel_j_fill_ratio(9_007_199_254_740_993_i64, &mut out_f64);
-        assert_eq!(big.err(), Some(number::refused("x")));
-    }
-
-    #[test]
-    fn bessel_y_fill_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
-        assert_eq!(bessel_y_fill_ratio(1_i64, &mut out_f64), super::super::bessel_y_fill(1.0, &mut out_f64));
-        let big = bessel_y_fill_ratio(9_007_199_254_740_993_i64, &mut out_f64);
-        assert_eq!(big.err(), Some(number::refused("x")));
-    }
-
-    #[test]
-    fn bessel_i_fill_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
-        assert_eq!(bessel_i_fill_ratio(1_i64, &mut out_f64), super::super::bessel_i_fill(1.0, &mut out_f64));
-        let big = bessel_i_fill_ratio(9_007_199_254_740_993_i64, &mut out_f64);
-        assert_eq!(big.err(), Some(number::refused("x")));
-    }
-
-    #[test]
-    fn bessel_ie_fill_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
-        assert_eq!(bessel_ie_fill_ratio(1_i64, &mut out_f64), super::super::bessel_ie_fill(1.0, &mut out_f64));
-        let big = bessel_ie_fill_ratio(9_007_199_254_740_993_i64, &mut out_f64);
-        assert_eq!(big.err(), Some(number::refused("x")));
-    }
-
-    #[test]
-    fn bessel_k_fill_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
-        assert_eq!(bessel_k_fill_ratio(1_i64, &mut out_f64), super::super::bessel_k_fill(1.0, &mut out_f64));
-        let big = bessel_k_fill_ratio(9_007_199_254_740_993_i64, &mut out_f64);
-        assert_eq!(big.err(), Some(number::refused("x")));
-    }
-
-    #[test]
-    fn bessel_ke_fill_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
-        assert_eq!(bessel_ke_fill_ratio(1_i64, &mut out_f64), super::super::bessel_ke_fill(1.0, &mut out_f64));
-        let big = bessel_ke_fill_ratio(9_007_199_254_740_993_i64, &mut out_f64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }
