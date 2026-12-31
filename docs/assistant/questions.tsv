@@ -22,10 +22,10 @@ What is the sum of 1/k squared over all k?	zeta
 What is the Hurwitz zeta sum of 1/(k+q)^s?	hurwitz_zeta
 What is the inverse error function of 0.3?	erf_inv
 What is the area under the bell curve between minus x and x?	erf
-How do I compute the dilogarithm of 0.5?	dilog
+What is the sum of x to the power k over k squared for x of 0.5?	dilog
 What is the logarithmic integral used to estimate how many primes lie below a number?	log_integral
 How do I get the length of a three dimensional vector?	hypot3
-What is the digamma, the log derivative of the factorial function?	digamma
+What is the log derivative of the factorial function?	digamma
 How do I get the Kummer confluent hypergeometric function?	hyp1f1
 How do I get the Gauss hypergeometric series?	hyp2f1
 What is the incomplete beta ratio up to x?	beta_inc
@@ -37,5 +37,5 @@ What is the Fermi-Dirac integral of order one half?	fermi_dirac_half
 What is the Dawson integral of x?	dawson
 How do I get the weighted logarithm of a sum of exponentials with a sign?	logsumexp_weighted
 How do I compute x times log y with zero when x is zero?	xlogy
-How do I compute the entropy term minus x log x?	entr
+How do I compute the Shannon term minus x log x?	entr
 What is the t quantile for a share of 0.975 and 8 degrees of freedom?	student_t_ppf

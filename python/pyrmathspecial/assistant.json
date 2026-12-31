@@ -1452,12 +1452,12 @@
   },
   {
    "function": "digamma",
-   "summary": "Logarithmic derivative of the gamma function",
+   "summary": "Log derivative of the factorial (gamma) function, also called psi",
    "other_names": [
     "psi",
     "psi function",
     "polygamma 0",
-    "digamma function"
+    "log derivative factorial function"
    ],
    "group": "gam",
    "whole_task": true,
@@ -1488,7 +1488,7 @@
   },
   {
    "function": "dilog",
-   "summary": "Dilogarithm of x, the sum of x^k over k squared",
+   "summary": "Sum of x to the power k over k squared, the dilogarithm of x",
    "other_names": [
     "Li2",
     "Spence function",
@@ -3825,7 +3825,7 @@
   },
   {
    "function": "logaddexp",
-   "summary": "Logarithm of exp(a) plus exp(b), without overflow",
+   "summary": "Logarithm of exp(a) plus exp(b): add two numbers kept as logs, without overflow",
    "other_names": [
     "log add exp",
     "log of sum of exponentials",
