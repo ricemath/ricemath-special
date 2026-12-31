@@ -39,18 +39,6 @@ pub fn hardy_z_ratio(t: impl ExactNumber) -> Result<f64, Error> {
     super::hardy_z(number::real(t, "t")?)
 }
 
-/// [`dirichlet_l`](super::dirichlet_l) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn dirichlet_l_ratio(
-    re: impl ExactNumber,
-    im: impl ExactNumber,
-    chi: &DirichletCharacter,
-) -> Result<(f64, f64), Error> {
-    super::dirichlet_l(number::real(re, "re")?, number::real(im, "im")?, chi)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -81,12 +69,5 @@ mod tests {
         assert_eq!(hardy_z_ratio((7_067_362_570_867_347, 500_000_000_000_000)), super::super::hardy_z(14.134_725_141_734_695));
         let big = hardy_z_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("t")));
-    }
-
-    #[test]
-    fn dirichlet_l_forms() {
-        assert_eq!(dirichlet_l_ratio(2_i64, 0_i64, &crate::zeta_complex::DirichletCharacter::new(4, 3).unwrap()), super::super::dirichlet_l(2.0, 0.0, &crate::zeta_complex::DirichletCharacter::new(4, 3).unwrap()));
-        let big = dirichlet_l_ratio(9_007_199_254_740_993_i64, 0_i64, &crate::zeta_complex::DirichletCharacter::new(4, 3).unwrap());
-        assert_eq!(big.err(), Some(number::refused("re")));
     }
 }
