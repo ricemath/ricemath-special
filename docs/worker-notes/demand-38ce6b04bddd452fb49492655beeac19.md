@@ -8,3 +8,6 @@ Focused Rust tests pass: 19 tests across number_forms, readme_for_users, and doc
 Rust format, Clippy, lint baseline, and Ruff checks pass.
 Number forms check reports 28 modules with no missing lists.
 I will record final status and verify changed paths before stopping.
+Final review: diff check flags TSV padding emitted by the mandated generator; leave generated rows untouched.
+I removed extra README EOF blank and will record final focused evidence.
+Done: README link and footer findings fixed; focused checks green; full gate deferred to factory as directed.
