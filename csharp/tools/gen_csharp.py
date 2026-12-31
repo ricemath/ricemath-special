@@ -53,6 +53,8 @@ def declarations() -> list[tuple[str, str, list[tuple[str, str]]]]:
     for match in DECL.finditer(text):
         name = match.group(2)[len("rm_special_") :]
         skipped = ("function_", "call_batch", "summary_", "bulk_stats_")
+        if "rm_ratio" in match.group(3) or "int64_t" in match.group(3):
+            continue  # the forms of this language come with its own task
         if name in SPECIAL or name.startswith(skipped):
             continue  # the C bulk entry points are for C and Python only
         single = name.endswith("_f32")

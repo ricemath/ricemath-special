@@ -498,6 +498,9 @@ def build(funcs: list[Func]) -> tuple[dict[str, str], dict[str, str]]:
     skipped: dict[str, str] = {}
     for func in funcs:
         short = func.name.removeprefix("rm_special_")
+        if any(p.ctype in ("rm_ratio", "int64_t") for p in func.params):
+            skipped[short] = "the forms of this language come with its own task"
+            continue
         shape = classify(func)
         if short in HAND:
             continue
