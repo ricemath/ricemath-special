@@ -50,3 +50,25 @@ fn binding_documents_explain_infinite_log_erfc() {
         assert!(text.contains("ln_erfc(+infinity)") && text.contains("NoValue"), "{file}");
     }
 }
+
+#[test]
+fn upstream_inventory_maps_only_existing_scoped_functions() {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/sverif/upstream-inventory.tsv")).unwrap();
+    let mut unique = BTreeSet::new();
+    let mut counts = [0, 0];
+    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("package")) {
+        let c: Vec<_> = line.split('\t').collect();
+        assert_eq!(c.len(), 6);
+        let index = match (c[0], c[1]) { ("mpmath", "1.3.0") => 0, ("scipy.special", "1.16.3") => 1, _ => panic!("unexpected reference package") };
+        counts[index] += 1;
+        assert!(unique.insert((c[0], c[2])));
+        match c[3] {
+            "scoped" => assert!(names().contains(c[4]), "{}", c[4]),
+            "neither" => assert_eq!(c[4], "-"),
+            "excluded" => assert!(c[5].contains("PLAN.md")),
+            _ => panic!("unknown classification"),
+        }
+        assert!(!c[5].is_empty());
+    }
+    assert_eq!(counts, [367, 363]);
+}

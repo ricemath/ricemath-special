@@ -675,16 +675,7 @@ fn inverse_and_tail_replay_rejects_broken_results() {
 #[test]
 fn replay_rejects_subtle_factor_mutations_in_both_types() {
     fn check<T: Float>(factor: f64) {
-        for name in [
-            "erfc",
-            "erfcx",
-            "gamma_q",
-            "erf_inv",
-            "erfc_inv",
-            "gamma_p_inv",
-            "gamma_q_inv",
-            "beta_inc_inv",
-        ] {
+        for name in ["gamma", "ln_gamma", "gamma_sign", "digamma", "trigamma", "beta", "ln_beta", "gamma_ratio", "pochhammer", "erf", "erfc", "erfcx", "dawson", "erf_inv", "erfc_inv", "gamma_p", "gamma_q", "gamma_p_inv", "gamma_q_inv", "beta_inc", "beta_inc_inv"] {
             let caught = std::panic::catch_unwind(|| {
                 common::replay::<T, _>(name, |a| {
                     call::<T>(name, a).map(|v| v * T::from_f64(1.0 + factor))
@@ -876,5 +867,25 @@ fn wasm_scalar_mapping_inventory() {
             args.len() + 1,
             "{rust}"
         );
+    }
+}
+
+/// Each scoped fresh-point replay must detect a small multiplicative defect in both precisions.
+#[test]
+fn all_fresh_replays_reject_subtle_factors() {
+    for (epsilon, factor, column) in [(eps::<f64>(), 1e-6, 5), (eps::<f32>(), 1e-3, 6)] {
+        let mut rejected = std::collections::BTreeSet::new();
+        for line in include_str!("sverif/generated/fresh_points.tsv").lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+            let c: Vec<_> = line.split('\t').collect();
+            let args: Vec<f64> = c[1..4].iter().filter(|v| **v != "-").map(|v| num(v)).collect();
+            let y = if column == 5 { call::<f64>(c[0], &args).unwrap() } else {
+                let a: Vec<f32> = args.iter().map(|v| <f32 as Float>::from_f64(*v)).collect();
+                f64::from(call::<f32>(c[0], &a).unwrap())
+            };
+            let bound = num(c[7]) * epsilon * num(c[column]);
+            assert!(within((y-num(c[4])).abs(), bound), "baseline {}", c[0]);
+            if !within((y*(1.0+factor)-num(c[4])).abs(), bound) { rejected.insert(c[0]); }
+        }
+        assert_eq!(rejected.len(), 44, "factor {factor}: {rejected:?}");
     }
 }
