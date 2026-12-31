@@ -5,7 +5,7 @@ use std::path::Path;
 fn names() -> BTreeSet<&'static str> {
     include_str!("sverif/generated/fresh_points.tsv")
         .lines()
-        .filter(|l| !l.starts_with(['#', 'f']) || l.starts_with("f_c" ) || l.starts_with("f_s"))
+        .filter(|l| !l.starts_with('#'))
         .filter_map(|l| l.split_once('\t').map(|(n, _)| n))
         .filter(|n| *n != "function")
         .collect()
