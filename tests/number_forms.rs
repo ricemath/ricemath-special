@@ -5,6 +5,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+
 #[test]
 fn an_integer_that_f64_cannot_hold_is_refused() {
     let limit = 9_007_199_254_740_992_i64; // 2^53
@@ -35,13 +37,7 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
-    // The unpacked-crate gate removes Python from PATH; this integration test can skip there.
-    // The repository gate checks Python separately before running the number-forms checker.
-    let python_starts = Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_ok_and(|output| output.status.success());
-    if !python_starts || !here.join("tools").is_dir() {
+    if !tool_present::tool_present("python3", "--version") || !here.join("tools").is_dir() {
         return;
     }
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
