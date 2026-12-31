@@ -27,3 +27,13 @@ No outside source is needed to record these limits accurately.
 The full gate is a merge check. This session is explicitly prohibited from running
 it; a historical gate pass does not certify the changed head. The factory must
 obtain exit 0 and the final line `GATE GREEN` before accepting criterion 3.
+
+D5.17 retains a separate limit: the existing C/thread, cgo, Python and wasm
+checks establish their named sentinel, error-order and instance-isolation cases,
+but do not establish every endpoint pair in every binding. That universal claim
+cannot be inferred from scalar fresh replay and is not marked repaired by the C
+numeric test. D7.7's full-gate result for this head is reserved for the factory.
+Focused checks completed here include the two support doctests, Rust sverif and
+normal-tail/inverse/uncertainty suites, C fresh replay, Go affected tests and all
+26 Ada AUnit cases. `gnatformat --check` passes; `gnatcheck` is not installed in
+this session and must run in the factory with the full gate.
