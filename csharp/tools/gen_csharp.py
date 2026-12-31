@@ -253,7 +253,7 @@ def _plain_section(name: str, base: str) -> str:
     return f"{name}\n\nsignature\n\n" + "\n\n".join(fields) + "\n"
 
 
-def readme_functions(decls: list) -> str:
+def readme_functions(decls: list, measured: list) -> str:
     """Return the function sections of the user page."""
     sections = java_sections()
     out = []
@@ -295,6 +295,19 @@ def readme_functions(decls: list) -> str:
             .strip("\n")
         )
         out.append("### " + text + "\n")
+    for base, params in measured:
+        section_name = base + "_u"
+        part = sections.get(section_name)
+        if part is None:
+            continue
+        lines = part.split("\n")
+        lines[0] = section_name
+        args = ", ".join(f"Measured {name}" for _, name in params)
+        _, separator, constraint = lines[2].partition("). ")
+        lines[2] = f"`MeasuredResult {pascal(base)}({args})`."
+        if separator:
+            lines[2] += f" {constraint}"
+        out.append("### " + "\n".join(lines).strip("\n") + "\n")
     out.append(
         "### LogSumExp\n\n`double LogSumExp(ReadOnlySpan<double> x)` and an overload with "
         "`float`. It takes a span: a pointer and a length in C.\n\n"
@@ -570,7 +583,7 @@ def main() -> int:
     head = head.replace("{{LANGUAGES}}", check_pages.LANGUAGES)
     tail = tail.replace("{{FOOTER}}", check_pages.FOOTER)
     (ROOT / "csharp/README.md").write_text(
-        head + readme_functions(decls) + "\n" + tail, encoding="utf-8"
+        head + readme_functions(decls, measured_only_decls()) + "\n" + tail, encoding="utf-8"
     )
     print(f"gen_csharp: {len(decls)} C functions")
     return 0

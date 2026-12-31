@@ -13,9 +13,8 @@ The library needs no other package. It allocates no memory and it works without 
 
 ## Install
 
-The package is not in a registry. Build it from a checkout of the repository. Octave 8.0.0 or newer and MATLAB (R2017b or newer, for the `mex -R2017b` flag) are the supported hosts. The build commands below are for Linux. Other systems need their own Rust library and linker arguments.
+Install the local Octave package with `pkg install ricemath-special-0.1.2.tar.gz`. If the registry does not have this version, build it from the source. Octave 8.0.0 or newer and MATLAB (R2017b or newer, for the `mex -R2017b` flag) are the supported hosts. The build commands below are for Linux. Other systems need their own Rust library and linker arguments.
 
-The bindings are not published; no File Exchange upload or public Octave package is available.
 All 44 numerical functions use the Rust C library through one MEX gateway, without a second
 numerical implementation. The checked local package contains a prebuilt gateway for the Octave
 version, operating system and architecture used to build it. Rebuild for another host.
@@ -4209,7 +4208,7 @@ The MATLAB and Octave results have the same bits as the Rust results, in `double
 
 Newest first.
 
-- **Unreleased:** this page has a plain section for each function. The MATLAB and Octave binding is in the repository only, not in a registry.
+- This page has a plain section for each function.
 - The C library that the gateway calls has every function in `double` and `single`, with error details.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.d/_frame.md).

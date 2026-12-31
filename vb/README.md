@@ -2649,7 +2649,7 @@ A bad row has NaN. A column of length 1 is used for every row. A wrong call thro
 
 ## Release notes
 
-No release yet.
+This page documents the Visual Basic binding and its checked example.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

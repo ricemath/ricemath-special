@@ -107,7 +107,7 @@ The C header `ricemath_special_uncertain.h` has `_u` and `_propagate` calls for 
 
 ## Release notes
 
-- **Unreleased:** new page about numbers with an uncertainty.
+- This page explains how measured inputs carry an uncertainty.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
