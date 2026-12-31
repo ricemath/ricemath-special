@@ -954,18 +954,53 @@ is
    is (K_Eval (1, X, True));
 
    package Exf is new Ricemath_Special.Extended (Real);
+   use Interfaces.C;
+   use Ricemath_Special.Uncertain_C;
+   function C64_Jn
+     (N : int; X : double; V : out double; D : out C_Detail) return int
+   with Import, Convention => C, External_Name => "rm_special_bessel_jn";
+   function C32_Jn
+     (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
+   with Import, Convention => C, External_Name => "rm_special_bessel_jn_f32";
+   function C64_Yn
+     (N : int; X : double; V : out double; D : out C_Detail) return int
+   with Import, Convention => C, External_Name => "rm_special_bessel_yn";
+   function C32_Yn
+     (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
+   with Import, Convention => C, External_Name => "rm_special_bessel_yn_f32";
+   function C64_In
+     (N : int; X : double; V : out double; D : out C_Detail) return int
+   with Import, Convention => C, External_Name => "rm_special_bessel_in";
+   function C32_In
+     (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
+   with Import, Convention => C, External_Name => "rm_special_bessel_in_f32";
+   function C64_Ine
+     (N : int; X : double; V : out double; D : out C_Detail) return int
+   with Import, Convention => C, External_Name => "rm_special_bessel_ine";
+   function C32_Ine
+     (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
+   with Import, Convention => C, External_Name => "rm_special_bessel_ine_f32";
+   function C64_Kn
+     (N : int; X : double; V : out double; D : out C_Detail) return int
+   with Import, Convention => C, External_Name => "rm_special_bessel_kn";
+   function C32_Kn
+     (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
+   with Import, Convention => C, External_Name => "rm_special_bessel_kn_f32";
+   function C64_Kne
+     (N : int; X : double; V : out double; D : out C_Detail) return int
+   with Import, Convention => C, External_Name => "rm_special_bessel_kne";
+   function C32_Kne
+     (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
+   with Import, Convention => C, External_Name => "rm_special_bessel_kne_f32";
    generic
-      C_Name : String;
+      with
+        function C64
+          (N : int; X : double; V : out double; D : out C_Detail) return int;
+      with
+        function C32
+          (N : int; X : C_float; V : out C_float; D : out C_Detail) return int;
    function Integer_Order (N : Integer; X : Real) return R.Result;
    function Integer_Order (N : Integer; X : Real) return R.Result is
-      use Interfaces.C;
-      use Ricemath_Special.Uncertain_C;
-      function C64
-        (N : int; X : double; V : out double; D : out C_Detail) return int
-      with Import, Convention => C, External_Name => C_Name;
-      function C32
-        (N : int; X : C_float; V : out C_float; D : out C_Detail) return int
-      with Import, Convention => C, External_Name => C_Name & "_f32";
       V    : double;
       Vf   : C_float;
       D    : C_Detail;
@@ -985,22 +1020,22 @@ is
       end if;
       return R.Success (Real (V));
    end Integer_Order;
-   function Jn_Impl is new Integer_Order ("rm_special_bessel_jn");
+   function Jn_Impl is new Integer_Order (C64_Jn, C32_Jn);
    function Bessel_Jn (N : Integer; X : Real) return R.Result
    is (Jn_Impl (N, X));
-   function Yn_Impl is new Integer_Order ("rm_special_bessel_yn");
+   function Yn_Impl is new Integer_Order (C64_Yn, C32_Yn);
    function Bessel_Yn (N : Integer; X : Real) return R.Result
    is (Yn_Impl (N, X));
-   function In_Impl is new Integer_Order ("rm_special_bessel_in");
+   function In_Impl is new Integer_Order (C64_In, C32_In);
    function Bessel_In (N : Integer; X : Real) return R.Result
    is (In_Impl (N, X));
-   function Ine_Impl is new Integer_Order ("rm_special_bessel_ine");
+   function Ine_Impl is new Integer_Order (C64_Ine, C32_Ine);
    function Bessel_Ine (N : Integer; X : Real) return R.Result
    is (Ine_Impl (N, X));
-   function Kn_Impl is new Integer_Order ("rm_special_bessel_kn");
+   function Kn_Impl is new Integer_Order (C64_Kn, C32_Kn);
    function Bessel_Kn (N : Integer; X : Real) return R.Result
    is (Kn_Impl (N, X));
-   function Kne_Impl is new Integer_Order ("rm_special_bessel_kne");
+   function Kne_Impl is new Integer_Order (C64_Kne, C32_Kne);
    function Bessel_Kne (N : Integer; X : Real) return R.Result
    is (Kne_Impl (N, X));
 end Ricemath_Special.Bessel;
