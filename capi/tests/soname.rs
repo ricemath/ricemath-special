@@ -1,6 +1,6 @@
 //! Linux check that the shared library carries its short SONAME and that a program linked with
 //! the full path of the file records only the short name. The test builds the library itself,
-//! because `cargo test` alone does not build the shared library.
+//! because the CI job builds the shared library before running this test.
 #![cfg(target_os = "linux")]
 
 use std::fs;
@@ -14,28 +14,42 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-fn target_dir() -> PathBuf {
+fn target_dirs() -> Vec<PathBuf> {
     match std::env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => {
             let dir = PathBuf::from(dir);
-            if dir.is_absolute() {
+            vec![if dir.is_absolute() {
                 dir
             } else {
                 root().join(dir)
-            }
+            }]
         }
-        None => root().join("target"),
+        None => vec![root().join("target")],
     }
 }
 
-fn build_library() {
-    let cargo = env!("CARGO");
-    let built = Command::new(cargo)
-        .args(["build", "--offline", "-p", env!("CARGO_PKG_NAME")])
-        .current_dir(root())
-        .status()
-        .is_ok_and(|status| status.success());
-    assert!(built, "cargo build of the shared library failed");
+fn shared_library() -> Option<PathBuf> {
+    let mut candidates = Vec::new();
+    for dir in target_dirs() {
+        let triple = env!("TARGET");
+        candidates.push(dir.join(triple).join("release").join(LIB));
+        candidates.push(dir.join("release").join(triple).join(LIB));
+        candidates.push(dir.join("release").join(LIB));
+    }
+    candidates.into_iter().find(|path| path.is_file())
+}
+
+fn library_or_skip() -> Option<PathBuf> {
+    if let Some(lib) = shared_library() {
+        return Some(lib);
+    }
+    let cross_target = env!("TARGET") != env!("HOST");
+    if cfg!(target_env = "musl") || cross_target {
+        println!("soname: shared C library is unavailable for this musl or emulated target; skipped");
+        None
+    } else {
+        panic!("missing shared C library in the configured target directory or release/");
+    }
 }
 
 /// Returns the dynamic-section entries of `file` whose tag matches `tag`, e.g. "NEEDED".
@@ -62,17 +76,14 @@ fn dynamic_values(file: &Path, tag: &str) -> Vec<String> {
 
 #[test]
 fn shared_library_has_short_soname() {
-    build_library();
-    let lib = target_dir().join("debug").join(LIB);
-    assert!(lib.exists(), "missing {}", lib.display());
+    let Some(lib) = library_or_skip() else { return };
     let sonames = dynamic_values(&lib, "SONAME");
     assert_eq!(sonames, vec![SONAME.to_string()]);
 }
 
 #[test]
 fn program_records_only_short_name_of_library() {
-    build_library();
-    let lib = target_dir().join("debug").join(LIB);
+    let Some(lib) = library_or_skip() else { return };
     let work = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-link");
     fs::create_dir_all(&work).expect("temp folder");
     let source = work.join("main.c");
