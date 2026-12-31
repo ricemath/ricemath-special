@@ -7889,7 +7889,7 @@ pub unsafe extern "C" fn rm_special_zeta_complex_ratio(re: RmRatio, im: RmRatio,
     }
     let mut value: (f64, f64) = (0.0, 0.0);
     // SAFETY: value is aligned and writable; call catches core panics.
-    let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::zeta_complex/mod::zeta_complex(real(re, "re")?, real(im, "im")?)) };
+    let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::zeta_complex::zeta_complex(real(re, "re")?, real(im, "im")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
         unsafe { out.add(0).write(value.0); }
@@ -7914,7 +7914,7 @@ pub unsafe extern "C" fn rm_special_zeta_complex_i64(re: i64, im: i64, out: *mut
     }
     let mut value: (f64, f64) = (0.0, 0.0);
     // SAFETY: value is aligned and writable; call catches core panics.
-    let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::zeta_complex/mod::zeta_complex(real(re, "re")?, real(im, "im")?)) };
+    let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::zeta_complex::zeta_complex(real(re, "re")?, real(im, "im")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
         unsafe { out.add(0).write(value.0); }
@@ -7939,7 +7939,7 @@ pub unsafe extern "C" fn rm_special_hurwitz_zeta_complex_ratio(re: RmRatio, im: 
     }
     let mut value: (f64, f64) = (0.0, 0.0);
     // SAFETY: value is aligned and writable; call catches core panics.
-    let result = unsafe { call(&raw mut value, &["re", "im", "a"], || ricemath_special::zeta_complex/mod::hurwitz_zeta_complex(real(re, "re")?, real(im, "im")?, real(a, "a")?)) };
+    let result = unsafe { call(&raw mut value, &["re", "im", "a"], || ricemath_special::zeta_complex::hurwitz_zeta_complex(real(re, "re")?, real(im, "im")?, real(a, "a")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
         unsafe { out.add(0).write(value.0); }
@@ -7964,7 +7964,7 @@ pub unsafe extern "C" fn rm_special_hurwitz_zeta_complex_i64(re: i64, im: i64, a
     }
     let mut value: (f64, f64) = (0.0, 0.0);
     // SAFETY: value is aligned and writable; call catches core panics.
-    let result = unsafe { call(&raw mut value, &["re", "im", "a"], || ricemath_special::zeta_complex/mod::hurwitz_zeta_complex(real(re, "re")?, real(im, "im")?, real(a, "a")?)) };
+    let result = unsafe { call(&raw mut value, &["re", "im", "a"], || ricemath_special::zeta_complex::hurwitz_zeta_complex(real(re, "re")?, real(im, "im")?, real(a, "a")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
         unsafe { out.add(0).write(value.0); }
@@ -7989,7 +7989,7 @@ pub unsafe extern "C" fn rm_special_riemann_siegel_theta_ratio(t: RmRatio, out: 
     }
     let mut value: f64 = 0.0;
     // SAFETY: value is aligned and writable; call catches core panics.
-    let result = unsafe { call(&raw mut value, &["t"], || ricemath_special::zeta_complex/mod::riemann_siegel_theta(real(t, "t")?)) };
+    let result = unsafe { call(&raw mut value, &["t"], || ricemath_special::zeta_complex::riemann_siegel_theta(real(t, "t")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides writable output storage.
         unsafe { out.write(value); }
@@ -8012,7 +8012,7 @@ pub unsafe extern "C" fn rm_special_riemann_siegel_theta_i64(t: i64, out: *mut f
     }
     let mut value: f64 = 0.0;
     // SAFETY: value is aligned and writable; call catches core panics.
-    let result = unsafe { call(&raw mut value, &["t"], || ricemath_special::zeta_complex/mod::riemann_siegel_theta(real(t, "t")?)) };
+    let result = unsafe { call(&raw mut value, &["t"], || ricemath_special::zeta_complex::riemann_siegel_theta(real(t, "t")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides writable output storage.
         unsafe { out.write(value); }
@@ -8035,7 +8035,7 @@ pub unsafe extern "C" fn rm_special_hardy_z_ratio(t: RmRatio, out: *mut f64, det
     }
     let mut value: f64 = 0.0;
     // SAFETY: value is aligned and writable; call catches core panics.
-    let result = unsafe { call(&raw mut value, &["t"], || ricemath_special::zeta_complex/mod::hardy_z(real(t, "t")?)) };
+    let result = unsafe { call(&raw mut value, &["t"], || ricemath_special::zeta_complex::hardy_z(real(t, "t")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides writable output storage.
         unsafe { out.write(value); }
@@ -8058,7 +8058,7 @@ pub unsafe extern "C" fn rm_special_hardy_z_i64(t: i64, out: *mut f64, detail: *
     }
     let mut value: f64 = 0.0;
     // SAFETY: value is aligned and writable; call catches core panics.
-    let result = unsafe { call(&raw mut value, &["t"], || ricemath_special::zeta_complex/mod::hardy_z(real(t, "t")?)) };
+    let result = unsafe { call(&raw mut value, &["t"], || ricemath_special::zeta_complex::hardy_z(real(t, "t")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides writable output storage.
         unsafe { out.write(value); }

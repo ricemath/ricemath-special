@@ -1,9 +1,13 @@
 """Generate the C99 interface from capi/src/lib.rs using only the standard library."""
 
 import argparse
+import sys
 import re
 from pathlib import Path
 from typing import NoReturn
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_capi_number_forms
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = Path("capi/include/ricemath_special.h")
@@ -537,7 +541,7 @@ def generate(source: str) -> str:
             r"fs?(?:\d+(?:_pair)?|" + KINDS + r"|_ok\d)!\((?!@)", line
         ):
             output.extend(functions(line, number))
-    return "\n".join([*output, BULK, '#include "ricemath_special_number_forms.h"', "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
+    return "\n".join([*output, BULK, gen_capi_number_forms.declarations(), "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
 
 def main() -> int:
