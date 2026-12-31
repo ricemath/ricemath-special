@@ -4085,3 +4085,23 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `student_t_ppf_u`: `ricemath_special::uncertain_rest::student_t_ppf_u`.
 - `student_t_two_sided_quantile_u`: `ricemath_special::uncertain_rest::student_t_two_sided_quantile_u`.
 - `f_quantile_u`: `ricemath_special::uncertain_rest::f_quantile_u`.
+
+## Ada: integer orders, integral and complex functions, and bulk calls
+
+Ada now offers `Bessel_Jn`, `Bessel_Yn`, `Bessel_In`, `Bessel_Ine`, `Bessel_Kn`
+and `Bessel_Kne` in `Ricemath_Special.Bessel`. The C-backed generic package
+`Ricemath_Special.Extended` offers `Fermi_Dirac`, `Bose_Einstein`,
+`Fermi_Dirac_Half`, `Fermi_Dirac_Minus_Half`, `Fermi_Dirac_Three_Halves`,
+`Hyp1f1`, `Hyp1f1_Regularized`, `Faddeeva_W`, `Erf_Complex`, `Erfc_Complex`
+and `Erfi_Complex`. Arguments and results have no unit. Errors are values.
+The `Uncertain` measured overloads of `Fermi_Dirac` and `Bose_Einstein` cover
+both `_u` and `_propagate`; the measured `Hyp1f1` covers `_u` without a gradient.
+`Dirichlet_Character_Value` is named `Zeta_Complex.Value` after
+`Make_Character`; character information comes from `Is_Principal`, `Is_Even`,
+`Order` and `Conductor`.
+
+`Ricemath_Special.Bulk` offers `Function_Count`, `Function_Arity`,
+`Function_Name`, `Call_Batch`, `Call_Batch_Stats` and `Bulk_Stats_Merge`.
+It uses caller-owned arrays and statistics storage over the C double ABI.
+For signatures, linking, errors and replay tests, see the
+[Ada package README](https://github.com/ricemath/ricemath-special/blob/main/ada/README.md).
