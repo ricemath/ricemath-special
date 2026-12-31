@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+zeta_complex	yes	native	-	rounded	yes		2.0_f64, 0.0	uncertain: to do
+hurwitz_zeta_complex	yes	native	-	rounded	yes		2.0_f64, 0.0, 0.5	uncertain: to do
+riemann_siegel_theta	yes	native	yes	rounded	yes		0.0_f64	
+hardy_z	yes	native	yes	rounded	yes		14.134_725_141_734_694_f64	
+gram_point	yes	native	-	-	-			no real parameter
+zeta_zero	yes	native	-	-	-			no real parameter
+stieltjes_gamma	yes	native	-	-	-			no real parameter
+dirichlet_l	yes	-	-	-	-			generated form cannot name the DirichletCharacter parameter; uncertain: to do
