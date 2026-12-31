@@ -11,7 +11,13 @@ The package needs no other package. It allocates no memory on the heap. It is wr
 
 ## Install
 
-The library is not in the Alire index yet. Make a copy of this repository first:
+Install the package with:
+
+```sh
+alr with ricemath_special
+```
+
+If the registry does not have this version, build it from the source. Make a copy of this repository first:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-special.git
