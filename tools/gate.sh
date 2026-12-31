@@ -293,6 +293,9 @@ python3 -I tools/check_bulk.py --self-test
 step "bibliography: register of sources and methods (standard-library check)"
 python3 -I tools/bibliography.py --check
 
+step "Number forms: f64, f32, uncertain, ratio and integer"
+python3 -I tools/gen_number_forms.py --check
+
 step "python/pyproject.toml version equals the root Cargo.toml version (standard-library check)"
 python3 -I tools/check_version.py
 
