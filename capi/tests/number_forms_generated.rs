@@ -24,8 +24,8 @@ fn airy_ai_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::airy::airy_ai(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::airy::airy_ai(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -70,8 +70,8 @@ fn airy_aip_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::airy::airy_aip(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::airy::airy_aip(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -116,8 +116,8 @@ fn airy_bi_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::airy::airy_bi(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::airy::airy_bi(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -162,8 +162,8 @@ fn airy_bip_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::airy::airy_bip(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::airy::airy_bip(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -208,8 +208,8 @@ fn airy_aie_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::airy::airy_aie(f32::from_bits(1_073_741_824));
-    let expected_code = match core {
+    let reference_result = ricemath_special::airy::airy_aie(f32::from_bits(1_073_741_824));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -254,8 +254,8 @@ fn airy_aipe_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::airy::airy_aipe(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::airy::airy_aipe(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -300,8 +300,8 @@ fn airy_bie_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::airy::airy_bie(f32::from_bits(1_073_741_824));
-    let expected_code = match core {
+    let reference_result = ricemath_special::airy::airy_bie(f32::from_bits(1_073_741_824));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -346,8 +346,8 @@ fn airy_bipe_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::airy::airy_bipe(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::airy::airy_bipe(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -392,8 +392,8 @@ fn airy_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 4];
     let mut got = [42.0_f32; 4];
-    let core = ricemath_special::airy::airy(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::airy::airy(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1, value.2, value.3]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -438,8 +438,8 @@ fn airy_scaled_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 4];
     let mut got = [42.0_f32; 4];
-    let core = ricemath_special::airy::airy_scaled(f32::from_bits(1_073_741_824));
-    let expected_code = match core {
+    let reference_result = ricemath_special::airy::airy_scaled(f32::from_bits(1_073_741_824));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1, value.2, value.3]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -484,8 +484,8 @@ fn bessel_jn_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_jn(2, f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_jn(2, f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
     };
@@ -530,8 +530,8 @@ fn bessel_j0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_j0(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_j0(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -576,8 +576,8 @@ fn bessel_j1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_j1(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_j1(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -622,8 +622,8 @@ fn bessel_yn_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_yn(2, f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_yn(2, f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
     };
@@ -668,8 +668,8 @@ fn bessel_y0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_y0(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_y0(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -714,8 +714,8 @@ fn bessel_y1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_y1(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_y1(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -760,8 +760,8 @@ fn bessel_in_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_in(2, f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_in(2, f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
     };
@@ -806,8 +806,8 @@ fn bessel_ine_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_ine(0, f32::from_bits(1_148_846_080));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_ine(0, f32::from_bits(1_148_846_080));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
     };
@@ -852,8 +852,8 @@ fn bessel_i0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_i0(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_i0(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -898,8 +898,8 @@ fn bessel_i1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_i1(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_i1(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -944,8 +944,8 @@ fn bessel_i0e_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_i0e(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_i0e(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -990,8 +990,8 @@ fn bessel_i1e_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_i1e(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_i1e(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -1036,8 +1036,8 @@ fn bessel_kn_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_kn(2, f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_kn(2, f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
     };
@@ -1082,8 +1082,8 @@ fn bessel_kne_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_kne(0, f32::from_bits(1_148_846_080));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_kne(0, f32::from_bits(1_148_846_080));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
     };
@@ -1128,8 +1128,8 @@ fn bessel_k0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_k0(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_k0(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -1174,8 +1174,8 @@ fn bessel_k1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_k1(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_k1(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -1220,8 +1220,8 @@ fn bessel_k0e_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_k0e(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_k0e(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -1266,8 +1266,8 @@ fn bessel_k1e_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::bessel_k1e(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::bessel_k1e(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -1312,8 +1312,8 @@ fn spherical_bessel_j_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::spherical_bessel_j(2, f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::spherical_bessel_j(2, f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
     };
@@ -1358,8 +1358,8 @@ fn spherical_bessel_y_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel::spherical_bessel_y(2, f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel::spherical_bessel_y(2, f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
     };
@@ -1404,8 +1404,8 @@ fn bessel_i_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel_real::bessel_i_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel_real::bessel_i_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
     };
@@ -1450,8 +1450,8 @@ fn bessel_i_nu_scaled_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel_real::bessel_i_nu_scaled(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel_real::bessel_i_nu_scaled(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
     };
@@ -1496,8 +1496,8 @@ fn bessel_k_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel_real::bessel_k_nu(f32::from_bits(1_051_372_203), f32::from_bits(1_073_741_824));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel_real::bessel_k_nu(f32::from_bits(1_051_372_203), f32::from_bits(1_073_741_824));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
     };
@@ -1542,8 +1542,8 @@ fn bessel_k_nu_scaled_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel_real::bessel_k_nu_scaled(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel_real::bessel_k_nu_scaled(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
     };
@@ -1588,8 +1588,8 @@ fn bessel_ik_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    let core = ricemath_special::bessel_real::bessel_ik_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel_real::bessel_ik_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
     };
@@ -1634,8 +1634,8 @@ fn bessel_j_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel_real::bessel_j_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel_real::bessel_j_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
     };
@@ -1680,8 +1680,8 @@ fn bessel_y_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::bessel_real::bessel_y_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel_real::bessel_y_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
     };
@@ -1726,8 +1726,8 @@ fn bessel_jy_nu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    let core = ricemath_special::bessel_real::bessel_jy_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::bessel_real::bessel_jy_nu(f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["nu", "x"]),
     };
@@ -1772,8 +1772,8 @@ fn beta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::beta::beta(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128));
-    let expected_code = match core {
+    let reference_result = ricemath_special::beta::beta(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b"]),
     };
@@ -1818,8 +1818,8 @@ fn ln_beta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::beta::ln_beta(f32::from_bits(1_065_353_216), f32::from_bits(1_343_554_297));
-    let expected_code = match core {
+    let reference_result = ricemath_special::beta::ln_beta(f32::from_bits(1_065_353_216), f32::from_bits(1_343_554_297));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b"]),
     };
@@ -1864,8 +1864,8 @@ fn beta_inc_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::beta_inc_inv::beta_inc_inv(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::beta_inc_inv::beta_inc_inv(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "p"]),
     };
@@ -1910,8 +1910,8 @@ fn chi2_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::chi2_cdf(f32::from_bits(1_073_741_824), f32::from_bits(1_073_741_824));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::chi2_cdf(f32::from_bits(1_073_741_824), f32::from_bits(1_073_741_824));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "k"]),
     };
@@ -1956,8 +1956,8 @@ fn chi2_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::chi2_sf(f32::from_bits(1_120_403_456), f32::from_bits(1_077_936_128));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::chi2_sf(f32::from_bits(1_120_403_456), f32::from_bits(1_077_936_128));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "k"]),
     };
@@ -2002,8 +2002,8 @@ fn chi_square_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::chi_square_quantile(f32::from_bits(1_064_514_355), f32::from_bits(1_091_567_616));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::chi_square_quantile(f32::from_bits(1_064_514_355), f32::from_bits(1_091_567_616));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["p", "k"]),
     };
@@ -2048,8 +2048,8 @@ fn chi_square_quantile_upper_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::chi_square_quantile_upper(f32::from_bits(1_028_443_341), f32::from_bits(1_091_567_616));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::chi_square_quantile_upper(f32::from_bits(1_028_443_341), f32::from_bits(1_091_567_616));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["q", "k"]),
     };
@@ -2094,8 +2094,8 @@ fn gamma_dist_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::gamma_dist_cdf(f32::from_bits(1_082_130_432), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::gamma_dist_cdf(f32::from_bits(1_082_130_432), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "shape", "scale"]),
     };
@@ -2140,8 +2140,8 @@ fn gamma_dist_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::gamma_dist_sf(f32::from_bits(1_082_130_432), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::gamma_dist_sf(f32::from_bits(1_082_130_432), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "shape", "scale"]),
     };
@@ -2186,8 +2186,8 @@ fn gamma_dist_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::gamma_dist_quantile(f32::from_bits(1_053_103_835), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::gamma_dist_quantile(f32::from_bits(1_053_103_835), f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["p", "shape", "scale"]),
     };
@@ -2232,8 +2232,8 @@ fn poisson_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::poisson_cdf(f32::from_bits(1_077_936_128), f32::from_bits(1_075_838_976));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::poisson_cdf(f32::from_bits(1_077_936_128), f32::from_bits(1_075_838_976));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["k", "mean"]),
     };
@@ -2278,8 +2278,8 @@ fn poisson_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::poisson_sf(f32::from_bits(1_077_936_128), f32::from_bits(1_075_838_976));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::poisson_sf(f32::from_bits(1_077_936_128), f32::from_bits(1_075_838_976));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["k", "mean"]),
     };
@@ -2324,8 +2324,8 @@ fn student_t_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::student_t_sf(f32::from_bits(0), f32::from_bits(1_084_227_584));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::student_t_sf(f32::from_bits(0), f32::from_bits(1_084_227_584));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["t", "df"]),
     };
@@ -2370,8 +2370,8 @@ fn student_t_ppf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::student_t_ppf(f32::from_bits(1_064_933_786), f32::from_bits(1_134_755_840));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::student_t_ppf(f32::from_bits(1_064_933_786), f32::from_bits(1_134_755_840));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["p", "df"]),
     };
@@ -2416,8 +2416,8 @@ fn student_t_two_sided_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::student_t_two_sided_quantile(f32::from_bits(1_064_514_355), f32::from_bits(1_134_755_840));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::student_t_two_sided_quantile(f32::from_bits(1_064_514_355), f32::from_bits(1_134_755_840));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["confidence", "df"]),
     };
@@ -2462,8 +2462,8 @@ fn f_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::f_quantile(f32::from_bits(1_064_514_355), f32::from_bits(1_073_741_824), f32::from_bits(1_094_713_344));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::f_quantile(f32::from_bits(1_064_514_355), f32::from_bits(1_073_741_824), f32::from_bits(1_094_713_344));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["p", "d1", "d2"]),
     };
@@ -2508,8 +2508,8 @@ fn f_quantile_upper_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::f_quantile_upper(f32::from_bits(1_028_443_341), f32::from_bits(1_073_741_824), f32::from_bits(1_094_713_344));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::f_quantile_upper(f32::from_bits(1_028_443_341), f32::from_bits(1_073_741_824), f32::from_bits(1_094_713_344));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["q", "d1", "d2"]),
     };
@@ -2554,8 +2554,8 @@ fn binomial_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::binomial_sf(f32::from_bits(1_088_421_888), f32::from_bits(1_092_616_192), f32::from_bits(1_056_964_608));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::binomial_sf(f32::from_bits(1_088_421_888), f32::from_bits(1_092_616_192), f32::from_bits(1_056_964_608));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["k", "n", "p"]),
     };
@@ -2600,8 +2600,8 @@ fn neg_binomial_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::distributions::neg_binomial_cdf(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(1_056_964_608));
-    let expected_code = match core {
+    let reference_result = ricemath_special::distributions::neg_binomial_cdf(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(1_056_964_608));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["k", "r", "p"]),
     };
@@ -2646,8 +2646,8 @@ fn erf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erf::erf(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erf::erf(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -2692,8 +2692,8 @@ fn erfc_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erf::erfc(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erf::erfc(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -2738,8 +2738,8 @@ fn erf_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erf_inv::erf_inv(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erf_inv::erf_inv(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
     };
@@ -2784,8 +2784,8 @@ fn erfc_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erf_inv::erfc_inv(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erf_inv::erfc_inv(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["q"]),
     };
@@ -2830,8 +2830,8 @@ fn normal_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erf_inv::normal_quantile(f32::from_bits(1_056_964_608));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erf_inv::normal_quantile(f32::from_bits(1_056_964_608));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
     };
@@ -2876,8 +2876,8 @@ fn normal_quantile_upper_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erf_inv::normal_quantile_upper(f32::from_bits(1_036_831_949));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erf_inv::normal_quantile_upper(f32::from_bits(1_036_831_949));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["q"]),
     };
@@ -2922,8 +2922,8 @@ fn ln_normal_quantile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erf_inv::ln_normal_quantile(f32::from_bits(3_296_329_728));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erf_inv::ln_normal_quantile(f32::from_bits(3_296_329_728));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["ln_p"]),
     };
@@ -2968,8 +2968,8 @@ fn erfcx_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erfcx::erfcx(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erfcx::erfcx(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3014,8 +3014,8 @@ fn dawson_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erfcx::dawson(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erfcx::dawson(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3060,8 +3060,8 @@ fn erfi_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erfcx::erfi(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erfcx::erfi(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3106,8 +3106,8 @@ fn ln_erfc_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erfcx::ln_erfc(f32::from_bits(1_109_393_408));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erfcx::ln_erfc(f32::from_bits(1_109_393_408));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3152,8 +3152,8 @@ fn normal_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erfcx::normal_cdf(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erfcx::normal_cdf(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3198,8 +3198,8 @@ fn ln_normal_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::erfcx::ln_normal_cdf(f32::from_bits(3_256_877_056));
-    let expected_code = match core {
+    let reference_result = ricemath_special::erfcx::ln_normal_cdf(f32::from_bits(3_256_877_056));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3244,8 +3244,8 @@ fn expint_ein_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::expint_ei::expint_ein(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::expint_ei::expint_ein(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3290,8 +3290,8 @@ fn expint_ei_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::expint_ei::expint_ei(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::expint_ei::expint_ei(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3336,8 +3336,8 @@ fn expint_ei_scaled_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::expint_ei::expint_ei_scaled(f32::from_bits(1_148_846_080));
-    let expected_code = match core {
+    let reference_result = ricemath_special::expint_ei::expint_ei_scaled(f32::from_bits(1_148_846_080));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3382,8 +3382,8 @@ fn log_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::expint_ei::log_integral(f32::from_bits(1_073_741_824));
-    let expected_code = match core {
+    let reference_result = ricemath_special::expint_ei::log_integral(f32::from_bits(1_073_741_824));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3428,8 +3428,8 @@ fn log_integral_offset_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::expint_ei::log_integral_offset(f32::from_bits(1_232_348_160));
-    let expected_code = match core {
+    let reference_result = ricemath_special::expint_ei::log_integral_offset(f32::from_bits(1_232_348_160));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3474,8 +3474,8 @@ fn faddeeva_w_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    let core = ricemath_special::faddeeva::faddeeva_w(f32::from_bits(0), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::faddeeva::faddeeva_w(f32::from_bits(0), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["re", "im"]),
     };
@@ -3520,8 +3520,8 @@ fn erf_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    let core = ricemath_special::faddeeva::erf_complex(f32::from_bits(1_065_353_216), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::faddeeva::erf_complex(f32::from_bits(1_065_353_216), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["re", "im"]),
     };
@@ -3566,8 +3566,8 @@ fn erfc_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    let core = ricemath_special::faddeeva::erfc_complex(f32::from_bits(0), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::faddeeva::erfc_complex(f32::from_bits(0), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["re", "im"]),
     };
@@ -3612,8 +3612,8 @@ fn erfi_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    let core = ricemath_special::faddeeva::erfi_complex(f32::from_bits(0), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::faddeeva::erfi_complex(f32::from_bits(0), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["re", "im"]),
     };
@@ -3658,8 +3658,8 @@ fn voigt_profile_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::faddeeva::voigt_profile(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::faddeeva::voigt_profile(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "sigma", "gamma"]),
     };
@@ -3704,8 +3704,8 @@ fn voigt_profile_dx_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::faddeeva::voigt_profile_dx(f32::from_bits(0), f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::faddeeva::voigt_profile_dx(f32::from_bits(0), f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "sigma", "gamma"]),
     };
@@ -3750,8 +3750,8 @@ fn voigt_profile_dsigma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::faddeeva::voigt_profile_dsigma(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::faddeeva::voigt_profile_dsigma(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "sigma", "gamma"]),
     };
@@ -3796,8 +3796,8 @@ fn voigt_profile_dgamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::faddeeva::voigt_profile_dgamma(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::faddeeva::voigt_profile_dgamma(f32::from_bits(0), f32::from_bits(0), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "sigma", "gamma"]),
     };
@@ -3842,8 +3842,8 @@ fn fresnel_c_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::fresnel::fresnel_c(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::fresnel::fresnel_c(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3888,8 +3888,8 @@ fn fresnel_s_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::fresnel::fresnel_s(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::fresnel::fresnel_s(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3934,8 +3934,8 @@ fn fresnel_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    let core = ricemath_special::fresnel::fresnel(f32::from_bits(1_075_838_976));
-    let expected_code = match core {
+    let reference_result = ricemath_special::fresnel::fresnel(f32::from_bits(1_075_838_976));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -3980,8 +3980,8 @@ fn fresnel_f_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::fresnel::fresnel_f(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::fresnel::fresnel_f(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -4026,8 +4026,8 @@ fn fresnel_g_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::fresnel::fresnel_g(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::fresnel::fresnel_g(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -4072,8 +4072,8 @@ fn gamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::gamma::gamma(f32::from_bits(1_084_227_584));
-    let expected_code = match core {
+    let reference_result = ricemath_special::gamma::gamma(f32::from_bits(1_084_227_584));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -4118,8 +4118,8 @@ fn ln_gamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::gamma::ln_gamma(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::gamma::ln_gamma(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -4164,8 +4164,8 @@ fn gamma_sign_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::gamma::gamma_sign(f32::from_bits(3_204_448_256));
-    let expected_code = match core {
+    let reference_result = ricemath_special::gamma::gamma_sign(f32::from_bits(3_204_448_256));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -4210,8 +4210,8 @@ fn gamma_p_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::gamma_inv::gamma_p_inv(f32::from_bits(1_073_741_824), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::gamma_inv::gamma_p_inv(f32::from_bits(1_073_741_824), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "p"]),
     };
@@ -4256,8 +4256,8 @@ fn gamma_q_inv_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::gamma_inv::gamma_q_inv(f32::from_bits(1_065_353_216), f32::from_bits(1_056_964_608));
-    let expected_code = match core {
+    let reference_result = ricemath_special::gamma_inv::gamma_q_inv(f32::from_bits(1_065_353_216), f32::from_bits(1_056_964_608));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "q"]),
     };
@@ -4302,8 +4302,8 @@ fn pochhammer_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::gamma_ratio::pochhammer(f32::from_bits(1_075_838_976), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::gamma_ratio::pochhammer(f32::from_bits(1_075_838_976), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "n"]),
     };
@@ -4348,8 +4348,8 @@ fn binomial_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::gamma_ratio::binomial(f32::from_bits(1_084_227_584), f32::from_bits(1_073_741_824));
-    let expected_code = match core {
+    let reference_result = ricemath_special::gamma_ratio::binomial(f32::from_bits(1_084_227_584), f32::from_bits(1_073_741_824));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["n", "k"]),
     };
@@ -4394,8 +4394,8 @@ fn ln_binomial_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::gamma_ratio::ln_binomial(f32::from_bits(1_232_348_160), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::gamma_ratio::ln_binomial(f32::from_bits(1_232_348_160), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["n", "k"]),
     };
@@ -4440,8 +4440,8 @@ fn ln_pochhammer_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::gamma_ratio::ln_pochhammer(f32::from_bits(1_056_964_608), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::gamma_ratio::ln_pochhammer(f32::from_bits(1_056_964_608), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "n"]),
     };
@@ -4486,8 +4486,8 @@ fn hyp1f1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::hyp1f1::hyp1f1_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_069_547_520), f32::from_bits(3_212_836_864));
-    let expected_code = match core {
+    let reference_result = ricemath_special::hyp1f1::hyp1f1_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_069_547_520), f32::from_bits(3_212_836_864));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "x"]),
     };
@@ -4532,8 +4532,8 @@ fn hyp1f1_regularized_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::hyp1f1::hyp1f1_regularized_f32(f32::from_bits(1_065_353_216), f32::from_bits(0), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::hyp1f1::hyp1f1_regularized_f32(f32::from_bits(1_065_353_216), f32::from_bits(0), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "x"]),
     };
@@ -4578,8 +4578,8 @@ fn ln_hyp1f1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    let core = ricemath_special::hyp1f1::ln_hyp1f1_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::hyp1f1::ln_hyp1f1_f32(f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "x"]),
     };
@@ -4624,8 +4624,8 @@ fn hyperu_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::hyp1f1::hyperu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::hyp1f1::hyperu_f32(f32::from_bits(1_056_964_608), f32::from_bits(1_056_964_608), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "x"]),
     };
@@ -4670,8 +4670,8 @@ fn hyp2f1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::hyp2f1::hyp2f1(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608));
-    let expected_code = match core {
+    let reference_result = ricemath_special::hyp2f1::hyp2f1(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "c", "x"]),
     };
@@ -4716,8 +4716,8 @@ fn hyp2f1_regularized_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::hyp2f1::hyp2f1_regularized(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608));
-    let expected_code = match core {
+    let reference_result = ricemath_special::hyp2f1::hyp2f1_regularized(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216), f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "c", "x"]),
     };
@@ -4762,8 +4762,8 @@ fn beta_inc_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::incomplete_beta::beta_inc(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::incomplete_beta::beta_inc(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "x"]),
     };
@@ -4808,8 +4808,8 @@ fn beta_inc_c_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::incomplete_beta::beta_inc_c(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::incomplete_beta::beta_inc_c(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b", "x"]),
     };
@@ -4854,8 +4854,8 @@ fn student_t_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::incomplete_beta::student_t_cdf(f32::from_bits(1_073_741_824), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::incomplete_beta::student_t_cdf(f32::from_bits(1_073_741_824), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["df", "t"]),
     };
@@ -4900,8 +4900,8 @@ fn f_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::incomplete_beta::f_cdf(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::incomplete_beta::f_cdf(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["d1", "d2", "x"]),
     };
@@ -4946,8 +4946,8 @@ fn f_sf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::incomplete_beta::f_sf(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::incomplete_beta::f_sf(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["d1", "d2", "x"]),
     };
@@ -4992,8 +4992,8 @@ fn binomial_cdf_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::incomplete_beta::binomial_cdf(f32::from_bits(1_092_616_192), f32::from_bits(1_092_616_192), f32::from_bits(1_056_964_608));
-    let expected_code = match core {
+    let reference_result = ricemath_special::incomplete_beta::binomial_cdf(f32::from_bits(1_092_616_192), f32::from_bits(1_092_616_192), f32::from_bits(1_056_964_608));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["k", "n", "p"]),
     };
@@ -5038,8 +5038,8 @@ fn expint_en_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::incomplete_gamma::expint_en(3, f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::incomplete_gamma::expint_en(3, f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
     };
@@ -5084,8 +5084,8 @@ fn expint_e1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::incomplete_gamma::expint_e1(f32::from_bits(1_073_741_824));
-    let expected_code = match core {
+    let reference_result = ricemath_special::incomplete_gamma::expint_e1(f32::from_bits(1_073_741_824));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -5130,8 +5130,8 @@ fn gamma_p_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::incomplete_gamma::gamma_p(f32::from_bits(1_073_741_824), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::incomplete_gamma::gamma_p(f32::from_bits(1_073_741_824), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "x"]),
     };
@@ -5176,8 +5176,8 @@ fn gamma_q_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::incomplete_gamma::gamma_q(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::incomplete_gamma::gamma_q(f32::from_bits(1_065_353_216), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "x"]),
     };
@@ -5222,8 +5222,8 @@ fn lambert_w0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::lambert_w::lambert_w0(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::lambert_w::lambert_w0(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -5268,8 +5268,8 @@ fn lambert_wm1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::lambert_w::lambert_wm1(f32::from_bits(3_192_704_205));
-    let expected_code = match core {
+    let reference_result = ricemath_special::lambert_w::lambert_wm1(f32::from_bits(3_192_704_205));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -5314,8 +5314,8 @@ fn lambert_w0_branch_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::lambert_w::lambert_w0_branch(f32::from_bits(925_353_388));
-    let expected_code = match core {
+    let reference_result = ricemath_special::lambert_w::lambert_w0_branch(f32::from_bits(925_353_388));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
     };
@@ -5360,8 +5360,8 @@ fn lambert_wm1_branch_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::lambert_w::lambert_wm1_branch(f32::from_bits(925_353_388));
-    let expected_code = match core {
+    let reference_result = ricemath_special::lambert_w::lambert_wm1_branch(f32::from_bits(925_353_388));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
     };
@@ -5406,8 +5406,8 @@ fn lambert_w0_prime_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::lambert_w::lambert_w0_prime(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::lambert_w::lambert_w0_prime(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -5452,8 +5452,8 @@ fn lambert_wm1_prime_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::lambert_w::lambert_wm1_prime(f32::from_bits(3_192_704_205));
-    let expected_code = match core {
+    let reference_result = ricemath_special::lambert_w::lambert_wm1_prime(f32::from_bits(3_192_704_205));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -5498,8 +5498,8 @@ fn lambert_w0_prime_branch_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::lambert_w::lambert_w0_prime_branch(f32::from_bits(925_353_388));
-    let expected_code = match core {
+    let reference_result = ricemath_special::lambert_w::lambert_w0_prime_branch(f32::from_bits(925_353_388));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
     };
@@ -5544,8 +5544,8 @@ fn lambert_wm1_prime_branch_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::lambert_w::lambert_wm1_prime_branch(f32::from_bits(925_353_388));
-    let expected_code = match core {
+    let reference_result = ricemath_special::lambert_w::lambert_wm1_prime_branch(f32::from_bits(925_353_388));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
     };
@@ -5590,8 +5590,8 @@ fn wright_omega_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::lambert_w::wright_omega(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::lambert_w::wright_omega(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -5636,8 +5636,8 @@ fn wright_omega_prime_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::lambert_w::wright_omega_prime(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::lambert_w::wright_omega_prime(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -5682,8 +5682,8 @@ fn digamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polygamma::digamma(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polygamma::digamma(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -5728,8 +5728,8 @@ fn trigamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polygamma::trigamma(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polygamma::trigamma(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -5774,8 +5774,8 @@ fn polygamma_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polygamma::polygamma(2, f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polygamma::polygamma(2, f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["n", "x"]),
     };
@@ -5820,8 +5820,8 @@ fn hurwitz_zeta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polygamma::hurwitz_zeta(f32::from_bits(1_073_741_824), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polygamma::hurwitz_zeta(f32::from_bits(1_073_741_824), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["s", "q"]),
     };
@@ -5866,8 +5866,8 @@ fn zeta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polygamma::zeta(f32::from_bits(3_221_225_472));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polygamma::zeta(f32::from_bits(3_221_225_472));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["s"]),
     };
@@ -5912,8 +5912,8 @@ fn zetac_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polygamma::zetac(f32::from_bits(1_075_838_976));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polygamma::zetac(f32::from_bits(1_075_838_976));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["s"]),
     };
@@ -5958,8 +5958,8 @@ fn dilog_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polygamma::dilog(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polygamma::dilog(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -6004,8 +6004,8 @@ fn dirichlet_eta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polygamma::dirichlet_eta(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polygamma::dirichlet_eta(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["s"]),
     };
@@ -6050,8 +6050,8 @@ fn polylog_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polylog::polylog(f32::from_bits(1_077_936_128), f32::from_bits(1_056_964_608));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polylog::polylog(f32::from_bits(1_077_936_128), f32::from_bits(1_056_964_608));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["s", "x"]),
     };
@@ -6096,8 +6096,8 @@ fn fermi_dirac_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polylog::fermi_dirac(f32::from_bits(1_056_964_608), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polylog::fermi_dirac(f32::from_bits(1_056_964_608), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["s", "x"]),
     };
@@ -6142,8 +6142,8 @@ fn fermi_dirac_minus_half_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polylog::fermi_dirac_minus_half(f32::from_bits(3_259_498_496));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polylog::fermi_dirac_minus_half(f32::from_bits(3_259_498_496));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -6188,8 +6188,8 @@ fn fermi_dirac_half_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polylog::fermi_dirac_half(f32::from_bits(1_084_227_584));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polylog::fermi_dirac_half(f32::from_bits(1_084_227_584));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -6234,8 +6234,8 @@ fn fermi_dirac_three_halves_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polylog::fermi_dirac_three_halves(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polylog::fermi_dirac_three_halves(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -6280,8 +6280,8 @@ fn bose_einstein_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::polylog::bose_einstein(f32::from_bits(1_056_964_608), f32::from_bits(3_212_836_864));
-    let expected_code = match core {
+    let reference_result = ricemath_special::polylog::bose_einstein(f32::from_bits(1_056_964_608), f32::from_bits(3_212_836_864));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["s", "x"]),
     };
@@ -6326,8 +6326,8 @@ fn log1pexp_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::log1pexp(f32::from_bits(3_256_877_056)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::log1pexp(f32::from_bits(3_256_877_056)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -6372,8 +6372,8 @@ fn log1mexp_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::stable::log1mexp(f32::from_bits(2_933_647_103));
-    let expected_code = match core {
+    let reference_result = ricemath_special::stable::log1mexp(f32::from_bits(2_933_647_103));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -6418,8 +6418,8 @@ fn logaddexp_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::logaddexp(f32::from_bits(1_148_846_080), f32::from_bits(1_148_846_080)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::logaddexp(f32::from_bits(1_148_846_080), f32::from_bits(1_148_846_080)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b"]),
     };
@@ -6464,8 +6464,8 @@ fn logsubexp_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::stable::logsubexp(f32::from_bits(0), f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::stable::logsubexp(f32::from_bits(0), f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["a", "b"]),
     };
@@ -6510,8 +6510,8 @@ fn logit_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::stable::logit(f32::from_bits(1_056_964_608));
-    let expected_code = match core {
+    let reference_result = ricemath_special::stable::logit(f32::from_bits(1_056_964_608));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["p"]),
     };
@@ -6556,8 +6556,8 @@ fn expit_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::expit(f32::from_bits(0)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::expit(f32::from_bits(0)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -6602,8 +6602,8 @@ fn log_expit_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::log_expit(f32::from_bits(3_296_329_728)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::log_expit(f32::from_bits(3_296_329_728)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -6648,8 +6648,8 @@ fn xlogy_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::xlogy(f32::from_bits(0), f32::from_bits(0)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::xlogy(f32::from_bits(0), f32::from_bits(0)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "y"]),
     };
@@ -6694,8 +6694,8 @@ fn xlog1py_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::xlog1py(f32::from_bits(0), f32::from_bits(3_212_836_864)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::xlog1py(f32::from_bits(0), f32::from_bits(3_212_836_864)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "y"]),
     };
@@ -6740,8 +6740,8 @@ fn entr_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::entr(f32::from_bits(0)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::entr(f32::from_bits(0)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -6786,8 +6786,8 @@ fn rel_entr_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::rel_entr(f32::from_bits(0), f32::from_bits(0)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::rel_entr(f32::from_bits(0), f32::from_bits(0)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "y"]),
     };
@@ -6832,8 +6832,8 @@ fn sinc_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::sinc(f32::from_bits(0)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::sinc(f32::from_bits(0)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -6878,8 +6878,8 @@ fn sinc_pi_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::sinc_pi(f32::from_bits(0)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::sinc_pi(f32::from_bits(0)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -6924,8 +6924,8 @@ fn cosm1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::cosm1(f32::from_bits(925_353_388)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::cosm1(f32::from_bits(925_353_388)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -6970,8 +6970,8 @@ fn exprel_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::exprel(f32::from_bits(0)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::exprel(f32::from_bits(0)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7016,8 +7016,8 @@ fn powm1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::stable::powm1(f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608));
-    let expected_code = match core {
+    let reference_result = ricemath_special::stable::powm1(f32::from_bits(1_073_741_824), f32::from_bits(1_056_964_608));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "y"]),
     };
@@ -7062,8 +7062,8 @@ fn sqrt1pm1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::stable::sqrt1pm1(f32::from_bits(786_163_455));
-    let expected_code = match core {
+    let reference_result = ricemath_special::stable::sqrt1pm1(f32::from_bits(786_163_455));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7108,8 +7108,8 @@ fn log1pmx_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::stable::log1pmx(f32::from_bits(953_267_991));
-    let expected_code = match core {
+    let reference_result = ricemath_special::stable::log1pmx(f32::from_bits(953_267_991));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7154,8 +7154,8 @@ fn hypot3_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = Ok(ricemath_special::stable::hypot3(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(1_086_324_736)));
-    let expected_code = match core {
+    let reference_result = Ok(ricemath_special::stable::hypot3(f32::from_bits(1_073_741_824), f32::from_bits(1_077_936_128), f32::from_bits(1_086_324_736)));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x", "y", "z"]),
     };
@@ -7200,8 +7200,8 @@ fn struve_h0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::struve::struve_h0(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::struve::struve_h0(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7246,8 +7246,8 @@ fn struve_h1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::struve::struve_h1(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::struve::struve_h1(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7292,8 +7292,8 @@ fn struve_l0_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::struve::struve_l0(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::struve::struve_l0(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7338,8 +7338,8 @@ fn struve_l1_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::struve::struve_l1(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::struve::struve_l1(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7384,8 +7384,8 @@ fn sin_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::trig_integrals::sin_integral(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::trig_integrals::sin_integral(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7430,8 +7430,8 @@ fn sin_integral_si_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::trig_integrals::sin_integral_si(f32::from_bits(1_092_616_192));
-    let expected_code = match core {
+    let reference_result = ricemath_special::trig_integrals::sin_integral_si(f32::from_bits(1_092_616_192));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7476,8 +7476,8 @@ fn cos_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::trig_integrals::cos_integral(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::trig_integrals::cos_integral(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7522,8 +7522,8 @@ fn cos_integral_cin_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::trig_integrals::cos_integral_cin(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::trig_integrals::cos_integral_cin(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7568,8 +7568,8 @@ fn sinh_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::trig_integrals::sinh_integral(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::trig_integrals::sinh_integral(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7614,8 +7614,8 @@ fn cosh_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::trig_integrals::cosh_integral(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::trig_integrals::cosh_integral(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7660,8 +7660,8 @@ fn sin_cos_integral_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    let core = ricemath_special::trig_integrals::sin_cos_integral(f32::from_bits(1_065_353_216));
-    let expected_code = match core {
+    let reference_result = ricemath_special::trig_integrals::sin_cos_integral(f32::from_bits(1_065_353_216));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7706,8 +7706,8 @@ fn trig_integral_f_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::trig_integrals::trig_integral_f(f32::from_bits(1_120_403_456));
-    let expected_code = match core {
+    let reference_result = ricemath_special::trig_integrals::trig_integral_f(f32::from_bits(1_120_403_456));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7752,8 +7752,8 @@ fn trig_integral_g_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::trig_integrals::trig_integral_g(f32::from_bits(1_120_403_456));
-    let expected_code = match core {
+    let reference_result = ricemath_special::trig_integrals::trig_integral_g(f32::from_bits(1_120_403_456));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["x"]),
     };
@@ -7798,8 +7798,8 @@ fn zeta_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    let core = ricemath_special::zeta_complex::zeta_complex(f32::from_bits(1_073_741_824), f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::zeta_complex::zeta_complex(f32::from_bits(1_073_741_824), f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["re", "im"]),
     };
@@ -7844,8 +7844,8 @@ fn hurwitz_zeta_complex_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 2];
     let mut got = [42.0_f32; 2];
-    let core = ricemath_special::zeta_complex::hurwitz_zeta_complex(f32::from_bits(1_073_741_824), f32::from_bits(0), f32::from_bits(1_056_964_608));
-    let expected_code = match core {
+    let reference_result = ricemath_special::zeta_complex::hurwitz_zeta_complex(f32::from_bits(1_073_741_824), f32::from_bits(0), f32::from_bits(1_056_964_608));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value.0, value.1]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["re", "im", "a"]),
     };
@@ -7890,8 +7890,8 @@ fn riemann_siegel_theta_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::zeta_complex::riemann_siegel_theta(f32::from_bits(0));
-    let expected_code = match core {
+    let reference_result = ricemath_special::zeta_complex::riemann_siegel_theta(f32::from_bits(0));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["t"]),
     };
@@ -7936,8 +7936,8 @@ fn hardy_z_forms() {
     assert_eq!(got.map(f64::to_bits), expected.map(f64::to_bits));
     let mut expected = [42.0_f32; 1];
     let mut got = [42.0_f32; 1];
-    let core = ricemath_special::zeta_complex::hardy_z(f32::from_bits(1_096_951_766));
-    let expected_code = match core {
+    let reference_result = ricemath_special::zeta_complex::hardy_z(f32::from_bits(1_096_951_766));
+    let expected_code = match reference_result {
         Ok(value) => { expected = [value]; 0 },
         Err(error) => ricemath_special_capi::error_code(&error, &["t"]),
     };

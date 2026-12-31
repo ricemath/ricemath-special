@@ -203,8 +203,8 @@ def example_test(row: dict[str, str], f: forms.Function, signature: str) -> str:
             values = ", ".join("value" if count == 1 else f"value.{i}" for i in range(count))
             names = ", ".join(f'"{p.name}"' for p in f.params)
             lines += [
-                f"    let core = {core_call};",
-                "    let expected_code = match core {",
+                f"    let reference_result = {core_call};",
+                "    let expected_code = match reference_result {",
                 f"        Ok(value) => {{ expected = [{values}]; 0 }},",
                 f"        Err(error) => ricemath_special_capi::error_code(&error, &[{names}]),",
                 "    };",
