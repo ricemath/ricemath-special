@@ -386,13 +386,13 @@ pub unsafe extern "C" fn rm_special_airy_ratio(x: RmRatio, out: *mut f64, detail
     let result = unsafe { call(&raw mut value, &["x"], || ricemath_special::airy::airy(real(x, "x")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(2).write(value.2); }
+        unsafe { out.wrapping_add(2).write(value.2); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(3).write(value.3); }
+        unsafe { out.wrapping_add(3).write(value.3); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -415,13 +415,13 @@ pub unsafe extern "C" fn rm_special_airy_i64(x: i64, out: *mut f64, detail: *mut
     let result = unsafe { call(&raw mut value, &["x"], || ricemath_special::airy::airy(real(x, "x")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(2).write(value.2); }
+        unsafe { out.wrapping_add(2).write(value.2); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(3).write(value.3); }
+        unsafe { out.wrapping_add(3).write(value.3); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -444,13 +444,13 @@ pub unsafe extern "C" fn rm_special_airy_scaled_ratio(x: RmRatio, out: *mut f64,
     let result = unsafe { call(&raw mut value, &["x"], || ricemath_special::airy::airy_scaled(real(x, "x")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(2).write(value.2); }
+        unsafe { out.wrapping_add(2).write(value.2); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(3).write(value.3); }
+        unsafe { out.wrapping_add(3).write(value.3); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -473,13 +473,13 @@ pub unsafe extern "C" fn rm_special_airy_scaled_i64(x: i64, out: *mut f64, detai
     let result = unsafe { call(&raw mut value, &["x"], || ricemath_special::airy::airy_scaled(real(x, "x")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(2).write(value.2); }
+        unsafe { out.wrapping_add(2).write(value.2); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(3).write(value.3); }
+        unsafe { out.wrapping_add(3).write(value.3); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -3520,9 +3520,9 @@ pub unsafe extern "C" fn rm_special_faddeeva_w_ratio(re: RmRatio, im: RmRatio, o
     let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::faddeeva::faddeeva_w(real(re, "re")?, real(im, "im")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -3545,9 +3545,9 @@ pub unsafe extern "C" fn rm_special_faddeeva_w_i64(re: i64, im: i64, out: *mut f
     let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::faddeeva::faddeeva_w(real(re, "re")?, real(im, "im")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -3570,9 +3570,9 @@ pub unsafe extern "C" fn rm_special_erf_complex_ratio(re: RmRatio, im: RmRatio, 
     let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::faddeeva::erf_complex(real(re, "re")?, real(im, "im")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -3595,9 +3595,9 @@ pub unsafe extern "C" fn rm_special_erf_complex_i64(re: i64, im: i64, out: *mut 
     let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::faddeeva::erf_complex(real(re, "re")?, real(im, "im")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -3620,9 +3620,9 @@ pub unsafe extern "C" fn rm_special_erfc_complex_ratio(re: RmRatio, im: RmRatio,
     let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::faddeeva::erfc_complex(real(re, "re")?, real(im, "im")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -3645,9 +3645,9 @@ pub unsafe extern "C" fn rm_special_erfc_complex_i64(re: i64, im: i64, out: *mut
     let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::faddeeva::erfc_complex(real(re, "re")?, real(im, "im")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -3670,9 +3670,9 @@ pub unsafe extern "C" fn rm_special_erfi_complex_ratio(re: RmRatio, im: RmRatio,
     let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::faddeeva::erfi_complex(real(re, "re")?, real(im, "im")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -3695,9 +3695,9 @@ pub unsafe extern "C" fn rm_special_erfi_complex_i64(re: i64, im: i64, out: *mut
     let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::faddeeva::erfi_complex(real(re, "re")?, real(im, "im")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -4654,9 +4654,9 @@ pub unsafe extern "C" fn rm_special_ln_hyp1f1_ratio(a: RmRatio, b: RmRatio, x: R
     let result = unsafe { call(&raw mut value, &["a", "b", "x"], || ricemath_special::hyp1f1::ln_hyp1f1(real(a, "a")?, real(b, "b")?, real(x, "x")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -4679,9 +4679,9 @@ pub unsafe extern "C" fn rm_special_ln_hyp1f1_i64(a: i64, b: i64, x: i64, out: *
     let result = unsafe { call(&raw mut value, &["a", "b", "x"], || ricemath_special::hyp1f1::ln_hyp1f1(real(a, "a")?, real(b, "b")?, real(x, "x")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -7892,9 +7892,9 @@ pub unsafe extern "C" fn rm_special_zeta_complex_ratio(re: RmRatio, im: RmRatio,
     let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::zeta_complex::zeta_complex(real(re, "re")?, real(im, "im")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -7917,9 +7917,9 @@ pub unsafe extern "C" fn rm_special_zeta_complex_i64(re: i64, im: i64, out: *mut
     let result = unsafe { call(&raw mut value, &["re", "im"], || ricemath_special::zeta_complex::zeta_complex(real(re, "re")?, real(im, "im")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -7942,9 +7942,9 @@ pub unsafe extern "C" fn rm_special_hurwitz_zeta_complex_ratio(re: RmRatio, im: 
     let result = unsafe { call(&raw mut value, &["re", "im", "a"], || ricemath_special::zeta_complex::hurwitz_zeta_complex(real(re, "re")?, real(im, "im")?, real(a, "a")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }
@@ -7967,9 +7967,9 @@ pub unsafe extern "C" fn rm_special_hurwitz_zeta_complex_i64(re: i64, im: i64, a
     let result = unsafe { call(&raw mut value, &["re", "im", "a"], || ricemath_special::zeta_complex::hurwitz_zeta_complex(real(re, "re")?, real(im, "im")?, real(a, "a")?)) };
     if result.is_ok() {
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(0).write(value.0); }
+        unsafe { out.wrapping_add(0).write(value.0); }
         // SAFETY: the caller provides the plain output buffer.
-        unsafe { out.add(1).write(value.1); }
+        unsafe { out.wrapping_add(1).write(value.1); }
     }
     // SAFETY: the caller guarantees the detail contract.
     unsafe { finish(result, detail) }

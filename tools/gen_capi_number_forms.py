@@ -33,8 +33,10 @@ def entries() -> tuple[list[tuple[dict[str, str], forms.Function, str]], list[tu
             skipped.append(
                 (
                     f.name,
-                    "ratio and i64: converting input lists or structures requires storage "
-                    "that this binding does not allocate",
+                    (
+                        "ratio and i64: converting input lists or structures requires storage "
+                        "that this binding does not allocate"
+                    ),
                 )
             )
             continue
@@ -87,8 +89,11 @@ def emit(row: dict[str, str], f: forms.Function, signature: str, kind: str) -> t
         out = p.split("*")[1].strip()
         lines += [
             f"    if {out}.is_null() {{",
-            f"        let fault = Fault {{ code: RM_SPECIAL_NULL_POINTER + {256 * (len(f.params) + i + 1)}, "
-            f'field: "{out}", reason: "the pointer is null" }};',
+            (
+                f"        let fault = Fault {{ code: RM_SPECIAL_NULL_POINTER + "
+                f"{256 * (len(f.params) + i + 1)}, "
+                f'field: "{out}", reason: "the pointer is null" }};'
+            ),
             "        // SAFETY: the caller guarantees the detail contract.",
             "        return unsafe { finish(Err(fault), detail) };",
             "    }",
@@ -106,7 +111,7 @@ def emit(row: dict[str, str], f: forms.Function, signature: str, kind: str) -> t
         for i in range(count):
             lines += [
                 "        // SAFETY: the caller provides the plain output buffer.",
-                f"        unsafe {{ {out}.add({i}).write(value.{i}); }}",
+                f"        unsafe {{ {out}.wrapping_add({i}).write(value.{i}); }}",
             ]
     else:
         for i, p in enumerate(outputs):
@@ -210,6 +215,15 @@ def example_test(row: dict[str, str], f: forms.Function, signature: str) -> str:
     return "\n".join([*lines, "}\n"])
 
 
+def imports(found: list[tuple[dict[str, str], forms.Function, str]]) -> list[str]:
+    """Return the explicit imports used by the generated integration tests."""
+    names = {"RmRatio"}
+    for _, f, _ in found:
+        names.update("rm_special_" + f.name + suffix for suffix in ("", "_f32"))
+        names.update(name_of(f.name, kind) for kind in ("ratio", "i64"))
+    return sorted(names)
+
+
 def outputs() -> dict[str, str]:
     """Return generated Rust, header, tests and the documentation exception table."""
     found, skipped = entries()
@@ -229,10 +243,16 @@ def outputs() -> dict[str, str]:
     )
     return {
         "capi/src/number_forms_generated.rs": BANNER
-        + "use super::{RmRatio, RmSpecialErrorDetail, Fault, RM_SPECIAL_NULL_POINTER, finish, call, real};\n\n"
+        + (
+            "use super::{RmRatio, RmSpecialErrorDetail, Fault, RM_SPECIAL_NULL_POINTER, "
+            "finish, call, real};\n\n"
+        )
         + "\n".join(source),
         "capi/tests/number_forms_generated.rs": BANNER
-        + "//! Examples of every generated C number form.\nuse ricemath_special_capi::*;\n\n"
+        + "//! Examples of every generated C number form.\n"
+        + "use ricemath_special_capi::{"
+        + ", ".join(imports(found))
+        + "};\n\n"
         + "\n".join(tests),
         "docs/c-number-form-exceptions.md": page,
     }
