@@ -19,10 +19,18 @@ macro_rules! dispatch {
     };
 }
 
-fn first<T: Copy>(a: &[T], _: u32) -> T { a[0] }
-fn second<T: Copy>(a: &[T], _: u32) -> T { a[1] }
-fn third<T: Copy>(a: &[T], _: u32) -> T { a[2] }
-fn integer<T>(_: &[T], order: u32) -> u32 { order }
+fn first<T: Copy>(a: &[T], _: u32) -> T {
+    a[0]
+}
+fn second<T: Copy>(a: &[T], _: u32) -> T {
+    a[1]
+}
+fn third<T: Copy>(a: &[T], _: u32) -> T {
+    a[2]
+}
+fn integer<T>(_: &[T], order: u32) -> u32 {
+    order
+}
 
 dispatch! { call_f64, f64,
     beta => rm_special_beta(first, second);
@@ -121,18 +129,42 @@ dispatch! { call_f32, f32,
 #[test]
 fn all_44_c_symbols_replay_independent_fresh_rows() {
     let mut covered = BTreeSet::new();
-    for line in include_str!("../../tests/sverif/generated/fresh_points.tsv").lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in include_str!("../../tests/sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let c: Vec<_> = line.split('\t').collect();
-        let a: Vec<f64> = c[1..4].iter().filter(|v| **v != "-").map(|v| v.parse().unwrap()).collect();
-        let b: Vec<f32> = c[1..4].iter().filter(|v| **v != "-").map(|v| v.parse().unwrap()).collect();
+        let a: Vec<f64> = c[1..4]
+            .iter()
+            .filter(|v| **v != "-")
+            .map(|v| v.parse().unwrap())
+            .collect();
+        let b: Vec<f32> = c[1..4]
+            .iter()
+            .filter(|v| **v != "-")
+            .map(|v| v.parse().unwrap())
+            .collect();
         let order = if matches!(c[0], "expint_en" | "polygamma") {
             c[1].parse::<f64>().unwrap().to_string().parse().unwrap()
-        } else { 0 };
+        } else {
+            0
+        };
         let oracle: f64 = c[4].parse().unwrap();
         let k: f64 = c[7].parse().unwrap();
-        for (y, epsilon, col) in [(call_f64(c[0], &a, order), f64::EPSILON, 5), (f64::from(call_f32(c[0], &b, order)), f64::from(f32::EPSILON), 6)] {
+        for (y, epsilon, col) in [
+            (call_f64(c[0], &a, order), f64::EPSILON, 5),
+            (
+                f64::from(call_f32(c[0], &b, order)),
+                f64::from(f32::EPSILON),
+                6,
+            ),
+        ] {
             let scale: f64 = c[col].parse().unwrap();
-            assert!((y-oracle).abs() <= k*epsilon*scale, "{}: {y} vs {oracle}", c[0]);
+            assert!(
+                (y - oracle).abs() <= k * epsilon * scale,
+                "{}: {y} vs {oracle}",
+                c[0]
+            );
             covered.insert((c[0], col));
         }
     }

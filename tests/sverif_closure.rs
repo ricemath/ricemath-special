@@ -20,7 +20,7 @@ fn scoped_item_docs_state_units_precision_and_spec() {
             let path = entry.unwrap().path();
             if path.extension().is_none_or(|e| e != "rs") { continue; }
             let text = std::fs::read_to_string(path).unwrap();
-            if let Some((before, _)) = text.split_once(&format!("pub fn {name}<")) {
+            if let Some((before, _)) = text.split_once(&format!("\npub fn {name}<")) {
                 let docs = before.lines().rev().take_while(|l| l.starts_with("///") || l.starts_with("#[")).collect::<Vec<_>>().join("\n");
                 assert!(docs.contains("dimensionless"), "{name}: units");
                 assert!(docs.contains("computes in f32"), "{name}: precision");

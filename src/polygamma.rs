@@ -98,6 +98,7 @@ use crate::generated::consts as k;
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
 /// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 5.2.2; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/polygamma.yaml`.
@@ -182,6 +183,7 @@ fn digamma_core<T: Float>(x: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/polygamma.yaml`.
@@ -259,6 +261,7 @@ fn trigamma_core<T: Float>(x: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/polygamma_n.yaml`.
@@ -348,6 +351,7 @@ fn factorial_power<T: Float>(n: u32, u: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/zeta.yaml`.
@@ -422,6 +426,7 @@ fn zeta_sum<T: Float>(s: T, q: T, pole_distance: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/zeta.yaml`.
@@ -480,6 +485,7 @@ pub fn zeta<T: Float>(s: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/zeta.yaml`.
@@ -519,6 +525,7 @@ pub fn zetac<T: Float>(s: T) -> Result<T, Error> {
 /// - Abramowitz, M., Stegun, I. A. (1964), Handbook of Mathematical Functions with Formulas, Graphs, and Mathematical Tables (locator: missing; not read; role: formula)
 /// - NIST (2026), NIST Digital Library of Mathematical Functions (locator: 25.12.1, 25.12.2; read directly; role: formula)
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/dilog.yaml`.
@@ -591,6 +598,7 @@ pub fn dilog<T: Float>(x: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/dilog.yaml`.

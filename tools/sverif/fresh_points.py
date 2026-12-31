@@ -392,9 +392,23 @@ def main() -> None:
     ap.add_argument("--date", required=True)
     ap.add_argument("--seed", type=int, default=20261206)
     ap.add_argument("--upstream-src")
+    ap.add_argument("--refresh-bounds", action="store_true",
+                    help="refresh only k from the independent fixture calibration")
     ap.add_argument("--append", action="store_true",
                     help="keep the rows of the file; add only new adjacent rows")
     args = ap.parse_args()
+    if args.refresh_bounds:
+        out = ROOT / "tests/sverif/generated/fresh_points.tsv"
+        lines = []
+        for line in out.read_text().splitlines():
+            if not line.startswith(("#", "function")):
+                cols = line.split("\t")
+                cols[7] = str(fixture_k(cols[0]))
+                line = "\t".join(cols)
+            lines.append(line)
+        out.write_text("\n".join(lines) + "\n")
+        print("fresh-point bounds refreshed from independent calibration")
+        return
     upstream = upstream_route(args.upstream_src)
     gen = load()
     seen = fixture_keys()

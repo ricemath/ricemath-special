@@ -121,6 +121,7 @@ fn ln_beta_core<T: Float>(a: T, b: T) -> T {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/beta.yaml`.
@@ -184,6 +185,7 @@ pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/beta.yaml`.

@@ -118,6 +118,7 @@ fn exp_ln_gamma_ratio<T: Float>(a: T, b: T) -> T {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/gamma_ratio.yaml`.
@@ -185,6 +186,7 @@ pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
 /// - `SciPy` developers (2025), `SciPy` special functions 1.16.3 (reference values only; its code was not read or ported) (locator: missing; not read; role: see-also)
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/gamma_ratio.yaml`.
@@ -264,6 +266,7 @@ fn check_binomial<T: Float>(n: T, k: T) -> Result<(), Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/binomial.yaml`.
@@ -325,6 +328,7 @@ pub fn binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/binomial.yaml`.
@@ -374,6 +378,7 @@ pub fn ln_binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
 /// Gap: no source was read for this method (read: none or no locator); only the handbook family is named.
 ///
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
+///
 /// Inputs and results are dimensionless. The generic form computes in f32 for
 /// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
 /// Formula, domain and citation record: `spec/binomial.yaml`.
