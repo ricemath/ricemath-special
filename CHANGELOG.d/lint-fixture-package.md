@@ -1,0 +1,2 @@
+- Run the fixture synchronization regression in the repository-only checker suite, keeping Python and Go checkout requirements out of the standalone Rust crate tests.
+- Record the removed generated-constant lint exception in a writer-owned baseline part, preserving the shared baseline frame.

@@ -46,6 +46,10 @@ Each function checks its inputs. When an input is not valid, the function return
 
 ## Words to know
 
+## Number types
+
+For a function named `name`, `name` takes `f64`, `name_f32` takes `f32` and rounds inputs one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. The ratio result is exact for exact arithmetic formulas; other ratio forms return `f64`. An integer that `f64` cannot hold exactly, such as `9_007_199_254_740_993_i64`, is an error. For example, `stable::log1pexp(0.0_f64)` returns `0.6931471805599453`, `stable::log1pexp(0.0_f32)` returns about `0.6931472`, `stable::log1pexp_u(Measured::exact(0.0_f64))` gives a measured result, and `stable::log1pexp_ratio(0_i32)` returns `0.6931471805599453`. See [the complete list](../number-forms.tsv).
+
 - **[Gamma function](https://en.wikipedia.org/wiki/Gamma_function):** the smooth version of the factorial. Gamma(n + 1) is n factorial for whole numbers n.
 - **[Pole](https://en.wikipedia.org/wiki/Zeros_and_poles):** a point where a function has no finite value, for example gamma at 0.
 - **[Regularized](https://en.wikipedia.org/wiki/Regularized_gamma_function):** divided by a total, so that the result runs from 0 to 1 and you can read it as a chance.

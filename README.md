@@ -50,6 +50,8 @@ ricemath-special = "0.1"
 - Features: the default feature is `std`. For `no_std`, set `default-features = false` on the dependency.
 - Import: `use ricemath_special::{gamma, erf};` (the crate name has an underscore in code).
 
+See [worked examples](https://github.com/ricemath/ricemath-special/blob/main/docs/pages/examples.md) for applied examples in Rust and Python.
+
 The same library is also available in other languages. Use the Languages line at the top of this page.
 
 - Python: `pip install pyrmathspecial` (PyPI).
@@ -965,9 +967,11 @@ See [the error contract](https://github.com/ricemath/ricemath-special/blob/main/
 
 ## Number types
 
-The sealed `Float` trait supports `f32` and `f64`.
-Use a suffix such as `4.5_f64` or `4.5_f32` to select the type.
-Both types give results with the same bits on every platform.
+For a function named `name`, `name` takes `f64`, `name_f32` takes `f32` and rounds inputs one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. The ratio result is exact for exact arithmetic formulas; other ratio forms return `f64`. An integer that `f64` cannot hold exactly, such as `9_007_199_254_740_993_i64`, is an error.
+
+For example, `stable::log1pexp(0.0_f64)` returns `0.6931471805599453`, `stable::log1pexp(0.0_f32)` returns about `0.6931472`, `stable::log1pexp_u(Measured::exact(0.0_f64))` returns a measured value of `0.6931471805599453`, and `stable::log1pexp_ratio(0_i32)` returns `0.6931471805599453`.
+
+The full list is in `docs/number-forms.tsv`.
 
 ## Accuracy
 
