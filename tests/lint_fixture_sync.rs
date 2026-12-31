@@ -47,6 +47,12 @@ with tempfile.TemporaryDirectory() as directory:
         if line and not line.startswith('#'):
             digest, _, relative = line.split(None, 2)
             assert hashlib.sha256((checkout / relative).read_bytes()).hexdigest() == digest
+    (fixtures / 'values.tsv').write_bytes(before['values.tsv'] + b'changed\n')
+    rejected = subprocess.run(command, capture_output=True, check=False)
+    assert rejected.returncode != 0
+    assert b'fixture changed before formatting' in rejected.stderr
+    assert (copied / 'values.tsv').read_bytes() == before['values.tsv']
+    assert (copied / 'MANIFEST').read_bytes() == manifest
 ",
         ])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
