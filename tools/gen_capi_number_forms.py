@@ -131,6 +131,12 @@ def emit(row: dict[str, str], f: forms.Function, signature: str, kind: str) -> t
     return "\n".join(lines), f"int32_t {symbol}({', '.join(cargs)});"
 
 
+def float64(value: object) -> str:
+    """Render the binary64 of an indexed example without decimal spelling changes."""
+    bits = struct.unpack("<Q", struct.pack("<d", float(value)))[0]
+    return f"f64::from_bits({bits:_})"
+
+
 def example_test(row: dict[str, str], f: forms.Function, signature: str) -> str:
     """Exercise every available form with the indexed example and its plain output."""
     examples = forms.example_of(f, row["example"])
@@ -148,8 +154,9 @@ def example_test(row: dict[str, str], f: forms.Function, signature: str) -> str:
             if n is None:
                 message = f"{f.name}: nonnumeric example {x}"
                 raise ValueError(message)
-            plain_args.append(f"{float(n)!r}_f64")
-            singles.append(f"f32::from_bits({struct.unpack('<I', struct.pack('<f', float(n)))[0]:_})")
+            plain_args.append(float64(n))
+            bits = struct.unpack("<I", struct.pack("<f", float(n)))[0]
+            singles.append(f"f32::from_bits({bits:_})")
             ratios.append(f"RmRatio {{ num: {n.numerator:_}, den: {n.denominator:_} }}")
             integers.append(f"{int(n):_}")
         else:
@@ -164,7 +171,7 @@ def example_test(row: dict[str, str], f: forms.Function, signature: str) -> str:
             "i64",
             integers,
             [
-                str(int(forms.number(x))) + ".0_f64" if p.kind == "real" else x
+                float64(int(forms.number(x))) if p.kind == "real" else x
                 for p, x in zip(f.params, examples, strict=True)
             ],
         ),
