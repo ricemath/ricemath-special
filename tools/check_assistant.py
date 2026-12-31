@@ -72,12 +72,13 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
+    record: typing.Any = value
     if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in getattr(value, "_asdict")().items()}
+        return {k: simple(v) for k, v in record._asdict().items()}
     if hasattr(value, "tolist"):  # an array of numbers
-        return simple(getattr(value, "tolist")())
+        return simple(record.tolist())
     if hasattr(value, "summary"):  # the statistics of a bulk call
-        return simple(getattr(value, "summary"))
+        return simple(record.summary)
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
@@ -188,10 +189,9 @@ def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Func
 
 def dump(data: Entry) -> str:
     """Write the data with one line for each entry, to keep the file short."""
-    one = {"ensure_ascii": False}
     head = {k: v for k, v in data.items() if k != "functions"}
-    rows = ",\n".join(" " + json.dumps(e, **one) for e in data["functions"])
-    return json.dumps(head, **one)[:-1] + ',"functions": [\n' + rows + "\n]}\n"
+    rows = ",\n".join(" " + json.dumps(e, ensure_ascii=False) for e in data["functions"])
+    return json.dumps(head, ensure_ascii=False)[:-1] + ',"functions": [\n' + rows + "\n]}\n"
 
 
 def main() -> None:
