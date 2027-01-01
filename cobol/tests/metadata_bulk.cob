@@ -40,6 +40,17 @@
        01 ws-x comp-2.
        01 ws-y comp-2.
        01 ws-status binary-long.
+       01 ws-two binary-double unsigned value 2.
+       01 ws-pair-inputs.
+          05 ws-pair-x comp-2 occurs 2.
+       01 ws-pair-outputs.
+          05 ws-pair-y comp-2 occurs 2.
+       01 ws-pair-statuses.
+          05 ws-pair-status binary-long occurs 2.
+       01 ws-pair-wants.
+          05 ws-pair-want comp-2 occurs 2.
+       01 ws-pair-bounds.
+          05 ws-pair-bound comp-2 occurs 2.
        01 ws-null usage pointer value null.
        01 ws-inputs.
           05 ws-input usage pointer.
@@ -146,20 +157,13 @@
                            returning ws-rc
                        perform check-ok
                        perform varying ws-j from 1 by 1 until ws-j > 4
-                           compute ws-want =
-                               function numval-f(ws-f(ws-j + 3))
-                           if ws-j = 1
-                               compute ws-want =
-                                   function numval-f(ws-f(7))
-                           end-if
-                           if ws-j = 2
-                               compute ws-want =
-                                   function numval-f(ws-f(6))
-                           end-if
-                           if ws-j > 2
-                               compute ws-want =
-                                   function numval-f(ws-f(ws-j + 1))
-                           end-if
+                           evaluate ws-j
+                               when 1 move ws-f(7) to ws-f(1)
+                               when 2 move ws-f(6) to ws-f(1)
+                               when 3 move ws-f(4) to ws-f(1)
+                               when 4 move ws-f(5) to ws-f(1)
+                           end-evaluate
+                           compute ws-want = function numval-f(ws-f(1))
                            if ws-prop(ws-j) not = ws-want
                                add 1 to ws-fails
                            end-if
@@ -216,6 +220,15 @@
                            " expected " ws-want
                        add 1 to ws-fails
                    end-if
+                   if ws-rows < 2
+                       compute ws-j = ws-rows + 1
+                       move ws-x to ws-pair-x(ws-j)
+                       move ws-want to ws-pair-want(ws-j)
+                       compute ws-pair-bound(ws-j) =
+                           function numval-f(ws-f(7)) *
+                           2.220446049250313e-16 *
+                           function numval-f(ws-f(6))
+                   end-if
                    move ws-rows to ws-row
                    call "rm_special_call_batch_stats" using
                        by value ws-id ws-one ws-row ws-one
@@ -239,6 +252,21 @@
                end-if
            end-perform
            close ref-file
+           set ws-input to address of ws-pair-inputs
+           set ws-output to address of ws-pair-outputs
+           call "rm_special_call_batch" using by value ws-id
+               ws-two ws-one by reference ws-inputs
+               by value ws-one by reference ws-outputs ws-pair-statuses
+               returning ws-rc
+           perform check-ok
+           perform varying ws-j from 1 by 1 until ws-j > 2
+               if ws-pair-status(ws-j) not = 0 or
+                   function abs(ws-pair-y(ws-j) - ws-pair-want(ws-j))
+                       > ws-pair-bound(ws-j)
+                   display "multiple row batch mismatch " ws-j
+                   add 1 to ws-fails
+               end-if
+           end-perform
            call "rm_special_summary_values_get" using
                by reference ws-all ws-values returning ws-rc
            perform check-ok
@@ -279,6 +307,20 @@
                add 1 to ws-fails
            end-if.
        invalid-checks.
+           set ws-input to address of ws-left
+           call "rm_special_summary_merge" using
+               by reference ws-left by value ws-input returning ws-rc
+           set ws-input to address of ws-pair-inputs
+           if ws-rc not = 1 add 1 to ws-fails end-if
+           move 0 to RM-SIZE of ws-other
+           call "rm_special_bulk_stats_merge" using
+               by reference ws-stats ws-other returning ws-rc
+           if ws-rc not = 1 add 1 to ws-fails end-if
+           call "rm_special_call_batch" using by value ws-id
+               ws-one ws-zero by reference ws-inputs
+               by value ws-one by reference ws-outputs ws-status
+               returning ws-rc
+           if ws-rc not = 1 add 1 to ws-fails end-if
            move -1 to ws-id
            call "rm_special_function_arity" using by value ws-id
                returning ws-arity
