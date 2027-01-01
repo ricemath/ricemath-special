@@ -2906,6 +2906,350 @@ module ricemath_special
       integer(c_size_t), value :: capacity
       integer(c_int32_t) :: code
     end function c_function_name
+    function c_sin_cos_integral(x, out_a, out_b, detail) &
+        bind(c, name='rm_special_sin_cos_integral') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out_a, out_b
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sin_cos_integral
+    function c_sin_cos_integral_f32(x, out_a, out_b, detail) &
+        bind(c, name='rm_special_sin_cos_integral_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out_a, out_b
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sin_cos_integral_f32
+    function c_ln_hyp1f1(a, b, x, out, detail) &
+        bind(c, name='rm_special_ln_hyp1f1') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_ln_hyp1f1
+    function c_ln_hyp1f1_f32(a, b, x, out, detail) &
+        bind(c, name='rm_special_ln_hyp1f1_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: a
+      real(c_float), value :: b
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_ln_hyp1f1_f32
+    function c_riemann_siegel_theta(t, out, detail) &
+        bind(c, name='rm_special_riemann_siegel_theta') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: t
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_riemann_siegel_theta
+    function c_riemann_siegel_theta_f32(t, out, detail) &
+        bind(c, name='rm_special_riemann_siegel_theta_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: t
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_riemann_siegel_theta_f32
+    function c_polylog(s, x, out, detail) &
+        bind(c, name='rm_special_polylog') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: s
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_polylog
+    function c_polylog_f32(s, x, out, detail) &
+        bind(c, name='rm_special_polylog_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: s
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_polylog_f32
+    function c_zeta_complex(re, im, out, detail) &
+        bind(c, name='rm_special_zeta_complex') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: re
+      real(c_double), value :: im
+      real(c_double), intent(out) :: out(2)
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_zeta_complex
+    function c_zeta_complex_f32(re, im, out, detail) &
+        bind(c, name='rm_special_zeta_complex_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: re
+      real(c_float), value :: im
+      real(c_float), intent(out) :: out(2)
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_zeta_complex_f32
+    function c_zeta_zero(n, out, detail) &
+        bind(c, name='rm_special_zeta_zero') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_zeta_zero
+    function c_zeta_zero_f32(n, out, detail) &
+        bind(c, name='rm_special_zeta_zero_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_zeta_zero_f32
+    function c_stieltjes_gamma(k, out, detail) &
+        bind(c, name='rm_special_stieltjes_gamma') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: k
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_stieltjes_gamma
+    function c_stieltjes_gamma_f32(k, out, detail) &
+        bind(c, name='rm_special_stieltjes_gamma_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: k
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_stieltjes_gamma_f32
+    function c_log_integral(x, out, detail) &
+        bind(c, name='rm_special_log_integral') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_log_integral
+    function c_log_integral_f32(x, out, detail) &
+        bind(c, name='rm_special_log_integral_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_log_integral_f32
+    function c_log_integral_offset(x, out, detail) &
+        bind(c, name='rm_special_log_integral_offset') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_log_integral_offset
+    function c_log_integral_offset_f32(x, out, detail) &
+        bind(c, name='rm_special_log_integral_offset_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_log_integral_offset_f32
+    function c_sin_integral(x, out, detail) &
+        bind(c, name='rm_special_sin_integral') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sin_integral
+    function c_sin_integral_f32(x, out, detail) &
+        bind(c, name='rm_special_sin_integral_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sin_integral_f32
+    function c_sin_integral_si(x, out, detail) &
+        bind(c, name='rm_special_sin_integral_si') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sin_integral_si
+    function c_sin_integral_si_f32(x, out, detail) &
+        bind(c, name='rm_special_sin_integral_si_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sin_integral_si_f32
+    function c_sinh_integral(x, out, detail) &
+        bind(c, name='rm_special_sinh_integral') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sinh_integral
+    function c_sinh_integral_f32(x, out, detail) &
+        bind(c, name='rm_special_sinh_integral_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_sinh_integral_f32
+    function c_trig_integral_f(x, out, detail) &
+        bind(c, name='rm_special_trig_integral_f') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_trig_integral_f
+    function c_trig_integral_f_f32(x, out, detail) &
+        bind(c, name='rm_special_trig_integral_f_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_trig_integral_f_f32
+    function c_trig_integral_g(x, out, detail) &
+        bind(c, name='rm_special_trig_integral_g') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_trig_integral_g
+    function c_trig_integral_g_f32(x, out, detail) &
+        bind(c, name='rm_special_trig_integral_g_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_trig_integral_g_f32
+    function c_wright_omega(x, out, detail) &
+        bind(c, name='rm_special_wright_omega') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_wright_omega
+    function c_wright_omega_f32(x, out, detail) &
+        bind(c, name='rm_special_wright_omega_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_wright_omega_f32
+    function c_wright_omega_prime(x, out, detail) &
+        bind(c, name='rm_special_wright_omega_prime') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_wright_omega_prime
+    function c_wright_omega_prime_f32(x, out, detail) &
+        bind(c, name='rm_special_wright_omega_prime_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_wright_omega_prime_f32
+    function c_voigt_profile(x, sigma, gamma, out, detail) &
+        bind(c, name='rm_special_voigt_profile') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: sigma
+      real(c_double), value :: gamma
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_voigt_profile
+    function c_voigt_profile_f32(x, sigma, gamma, out, detail) &
+        bind(c, name='rm_special_voigt_profile_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: sigma
+      real(c_float), value :: gamma
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_voigt_profile_f32
+    function c_voigt_profile_dx(x, sigma, gamma, out, detail) &
+        bind(c, name='rm_special_voigt_profile_dx') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: sigma
+      real(c_double), value :: gamma
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_voigt_profile_dx
+    function c_voigt_profile_dx_f32(x, sigma, gamma, out, detail) &
+        bind(c, name='rm_special_voigt_profile_dx_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: sigma
+      real(c_float), value :: gamma
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_voigt_profile_dx_f32
+    function c_voigt_profile_dsigma(x, sigma, gamma, out, detail) &
+        bind(c, name='rm_special_voigt_profile_dsigma') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: sigma
+      real(c_double), value :: gamma
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_voigt_profile_dsigma
+    function c_voigt_profile_dsigma_f32(x, sigma, gamma, out, detail) &
+        bind(c, name='rm_special_voigt_profile_dsigma_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: sigma
+      real(c_float), value :: gamma
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_voigt_profile_dsigma_f32
+    function c_voigt_profile_dgamma(x, sigma, gamma, out, detail) &
+        bind(c, name='rm_special_voigt_profile_dgamma') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: sigma
+      real(c_double), value :: gamma
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_voigt_profile_dgamma
+    function c_voigt_profile_dgamma_f32(x, sigma, gamma, out, detail) &
+        bind(c, name='rm_special_voigt_profile_dgamma_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: sigma
+      real(c_float), value :: gamma
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_voigt_profile_dgamma_f32
   end interface
 
   ! airy, bessel and stable helpers
@@ -3176,6 +3520,12 @@ module ricemath_special
       type(rm_summary_values), intent(out) :: values
       integer(c_int32_t) :: code
     end function c_summary_values_get
+    function c_summary_merge(into, other) bind(c, name='rm_special_summary_merge') result(code)
+      import :: c_int32_t, rm_summary
+      type(rm_summary), intent(inout) :: into
+      type(rm_summary), intent(in) :: other
+      integer(c_int32_t) :: code
+    end function c_summary_merge
     function c_bulk_stats_merge(into, other) bind(c, name='rm_special_bulk_stats_merge') result(code)
       import :: c_int32_t, c_bulk_stats
       type(c_bulk_stats), intent(inout) :: into
@@ -3369,6 +3719,89 @@ module ricemath_special
   interface rm_hyperu; module procedure rm_hyperu_u; end interface rm_hyperu
   interface rm_lambert_w0; module procedure rm_lambert_w0_u; end interface rm_lambert_w0
   interface rm_lambert_wm1; module procedure rm_lambert_wm1_u; end interface rm_lambert_wm1
+  interface rm_sin_cos_integral
+    module procedure rm_sin_cos_integral_f64, rm_sin_cos_integral_f32
+  end interface rm_sin_cos_integral
+  public :: rm_sin_cos_integral, rm_sin_cos_integral_f64, rm_sin_cos_integral_f32
+  interface rm_ln_hyp1f1
+    module procedure rm_ln_hyp1f1_f64, rm_ln_hyp1f1_f32
+  end interface rm_ln_hyp1f1
+  public :: rm_ln_hyp1f1, rm_ln_hyp1f1_f64, rm_ln_hyp1f1_f32
+  interface rm_riemann_siegel_theta
+    module procedure rm_riemann_siegel_theta_f64, rm_riemann_siegel_theta_f32
+  end interface rm_riemann_siegel_theta
+  public :: rm_riemann_siegel_theta, rm_riemann_siegel_theta_f64, rm_riemann_siegel_theta_f32
+  interface rm_polylog
+    module procedure rm_polylog_f64, rm_polylog_f32
+  end interface rm_polylog
+  public :: rm_polylog, rm_polylog_f64, rm_polylog_f32
+  interface rm_zeta_complex
+    module procedure rm_zeta_complex_f64, rm_zeta_complex_f32
+  end interface rm_zeta_complex
+  public :: rm_zeta_complex, rm_zeta_complex_f64, rm_zeta_complex_f32
+  interface rm_zeta_zero
+    module procedure rm_zeta_zero_f64, rm_zeta_zero_f32
+  end interface rm_zeta_zero
+  public :: rm_zeta_zero, rm_zeta_zero_f64, rm_zeta_zero_f32
+  interface rm_stieltjes_gamma
+    module procedure rm_stieltjes_gamma_f64, rm_stieltjes_gamma_f32
+  end interface rm_stieltjes_gamma
+  public :: rm_stieltjes_gamma, rm_stieltjes_gamma_f64, rm_stieltjes_gamma_f32
+  interface rm_log_integral
+    module procedure rm_log_integral_f64, rm_log_integral_f32
+  end interface rm_log_integral
+  public :: rm_log_integral, rm_log_integral_f64, rm_log_integral_f32
+  interface rm_log_integral_offset
+    module procedure rm_log_integral_offset_f64, rm_log_integral_offset_f32
+  end interface rm_log_integral_offset
+  public :: rm_log_integral_offset, rm_log_integral_offset_f64, rm_log_integral_offset_f32
+  interface rm_sin_integral
+    module procedure rm_sin_integral_f64, rm_sin_integral_f32
+  end interface rm_sin_integral
+  public :: rm_sin_integral, rm_sin_integral_f64, rm_sin_integral_f32
+  interface rm_sin_integral_si
+    module procedure rm_sin_integral_si_f64, rm_sin_integral_si_f32
+  end interface rm_sin_integral_si
+  public :: rm_sin_integral_si, rm_sin_integral_si_f64, rm_sin_integral_si_f32
+  interface rm_sinh_integral
+    module procedure rm_sinh_integral_f64, rm_sinh_integral_f32
+  end interface rm_sinh_integral
+  public :: rm_sinh_integral, rm_sinh_integral_f64, rm_sinh_integral_f32
+  interface rm_trig_integral_f
+    module procedure rm_trig_integral_f_f64, rm_trig_integral_f_f32
+  end interface rm_trig_integral_f
+  public :: rm_trig_integral_f, rm_trig_integral_f_f64, rm_trig_integral_f_f32
+  interface rm_trig_integral_g
+    module procedure rm_trig_integral_g_f64, rm_trig_integral_g_f32
+  end interface rm_trig_integral_g
+  public :: rm_trig_integral_g, rm_trig_integral_g_f64, rm_trig_integral_g_f32
+  interface rm_wright_omega
+    module procedure rm_wright_omega_f64, rm_wright_omega_f32
+  end interface rm_wright_omega
+  public :: rm_wright_omega, rm_wright_omega_f64, rm_wright_omega_f32
+  interface rm_wright_omega_prime
+    module procedure rm_wright_omega_prime_f64, rm_wright_omega_prime_f32
+  end interface rm_wright_omega_prime
+  public :: rm_wright_omega_prime, rm_wright_omega_prime_f64, rm_wright_omega_prime_f32
+  interface rm_voigt_profile
+    module procedure rm_voigt_profile_f64, rm_voigt_profile_f32
+  end interface rm_voigt_profile
+  public :: rm_voigt_profile, rm_voigt_profile_f64, rm_voigt_profile_f32
+  interface rm_voigt_profile_dx
+    module procedure rm_voigt_profile_dx_f64, rm_voigt_profile_dx_f32
+  end interface rm_voigt_profile_dx
+  public :: rm_voigt_profile_dx, rm_voigt_profile_dx_f64, rm_voigt_profile_dx_f32
+  interface rm_voigt_profile_dsigma
+    module procedure rm_voigt_profile_dsigma_f64, rm_voigt_profile_dsigma_f32
+  end interface rm_voigt_profile_dsigma
+  public :: rm_voigt_profile_dsigma, rm_voigt_profile_dsigma_f64, rm_voigt_profile_dsigma_f32
+  interface rm_voigt_profile_dgamma
+    module procedure rm_voigt_profile_dgamma_f64, rm_voigt_profile_dgamma_f32
+  end interface rm_voigt_profile_dgamma
+  public :: rm_voigt_profile_dgamma, rm_voigt_profile_dgamma_f64, rm_voigt_profile_dgamma_f32
+  public :: rm_summary_merge
+  interface rm_wright_omega; module procedure rm_wright_omega_u; end interface rm_wright_omega
+  interface rm_voigt_profile; module procedure rm_voigt_profile_u; end interface rm_voigt_profile
   interface rm_gamma
     module procedure rm_gamma_f64, rm_gamma_f32
   end interface rm_gamma
@@ -4009,6 +4442,47 @@ module ricemath_special
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_u_lambert_wm1
+    function c_p_sin_integral(i, c, o, g, d) bind(c, name='rm_special_sin_integral_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_sin_integral
+    function c_p_sinh_integral(i, c, o, g, d) bind(c, name='rm_special_sinh_integral_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_sinh_integral
+    function c_p_log_integral(i, c, o, g, d) bind(c, name='rm_special_log_integral_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_log_integral
+    function c_p_log_integral_offset(i, c, o, g, d) bind(c, name='rm_special_log_integral_offset_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_log_integral_offset
+    function c_p_polylog(i, c, o, g, d) bind(c, name='rm_special_polylog_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_polylog
+    function c_u_wright_omega(x, out, detail) &
+        bind(c, name='rm_special_wright_omega_u') result(code)
+      import :: c_measured, c_measured_out, rm_error_detail, c_int32_t
+      type(c_measured), value :: x
+      type(c_measured_out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_u_wright_omega
+    function c_u_voigt_profile(x, sigma, gamma, out, detail) &
+        bind(c, name='rm_special_voigt_profile_u') result(code)
+      import :: c_measured, c_measured_out, rm_error_detail, c_int32_t
+      type(c_measured), value :: x, sigma, gamma
+      type(c_measured_out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_u_voigt_profile
     function c_note_text(note) bind(c, name='rm_special_note_text') result(p)
       import :: c_int32_t, c_ptr
       integer(c_int32_t), value :: note
@@ -4085,6 +4559,11 @@ module ricemath_special
   interface rm_gamma_q_inv; module procedure rm_gamma_q_inv_u; end interface rm_gamma_q_inv
   interface rm_beta_inc; module procedure rm_beta_inc_u; end interface rm_beta_inc
   interface rm_beta_inc_inv; module procedure rm_beta_inc_inv_u; end interface rm_beta_inc_inv
+  interface rm_sin_integral; module procedure rm_sin_integral_u; end interface rm_sin_integral
+  interface rm_sinh_integral; module procedure rm_sinh_integral_u; end interface rm_sinh_integral
+  interface rm_log_integral; module procedure rm_log_integral_u; end interface rm_log_integral
+  interface rm_log_integral_offset; module procedure rm_log_integral_offset_u; end interface rm_log_integral_offset
+  interface rm_polylog; module procedure rm_polylog_u; end interface rm_polylog
   interface rm_fresnel_c; module procedure rm_fresnel_c_u; end interface rm_fresnel_c
   interface rm_fresnel_s; module procedure rm_fresnel_s_u; end interface rm_fresnel_s
   interface rm_cos_integral; module procedure rm_cos_integral_u; end interface rm_cos_integral
@@ -10502,5 +10981,723 @@ contains
     pos = int(out%note/256_c_int32_t)
     if (pos >= 1 .and. pos <= size(names)) result%note_input = trim(names(pos))
   end subroutine rm_lambert_wm1_u
+
+  subroutine rm_sin_cos_integral_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result(2)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sin_cos_integral(x, result(1), result(2), detail)
+    else
+      code = c_sin_cos_integral(x, result(1), result(2))
+    end if
+    status = int(code)
+  end subroutine rm_sin_cos_integral_f64
+
+  subroutine rm_sin_cos_integral_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result(2)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sin_cos_integral_f32(x, result(1), result(2), detail)
+    else
+      code = c_sin_cos_integral_f32(x, result(1), result(2))
+    end if
+    status = int(code)
+  end subroutine rm_sin_cos_integral_f32
+
+  subroutine rm_ln_hyp1f1_f64(a, b, x, result, status, detail)
+    real(c_double), intent(in) :: a
+    real(c_double), intent(in) :: b
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_ln_hyp1f1(a, b, x, result, detail)
+    else
+      code = c_ln_hyp1f1(a, b, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_ln_hyp1f1_f64
+
+  subroutine rm_ln_hyp1f1_f32(a, b, x, result, status, detail)
+    real(c_float), intent(in) :: a
+    real(c_float), intent(in) :: b
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_ln_hyp1f1_f32(a, b, x, result, detail)
+    else
+      code = c_ln_hyp1f1_f32(a, b, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_ln_hyp1f1_f32
+
+  subroutine rm_riemann_siegel_theta_f64(t, result, status, detail)
+    real(c_double), intent(in) :: t
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_riemann_siegel_theta(t, result, detail)
+    else
+      code = c_riemann_siegel_theta(t, result)
+    end if
+    status = int(code)
+  end subroutine rm_riemann_siegel_theta_f64
+
+  subroutine rm_riemann_siegel_theta_f32(t, result, status, detail)
+    real(c_float), intent(in) :: t
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_riemann_siegel_theta_f32(t, result, detail)
+    else
+      code = c_riemann_siegel_theta_f32(t, result)
+    end if
+    status = int(code)
+  end subroutine rm_riemann_siegel_theta_f32
+
+  subroutine rm_polylog_f64(s, x, result, status, detail)
+    real(c_double), intent(in) :: s
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_polylog(s, x, result, detail)
+    else
+      code = c_polylog(s, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_polylog_f64
+
+  subroutine rm_polylog_f32(s, x, result, status, detail)
+    real(c_float), intent(in) :: s
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_polylog_f32(s, x, result, detail)
+    else
+      code = c_polylog_f32(s, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_polylog_f32
+
+  subroutine rm_zeta_complex_f64(re, im, result, status, detail)
+    real(c_double), intent(in) :: re
+    real(c_double), intent(in) :: im
+    real(c_double), intent(out) :: result(2)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_zeta_complex(re, im, result, detail)
+    else
+      code = c_zeta_complex(re, im, result)
+    end if
+    status = int(code)
+  end subroutine rm_zeta_complex_f64
+
+  subroutine rm_zeta_complex_f32(re, im, result, status, detail)
+    real(c_float), intent(in) :: re
+    real(c_float), intent(in) :: im
+    real(c_float), intent(out) :: result(2)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_zeta_complex_f32(re, im, result, detail)
+    else
+      code = c_zeta_complex_f32(re, im, result)
+    end if
+    status = int(code)
+  end subroutine rm_zeta_complex_f32
+
+  subroutine rm_zeta_zero_f64(n, result, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_zeta_zero(n, result, detail)
+    else
+      code = c_zeta_zero(n, result)
+    end if
+    status = int(code)
+  end subroutine rm_zeta_zero_f64
+
+  subroutine rm_zeta_zero_f32(n, result, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_zeta_zero_f32(n, result, detail)
+    else
+      code = c_zeta_zero_f32(n, result)
+    end if
+    status = int(code)
+  end subroutine rm_zeta_zero_f32
+
+  subroutine rm_stieltjes_gamma_f64(k, result, status, detail)
+    integer(c_int32_t), intent(in) :: k
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_stieltjes_gamma(k, result, detail)
+    else
+      code = c_stieltjes_gamma(k, result)
+    end if
+    status = int(code)
+  end subroutine rm_stieltjes_gamma_f64
+
+  subroutine rm_stieltjes_gamma_f32(k, result, status, detail)
+    integer(c_int32_t), intent(in) :: k
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_stieltjes_gamma_f32(k, result, detail)
+    else
+      code = c_stieltjes_gamma_f32(k, result)
+    end if
+    status = int(code)
+  end subroutine rm_stieltjes_gamma_f32
+
+  subroutine rm_log_integral_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_log_integral(x, result, detail)
+    else
+      code = c_log_integral(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_log_integral_f64
+
+  subroutine rm_log_integral_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_log_integral_f32(x, result, detail)
+    else
+      code = c_log_integral_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_log_integral_f32
+
+  subroutine rm_log_integral_offset_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_log_integral_offset(x, result, detail)
+    else
+      code = c_log_integral_offset(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_log_integral_offset_f64
+
+  subroutine rm_log_integral_offset_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_log_integral_offset_f32(x, result, detail)
+    else
+      code = c_log_integral_offset_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_log_integral_offset_f32
+
+  subroutine rm_sin_integral_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sin_integral(x, result, detail)
+    else
+      code = c_sin_integral(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_sin_integral_f64
+
+  subroutine rm_sin_integral_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sin_integral_f32(x, result, detail)
+    else
+      code = c_sin_integral_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_sin_integral_f32
+
+  subroutine rm_sin_integral_si_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sin_integral_si(x, result, detail)
+    else
+      code = c_sin_integral_si(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_sin_integral_si_f64
+
+  subroutine rm_sin_integral_si_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sin_integral_si_f32(x, result, detail)
+    else
+      code = c_sin_integral_si_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_sin_integral_si_f32
+
+  subroutine rm_sinh_integral_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sinh_integral(x, result, detail)
+    else
+      code = c_sinh_integral(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_sinh_integral_f64
+
+  subroutine rm_sinh_integral_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_sinh_integral_f32(x, result, detail)
+    else
+      code = c_sinh_integral_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_sinh_integral_f32
+
+  subroutine rm_trig_integral_f_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_trig_integral_f(x, result, detail)
+    else
+      code = c_trig_integral_f(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_trig_integral_f_f64
+
+  subroutine rm_trig_integral_f_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_trig_integral_f_f32(x, result, detail)
+    else
+      code = c_trig_integral_f_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_trig_integral_f_f32
+
+  subroutine rm_trig_integral_g_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_trig_integral_g(x, result, detail)
+    else
+      code = c_trig_integral_g(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_trig_integral_g_f64
+
+  subroutine rm_trig_integral_g_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_trig_integral_g_f32(x, result, detail)
+    else
+      code = c_trig_integral_g_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_trig_integral_g_f32
+
+  subroutine rm_wright_omega_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_wright_omega(x, result, detail)
+    else
+      code = c_wright_omega(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_wright_omega_f64
+
+  subroutine rm_wright_omega_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_wright_omega_f32(x, result, detail)
+    else
+      code = c_wright_omega_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_wright_omega_f32
+
+  subroutine rm_wright_omega_prime_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_wright_omega_prime(x, result, detail)
+    else
+      code = c_wright_omega_prime(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_wright_omega_prime_f64
+
+  subroutine rm_wright_omega_prime_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_wright_omega_prime_f32(x, result, detail)
+    else
+      code = c_wright_omega_prime_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_wright_omega_prime_f32
+
+  subroutine rm_voigt_profile_f64(x, sigma, gamma, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: sigma
+    real(c_double), intent(in) :: gamma
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_voigt_profile(x, sigma, gamma, result, detail)
+    else
+      code = c_voigt_profile(x, sigma, gamma, result)
+    end if
+    status = int(code)
+  end subroutine rm_voigt_profile_f64
+
+  subroutine rm_voigt_profile_f32(x, sigma, gamma, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: sigma
+    real(c_float), intent(in) :: gamma
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_voigt_profile_f32(x, sigma, gamma, result, detail)
+    else
+      code = c_voigt_profile_f32(x, sigma, gamma, result)
+    end if
+    status = int(code)
+  end subroutine rm_voigt_profile_f32
+
+  subroutine rm_voigt_profile_dx_f64(x, sigma, gamma, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: sigma
+    real(c_double), intent(in) :: gamma
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_voigt_profile_dx(x, sigma, gamma, result, detail)
+    else
+      code = c_voigt_profile_dx(x, sigma, gamma, result)
+    end if
+    status = int(code)
+  end subroutine rm_voigt_profile_dx_f64
+
+  subroutine rm_voigt_profile_dx_f32(x, sigma, gamma, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: sigma
+    real(c_float), intent(in) :: gamma
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_voigt_profile_dx_f32(x, sigma, gamma, result, detail)
+    else
+      code = c_voigt_profile_dx_f32(x, sigma, gamma, result)
+    end if
+    status = int(code)
+  end subroutine rm_voigt_profile_dx_f32
+
+  subroutine rm_voigt_profile_dsigma_f64(x, sigma, gamma, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: sigma
+    real(c_double), intent(in) :: gamma
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_voigt_profile_dsigma(x, sigma, gamma, result, detail)
+    else
+      code = c_voigt_profile_dsigma(x, sigma, gamma, result)
+    end if
+    status = int(code)
+  end subroutine rm_voigt_profile_dsigma_f64
+
+  subroutine rm_voigt_profile_dsigma_f32(x, sigma, gamma, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: sigma
+    real(c_float), intent(in) :: gamma
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_voigt_profile_dsigma_f32(x, sigma, gamma, result, detail)
+    else
+      code = c_voigt_profile_dsigma_f32(x, sigma, gamma, result)
+    end if
+    status = int(code)
+  end subroutine rm_voigt_profile_dsigma_f32
+
+  subroutine rm_voigt_profile_dgamma_f64(x, sigma, gamma, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: sigma
+    real(c_double), intent(in) :: gamma
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_voigt_profile_dgamma(x, sigma, gamma, result, detail)
+    else
+      code = c_voigt_profile_dgamma(x, sigma, gamma, result)
+    end if
+    status = int(code)
+  end subroutine rm_voigt_profile_dgamma_f64
+
+  subroutine rm_voigt_profile_dgamma_f32(x, sigma, gamma, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: sigma
+    real(c_float), intent(in) :: gamma
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_voigt_profile_dgamma_f32(x, sigma, gamma, result, detail)
+    else
+      code = c_voigt_profile_dgamma_f32(x, sigma, gamma, result)
+    end if
+    status = int(code)
+  end subroutine rm_voigt_profile_dgamma_f32
+
+  !> Join the summary other into the summary into (the C library does the join).
+  subroutine rm_summary_merge(into, other, call_status)
+    type(rm_summary), intent(inout) :: into
+    type(rm_summary), intent(in) :: other
+    integer, intent(out) :: call_status
+    call_status = int(c_summary_merge(into, other))
+  end subroutine rm_summary_merge
+
+  subroutine rm_sin_integral_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_sin_integral)
+  end subroutine rm_sin_integral_u
+
+  subroutine rm_sinh_integral_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_sinh_integral)
+  end subroutine rm_sinh_integral_u
+
+  subroutine rm_log_integral_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_log_integral)
+  end subroutine rm_log_integral_u
+
+  subroutine rm_log_integral_offset_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_log_integral_offset)
+  end subroutine rm_log_integral_offset_u
+
+  subroutine rm_polylog_u(s, x, result, status, correlation, detail)
+    type(measured), intent(in) :: s, x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 's', 'x'], inp=[s, x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_polylog)
+  end subroutine rm_polylog_u
+
+  subroutine rm_wright_omega_u(x, result, status, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    type(c_measured_out) :: out
+    integer :: pos
+    character(len=8), parameter :: names(*) = [character(len=8) :: 'x']
+    status = int(c_u_wright_omega( &
+      c_measured(x%value, x%std_dev), out, detail))
+    if (status /= 0) return
+    result%value = out%value
+    result%std_dev = out%std_dev
+    result%note_kind = int(iand(out%note, 255_c_int32_t))
+    pos = int(out%note/256_c_int32_t)
+    if (pos >= 1 .and. pos <= size(names)) result%note_input = trim(names(pos))
+  end subroutine rm_wright_omega_u
+
+  subroutine rm_voigt_profile_u(x, sigma, gamma, result, status, detail)
+    type(measured), intent(in) :: x, sigma, gamma
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    type(c_measured_out) :: out
+    integer :: pos
+    character(len=8), parameter :: names(*) = [character(len=8) :: 'x', 'sigma', 'gamma']
+    status = int(c_u_voigt_profile( &
+      c_measured(x%value, x%std_dev), c_measured(sigma%value, sigma%std_dev), c_measured(gamma%value, gamma%std_dev), out, detail))
+    if (status /= 0) return
+    result%value = out%value
+    result%std_dev = out%std_dev
+    result%note_kind = int(iand(out%note, 255_c_int32_t))
+    pos = int(out%note/256_c_int32_t)
+    if (pos >= 1 .and. pos <= size(names)) result%note_input = trim(names(pos))
+  end subroutine rm_voigt_profile_u
 
 end module ricemath_special

@@ -218,12 +218,45 @@ GAPS = {
         for n in ("hyp2f1", "hyp2f1_regularized")
     },
     "fresnel": ([("x", "real")], 2),
+    "sin_cos_integral": ([("x", "real")], 2),
+    "ln_hyp1f1": ([(a, "real") for a in ("a", "b", "x")], 1),
+    "riemann_siegel_theta": ([("t", "real")], 1),
+    "polylog": ([("s", "real"), ("x", "real")], 1),
+    "zeta_complex": ([("re", "real"), ("im", "real")], 2),
+    "zeta_zero": ([("n", "uint")], 1),
+    "stieltjes_gamma": ([("k", "uint")], 1),
+    **{
+        n: ([("x", "real")], 1)
+        for n in (
+            "log_integral",
+            "log_integral_offset",
+            "sin_integral",
+            "sin_integral_si",
+            "sinh_integral",
+            "trig_integral_f",
+            "trig_integral_g",
+            "wright_omega",
+            "wright_omega_prime",
+        )
+    },
+    **{
+        n: ([(a, "real") for a in ("x", "sigma", "gamma")], 1)
+        for n in (
+            "voigt_profile",
+            "voigt_profile_dx",
+            "voigt_profile_dsigma",
+            "voigt_profile_dgamma",
+        )
+    },
     "hurwitz_zeta_complex": ([(a, "real") for a in ("re", "im", "a")], 2),
     "gram_point": ([("n", "int")], 1),
     "dirichlet_l": ([("re", "real"), ("im", "real"), ("q", "uint"), ("n", "uint")], 2),
     "dirichlet_character_value": ([("q", "uint"), ("n", "uint"), ("m", "uint")], 2),
     "dirichlet_character_info": ([("q", "uint"), ("n", "uint")], 4),
 }
+
+
+PAIRS = ("fresnel", "sin_cos_integral")
 
 
 def generate_special_gaps(s: str) -> None:
@@ -250,9 +283,9 @@ def generate_special_gaps(s: str) -> None:
             cdecl += f"      {out_type}, intent(out) :: out{shape}\n"
             wdecl += f"    {out_type}, intent(out) :: result{shape}\n"
             cargs = ", ".join(
-                [*args, *(["out_a", "out_b"] if n == "fresnel" else ["out"]), "detail"]
+                [*args, *(["out_a", "out_b"] if n in PAIRS else ["out"]), "detail"]
             )
-            if n == "fresnel":
+            if n in PAIRS:
                 cdecl = cdecl.replace(f"out{shape}", "out_a, out_b")
             ifc += (
                 f"    function c_{n}{suf}({cargs}) &\n"
@@ -263,7 +296,7 @@ def generate_special_gaps(s: str) -> None:
                 f"    end function c_{n}{suf}\n"
             )
             call = ", ".join(
-                [*args, *(["result(1)", "result(2)"] if n == "fresnel" else ["result"])]
+                [*args, *(["result(1)", "result(2)"] if n in PAIRS else ["result"])]
             )
             sig = ", ".join([*args, "result", "status", "detail"])
             wr += (
@@ -292,6 +325,40 @@ def generate_special_gaps(s: str) -> None:
     s = s.replace("\nend module ricemath_special", wr + "\nend module ricemath_special")
     PATH.write_text(s)
     generate_registry()
+    generate_summary_merge()
+
+
+def generate_summary_merge() -> None:
+    """Wrap the C join of two summaries; an unchanged second run writes identical bytes."""
+    s = PATH.read_text()
+    if "subroutine rm_summary_merge(" in s:
+        return
+    declaration = """    function c_summary_merge(into, other) bind(c, name='rm_special_summary_merge') result(code)
+      import :: c_int32_t, rm_summary
+      type(rm_summary), intent(inout) :: into
+      type(rm_summary), intent(in) :: other
+      integer(c_int32_t) :: code
+    end function c_summary_merge
+"""
+    wrapper = """
+  !> Join the summary other into the summary into (the C library does the join).
+  subroutine rm_summary_merge(into, other, call_status)
+    type(rm_summary), intent(inout) :: into
+    type(rm_summary), intent(in) :: other
+    integer, intent(out) :: call_status
+    call_status = int(c_summary_merge(into, other))
+  end subroutine rm_summary_merge
+"""
+    anchor = "    function c_bulk_stats_merge("
+    assert anchor in s
+    s = s.replace(anchor, declaration + anchor, 1)
+    s = s.replace(
+        "  interface rm_gamma\n", "  public :: rm_summary_merge\n  interface rm_gamma\n", 1
+    )
+    s = s.replace(
+        "\nend module ricemath_special", wrapper + "\nend module ricemath_special"
+    )
+    PATH.write_text(s)
 
 
 def generate_registry() -> None:
