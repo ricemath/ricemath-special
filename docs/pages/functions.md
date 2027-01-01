@@ -4087,13 +4087,11 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `student_t_two_sided_quantile_u`: `ricemath_special::uncertain_rest::student_t_two_sided_quantile_u`.
 - `f_quantile_u`: `ricemath_special::uncertain_rest::f_quantile_u`.
 
-<<<<<<< HEAD
 The Excel XLL also offers `SPECIAL.BOSE_EINSTEIN(s,x)` and
 `SPECIAL.BOSE_EINSTEIN_U(s,x,s_sd,x_sd)`. Its measured forms spill value, std_dev
 and note, with independent inputs. Correlation matrices, gradient buffers, complex
 pairs, character records and bulk-statistics records do not fit the supported
 XLL call shapes; see [language coverage](../language-coverage.md).
-=======
 ## Excel Office.js: complex zeta and Dirichlet calls
 
 The add-in exposes `SPECIAL.HURWITZ_ZETA_COMPLEX(re, im, a)`,
@@ -4116,4 +4114,3 @@ The Bose and Fermi calls have `_U` and `_PROPAGATE` forms, and Kummer has `_U`.
 `SPECIAL.FUNCTION_ARITY` query the C bulk registry; `SPECIAL.CALL_BATCH` accepts
 a worksheet range and spills value and status columns. See the Office.js README
 for argument order, uncertainty rows, domains and errors.
->>>>>>> c166560b0b90cddeb40a216a774b34ed87a991d5
