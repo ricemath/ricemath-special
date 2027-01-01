@@ -156,8 +156,12 @@ fn stable_perl_documentation_generation_is_idempotent() {
     let pages: String = original
         .lines()
         .filter_map(|line| line.strip_prefix("=head2 "))
-        .map(|name| format!("#### {name}\n\n**In plain words:** Example description.\n"))
-        .collect();
+        .fold(String::new(), |mut pages, name| {
+            pages.push_str("#### ");
+            pages.push_str(name);
+            pages.push_str("\n\n**In plain words:** Example description.\n");
+            pages
+        });
     fs::create_dir_all(temporary.join("docs/pages")).unwrap();
     fs::write(temporary.join("docs/pages/functions.md"), pages).unwrap();
     let generate = || {
