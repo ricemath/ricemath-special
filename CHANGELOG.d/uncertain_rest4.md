@@ -1,1 +1,2 @@
 - Added `stable::logsumexp_u` and `stable::logsumexp_weighted_u` for independent measured list inputs with caller-owned scratch and analytic derivatives. Resolved the six Bessel bulk uncertainty marks and recorded the existing three complex measured forms.
+- Documented the measured-list and exact-sign limits of the C uncertainty ABI for the log-sum forms, with coverage regression checks that still reject missing scalar calls.

@@ -24,6 +24,15 @@ EXCEPTIONS: dict[str, str] = {
         "The Rust form measures only x with exact a and b; "
         "the C uncertainty ABI takes a measured value for every real parameter."
     ),
+    "logsumexp": (
+        "Variable-length measured inputs and caller-owned scratch; "
+        "the C uncertainty ABI accepts a fixed number of scalar measured parameters."
+    ),
+    "logsumexp_weighted": (
+        "Variable-length measured inputs and weights with caller-owned scratch; "
+        "the C uncertainty ABI accepts a fixed number of scalar measured parameters "
+        "and has no separate exact sign output."
+    ),
     "sin_cos_integral": (
         "Two correlated outputs; the C uncertainty ABI has one scalar output. "
         "Use sin_integral_si_u and cos_integral_ci_u for the separate scalar outputs."
