@@ -86,7 +86,7 @@ fn language_tests_replay_the_bulk_4_parts() {
 }
 
 /// Given the docs, when they are read, then each changed language names its statistics call, and
-/// Ada, Perl, COBOL and Excel list the call as missing with no code added.
+/// Ada names its C statistics binding, while Perl, COBOL and Excel list the call as missing.
 #[test]
 fn docs_name_the_call_and_the_missing_languages() {
     for rel in [
@@ -102,7 +102,6 @@ fn docs_name_the_call_and_the_missing_languages() {
     assert!(read("docs/go.md").contains("CallArrayStats"));
     assert!(read("java/README.md").contains("callArrayStats"));
     for rel in [
-        "docs/ada.md",
         "docs/perl.md",
         "docs/excel.md",
         "docs/excel-xll.md",
@@ -117,7 +116,29 @@ fn docs_name_the_call_and_the_missing_languages() {
     }
     let facts = read("docs/bulk-facts.json");
     assert!(facts.contains("specialcgo.CallArrayStats") && facts.contains("\"missing\""));
-    for rel in ["ada", "perl", "cobol"] {
+    let ada = (read("ada/ricemath_special-bulk.ads") + &read("ada/ricemath_special-bulk.adb"))
+        .replace("\" & \"", "");
+    for entry in [
+        "rm_special_call_batch_stats",
+        "rm_special_bulk_stats_merge",
+        "rm_special_summary_init",
+        "rm_special_summary_values_get",
+    ] {
+        assert!(ada.contains(entry), "ada: {entry}");
+    }
+    for rel in ["ada/README.md", "docs/ada.md"] {
+        let page = read(rel);
+        assert!(page.contains("Call_Batch_Stats"), "{rel}");
+        assert!(page.contains("Bulk_Stats_Merge"), "{rel}");
+        assert!(
+            !page
+                .lines()
+                .any(|line| line.starts_with("Not in this language:")
+                    && line.contains("call_array_stats")),
+            "{rel}: Ada has a statistics binding"
+        );
+    }
+    for rel in ["perl", "cobol"] {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(rel);
         let hit = fs::read_dir(&dir).into_iter().flatten().flatten().any(|e| {
             fs::read_to_string(e.path()).is_ok_and(|t| t.contains("rm_special_call_batch_stats"))

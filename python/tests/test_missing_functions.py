@@ -4,6 +4,7 @@
 
 import math
 import re
+import struct
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -71,6 +72,30 @@ def _call(function: object, name: str, args: list[str]) -> float:
     return function(*values)  # type: ignore[operator]
 
 
+def _reference_close(actual: float, expected: float, tolerance: float, suffix: str) -> bool:
+    """Require exact f32 rounding below its normal range; otherwise use the row bound."""
+    if suffix == "_f32" and abs(expected) < 2.0**-126:
+        # Relative bounds vanish below the normal range. Check caller-type rounding
+        # exactly instead of adding an absolute tolerance that could hide a bad tail.
+        rounded = struct.unpack("f", struct.pack("f", expected))[0]
+        return actual == rounded
+    return abs(actual - expected) <= tolerance
+
+
+def test_underflow_reference_rounding() -> None:
+    """Given the tiny log-CDF row, accept rounded zero and reject a nonzero f32 result."""
+    row = next(
+        row
+        for row in _rows(_DATA / "erfi_normal_f32.tsv")
+        if row[0] == "ln_normal_cdf" and row[1] == ["26.0"]
+    )
+    _, _, _, expected, bound = row
+    tolerance = bound * _EPS["_f32"]
+    _equal(_reference_close(-0.0, expected, tolerance, "_f32"), expected=True)
+    _equal(_reference_close(-(2.0**-149), expected, tolerance, "_f32"), expected=False)
+    _equal(_reference_close(0.0, expected, tolerance, ""), expected=False)
+
+
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 @pytest.mark.parametrize("stem", _FILES)
 def test_reference_rows(stem: str, suffix: str) -> None:
@@ -85,7 +110,7 @@ def test_reference_rows(stem: str, suffix: str) -> None:
             continue
         actual = _call(function, name, args)
         tolerance = bound * _EPS[suffix]
-        if not abs(actual - expected) <= tolerance:
+        if not _reference_close(actual, expected, tolerance, suffix):
             pytest.fail(f"{name}{suffix}{args}: {actual!r} vs {expected!r}, tol {tolerance!r}")
         count += 1
     if count == 0:

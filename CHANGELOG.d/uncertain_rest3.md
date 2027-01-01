@@ -1,0 +1,1 @@
+- Add measured-input forms for trig_integral_g, complex Riemann and Hurwitz zeta, and Dirichlet L, with fixed-seed Monte Carlo validation and unchanged nominal values.

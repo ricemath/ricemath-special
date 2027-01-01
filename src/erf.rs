@@ -78,6 +78,11 @@ fn cfx<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The error function `erf(x)`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf.yaml`.
+///
 /// It gives the chance that a normal random value lies within a set distance of its mean, after a
 /// scale change: use it in statistics and heat flow.
 ///
@@ -136,6 +141,11 @@ pub fn erf<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The complementary error function `erfc(x) = 1 - erf(x)`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf.yaml`.
+///
 /// It gives 1 minus the error function: use it for a small tail value that keeps all its digits.
 ///
 /// # Usage

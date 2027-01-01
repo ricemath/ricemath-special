@@ -158,6 +158,11 @@ fn solve_erfc<T: Float>(q: T) -> Result<T, Error> {
 }
 
 /// The inverse error function `erf_inv(p)`, the `x` with `erf(x) = p`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf_inv.yaml`.
+///
 /// It answers: which `x` gives `erf(x) = p`? Use it to turn a chance into a distance from the mean.
 ///
 /// # Usage
@@ -227,6 +232,11 @@ pub fn erf_inv<T: Float>(p: T) -> Result<T, Error> {
 }
 
 /// The inverse complementary error function `erfc_inv(q)`, the `x` with `erfc(x) = q`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erf_inv.yaml`.
+///
 /// It answers: which `x` gives `erfc(x) = q`? Use it when `q` is a small tail chance known with
 /// full accuracy.
 ///
@@ -299,6 +309,11 @@ pub fn erfc_inv<T: Float>(q: T) -> Result<T, Error> {
 }
 
 /// Standard normal quantile, the `x` with `Phi(x) = p`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/normal_quantile.yaml`.
+///
 /// # Usage
 /// Pass a finite probability in `[0, 1]`; use [`normal_quantile_upper`] for a known upper tail.
 /// # Errors
@@ -342,6 +357,11 @@ pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
 }
 
 /// Standard normal upper-tail quantile, the `x` with `1 - Phi(x) = q`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/normal_quantile.yaml`.
+///
 /// # Usage
 /// Pass a finite probability in `[0, 1]`, preserving small upper tails directly.
 /// # Errors
@@ -378,6 +398,11 @@ pub fn normal_quantile_upper<T: Float>(q: T) -> Result<T, Error> {
 }
 
 /// Standard normal quantile from the natural logarithm of a probability.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/normal_quantile.yaml`.
+///
 /// # Usage
 /// Pass finite `ln_p <= 0`; logarithmic tails can reach below the smallest probability.
 /// # Errors

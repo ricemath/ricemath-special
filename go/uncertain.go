@@ -201,6 +201,44 @@ func variance(x []Measured, corr [][]float64, g []float64) float64 {
 	return v
 }
 
+func standardDeviation(x []Measured, corr [][]float64, g []float64) (float64, bool) {
+	v := variance(x, corr, g)
+	if !math.IsInf(v, 0) && !math.IsNaN(v) {
+		return math.Sqrt(math.Max(v, 0)), true
+	}
+	m := 0.0
+	for i := range x {
+		p := g[i] * x[i].StdDev
+		if math.Abs(p) > m {
+			m = math.Abs(p)
+		}
+	}
+	if math.IsInf(m, 0) || math.IsNaN(m) {
+		return 0, false
+	}
+	var scaled float64
+	for i := range x {
+		for j := range x {
+			si, sj := x[i].StdDev, x[j].StdDev
+			if si <= 0 || sj <= 0 {
+				continue
+			}
+			r := 0.0
+			switch {
+			case corr != nil:
+				r = corr[i][j]
+			case i == j:
+				r = 1
+			}
+			if r == 0 {
+				continue
+			}
+			scaled += (g[i] * si / m) * (g[j] * sj / m) * r
+		}
+	}
+	return m * math.Sqrt(math.Max(scaled, 0)), true
+}
+
 // Propagate combines the plain result y and the exact gradient g of the output with
 // respect to the inputs x. A nil corr means independent inputs. Err is set for a bad
 // standard deviation, a bad correlation matrix, an out-of-range nominal input or a
@@ -219,8 +257,9 @@ func Propagate(rule Rule, x []Measured, corr [][]float64, y float64, g []float64
 			res.Warning = &Warning{Kind: WarningNearLimit, Input: rule.name(i)}
 		}
 	}
-	res.StdDev = math.Sqrt(math.Max(variance(x, corr, g), 0))
-	if math.IsNaN(res.StdDev) || math.IsInf(res.StdDev, 0) {
+	var ok bool
+	res.StdDev, ok = standardDeviation(x, corr, g)
+	if !ok || math.IsNaN(res.StdDev) || math.IsInf(res.StdDev, 0) {
 		return Result{Err: &UnavailableError{Reason: noSlope}}
 	}
 	return res

@@ -7,6 +7,13 @@ becomes shorter.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | bose_einstein_u | the name is Ricemath_Special.Uncertain.Bose_Einstein (Measured overload) |
+| ada | dirichlet_character_info | the name is Ricemath_Special.Zeta_Complex.Make_Character with Is_Principal, Is_Even, Order and Conductor |
+| ada | dirichlet_character_value | the name is Ricemath_Special.Zeta_Complex.Value after Make_Character |
+| ada | fermi_dirac_u | the name is Ricemath_Special.Uncertain.Fermi_Dirac (Measured overload) |
+| ada | summary_init | the name is Ricemath_Special.Bulk.Initialize_Summary |
+| ada | summary_merge | the name is Ricemath_Special.Bulk.Bulk_Stats_Merge; with summary-only objects it joins their summaries |
+| ada | summary_values_get | the name is Ricemath_Special.Bulk.Read_Summary |
 | csharp | summary_merge | the name is BulkStatistics.Merge; with summary-only objects it joins their summaries |
 | excel | bulk_stats_merge | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
 | excel | call_batch_stats | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
@@ -60,6 +67,27 @@ becomes shorter.
 | excel-xll | hyperu_u | the name is SPECIAL.HYPERU_U |
 | excel-xll | lambert_w0_u | the name is SPECIAL.LAMBERT_W0_U |
 | excel-xll | lambert_wm1_u | the name is SPECIAL.LAMBERT_WM1_U |
+| excel-xll | ln_hyp1f1 | The C call writes a pair of ln absolute M and its sign into a two-value buffer; the scalar XLL shape returns one value and the list shapes produce Airy values or zero and order sequences. |
+| excel-xll | log_integral_offset_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | log_integral_offset_u | the name is SPECIAL.LOG_INTEGRAL_OFFSET_U |
+| excel-xll | log_integral_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | log_integral_u | the name is SPECIAL.LOG_INTEGRAL_U |
+| excel-xll | logsumexp | The C call takes an input array and length; XLL numeric inputs are scalar doubles and the list shapes only produce output sequences, so they cannot pass input arrays. |
+| excel-xll | logsumexp_weighted | The C call takes an input array and length; XLL numeric inputs are scalar doubles and the list shapes only produce output sequences, so they cannot pass input arrays. |
+| excel-xll | polylog_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | polylog_u | the name is SPECIAL.POLYLOG_U |
+| excel-xll | sin_cos_integral | The C function writes two output pointers; the scalar XLL shape returns one value. Use SPECIAL.SIN_INTEGRAL and SPECIAL.COS_INTEGRAL. |
+| excel-xll | sin_integral_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | sin_integral_u | the name is SPECIAL.SIN_INTEGRAL_U |
+| excel-xll | sinh_integral_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | sinh_integral_u | the name is SPECIAL.SINH_INTEGRAL_U |
+| excel-xll | summary_init | The C call uses caller-owned mutable summary records; XLL cells expose scalar values and real sequences, with no persistent summary record handles. |
+| excel-xll | summary_merge | The C call uses caller-owned mutable summary records; XLL cells expose scalar values and real sequences, with no persistent summary record handles. |
+| excel-xll | summary_values_get | The C call uses caller-owned mutable summary records; XLL cells expose scalar values and real sequences, with no persistent summary record handles. |
+| excel-xll | version | The C call returns a character string with no arguments; XLL numeric shapes take scalar doubles and return numbers or real sequences. |
+| excel-xll | voigt_profile_u | the name is SPECIAL.VOIGT_PROFILE_U |
+| excel-xll | wright_omega_u | the name is SPECIAL.WRIGHT_OMEGA_U |
+| excel-xll | zeta_complex | The C result is a complex pair, which the scalar XLL shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |
 | go | dirichlet_character_info | the name is NewDirichletCharacter with DirichletCharacter.IsPrincipal, IsEven, Order and Conductor |
 | go | dirichlet_character_value | the name is DirichletValue |
 | go | summary_merge | the name is specialcgo.Statistics.Merge; with summary-only objects it joins their summaries |
@@ -114,3 +142,11 @@ becomes shorter.
 | r | ln_hyp1f1 | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
 | r | sin_cos_integral | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
 | r | summary_merge | the call changes a C record of statistics through a pointer, and an R value cannot hold a C record that the library changes in place |
+
+## Rust measured forms outside the C ABI
+
+`trig_integral_g_u`, `zeta_complex_u`, `hurwitz_zeta_complex_u` and
+`dirichlet_l_u` have no C export in this task. The C forms come with their
+own task. Packages that call the C or wasm ABI therefore do not expose these
+Rust forms. Complex results carry two marginal uncertainties and can be
+correlated; a binding needs a return shape that preserves both results.

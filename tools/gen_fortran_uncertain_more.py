@@ -49,6 +49,11 @@ SPEC = {
     "erf_inv": ([], ["p"]),
     "expint_e1": ([], ["x"]),
     "zeta": ([], ["s"]),
+    "sin_integral": ([], ["x"]),
+    "sinh_integral": ([], ["x"]),
+    "log_integral": ([], ["x"]),
+    "log_integral_offset": ([], ["x"]),
+    "polylog": ([], ["s", "x"]),
 }
 
 ABSTRACT = """
@@ -196,6 +201,8 @@ def generate_direct() -> None:
         "hyperu": ["a", "b", "x"],
         "lambert_w0": ["x"],
         "lambert_wm1": ["x"],
+        "wright_omega": ["x"],
+        "voigt_profile": ["x", "sigma", "gamma"],
     }.items():
         if f"function c_u_{name}(" in s:
             continue

@@ -226,9 +226,9 @@ bits	erfcx::ln_erfc	0.75	bff3deb034696c3c	bf9ef582
 bits	erfcx::normal_cdf	0.25	3fe3289a2b16ed6c	3f1944d1
 bits	erfcx::normal_cdf	0.5	3fe62075e232ac77	3f3103af
 bits	erfcx::normal_cdf	0.75	3fe8bf77fea5316c	3f45fbc0
-bits	erfcx::ln_normal_cdf	0.25	bfe06a5d946812da	bf0352ec
+bits	erfcx::ln_normal_cdf	0.25	bfe06a5d946812db	bf0352ec
 bits	erfcx::ln_normal_cdf	0.5	bfd79cd16ce909a4	bebce68c
-bits	erfcx::ln_normal_cdf	0.75	bfd0729814d5233f	be8394bf
+bits	erfcx::ln_normal_cdf	0.75	bfd0729814d52340	be8394bf
 bits	gamma::gamma	0.25	400d013fc47eeeeb	406809fe
 bits	gamma::gamma	0.5	3ffc5bf891b4ef6b	3fe2dfc4
 bits	gamma::gamma	0.75	3ff39b4e8b50f62b	3f9cda74

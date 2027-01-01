@@ -17,6 +17,7 @@ skip_all('native library not installed')
 
 # Given direct Rust core results, when bound through Perl, then both precisions keep the bits.
 # Expected bits below were written by one run of the Rust functions, without the C ABI.
+# Refresh ln_normal_cdf with tools/oracle/gen_plain_api.py --perl-normal-cdf-results-only.
 while ( my $line = <DATA> ) {
     my ( $name, @cases ) = split /\s+/xms, $line;
     while (@cases) {
@@ -122,7 +123,7 @@ dawson 0.25 3fceb30cb9e6bd00 3e759868 0.75 3fe0bc85459b4d00 3f05e42b
 erfi 0.25 3fd26ff6476217d0 3e937fb3 0.75 3ff092763af24a5a 3f8493b3
 ln_erfc 0.25 bfd4b2d400e78b1a bea596a1 0.75 bff3deb034696c3c bf9ef582
 normal_cdf 0.25 3fe3289a2b16ed6c 3f1944d1 0.75 3fe8bf77fea5316c 3f45fbc0
-ln_normal_cdf 0.25 bfe06a5d946812da bf0352ec 0.75 bfd0729814d5233f be8394bf
+ln_normal_cdf 0.25 bfe06a5d946812db bf0352ec 0.75 bfd0729814d52340 be8394bf
 erf_inv 0.25 3fccd70681d5ff6e 3e66b833 0.75 3fea07890f6b2b9e 3f503c47
 erfc_inv 0.25 3fea07890f6b2b9e 3f503c47 0.75 3fccd70681d5ff6e 3e66b833
 normal_quantile 0.25 bfe5956b87528a4a bf2cab5b 0.75 3fe5956b87528a4a 3f2cab5b

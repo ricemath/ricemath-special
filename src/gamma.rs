@@ -166,6 +166,11 @@ pub(crate) fn ln_gamma_core<T: Float>(x: T) -> T {
 }
 
 /// The gamma function `Gamma(x)`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/gamma.yaml`.
+///
 /// It is the smooth version of the factorial: use it when you need a factorial of a number that is
 /// not whole.
 ///
@@ -227,6 +232,11 @@ pub fn gamma<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The natural logarithm of the absolute value of the gamma function, `ln |Gamma(x)|`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/gamma.yaml`.
+///
 /// It gives the size of gamma as a logarithm: use it when gamma itself is too big to store.
 ///
 /// # Usage
@@ -284,6 +294,11 @@ pub fn ln_gamma<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The sign of the gamma function: `1` or `-1`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/gamma.yaml`.
+///
 /// It tells you whether gamma is positive or negative at a point.
 ///
 /// # Usage

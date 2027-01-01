@@ -120,7 +120,7 @@ for (const [formula, evaluate] of rows) {
 
 ## Functions
 
-Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimensionless numbers. Every argument must be finite. The functions use `double` precision only; there is no single-precision worksheet function. The table uses comma separators; use the separator of your Excel locale.
+Use `=SPECIAL.<NAME>(arguments)` in a cell. All inputs and results are dimensionless numbers. Every argument must be finite. The functions use `double` precision only; there is no single-precision worksheet function. The table uses comma separators; use the separator of your Excel locale. The exception is `ln_erfc(+infinity)`: it reports `NoValue` (an infinite logarithmic limit), as specified in `spec/erfi_normal.yaml`.
 
 | Excel name | Arguments (dimensionless, finite) | Section |
 |---|---|---|

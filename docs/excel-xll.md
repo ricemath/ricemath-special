@@ -51,7 +51,7 @@ names, `SPECIAL.<ID>`, so load only one route at a time.
 
 ## Functions
 
-All arguments and results are dimensionless; inputs must be finite. Rows list
+All arguments and results are dimensionless; inputs must be finite. Rows list The exception is `ln_erfc(+infinity)`: it reports `NoValue` (an infinite logarithmic limit), as specified in `spec/erfi_normal.yaml`.
 arguments in call order and the double-precision C function. See [the C API](c-api.md)
 for domains. Function Wizard labels are generic; the table gives their meanings.
 
@@ -466,3 +466,34 @@ Arguments are finite real numbers without units. The argument order is listed in
 | `SPECIAL.HYPERU` | hyperu. Dimensionless finite inputs and result. |
 | `SPECIAL.HYP2F1` | hyp2f1. Dimensionless finite inputs and result. |
 | `SPECIAL.HYP2F1_REGULARIZED` | hyp2f1 regularized. Dimensionless finite inputs and result. |
+
+## Logarithmic, trigonometric, Voigt and zeta calls
+
+| Worksheet call | Arguments and result |
+| --- | --- |
+| `SPECIAL.LOG_INTEGRAL` | Arguments: x. Logarithmic integral. |
+| `SPECIAL.LOG_INTEGRAL_OFFSET` | Arguments: x. Offset logarithmic integral. |
+| `SPECIAL.POLYLOG` | Arguments: s,x. Real polylogarithm; order s and x. |
+| `SPECIAL.RIEMANN_SIEGEL_THETA` | Arguments: x. Riemann Siegel theta. |
+| `SPECIAL.SIN_INTEGRAL` | Arguments: x. Sine integral Si. |
+| `SPECIAL.SIN_INTEGRAL_SI` | Arguments: x. Shifted sine integral si. |
+| `SPECIAL.SINH_INTEGRAL` | Arguments: x. Hyperbolic sine integral. |
+| `SPECIAL.STIELTJES_GAMMA` | Arguments: n. Stieltjes constant at whole index n. |
+| `SPECIAL.TRIG_INTEGRAL_F` | Arguments: x. Auxiliary trigonometric integral f. |
+| `SPECIAL.TRIG_INTEGRAL_G` | Arguments: x. Auxiliary trigonometric integral g. |
+| `SPECIAL.VOIGT_PROFILE` | Arguments: x,sigma,gamma. Voigt profile; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DGAMMA` | Arguments: x,sigma,gamma. Voigt derivative in gamma; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DSIGMA` | Arguments: x,sigma,gamma. Voigt derivative in sigma; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DX` | Arguments: x,sigma,gamma. Voigt derivative in x; x, sigma, gamma. |
+| `SPECIAL.WRIGHT_OMEGA` | Arguments: x. Wright omega. |
+| `SPECIAL.WRIGHT_OMEGA_PRIME` | Arguments: x. Derivative of Wright omega. |
+| `SPECIAL.ZETA_ZERO` | Arguments: n. Positive zeta zero at whole index n. |
+
+`LOG_INTEGRAL`, `LOG_INTEGRAL_OFFSET`, `POLYLOG`, `SIN_INTEGRAL`,
+`SINH_INTEGRAL`, `VOIGT_PROFILE` and `WRIGHT_OMEGA` also have `_U` forms.
+Supply the plain arguments followed by their standard deviations in the same order.
+The result spills value, standard deviation and note; inputs are independent.
+`POLYLOG_U` requires zero deviation for the order. `LOG_INTEGRAL_OFFSET`
+requires x >= 2. Whole indices are unsigned
+32-bit integers; `ZETA_ZERO` starts at 1 and `STIELTJES_GAMMA` starts at 0.
+See [language coverage](language-coverage.md) for array, record, paired, complex and string exclusions.

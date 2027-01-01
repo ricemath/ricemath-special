@@ -21,15 +21,8 @@ const NOT_POSSIBLE: &[(&str, &str)] = &[
     ("expit", NO_GENERATED_XLL_FORM),
     ("exprel", NO_GENERATED_XLL_FORM),
     ("log1pexp", NO_GENERATED_XLL_FORM),
-    ("log_integral", NO_GENERATED_XLL_FORM),
-    ("log_integral_offset", NO_GENERATED_XLL_FORM),
     ("logit", NO_GENERATED_XLL_FORM),
-    ("polylog", NO_GENERATED_XLL_FORM),
     ("sinc", NO_GENERATED_XLL_FORM),
-    ("sinh_integral", NO_GENERATED_XLL_FORM),
-    ("sin_integral", NO_GENERATED_XLL_FORM),
-    ("voigt_profile", NO_GENERATED_XLL_FORM),
-    ("wright_omega", NO_GENERATED_XLL_FORM),
     ("xlogy", NO_GENERATED_XLL_FORM),
 ];
 
@@ -197,6 +190,55 @@ fn assigned_special_functions_have_scalar_and_measured_exports() {
         "hyperu",
         "lambert_w0",
         "lambert_wm1",
+    ] {
+        assert_eq!(
+            text.matches(&format!("UDFU({name},")).count(),
+            1,
+            "{name}_u"
+        );
+    }
+}
+
+#[test]
+fn final_special_functions_have_scalar_and_measured_exports() {
+    // Given the checkout, when the final scalar and measured lists are read, each supported name occurs once.
+    let path = root().join("excel-xll/src/udf_list.h");
+    if !path.exists() {
+        println!("XLL source inventory skipped in packaged crate");
+        return;
+    }
+    let text = fs::read_to_string(path).expect("XLL scalar list");
+    for name in [
+        "log_integral",
+        "log_integral_offset",
+        "polylog",
+        "riemann_siegel_theta",
+        "sin_integral",
+        "sin_integral_si",
+        "sinh_integral",
+        "stieltjes_gamma",
+        "trig_integral_f",
+        "trig_integral_g",
+        "voigt_profile",
+        "voigt_profile_dgamma",
+        "voigt_profile_dsigma",
+        "voigt_profile_dx",
+        "wright_omega",
+        "wright_omega_prime",
+        "zeta_zero",
+    ] {
+        assert_eq!(text.matches(&format!("UDF({name},")).count(), 1, "{name}");
+    }
+    let text =
+        fs::read_to_string(root().join("excel-xll/src/udf_list_u.h")).expect("XLL measured list");
+    for name in [
+        "log_integral",
+        "log_integral_offset",
+        "polylog",
+        "sin_integral",
+        "sinh_integral",
+        "voigt_profile",
+        "wright_omega",
     ] {
         assert_eq!(
             text.matches(&format!("UDFU({name},")).count(),
