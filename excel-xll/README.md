@@ -26,19 +26,19 @@ convergence errors become `#VALUE!`. Inputs must be finite.
 
 | Worksheet call | Arguments and result |
 | --- | --- |
-| `SPECIAL.FERMI_DIRAC(s,x)` | Order s and real x; normalized Fermi-Dirac integral. |
-| `SPECIAL.FERMI_DIRAC_HALF(x)` | Order one half. |
-| `SPECIAL.FERMI_DIRAC_MINUS_HALF(x)` | Order minus one half. |
-| `SPECIAL.FERMI_DIRAC_THREE_HALVES(x)` | Order three halves. |
-| `SPECIAL.FRESNEL_C(x)` | Cosine integral with quadratic phase. |
-| `SPECIAL.FRESNEL_S(x)` | Sine integral with quadratic phase. |
-| `SPECIAL.FRESNEL_F(x)` | Auxiliary F integral. |
-| `SPECIAL.FRESNEL_G(x)` | Auxiliary G integral. |
-| `SPECIAL.HARDY_Z(t)` | Real Hardy Z on the critical line. |
-| `SPECIAL.GRAM_POINT(n)` | Gram point; whole signed index from -1 to 10001. |
+| `SPECIAL.FERMI_DIRAC` | Arguments: s,x. Order s and real x; normalized Fermi-Dirac integral. |
+| `SPECIAL.FERMI_DIRAC_HALF` | Arguments: x. Order one half. |
+| `SPECIAL.FERMI_DIRAC_MINUS_HALF` | Arguments: x. Order minus one half. |
+| `SPECIAL.FERMI_DIRAC_THREE_HALVES` | Arguments: x. Order three halves. |
+| `SPECIAL.FRESNEL_C` | Arguments: x. Cosine integral with quadratic phase. |
+| `SPECIAL.FRESNEL_S` | Arguments: x. Sine integral with quadratic phase. |
+| `SPECIAL.FRESNEL_F` | Arguments: x. Auxiliary F integral. |
+| `SPECIAL.FRESNEL_G` | Arguments: x. Auxiliary G integral. |
+| `SPECIAL.HARDY_Z` | Arguments: t. Real Hardy Z on the critical line. |
+| `SPECIAL.GRAM_POINT` | Arguments: n. Gram point; whole signed index from -1 to 10001. |
 | `SPECIAL.HYP1F1(a,b,x)` | Kummer M. |
 | `SPECIAL.HYP1F1_REGULARIZED(a,b,x)` | Kummer M divided by Gamma(b). |
-| `SPECIAL.HYPERU(a,b,x)` | Tricomi U; x must be positive. |
+| `SPECIAL.HYPERU` | Arguments: a,b,x. Tricomi U; x must be positive. |
 | `SPECIAL.HYP2F1(a,b,c,x)` | Gauss hypergeometric function. |
 | `SPECIAL.HYP2F1_REGULARIZED(a,b,c,x)` | Gauss function divided by Gamma(c). |
 | `SPECIAL.LAMBERT_W0(x)` | Principal real W branch. |
@@ -65,23 +65,23 @@ The C harness also replays `tests/data/lambert_w/lambert_w.tsv`,
 
 | Worksheet call | Arguments and result |
 | --- | --- |
-| `SPECIAL.LOG_INTEGRAL(x)` | Logarithmic integral. |
-| `SPECIAL.LOG_INTEGRAL_OFFSET(x)` | Offset logarithmic integral. |
-| `SPECIAL.POLYLOG(s,x)` | Real polylogarithm; order s and x. |
-| `SPECIAL.RIEMANN_SIEGEL_THETA(x)` | Riemann Siegel theta. |
-| `SPECIAL.SIN_INTEGRAL(x)` | Sine integral Si. |
-| `SPECIAL.SIN_INTEGRAL_SI(x)` | Shifted sine integral si. |
-| `SPECIAL.SINH_INTEGRAL(x)` | Hyperbolic sine integral. |
-| `SPECIAL.STIELTJES_GAMMA(n)` | Stieltjes constant at whole index n. |
-| `SPECIAL.TRIG_INTEGRAL_F(x)` | Auxiliary trigonometric integral f. |
-| `SPECIAL.TRIG_INTEGRAL_G(x)` | Auxiliary trigonometric integral g. |
-| `SPECIAL.VOIGT_PROFILE(x,sigma,gamma)` | Voigt profile; x, sigma, gamma. |
-| `SPECIAL.VOIGT_PROFILE_DGAMMA(x,sigma,gamma)` | Voigt derivative in gamma; x, sigma, gamma. |
-| `SPECIAL.VOIGT_PROFILE_DSIGMA(x,sigma,gamma)` | Voigt derivative in sigma; x, sigma, gamma. |
-| `SPECIAL.VOIGT_PROFILE_DX(x,sigma,gamma)` | Voigt derivative in x; x, sigma, gamma. |
-| `SPECIAL.WRIGHT_OMEGA(x)` | Wright omega. |
-| `SPECIAL.WRIGHT_OMEGA_PRIME(x)` | Derivative of Wright omega. |
-| `SPECIAL.ZETA_ZERO(n)` | Positive zeta zero at whole index n. |
+| `SPECIAL.LOG_INTEGRAL` | Arguments: x. Logarithmic integral. |
+| `SPECIAL.LOG_INTEGRAL_OFFSET` | Arguments: x. Offset logarithmic integral. |
+| `SPECIAL.POLYLOG` | Arguments: s,x. Real polylogarithm; order s and x. |
+| `SPECIAL.RIEMANN_SIEGEL_THETA` | Arguments: x. Riemann Siegel theta. |
+| `SPECIAL.SIN_INTEGRAL` | Arguments: x. Sine integral Si. |
+| `SPECIAL.SIN_INTEGRAL_SI` | Arguments: x. Shifted sine integral si. |
+| `SPECIAL.SINH_INTEGRAL` | Arguments: x. Hyperbolic sine integral. |
+| `SPECIAL.STIELTJES_GAMMA` | Arguments: n. Stieltjes constant at whole index n. |
+| `SPECIAL.TRIG_INTEGRAL_F` | Arguments: x. Auxiliary trigonometric integral f. |
+| `SPECIAL.TRIG_INTEGRAL_G` | Arguments: x. Auxiliary trigonometric integral g. |
+| `SPECIAL.VOIGT_PROFILE` | Arguments: x,sigma,gamma. Voigt profile; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DGAMMA` | Arguments: x,sigma,gamma. Voigt derivative in gamma; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DSIGMA` | Arguments: x,sigma,gamma. Voigt derivative in sigma; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DX` | Arguments: x,sigma,gamma. Voigt derivative in x; x, sigma, gamma. |
+| `SPECIAL.WRIGHT_OMEGA` | Arguments: x. Wright omega. |
+| `SPECIAL.WRIGHT_OMEGA_PRIME` | Arguments: x. Derivative of Wright omega. |
+| `SPECIAL.ZETA_ZERO` | Arguments: n. Positive zeta zero at whole index n. |
 
 `LOG_INTEGRAL`, `LOG_INTEGRAL_OFFSET`, `POLYLOG`, `SIN_INTEGRAL`,
 `SINH_INTEGRAL`, `VOIGT_PROFILE` and `WRIGHT_OMEGA` also have `_U` forms.
