@@ -168,7 +168,8 @@ def test_gamma_quotient_keeps_its_name() -> None:
     _equal(special.gamma_ratio(Fraction(5, 1), 3), special.gamma_ratio(5.0, 3.0))
     numpy = pytest.importorskip("numpy")
     _equal(
-        special.gamma_ratio(numpy.float32(5), numpy.float32(3)), special.gamma_ratio_f32(5.0, 3.0)
+        special.gamma_ratio(numpy.float32(5), numpy.float32(3)),
+        special.gamma_ratio_f32(5.0, 3.0),
     )
     with pytest.raises((ValueError, OverflowError)):
         special.gamma_ratio(2**53 + 1, 3.0)
