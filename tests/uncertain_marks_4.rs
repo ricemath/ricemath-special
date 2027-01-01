@@ -51,6 +51,11 @@ fn named_functions_have_no_pending_reason() {
 
 #[test]
 fn given_list_forms_when_scope_generated_then_decisions_are_current_and_checked() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/oracle/gen_uncertainty_scope.py").is_file() {
+        eprintln!("scope generator is absent in the unpacked package");
+        return;
+    }
     let output = std::process::Command::new("python3")
         .args([
             "-I",
@@ -103,7 +108,7 @@ with patch.object(Path, 'read_text', return_value='No scope rows\n'):
 update(check=True)
 ",
         ])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .current_dir(root)
         .output()
         .expect("python3 must run the scope generator regression");
     assert!(
