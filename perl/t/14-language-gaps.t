@@ -117,7 +117,12 @@ sub test_integrals {
             next if !$wanted{$name};
             next if abs($x) > 100;
             next if $suffix && abs($x) < 2**-100 && $x != 0;
-            my @got  = Math::RiceMath::Special->can( $name . $suffix )->($x);
+            my $call = Math::RiceMath::Special->can( $name . $suffix );
+            if ( $suffix && abs($want) > ( 2 - 2**-23 ) * 2**127 ) {
+                push @bad, "$name $x overflow" if !ref dies { $call->($x); };
+                next;
+            }
+            my @got  = $call->($x);
             my @want = split /,/xms, $want;
             push @bad, "$name length" if @got != @want;
 
@@ -187,19 +192,19 @@ sub test_summary {
 }
 
 sub test_references {
-test_integrals();
-test_zeta();
-for my $suffix ( q{}, '_f32' ) {
-    replay_scalar(
-        'lambert_w/lambert_w' . $suffix . '.tsv', $suffix,
-        [qw(wright_omega wright_omega_prime)],    0
-    );
-    replay_scalar( 'faddeeva/faddeeva' . $suffix . '.tsv',
-        $suffix, [qw(voigt_profile voigt_profile_dx voigt_profile_dsigma voigt_profile_dgamma)],
-        1 );
-}
-test_summary();
-return;
+    test_integrals();
+    test_zeta();
+    for my $suffix ( q{}, '_f32' ) {
+        replay_scalar(
+            'lambert_w/lambert_w' . $suffix . '.tsv', $suffix,
+            [qw(wright_omega wright_omega_prime)],    0
+        );
+        replay_scalar( 'faddeeva/faddeeva' . $suffix . '.tsv',
+            $suffix,
+            [qw(voigt_profile voigt_profile_dx voigt_profile_dsigma voigt_profile_dgamma)], 1 );
+    }
+    test_summary();
+    return;
 }
 test_references();
 done_testing;
