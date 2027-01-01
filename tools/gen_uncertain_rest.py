@@ -41,6 +41,7 @@ def signature(module: str, name: str) -> dict:
 # Short derivatives derived from the definitions/recurrences already used in the
 # modules. Other signatures use the supplied checked difference rule.
 ANALYTIC = {
+    "trig_integral_g": "crate::trig_integrals::trig_integral_f(x).map(|v| v - 1.0 / x)",
     "airy_ai": "crate::airy::airy_aip(x)",
     "airy_aip": "crate::airy::airy_ai(x).map(|v| x * v)",
     "airy_bi": "crate::airy::airy_bip(x)",
@@ -89,7 +90,8 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> str:
         dy = "y" if re.search(r"\by\b", expression) else "_y"
         range_rule = (
             'Some(("x", 0.0, f64::INFINITY))'
-            if name.endswith(("aie", "aipe", "bie", "bipe"))
+            if name == "trig_integral_g"
+            or name.endswith(("aie", "aipe", "bie", "bipe"))
             or name.startswith(("bessel_y", "bessel_k"))
             else "None"
         )

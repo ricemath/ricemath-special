@@ -1220,6 +1220,131 @@ pub fn hardy_z_u<T: Float>(t: Measured<T>) -> Result<Uncertain<T>, UncertainErro
     unary(t, hardy_z::<T>, &HARDY_RULE)
 }
 
+/// Propagate independent inputs to the marginal uncertainties of a complex result.
+fn measured_complex<T: Float, const N: usize>(
+    value: (T, T),
+    inputs: [Measured<T>; N],
+    names: [&'static str; N],
+    plain: impl Fn(&[f64; N]) -> Option<[f64; 2]>,
+) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
+    let (spread, warning) = crate::numeric_slope::std_devs(
+        plain,
+        &names,
+        &inputs.map(|x| x.value().to_f64()),
+        &inputs.map(|x| x.std_dev().to_f64()),
+    )?;
+    let make = |value, s| {
+        let std_dev = T::from_f64(s);
+        if !std_dev.is_finite() {
+            return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+                reason: "standard deviation is not finite in the result type",
+            }));
+        }
+        Ok(Uncertain {
+            value,
+            std_dev,
+            warning,
+        })
+    };
+    Ok((make(value.0, spread[0])?, make(value.1, spread[1])?))
+}
+
+/// [`zeta_complex`] for independent measured inputs, returning marginal uncertainties.
+///
+/// # Usage
+/// Values match the plain call bit for bit. Checked central differences propagate
+/// each independent input; the real and imaginary outputs can be correlated.
+/// The character, when present, is an exact setting.
+///
+/// # Errors
+/// The plain error, or unavailable when a finite single slope cannot be found
+/// or the standard deviation is not representable in the result type.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = ricemath_special::zeta_complex::zeta_complex_u(m(2.3, 0.0046), m(0.7, 0.0014)).unwrap();
+/// assert!(r.0.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`zeta_complex`].
+pub fn zeta_complex_u<T: Float>(
+    re: Measured<T>,
+    im: Measured<T>,
+) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
+    let value = zeta_complex(re.value(), im.value())?;
+    measured_complex(value, [re, im], ["re", "im"], |[re, im]| {
+        zeta_complex(*re, *im).ok().map(|(r, i)| [r, i])
+    })
+}
+
+/// [`hurwitz_zeta_complex`] for independent measured inputs, returning marginal uncertainties.
+///
+/// # Usage
+/// Values match the plain call bit for bit. Checked central differences propagate
+/// each independent input; the real and imaginary outputs can be correlated.
+/// The character, when present, is an exact setting.
+///
+/// # Errors
+/// The plain error, or unavailable when a finite single slope cannot be found
+/// or the standard deviation is not representable in the result type.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = ricemath_special::zeta_complex::hurwitz_zeta_complex_u(m(2.3, 0.0046), m(0.7, 0.0014), m(1.2, 0.0024)).unwrap();
+/// assert!(r.0.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`hurwitz_zeta_complex`].
+pub fn hurwitz_zeta_complex_u<T: Float>(
+    re: Measured<T>,
+    im: Measured<T>,
+    a: Measured<T>,
+) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
+    let value = hurwitz_zeta_complex(re.value(), im.value(), a.value())?;
+    measured_complex(value, [re, im, a], ["re", "im", "a"], |[re, im, a]| {
+        hurwitz_zeta_complex(*re, *im, *a).ok().map(|(r, i)| [r, i])
+    })
+}
+
+/// [`dirichlet_l`] for independent measured inputs, returning marginal uncertainties.
+///
+/// # Usage
+/// Values match the plain call bit for bit. Checked central differences propagate
+/// each independent input; the real and imaginary outputs can be correlated.
+/// The character, when present, is an exact setting.
+///
+/// # Errors
+/// The plain error, or unavailable when a finite single slope cannot be found
+/// or the standard deviation is not representable in the result type.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let chi = ricemath_special::zeta_complex::DirichletCharacter::new(4, 3).unwrap();
+/// let r = ricemath_special::zeta_complex::dirichlet_l_u(m(2.3, 0.0046), m(0.7, 0.0014), &chi).unwrap();
+/// assert!(r.0.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`dirichlet_l`].
+pub fn dirichlet_l_u<T: Float>(
+    re: Measured<T>,
+    im: Measured<T>,
+    chi: &DirichletCharacter,
+) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
+    let value = dirichlet_l(re.value(), im.value(), chi)?;
+    measured_complex(value, [re, im], ["re", "im"], |[re, im]| {
+        dirichlet_l(*re, *im, chi).ok().map(|(r, i)| [r, i])
+    })
+}
+
 #[rustfmt::skip]
 #[path = "generated/mod.rs"]
 mod forms;

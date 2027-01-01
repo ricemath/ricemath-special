@@ -3380,27 +3380,16 @@ pub fn trig_integral_f_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, Uncer
 /// # See also
 /// [`trig_integral_g`](crate::trig_integrals::trig_integral_g).
 pub fn trig_integral_g_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let plain_result = crate::trig_integrals::trig_integral_g(x.value())?;
-    let (spread, warning) = std_devs(
-        |[x]: &[f64; 1]| {
-            crate::trig_integrals::trig_integral_g::<f64>(*x)
-                .ok()
-                .map(|r| [r])
+    crate::uncertain::unary(
+        x,
+        crate::trig_integrals::trig_integral_g,
+        &crate::uncertain::Rule {
+            deriv: |x, _y| {
+                crate::trig_integrals::trig_integral_f(x).map_or(f64::NAN, |v| v - 1.0 / x)
+            },
+            plain64: crate::trig_integrals::trig_integral_g,
+            range: Some(("x", 0.0, f64::INFINITY)),
+            poles: false,
         },
-        &["x"],
-        &[x.value().to_f64()],
-        &[x.std_dev().to_f64()],
-    )?;
-    let [d] = spread;
-    let std_dev = T::from_f64(d);
-    if !std_dev.is_finite() {
-        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
-            reason: "standard deviation is not finite in the result type",
-        }));
-    }
-    Ok(Uncertain {
-        value: plain_result,
-        std_dev,
-        warning,
-    })
+    )
 }
