@@ -35,7 +35,7 @@ def outputs() -> dict[str, str]:
             message = f"{f.name}: unusable example"
             raise ValueError(message)
         values = [forms.number(x) for x in example]
-        kinds = [p.kind for p in f.params]
+        kinds = [p.kind if p.kind == "real" else p.type for p in f.params]
         result_count = f.result.count("f64")
         pointer_count = signature.count("*") - 1
         for column, suffix, abi in (
@@ -64,7 +64,7 @@ def outputs() -> dict[str, str]:
             )
             result = "number" if result_count == 1 else "Float64Array"
             declarations.append(f"  {name}({args}): {result};")
-        cases.append([f.name, [[x.numerator, x.denominator] for x in values], kinds])
+        cases.append([f.name, [[str(x.numerator), str(x.denominator)] for x in values], kinds])
         supported.add(f.name)
     fallback, omitted, extra = omissions(rows, supported)
     declarations.extend(extra)
@@ -120,7 +120,7 @@ def omissions(rows: list[dict[str, str]], supported: set[str]) -> tuple[list, li
                 "The present binding cannot convert input lists to exact inputs without "
                 "temporary storage."
                 if name.startswith("logsumexp")
-                else "The present wasm binding has no matching scalar ABI for this structured input."
+                else "The wasm binding has no scalar ABI for this structured input."
             )
             omitted.append(f"| `{name}` | {', '.join(missing)} | {why} |")
     return fallback, omitted, declarations
@@ -144,7 +144,8 @@ export function installNumberForms(target, single, abi, failure) {
       const input = args.map((x, i) => {
         const bad = (reason) => { throw failure(1 + 256 * (i + 1), fields[i], reason); };
         if (kinds[i] !== "real") {
-          if (typeof x !== "number" || !Number.isInteger(x) || x < 0 || x > 4294967295) {
+          if (typeof x !== "number" || !Number.isInteger(x) || x < (kinds[i] === "i32" ? -2147483648 : 0)
+              || x > (kinds[i] === "i32" ? 2147483647 : 4294967295)) {
             bad("must be a whole order in range");
           }
           return x;
