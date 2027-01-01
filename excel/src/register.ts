@@ -4,7 +4,7 @@ import * as airyBessel from "./airy_bessel.ts";
 import * as functions from "./functions.ts";
 import * as uncertain from "./uncertain.ts";
 import * as extended from "./extended.ts";
-import * as zetaComplex from "./zeta_complex.ts";
+import * as zetaComplex from "./zeta.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {

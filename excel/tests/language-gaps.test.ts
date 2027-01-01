@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { load } from "../../wasm/js/special.js";
 import { setEngine } from "../src/engine.ts";
-import * as zeta from "../src/zeta_complex.ts";
+import * as zeta from "../src/zeta.ts";
 import * as extended from "../src/extended.ts";
 
 const path = process.env.RICEMATH_SPECIAL_WASM;
