@@ -68,7 +68,7 @@ await test("Given generated polylogarithm rows, when the worksheet replays them,
   assert.ok(count > 20);
 });
 
-await test("Given generated Kummer forms, when logarithmic M and Tricomi U replay an interior grid, then references agree", (): void => {
+await test("Given generated Kummer forms, when logarithmic M replays an interior grid, then references agree", (): void => {
   let logarithms = 0;
   for (const line of lines("hyp1f1/hyp1f1.tsv")) {
     const [name, data = ""] = line.split("\t");
@@ -80,18 +80,28 @@ await test("Given generated Kummer forms, when logarithmic M and Tricomi U repla
       logarithms++;
     }
   }
+  assert.ok(logarithms >= 5);
+});
+
+await test("Given generated Tricomi points, when U replays, then supported values and unsupported errors agree", (): void => {
   let tricomi = 0;
   for (const line of lines("hyp1f1/forms.tsv")) {
     const [name, data = ""] = line.split("\t");
     if (name !== "hyperu_u") continue;
     for (const point of data.split(";")) {
       const [a = 0, b = 0, x = 0, , value = 0] = point.split(",").map(Number);
-      if (b <= 0 || x < 0.75) continue;
-      close(extended.hyperu(a, b, x), value, 1e-12 * Math.max(1, Math.abs(value)), point);
+      let result: number;
+      try {
+        result = extended.hyperu(a, b, x);
+      } catch (e) {
+        assert.match((e as Error).message, /not supported/u);
+        continue;
+      }
+      close(result, value, 1e-12 * Math.max(1, Math.abs(value)), point);
       tricomi++;
     }
   }
-  assert.ok(logarithms >= 5 && tricomi >= 20, `${String(logarithms)}, ${String(tricomi)} rows`);
+  assert.ok(tricomi >= 20, `${String(tricomi)} supported points`);
 });
 
 await test("Given generated Voigt rows, when the profile and its three derivatives replay, then all bounds and error cells match", (): void => {
@@ -129,7 +139,7 @@ await test("Given generated zeta data, when complex zeta, theta, zeros and Stiel
       assert.equal(result[0]?.length, 2);
       const im = r[5] ?? 0;
       assert.ok(
-        Math.hypot((result[0]?.[0] ?? NaN) - want, (result[0]?.[1] ?? NaN) - im) <=
+        Math.hypot((result[0][0] ?? NaN) - want, (result[0][1] ?? NaN) - im) <=
           1e-9 * Math.max(1, Math.hypot(want, im)),
         line,
       );
