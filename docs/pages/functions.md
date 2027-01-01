@@ -4092,6 +4092,24 @@ The Excel XLL also offers `SPECIAL.BOSE_EINSTEIN(s,x)` and
 and note, with independent inputs. Correlation matrices, gradient buffers, complex
 pairs, character records and bulk-statistics records do not fit the supported
 XLL call shapes; see [language coverage](../language-coverage.md).
+
+## Excel XLL: Fermi, Fresnel, hypergeometric and Lambert calls
+
+The XLL offers `SPECIAL.FERMI_DIRAC`, `SPECIAL.FERMI_DIRAC_HALF`,
+`SPECIAL.FERMI_DIRAC_MINUS_HALF`, `SPECIAL.FERMI_DIRAC_THREE_HALVES`,
+`SPECIAL.FRESNEL_C`, `SPECIAL.FRESNEL_S`, `SPECIAL.FRESNEL_F`, `SPECIAL.FRESNEL_G`,
+`SPECIAL.HARDY_Z`, `SPECIAL.GRAM_POINT`, `SPECIAL.HYP1F1`,
+`SPECIAL.HYP1F1_REGULARIZED`, `SPECIAL.HYP2F1`, `SPECIAL.HYP2F1_REGULARIZED`,
+`SPECIAL.HYPERU`, `SPECIAL.LAMBERT_W0`, `SPECIAL.LAMBERT_WM1`,
+`SPECIAL.LAMBERT_W0_BRANCH`, `SPECIAL.LAMBERT_WM1_BRANCH`,
+`SPECIAL.LAMBERT_W0_PRIME`, `SPECIAL.LAMBERT_WM1_PRIME`,
+`SPECIAL.LAMBERT_W0_PRIME_BRANCH` and `SPECIAL.LAMBERT_WM1_PRIME_BRANCH`.
+The Fermi integral, Fresnel C and S, Kummer M, Tricomi U and both Lambert W
+branches also have `_U` forms that spill value, standard deviation and note.
+See [the XLL function list](../../excel-xll/README.md) for argument order and
+[language coverage](../language-coverage.md) for paired, complex, registry and
+correlation-buffer exclusions.
+
 ## Excel Office.js: complex zeta and Dirichlet calls
 
 The add-in exposes `SPECIAL.HURWITZ_ZETA_COMPLEX(re, im, a)`,
