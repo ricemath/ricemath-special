@@ -4,24 +4,32 @@
 #define PARAMS_unary double a
 #define PARAMS_binary double a, double b
 #define PARAMS_ternary double a, double b, double c
+#define PARAMS_quaternary double a, double b, double c, double d
+#define PARAMS_signed_index double a
 #define PARAMS_order PARAMS_binary
 #define PARAMS_zero PARAMS_binary
 #define PARAMS_nu_x PARAMS_binary
 #define PASS_unary a
 #define PASS_binary a, b
 #define PASS_ternary a, b, c
+#define PASS_quaternary a, b, c, d
+#define PASS_signed_index a
 #define PASS_order PASS_binary
 #define PASS_zero PASS_binary
 #define PASS_nu_x PASS_binary
 #define TYPE_unary "QB$"
 #define TYPE_binary "QBB$"
 #define TYPE_ternary "QBBB$"
+#define TYPE_quaternary "QBBBB$"
+#define TYPE_signed_index TYPE_unary
 #define TYPE_order TYPE_binary
 #define TYPE_zero TYPE_binary
 #define TYPE_nu_x TYPE_binary
 #define NAMES_unary "x"
 #define NAMES_binary "a,b"
 #define NAMES_ternary "a,b,c"
+#define NAMES_quaternary "a,b,c,x"
+#define NAMES_signed_index "n"
 #define NAMES_order "n,x"
 #define NAMES_zero "n,k"
 #define NAMES_nu_x "nu,x"

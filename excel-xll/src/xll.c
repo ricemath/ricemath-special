@@ -42,6 +42,20 @@ static XLOPER12 *ternary(int32_t (*function)(double, double, double, double *, r
     int32_t code = function(a, b, c, &value, NULL);
     return finish(code, value);
 }
+static XLOPER12 *quaternary(int32_t (*function)(double, double, double, double, double *, rm_special_error_detail *),
+                            double a, double b, double c, double d) {
+    double value = 0.0;
+    int32_t code = function(a, b, c, d, &value, NULL);
+    return finish(code, value);
+}
+static XLOPER12 *signed_index(int32_t (*function)(int32_t, double *, rm_special_error_detail *), double n) {
+    if (!(n >= (double)INT32_MIN && n <= (double)INT32_MAX) || n != (double)(int32_t)n) {
+        return finish(RM_SPECIAL_INVALID_INPUT, 0.0);
+    }
+    double value = 0.0;
+    int32_t code = function((int32_t)n, &value, NULL);
+    return finish(code, value);
+}
 static XLOPER12 *order(int32_t (*function)(uint32_t, double, double *, rm_special_error_detail *), double n, double x) {
     if (!(n >= 0.0 && n <= (double)UINT32_MAX) || n != (double)(uint32_t)n) {
         return finish(RM_SPECIAL_INVALID_INPUT, 0.0);

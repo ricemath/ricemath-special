@@ -16,11 +16,14 @@
 typedef XLOPER12 * (WINAPI *unary_udf)(double);
 typedef XLOPER12 * (WINAPI *binary_udf)(double, double);
 typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
+typedef XLOPER12 * (WINAPI *quaternary_udf)(double, double, double, double);
 /* A zero index must be a whole number of 32 bits, as the UDF requires. */
 static int whole_number(double value) { return value >= 0.0 && value <= (double)UINT32_MAX && value == (double)(uint32_t)value; }
 #define CALL_unary(name, a, out) rm_special_##name((a)[0], (out), NULL)
 #define CALL_binary(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
 #define CALL_ternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (out), NULL)
+#define CALL_quaternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (a)[3], (out), NULL)
+#define CALL_signed_index(name, a, out) (!((a)[0] >= (double)INT32_MIN && (a)[0] <= (double)INT32_MAX) || (a)[0] != (double)(int32_t)(a)[0] ? RM_SPECIAL_INVALID_INPUT : rm_special_##name((int32_t)(a)[0], (out), NULL))
 #define CALL_order(name, a, out) rm_special_##name((uint32_t)(a)[0], (a)[1], (out), NULL)
 #define CALL_nu_x(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
 #define CALL_zero(name, a, out) (whole_number((a)[0]) == 0 || whole_number((a)[1]) == 0 ? RM_SPECIAL_INVALID_INPUT : rm_special_##name((uint32_t)(a)[0], (uint32_t)(a)[1], (out), NULL))
@@ -31,6 +34,8 @@ static int whole_number(double value) { return value >= 0.0 && value <= (double)
 #define ARITY_unary 1
 #define ARITY_binary 2
 #define ARITY_ternary 3
+#define ARITY_quaternary 4
+#define ARITY_signed_index 1
 #define ARITY_order 2
 #define ARITY_zero 2
 #define ARITY_nu_x 2
@@ -171,6 +176,7 @@ static const XLOPER12 *invoke(HMODULE library, unsigned index, const double *arg
     switch (entries[index].arity) {
         case 1: return ((unary_udf)(void (*)(void))address)(args[0]);
         case 2: return ((binary_udf)(void (*)(void))address)(args[0], args[1]);
+        case 4: return ((quaternary_udf)(void (*)(void))address)(args[0], args[1], args[2], args[3]);
         default: return ((ternary_udf)(void (*)(void))address)(args[0], args[1], args[2]);
     }
 }
@@ -217,7 +223,7 @@ static void exercise_family(HMODULE library, unsigned index) {
 }
 /* Given an input outside the domain, the UDF gives #NUM! like the other functions. */
 static void check_family_domain(HMODULE library) {
-    static const struct { const char *procedure; double args[3]; } invalid[] = {
+    static const struct { const char *procedure; double args[4]; } invalid[] = {
         {"xll_log1mexp", {0.5, 0.0, 0.0}}, {"xll_logit", {2.0, 0.0, 0.0}}, {"xll_log1pmx", {-2.0, 0.0, 0.0}},
         {"xll_logsubexp", {0.0, 1.0, 0.0}}, {"xll_sqrt1pm1", {-2.0, 0.0, 0.0}}, {"xll_powm1", {-2.0, 0.5, 0.0}},
         {"xll_bessel_y0", {-1.0, 0.0, 0.0}}, {"xll_bessel_k0", {-1.0, 0.0, 0.0}}
@@ -402,11 +408,11 @@ static int replay_row(HMODULE library, char **fields, unsigned *skipped) {
     while (index < sizeof(entries) / sizeof(entries[0]) &&
            strcmp(entries[index].procedure + 4, fields[2]) != 0) { ++index; }
     if (index == sizeof(entries) / sizeof(entries[0])) { ++*skipped; return 1; }
-    double args[3] = {0};
+    double args[4] = {0};
     char *context = NULL;
     const char *arg = strtok_s(fields[4], ",", &context);
     unsigned count = 0;
-    while (arg != NULL && count < 3) {
+    while (arg != NULL && count < 4) {
         if (decode_bits(arg, &args[count]) == 0) { return 0; }
         ++count;
         arg = strtok_s(NULL, ",", &context);
