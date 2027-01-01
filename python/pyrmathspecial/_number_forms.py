@@ -8,7 +8,7 @@ import math
 import sys
 from collections.abc import Callable
 from fractions import Fraction
-from typing import Any
+from typing import Any, SupportsFloat, TypeGuard
 
 from ._bessel import check
 from ._native import LIB, ErrorDetail
@@ -23,7 +23,7 @@ class _Ratio(ctypes.Structure):
     _fields_ = (("num", ctypes.c_int64), ("den", ctypes.c_int64))
 
 
-def _is_float32(value: object) -> bool:
+def _is_float32(value: object) -> TypeGuard[SupportsFloat]:
     """Recognize NumPy only when the caller has already loaded it."""
     numpy = sys.modules.get("numpy")
     return numpy is not None and isinstance(value, numpy.float32)

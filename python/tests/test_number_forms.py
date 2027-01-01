@@ -7,7 +7,7 @@ import inspect
 import struct
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 from pathlib import Path
 
@@ -45,7 +45,7 @@ def _equal(actual: object, expected: object) -> None:
         pytest.fail(f"{actual!r} != {expected!r}")
 
 
-def _outcome(function: Callable, args: list[object]) -> object:
+def _outcome(function: Callable, args: Sequence[object]) -> object:
     try:
         value = function(*args)
     except (special.SpecialError, ValueError, OverflowError) as error:
