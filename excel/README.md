@@ -128,7 +128,7 @@ its derivative in the order may be unavailable and appear as `#N/A`.
 Lambert branch calls take the positive distance p from -1/e; their prime calls
 return the derivative with respect to x. The principal real branch requires
 x > -1/e; the lower branch requires -1/e < x < 0. Wright omega accepts finite x.
-Voigt inputs use the same units for x, sigma and gamma, with sigma > 0 and gamma >= 0;
+Voigt inputs use the same units for x, sigma and gamma, with sigma >= 0 and gamma >= 0 (not both zero);
 the profile has reciprocal units and its derivatives have squared reciprocal units.
 `ZETA_ZERO` takes a whole index from 1 to 10000; `STIELTJES_GAMMA` takes a whole
 index from 0 to 20. Integer inputs are checked before wasm conversion.

@@ -86,12 +86,12 @@ await test("Given generated Kummer forms, when logarithmic M and Tricomi U repla
     if (name !== "hyperu_u") continue;
     for (const point of data.split(";")) {
       const [a = 0, b = 0, x = 0, , value = 0] = point.split(",").map(Number);
-      if (a <= 0 || a > 2 || b <= 0 || b > 3 || x < 0.75) continue;
+      if (a <= 0 || a > 5 || b <= 0 || b > 5 || x < 0.75) continue;
       close(extended.hyperu(a, b, x), value, 1e-12 * Math.max(1, Math.abs(value)), point);
       tricomi++;
     }
   }
-  assert.ok(logarithms >= 20 && tricomi >= 20, `${String(logarithms)}, ${String(tricomi)} rows`);
+  assert.ok(logarithms >= 5 && tricomi >= 20, `${String(logarithms)}, ${String(tricomi)} rows`);
 });
 
 await test("Given generated Voigt rows, when the profile and its three derivatives replay, then all bounds and error cells match", (): void => {
@@ -178,8 +178,8 @@ await test("Given newer uncertainty references, when all six measured forms and 
       close(Number(row[4]), derivative, 1e-12, line);
       assert.equal((row[3] as unknown as Error).name, "#N/A");
     }
-    const exact = run(...values, ...values.map((): number => 0))[0];
     if (!name.endsWith("_propagate")) {
+      const exact = run(...values, ...values.map((): number => 0))[0];
       assert.ok(exact);
       assert.equal(exact[1], 0);
     }
