@@ -48,3 +48,67 @@ fn named_functions_have_no_pending_reason() {
         }
     }
 }
+
+#[test]
+fn given_list_forms_when_scope_generated_then_decisions_are_current_and_checked() {
+    let output = std::process::Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            r"
+import runpy
+import sys
+import types
+from pathlib import Path
+from unittest.mock import patch
+
+# This inventory-only path does not calculate references or require mpmath.
+with patch.dict(sys.modules, {'mpmath': types.ModuleType('mpmath')}):
+    tool = runpy.run_path('tools/oracle/gen_uncertainty_scope.py')
+update = tool['list_forms_scope']
+original = (
+    'Historical survey\n'
+    '| `stable::logsumexp` | Out of scope: later row | slice | seam |\n'
+    '| `stable::logsumexp_weighted` | Out of scope: later row | slice | seam |\n'
+    'Historical numeric results\n'
+)
+with patch.object(Path, 'read_text', return_value=original), patch.object(Path, 'write_text') as write:
+    try:
+        update(check=True)
+    except ValueError as error:
+        assert 'scope rows are stale' in str(error)
+    else:
+        raise AssertionError('stale rows passed')
+    write.assert_not_called()
+    update(check=False)
+    generated = write.call_args.args[0]
+assert generated.startswith('Historical survey\n')
+assert generated.endswith('Historical numeric results\n')
+assert 'later row' not in generated
+for name in ('logsumexp', 'logsumexp_weighted'):
+    for suffix in ('', '_u'):
+        assert generated.count(f'| `stable::{name}{suffix}` | In scope |') == 1
+with patch.object(Path, 'read_text', return_value=generated), patch.object(Path, 'write_text') as write:
+    update(check=True)
+    write.assert_not_called()
+    update(check=False)
+    assert write.call_args.args[0] == generated
+with patch.object(Path, 'read_text', return_value='No scope rows\n'):
+    try:
+        update(check=False)
+    except ValueError as error:
+        assert 'stable::logsumexp: missing plain scope row' in str(error)
+    else:
+        raise AssertionError('missing plain row passed')
+",
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 must run the scope generator regression");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
