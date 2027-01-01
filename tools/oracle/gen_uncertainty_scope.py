@@ -6,6 +6,7 @@ No external implementation is read, ported, or used as the method under test.
 """
 
 import re
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, TypeAlias
@@ -350,6 +351,39 @@ def helper_rows() -> list[str]:
         "Sealed f32/f64 operation | Not a special-function API |"
         for name in re.findall(r"^\s+fn (\w+)", trait, re.MULTILINE)
     ]
+
+
+def list_forms_scope(*, check: bool) -> None:
+    """Refresh measured log-sum rows without recomputing the historical seam survey."""
+    path = ROOT / "docs/uncertainty-scope.md"
+    text = path.read_text(encoding="utf-8")
+    rows = {
+        "logsumexp": (
+            "nonempty finite inputs; caller-owned scratch",
+            "smooth softmax slopes; finite representable standard deviation required",
+        ),
+        "logsumexp_weighted": (
+            "equal nonempty finite inputs and weights; caller-owned scratch",
+            "exclude zero signed sum; NearLimit warns near cancellation",
+        ),
+    }
+    for name, (limits, seams) in rows.items():
+        plain = f"| `stable::{name}` | In scope | {limits} | {seams} |"
+        measured = f"| `stable::{name}_u` | In scope | {limits} | {seams} |"
+        pattern = rf"^\| `stable::{name}(?:_u)?` \|.*\n?"
+        matches = list(re.finditer(pattern, text, re.MULTILINE))
+        if not matches:
+            message = f"stable::{name}: missing plain scope row"
+            raise ValueError(message)
+        start = matches[0].start()
+        text = re.sub(pattern, "", text, flags=re.MULTILINE)
+        text = text[:start] + plain + "\n" + measured + "\n" + text[start:]
+    if check:
+        if text != path.read_text(encoding="utf-8"):
+            message = "measured log-sum scope rows are stale; run with --list-forms"
+            raise ValueError(message)
+    else:
+        path.write_text(text, encoding="utf-8")
 
 
 def reference_rows(refs: dict[str, Callable]) -> list[str]:
@@ -835,5 +869,8 @@ def append_mismatch(
 
 
 if __name__ == "__main__":
-    with mp.workdps(50):
-        main()
+    if "--list-forms" in sys.argv:
+        list_forms_scope(check="--check" in sys.argv)
+    else:
+        with mp.workdps(50):
+            main()
