@@ -123,3 +123,14 @@ fn copy_without_a_function_fails_and_names_it() {
     let gone = missing(&header(), &perl, OPEN);
     assert_eq!(gone, vec!["bessel_j0".to_string()]);
 }
+
+/// Given the generated Perl documentation, every function has one link target.
+#[test]
+fn perl_documentation_has_unique_function_targets() {
+    let text = fs::read_to_string(root().join("perl/lib/Math/RiceMath/Special.pm"))
+        .expect("Special.pm");
+    let mut seen = BTreeSet::new();
+    for name in text.lines().filter_map(|line| line.strip_prefix("=head2 ")) {
+        assert!(seen.insert(name), "duplicate Perl documentation target: {name}");
+    }
+}

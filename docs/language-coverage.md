@@ -7,7 +7,6 @@ becomes shorter.
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | wasm | *_i64 | The forms of this language come with its own task. |
 | wasm | *_ratio | The forms of this language come with its own task. |
 | python | *_i64 | The forms of this language come with its own task. |
@@ -34,12 +33,10 @@ becomes shorter.
 | excel | *_ratio | The forms of this language come with its own task. |
 | excel-xll | *_i64 | The forms of this language come with its own task. |
 | excel-xll | *_ratio | The forms of this language come with its own task. |
-=======
 | ada | bose_einstein_u | the name is Ricemath_Special.Uncertain.Bose_Einstein (Measured overload) |
 | ada | dirichlet_character_info | the name is Ricemath_Special.Zeta_Complex.Make_Character with Is_Principal, Is_Even, Order and Conductor |
 | ada | dirichlet_character_value | the name is Ricemath_Special.Zeta_Complex.Value after Make_Character |
 | ada | fermi_dirac_u | the name is Ricemath_Special.Uncertain.Fermi_Dirac (Measured overload) |
->>>>>>> 3f72c32781ba16d71f702e0e1ad66eb632e80e52
 | csharp | summary_merge | the name is BulkStatistics.Merge; with summary-only objects it joins their summaries |
 | perl | cos_integral_propagate | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
 | perl | cos_integral_u | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
