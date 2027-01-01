@@ -1636,7 +1636,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "any",
         "dimensionality": "matrix"
       }
     },

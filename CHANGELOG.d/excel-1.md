@@ -1,1 +1,1 @@
-- Add six Office.js worksheet functions for complex Hurwitz zeta, Hardy Z, Gram points and Dirichlet characters and L-functions, with generated metadata and reference replay. Document the native C and wasm interface boundaries for the other assigned Excel coverage gaps.
+- Add 29 Office.js worksheet functions covering Bose and Fermi integrals, hypergeometric and complex error functions, zeta and Dirichlet calls, uncertainty propagation, and C bulk registry and batch calls. Replay generated references and document the two mutable statistics-record exclusions.

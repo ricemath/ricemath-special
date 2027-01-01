@@ -106,6 +106,7 @@ await test("Given C registry IDs and a batch range, when called, then native met
   ]);
   const bad = extended.call_batch("gamma", [[1], [0], [2]]);
   assert.equal(bad[1]?.[1], 2);
+  assert.equal((bad[1]?.[0] as unknown as Error).name, "#NUM!");
   assert.equal(bad[2]?.[0], 1);
   for (const id of [-1, 0.5, NaN, Infinity, 4294967296]) {
     assert.throws((): string => extended.function_name(id), { name: "#NUM!" });
@@ -113,9 +114,48 @@ await test("Given C registry IDs and a batch range, when called, then native met
   }
   assert.throws((): number => extended.function_id("unknown"), { name: "#NUM!" });
   assert.throws((): number => extended.function_id("gamma\0junk"), { name: "#VALUE!" });
-  assert.throws((): number[][] => extended.call_batch("gamma", [[1, 2]]), { name: "#VALUE!" });
+  assert.throws((): Cell[][] => extended.call_batch("gamma", [[1, 2]]), { name: "#VALUE!" });
   assert.throws((): Cell[][] => extended.fermi_dirac_u(1, 0, 0, -1), { name: "#NUM!" });
   assert.throws((): Cell[][] => extended.fermi_dirac_propagate(1, 0, 0, 1, [[1]]), {
     name: "#VALUE!",
   });
+});
+
+await test("Given generated Gauss points, when both worksheet forms replay, then their values match the reference", (): void => {
+  const seen = new Set<string>();
+  for (const line of lines("hyp2f1/hyp2f1_core.tsv").slice(1)) {
+    const [name = "", ...fields] = line.split("\t");
+    const run = scalar[name];
+    assert.ok(run, name);
+    const r = fields.slice(0, 5).map(Number);
+    // Replay a bounded interior grid; the Rust tests cover the full numerical region.
+    if (r.slice(0, 3).some((v): boolean => v <= 0 || v > 5) || Math.abs(r[3] ?? 0) > 0.5) continue;
+    close(run(...r.slice(0, 4)), r[4] ?? 0, 1e-13, line);
+    seen.add(name);
+  }
+  assert.equal(seen.size, 2);
+});
+
+await test("Given generated complex error points, when all four worksheet functions replay, then both components meet the fixture bound", (): void => {
+  const table = extended as unknown as Record<string, (...args: number[]) => number[][]>;
+  const seen = new Set<string>();
+  for (const line of lines("faddeeva/faddeeva.tsv")) {
+    const [name = "", ...fields] = line.split("\t");
+    if (!["faddeeva_w", "erf_complex", "erfc_complex", "erfi_complex"].includes(name)) continue;
+    const run = table[name];
+    assert.ok(run);
+    const args = fields.slice(0, 2).map(Number);
+    if (fields[3] !== "-") {
+      assert.throws((): number[][] => run(...args), { name: "#NUM!" }, line);
+    } else {
+      const row = run(...args)[0];
+      assert.ok(row);
+      assert.equal(row.length, 2);
+      const bound = Number(fields[7]) * Number.EPSILON * Number(fields[6]);
+      assert.ok(Math.abs((row[0] ?? 0) - Number(fields[4])) <= bound, line);
+      assert.ok(Math.abs((row[1] ?? 0) - Number(fields[5])) <= bound, line);
+    }
+    seen.add(name);
+  }
+  assert.equal(seen.size, 4);
 });

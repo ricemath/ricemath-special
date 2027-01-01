@@ -94,7 +94,7 @@ export function registryIndex(id: number): number {
   return id;
 }
 
-export function batch(name: string, rows: number[][]): number[][] {
+export function batch(name: string, rows: number[][]): Cell[][] {
   const id = registryId(name);
   const arity = invoke("function_arity", [id]);
   if (
@@ -122,5 +122,15 @@ export function batch(name: string, rows: number[][]): number[][] {
   check(invoke("call_batch", [id, n, arity, pointers, 1, outputPointer, status]));
   const values = new Float64Array(engine().exports.memory.buffer, out, n);
   const statuses = new Int32Array(engine().exports.memory.buffer, status, n);
-  return Array.from(values, (value, i): number[] => [value, statuses[i] ?? 0]);
+  return Array.from(values, (value, i): Cell[] => {
+    const status = statuses[i] ?? 0;
+    const kind = status & 255;
+    const cell = status
+      ? (errorCell(
+          kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!",
+          `row ${String(i)}: status ${String(status)}`,
+        ) as unknown as Cell)
+      : value;
+    return [cell, status];
+  });
 }

@@ -1,4 +1,3 @@
-import { engine } from "./engine.ts";
 import {
   numeric,
   measured,
@@ -8,6 +7,7 @@ import {
   registryId,
   registryIndex,
   batch,
+  check,
 } from "./native.ts";
 import type { Cell } from "./measured.ts";
 
@@ -280,7 +280,7 @@ export function function_arity(id: number): number {
 export function function_name(id: number): string {
   registryIndex(id);
   const out = reserve(128);
-  invoke("function_name", [id, out, 128]);
+  check(invoke("function_name", [id, out, 128]));
   return text(out, 128);
 }
 /**
@@ -288,8 +288,8 @@ export function function_name(id: number): string {
  * @customfunction CALL_BATCH
  * @param name Exact function name in the C bulk registry.
  * @param inputs One row per call, one column per input argument.
- * @returns Rows of value and status; failed rows contain NaN and a nonzero status.
+ * @returns Rows of value and status; failed rows contain an error cell and a nonzero status.
  */
-export function call_batch(name: string, inputs: number[][]): number[][] {
+export function call_batch(name: string, inputs: number[][]): Cell[][] {
   return batch(name, inputs);
 }
