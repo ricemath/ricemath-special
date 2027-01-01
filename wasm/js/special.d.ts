@@ -1,3 +1,6 @@
+import type { NumberForms } from './number-forms.js';
+export type { Ratio, RatioInput } from './number-forms.js';
+
 export declare const KIND: Readonly<{
   OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3;
   NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100;
@@ -61,7 +64,7 @@ export interface BulkStatistics {
   histogram?: { low: number; high: number; below: number; above: number; counts: number[] };
   groups: BulkSummary[];
 }
-export interface Functions {
+export interface Functions extends NumberForms {
   betaIncC(a: number, b: number, x: number): number;
   betaIncC(a: number | Measured, b: number | Measured, x: number | Measured): MeasuredResult;
   studentTCdf(df: number, t: number): number;

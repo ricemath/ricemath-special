@@ -1490,7 +1490,36 @@ A Rust panic traps as a `WebAssembly.RuntimeError`, not as a `SpecialError`.
 
 ## Number types
 
-All arguments and results are JavaScript numbers. All values are dimensionless. Every argument must be finite. A whole-number argument, such as `n` or `k`, is also a `number`. For `f32`, the module rounds each input to `f32`. Each result is an `f32` value widened to a JavaScript number. Each module instance serves one thread. TypeScript users get the types from `special.d.ts`: `Functions` has the members of `f64` and `f32`, and `Special` is the result of `load()`.
+The plain functions take JavaScript numbers and return numbers. For example,
+`special.f64.gamma(5)` returns `24`. Values are dimensionless and must be finite.
+The existing `special.f32` namespace keeps its single precision calculations.
+
+Each available `nameF32` form rounds real inputs with `Math.fround` and returns
+single precision values widened to JavaScript numbers. For example,
+`special.f64.gammaF32(5)` returns `24`.
+
+Use `nameI64` for signed 64-bit `bigint` inputs: `special.f64.gammaI64(5n)`
+returns `24`. Use `nameRatio` for a mix of bigints and ratios with bigint parts:
+`special.f64.betaRatio(2n, { num: 3n, den: 1n })` returns `0.08333333333333333`.
+Whole order parameters keep their existing `number` type. An out-of-range bigint,
+a zero denominator, or an integer that cannot convert to double without rounding
+throws `SpecialError`; in particular, `9007199254740993n` is refused.
+Ratios are normalized by the C boundary before this check.
+The current index has rounded ratio results, all returned as numbers (or the
+plain function's list of numbers); an exact result would use `{ num, den }`.
+The plain `gammaRatio(a, b)` remains the gamma quotient; the ratio form of
+`gamma` is `gammaAsRatio`.
+
+List inputs keep their existing single precision path; exact-input forms would
+need temporary conversion storage. Forms marked `-` in the shared index do not
+exist here. The other omissions are:
+
+<!-- BEGIN generated number form exceptions -->
+| Function | Omitted forms | Reason |
+| --- | --- | --- |
+| `logsumexp` | Ratio, I64 | The present binding cannot convert input lists to exact inputs without temporary storage. |
+| `logsumexp_weighted` | Ratio, I64 | The present binding cannot convert input lists to exact inputs without temporary storage. |
+<!-- END generated number form exceptions -->
 
 ## Accuracy
 
