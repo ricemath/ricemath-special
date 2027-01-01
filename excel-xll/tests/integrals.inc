@@ -16,6 +16,9 @@ static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     if (index == sizeof(entries) / sizeof(entries[0])) { return 0; }
     const XLOPER12 *actual = invoke(library, index, args);
     if (actual == NULL) { return 0; }
+    if (format != 1 && strcmp(fields[at + 1], "-inf") == 0) {
+        return actual->xltype == xltypeNum && actual->val.num == -INFINITY;
+    }
     if (format != 1 && strcmp(fields[at + 1], "-") != 0) {
         double ignored = 0.0;
         const int32_t code = entries[index].core(args, &ignored);
@@ -32,7 +35,7 @@ static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     } else if (format == 1) {
         /* The trigonometric reference tests use a relative bound plus an absolute floor at zeros. */
         bound = 1e-15 * fabs(expected) + (strcmp(fields[3], "z") == 0 ? 2e-16 : 0.0);
-        if (fabs(expected) < DBL_MIN) { bound += 4.9406564584124654e-324; }
+        if (fabs(expected) < DBL_MIN) { bound += DBL_TRUE_MIN; }
     } else {
         bound = strtod(fields[5], NULL) * fabs(expected);
     }
