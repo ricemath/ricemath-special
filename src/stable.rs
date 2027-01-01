@@ -1446,18 +1446,24 @@ pub fn logsumexp_weighted_u<T: Float>(
             reason: "a zero weighted sum has no finite logarithm or slope",
         }));
     }
-    let max = xs.iter().fold(f64::NEG_INFINITY, |m, x| m.max(x.value().to_f64()));
-    let sum = xs.iter().zip(weights).fold(0.0, |s, (x, w)| {
-        s + w.value().to_f64() * libm::exp(x.value().to_f64() - max)
-    });
+    let max = xs.iter().zip(weights).filter(|(_, w)| w.value() != T::ZERO)
+        .fold(f64::NEG_INFINITY, |m, (x, _)| m.max(x.value().to_f64()));
+    let sum = xs.iter().zip(weights).filter(|(_, w)| w.value() != T::ZERO)
+        .fold(0.0, |s, (x, w)| {
+            s + w.value().to_f64() * libm::exp(x.value().to_f64() - max)
+        });
+    let log_sum = libm::log(sum.abs());
     let mut sd = 0.0;
     for (x, w) in xs.iter().zip(weights) {
-        let e = libm::exp(x.value().to_f64() - max);
-        if x.std_dev() != T::ZERO {
-            sd = libm::hypot(sd, (w.value().to_f64() * e / sum) * x.std_dev().to_f64());
+        let exponent = (x.value().to_f64() - max) - log_sum;
+        if x.std_dev() != T::ZERO && w.value() != T::ZERO {
+            let part = libm::exp(exponent + libm::log(w.value().to_f64().abs())
+                + libm::log(x.std_dev().to_f64()));
+            sd = libm::hypot(sd, part);
         }
         if w.std_dev() != T::ZERO {
-            sd = libm::hypot(sd, (e / sum) * w.std_dev().to_f64());
+            let part = libm::exp(exponent + libm::log(w.std_dev().to_f64()));
+            sd = libm::hypot(sd, part);
         }
     }
     let mut result = sum_uncertain(value, sd)?;
