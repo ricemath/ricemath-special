@@ -137,8 +137,12 @@ def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, st
     # (the auxiliary Fresnel F) is not a single-precision spelling.
     distinct_f = {plain(n) for n in all_names if n.endswith("_f")}
     return {
-        (x, n) for x, there in have.items() for n in all_names
-        if not (spellings(n) - (distinct_f if x == "excel-xll" and n.endswith("_f32") else set())) & there
+        (x, n)
+        for x, there in have.items()
+        for n in all_names
+        if not (
+            spellings(n) - (distinct_f if x == "excel-xll" and n.endswith("_f32") else set())
+        ) & there
     }
 
 
