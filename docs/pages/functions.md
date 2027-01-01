@@ -4130,7 +4130,6 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `student_t_ppf_u`: `ricemath_special::uncertain_rest::student_t_ppf_u`.
 - `student_t_two_sided_quantile_u`: `ricemath_special::uncertain_rest::student_t_two_sided_quantile_u`.
 - `f_quantile_u`: `ricemath_special::uncertain_rest::f_quantile_u`.
-<<<<<<< HEAD
 - `f_quantile_upper_u`: `ricemath_special::uncertain_rest::f_quantile_upper_u`.
 - `binomial_sf_u`: `ricemath_special::uncertain_rest::binomial_sf_u`.
 - `neg_binomial_cdf_u`: `ricemath_special::uncertain_rest::neg_binomial_cdf_u`.
@@ -4174,7 +4173,6 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `fresnel_u`: `ricemath_special::fresnel::fresnel_u`.
 - `sin_cos_integral_u`: `ricemath_special::trig_integrals::sin_cos_integral_u`.
 - `hyp1f1_regularized_u`: `ricemath_special::hyp1f1::hyp1f1_regularized_u`.
-=======
 
 The Excel XLL also offers `SPECIAL.BOSE_EINSTEIN(s,x)` and
 `SPECIAL.BOSE_EINSTEIN_U(s,x,s_sd,x_sd)`. Its measured forms spill value, std_dev
@@ -4204,4 +4202,3 @@ The Bose and Fermi calls have `_U` and `_PROPAGATE` forms, and Kummer has `_U`.
 `SPECIAL.FUNCTION_ARITY` query the C bulk registry; `SPECIAL.CALL_BATCH` accepts
 a worksheet range and spills value and status columns. See the Office.js README
 for argument order, uncertainty rows, domains and errors.
->>>>>>> 51484f45b678f3845064a84491bf6c739aed6d87

@@ -16,7 +16,10 @@ HEAD = "// Written by tools/gen_uncertain_rest.py from tools/uncertain_rest.tsv.
 
 def signature(module: str, name: str) -> dict:
     """Read a generic scalar or tuple signature from its source module."""
-    source = (ROOT / "src" / f"{module}.rs").read_text()
+    path = ROOT / "src" / f"{module}.rs"
+    if not path.exists():
+        path = ROOT / "src" / module / "mod.rs"
+    source = path.read_text()
     match = re.search(
         r"\npub fn " + name + r"<T: Float>\(([^)]*)\) -> (?:Result<(.+?), Error>|(T)) \{", source
     )
