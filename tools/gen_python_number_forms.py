@@ -16,15 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "python/pyrmathspecial/_number_forms_data.py"
 
 
-def render() -> str:
-    """Read the forms index, signatures and current Python names."""
-    stub = ast.parse((ROOT / "python/pyrmathspecial/__init__.pyi").read_text())
-    names = {n.name for n in stub.body if isinstance(n, ast.FunctionDef)}
-    rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
-    header = (ROOT / "capi/include/ricemath_special.h").read_text()
-    modules = {m: {f.name: f for f in forms.read_module(m)} for m in {r["module"] for r in rows}}
-    entries, excluded = {}, {}
-    indexed = {r["function"] for r in rows}
+def _unindexed(names: set[str], indexed: set[str], header: str) -> dict[str, tuple[object, ...]]:
+    """Preserve checked dispatch for an existing scalar absent from the shared index."""
     unindexed = {}
     for name in sorted(names - indexed):
         match = re.search(r"\bint32_t rm_special_" + name + r"\(([^;]+)\);", header)
@@ -35,6 +28,19 @@ def render() -> str:
             continue
         arguments = tuple(p.split()[1] for p in inputs)
         unindexed[name] = (arguments, tuple(range(len(arguments))), "", True, 1, ())
+    return unindexed
+
+
+def render() -> str:
+    """Read the forms index, signatures and current Python names."""
+    stub = ast.parse((ROOT / "python/pyrmathspecial/__init__.pyi").read_text())
+    names = {n.name for n in stub.body if isinstance(n, ast.FunctionDef)}
+    rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
+    header = (ROOT / "capi/include/ricemath_special.h").read_text()
+    modules = {m: {f.name: f for f in forms.read_module(m)} for m in {r["module"] for r in rows}}
+    entries, excluded = {}, {}
+    indexed = {r["function"] for r in rows}
+    unindexed = _unindexed(names, indexed, header)
     for row in rows:
         name = row["function"]
         f = modules[row["module"]][name]
