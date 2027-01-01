@@ -49,6 +49,10 @@ export function measured(
     (correlation.length !== n || correlation.some((row): boolean => row.length !== n))
   )
     throw errorCell("#VALUE!", "correlation must be an n by n matrix");
+  for (const sd of deviations as unknown[]) {
+    if (sd !== undefined && sd !== null && sd !== "" && typeof sd !== "number")
+      throw errorCell("#VALUE!", "std_dev must be a number or an empty cell");
+  }
   const input = reserve((2 * n + n * n + 3 + n) * 8);
   const matrix = input + 16 * n;
   const out = matrix + 8 * n * n;

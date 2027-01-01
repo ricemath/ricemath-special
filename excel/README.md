@@ -63,7 +63,7 @@ function is reimplemented in JavaScript.
 
 For example, `=SPECIAL.FERMI_DIRAC_U(0.5,0.3,0,0.01)` supplies uncertainty
 only in x. An empty standard deviation is zero, as for the existing `_U` forms.
-A derivative that the core cannot supply is NaN in the propagation result.
+A derivative that the core cannot supply shows `#N/A` in its propagation cell.
 An unavailable measured result shows `#N/A` in its value and deviation cells,
 with a note; invalid inputs show `#NUM!`. Invalid correlations show `#VALUE!`.
 The Bose integral requires s > -1 and x <= 0; x = 0 needs s > 0.
