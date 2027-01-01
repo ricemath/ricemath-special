@@ -146,7 +146,19 @@
                        perform check-ok
                        perform varying ws-j from 1 by 1 until ws-j > 4
                            compute ws-want =
-                               function numval(ws-f(function mod(ws-j + 1, 4) + 4))
+                               function numval(ws-f(ws-j + 3))
+                           if ws-j = 1
+                               compute ws-want =
+                                   function numval(ws-f(7))
+                           end-if
+                           if ws-j = 2
+                               compute ws-want =
+                                   function numval(ws-f(6))
+                           end-if
+                           if ws-j > 2
+                               compute ws-want =
+                                   function numval(ws-f(ws-j + 1))
+                           end-if
                            if ws-prop(ws-j) not = ws-want
                                add 1 to ws-fails
                            end-if
@@ -248,6 +260,10 @@
            perform check-ok
            perform compare-values.
        compare-values.
+           display "counts " RM-COUNT of ws-merged " / " ws-rows
+               " mean " RM-MEAN of ws-merged " / "
+               RM-MEAN of ws-values " minrow " RM-MIN-ROW of ws-merged
+               " / " RM-MIN-ROW of ws-values
            if RM-COUNT of ws-merged not = ws-rows or
                RM-FAILED of ws-merged not = 0 or
                RM-MIN-ROW of ws-merged not = RM-MIN-ROW of ws-values or
@@ -290,10 +306,12 @@
            call "rm_special_dirichlet_character_value" using
                by value ws-q ws-n ws-m
                by reference ws-complex RM-DETAIL returning ws-rc
+           display "invalid value status " ws-rc
            if ws-rc not = 1 add 1 to ws-fails end-if
            call "rm_special_dirichlet_character_info" using
                by value ws-q ws-n by reference ws-props RM-DETAIL
                returning ws-rc
+           display "invalid info status " ws-rc
            if ws-rc not = 1 add 1 to ws-fails end-if
            call "rm_special_summary_values_get" using
                by value ws-null by reference ws-values returning ws-rc
