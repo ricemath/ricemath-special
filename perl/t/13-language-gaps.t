@@ -306,7 +306,8 @@ sub test_plain_only_inputs {
             my $call  = Math::RiceMath::Special->can( $name . $suffix );
             my $error = dies { $call->( { value => 1, std_dev => 0.01 } ); };
             isa_ok( $error, ['Math::RiceMath::Special::Error::InvalidInput'] );
-            like( "$error", qr/has\sno\suncertain\sform/xms, "$name$suffix rejects measured input" );
+            like( "$error", qr/has\sno\suncertain\sform/xms,
+                "$name$suffix rejects measured input" );
         }
     }
     return;

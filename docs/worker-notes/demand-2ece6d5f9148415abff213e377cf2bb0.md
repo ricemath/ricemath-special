@@ -14,3 +14,5 @@ The full suite also requires the user guide to name all new exports. I will add 
 Updated both exact export-count assertions to 274, documented every added export on the Perl guide, and formatted Special.pm. The complete Perl suite is rerunning.
 Final verification: full Perl suite passes 14,577 assertions; focused Rust checks pass, coverage/pages checks pass, and all 30 assigned names are absent from the Perl gaps. Full gate remains with the factory as required.
 Work complete: coverage conflict resolved; paired Fresnel corrected; registry exports, runtime replays and source checks added; no core/C-header changes. Full gate is deferred to factory validation; optional R regeneration has an existing i1 shape failure, with no R files changed.
+Corrected the final perltidy alignment in the replay test; the complete syntax, POD, formatting and lint sweep is rerunning.
+Clippy with warnings as errors passes for perl_measured; its three tests also pass with the language folder absent, confirming the distributed-crate skip path.
