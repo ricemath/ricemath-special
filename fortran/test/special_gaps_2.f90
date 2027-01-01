@@ -270,7 +270,7 @@ contains
     integer, intent(in) :: layout
     logical, intent(in) :: is32
     character(len=65536) :: line, f(8)
-    character(len=128) :: v(6), parts(128)
+    character(len=128) :: v(6)
     character(len=64) :: name, err
     real(c_double) :: a(4), want(2), got(2), bound, eps
     integer :: unit, ios, st, id, j, k, start, finish
