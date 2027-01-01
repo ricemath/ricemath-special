@@ -1632,6 +1632,7 @@ C<sin_cos_integral($x)> returns the list (Si, Ci). Inputs must be plain numbers.
 =head2 sin_cos_integral_f32
 
 Single precision form of L</sin_cos_integral>. C<sin_cos_integral_f32($x)>.
+
 =head2 log1pexp
 
 Gives ln(1 + e^x). Use it where the plain formula loses digits. Call: C<my $result = log1pexp($x);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", log1pexp(0.5);>
