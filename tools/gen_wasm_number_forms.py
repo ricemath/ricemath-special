@@ -1,10 +1,10 @@
 """Generate JavaScript number forms from the shared index and C signatures."""
 
-import argparse
 import csv
 import json
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -23,6 +23,16 @@ def camel(name: str) -> str:
     return first + "".join(x[0].upper() + x[1:] for x in rest)
 
 
+
+def example_number(text: str) -> Fraction:
+    """Reject nonnumeric indexed examples before rendering numeric test inputs."""
+    value = forms.number(text)
+    if value is None:
+        message = f"nonnumeric wasm example: {text}"
+        raise ValueError(message)
+    return value
+
+
 def outputs() -> dict[str, str]:
     """Render metadata, declarations, indexed example cases and page exceptions."""
     found, _ = capi.entries()
@@ -34,7 +44,7 @@ def outputs() -> dict[str, str]:
         if example is None:
             message = f"{f.name}: unusable example"
             raise ValueError(message)
-        values = [forms.number(x) for x in example]
+        values = [example_number(x) for x in example]
         kinds = [p.kind if p.kind == "real" else p.type for p in f.params]
         result_count = f.result.count("f64")
         pointer_count = signature.count("*") - 1
@@ -146,9 +156,9 @@ def fallback_examples(rows: list[dict[str, str]], fallback: list[list[str]]) -> 
                 count = re.search(r"; (\d+)\]", arg)
                 args.append(int(count[1]) if count else 1)
             elif p.kind == "list":
-                args.append([float(forms.number(x)) for x in forms.items_of(arg)])
+                args.append([float(example_number(x)) for x in forms.items_of(arg)])
             else:
-                args.append(float(forms.number(arg)))
+                args.append(float(example_number(arg)))
         result.append([member, plain, args])
     return result
 
@@ -216,23 +226,5 @@ export function installNumberForms(target, single, abi, failure) {
 """
 
 
-def main() -> int:
-    """Write generated files or report stale output."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-    stale = []
-    for name, text in outputs().items():
-        path = ROOT / name
-        if args.check:
-            if not path.exists() or path.read_text() != text:
-                stale.append(name)
-        else:
-            path.write_text(text)
-    if stale:
-        print("stale wasm number forms: " + ", ".join(stale))
-    return int(bool(stale))
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(capi.main(render=outputs, label="wasm number forms", description=__doc__))

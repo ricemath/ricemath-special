@@ -5,6 +5,7 @@ import csv
 import re
 import struct
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
 
@@ -291,13 +292,18 @@ def declarations() -> str:
     return "\n".join(lines)
 
 
-def main() -> int:
+def main(
+    *,
+    render: Callable[[], dict[str, str]] = outputs,
+    label: str = "C number forms",
+    description: str | None = __doc__,
+) -> int:
     """Write outputs or reject a stale or missing form."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     bad = []
-    for path, text in outputs().items():
+    for path, text in render().items():
         dest = ROOT / path
         if args.check:
             if not dest.exists() or dest.read_text() != text:
@@ -305,7 +311,7 @@ def main() -> int:
         else:
             dest.write_text(text)
     if bad:
-        print("stale C number forms: " + ", ".join(bad))
+        print(f"stale {label}: " + ", ".join(bad))
     return int(bool(bad))
 
 
