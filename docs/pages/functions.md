@@ -4243,4 +4243,3 @@ The Bose and Fermi calls have `_U` and `_PROPAGATE` forms, and Kummer has `_U`.
 `SPECIAL.FUNCTION_ARITY` query the C bulk registry; `SPECIAL.CALL_BATCH` accepts
 a worksheet range and spills value and status columns. See the Office.js README
 for argument order, uncertainty rows, domains and errors.
-
