@@ -60,206 +60,207 @@ contains
     end if
   end function num
 
-  subroutine evaluate(name, a, is32, r, st, id)
+  subroutine evaluate(name, a, is32, r, st, id, detail)
     character(len=*), intent(in) :: name
     real(c_double), intent(in) :: a(4)
     logical, intent(in) :: is32
     real(c_double), intent(out) :: r(2)
     integer, intent(out) :: st, id
+    type(rm_error_detail), optional, intent(inout) :: detail
     real(c_float) :: r32(2)
     r = 0; r32 = 0; id = 0; st = -1
     select case (name)
     case ('fermi_dirac_minus_half')
       id = 1
       if (is32) then
-        call rm_fermi_dirac_minus_half(real(a(1), c_float), r32(1), st)
+        call rm_fermi_dirac_minus_half(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_fermi_dirac_minus_half(a(1), r(1), st)
+        call rm_fermi_dirac_minus_half(a(1), r(1), st, detail)
       end if
     case ('fermi_dirac_half')
       id = 2
       if (is32) then
-        call rm_fermi_dirac_half(real(a(1), c_float), r32(1), st)
+        call rm_fermi_dirac_half(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_fermi_dirac_half(a(1), r(1), st)
+        call rm_fermi_dirac_half(a(1), r(1), st, detail)
       end if
     case ('fermi_dirac_three_halves')
       id = 3
       if (is32) then
-        call rm_fermi_dirac_three_halves(real(a(1), c_float), r32(1), st)
+        call rm_fermi_dirac_three_halves(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_fermi_dirac_three_halves(a(1), r(1), st)
+        call rm_fermi_dirac_three_halves(a(1), r(1), st, detail)
       end if
     case ('fresnel_c')
       id = 4
       if (is32) then
-        call rm_fresnel_c(real(a(1), c_float), r32(1), st)
+        call rm_fresnel_c(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_fresnel_c(a(1), r(1), st)
+        call rm_fresnel_c(a(1), r(1), st, detail)
       end if
     case ('fresnel_s')
       id = 5
       if (is32) then
-        call rm_fresnel_s(real(a(1), c_float), r32(1), st)
+        call rm_fresnel_s(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_fresnel_s(a(1), r(1), st)
+        call rm_fresnel_s(a(1), r(1), st, detail)
       end if
     case ('fresnel_f')
       id = 6
       if (is32) then
-        call rm_fresnel_f(real(a(1), c_float), r32(1), st)
+        call rm_fresnel_f(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_fresnel_f(a(1), r(1), st)
+        call rm_fresnel_f(a(1), r(1), st, detail)
       end if
     case ('fresnel_g')
       id = 7
       if (is32) then
-        call rm_fresnel_g(real(a(1), c_float), r32(1), st)
+        call rm_fresnel_g(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_fresnel_g(a(1), r(1), st)
+        call rm_fresnel_g(a(1), r(1), st, detail)
       end if
     case ('lambert_w0')
       id = 8
       if (is32) then
-        call rm_lambert_w0(real(a(1), c_float), r32(1), st)
+        call rm_lambert_w0(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_lambert_w0(a(1), r(1), st)
+        call rm_lambert_w0(a(1), r(1), st, detail)
       end if
     case ('lambert_wm1')
       id = 9
       if (is32) then
-        call rm_lambert_wm1(real(a(1), c_float), r32(1), st)
+        call rm_lambert_wm1(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_lambert_wm1(a(1), r(1), st)
+        call rm_lambert_wm1(a(1), r(1), st, detail)
       end if
     case ('lambert_w0_prime')
       id = 10
       if (is32) then
-        call rm_lambert_w0_prime(real(a(1), c_float), r32(1), st)
+        call rm_lambert_w0_prime(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_lambert_w0_prime(a(1), r(1), st)
+        call rm_lambert_w0_prime(a(1), r(1), st, detail)
       end if
     case ('lambert_wm1_prime')
       id = 11
       if (is32) then
-        call rm_lambert_wm1_prime(real(a(1), c_float), r32(1), st)
+        call rm_lambert_wm1_prime(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_lambert_wm1_prime(a(1), r(1), st)
+        call rm_lambert_wm1_prime(a(1), r(1), st, detail)
       end if
     case ('lambert_w0_branch')
       id = 12
       if (is32) then
-        call rm_lambert_w0_branch(real(a(1), c_float), r32(1), st)
+        call rm_lambert_w0_branch(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_lambert_w0_branch(a(1), r(1), st)
+        call rm_lambert_w0_branch(a(1), r(1), st, detail)
       end if
     case ('lambert_wm1_branch')
       id = 13
       if (is32) then
-        call rm_lambert_wm1_branch(real(a(1), c_float), r32(1), st)
+        call rm_lambert_wm1_branch(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_lambert_wm1_branch(a(1), r(1), st)
+        call rm_lambert_wm1_branch(a(1), r(1), st, detail)
       end if
     case ('lambert_w0_prime_branch')
       id = 14
       if (is32) then
-        call rm_lambert_w0_prime_branch(real(a(1), c_float), r32(1), st)
+        call rm_lambert_w0_prime_branch(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_lambert_w0_prime_branch(a(1), r(1), st)
+        call rm_lambert_w0_prime_branch(a(1), r(1), st, detail)
       end if
     case ('lambert_wm1_prime_branch')
       id = 15
       if (is32) then
-        call rm_lambert_wm1_prime_branch(real(a(1), c_float), r32(1), st)
+        call rm_lambert_wm1_prime_branch(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_lambert_wm1_prime_branch(a(1), r(1), st)
+        call rm_lambert_wm1_prime_branch(a(1), r(1), st, detail)
       end if
     case ('hardy_z')
       id = 16
       if (is32) then
-        call rm_hardy_z(real(a(1), c_float), r32(1), st)
+        call rm_hardy_z(real(a(1), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_hardy_z(a(1), r(1), st)
+        call rm_hardy_z(a(1), r(1), st, detail)
       end if
     case ('hyp1f1')
       id = 17
       if (is32) then
-        call rm_hyp1f1(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), r32(1), st)
+        call rm_hyp1f1(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_hyp1f1(a(1), a(2), a(3), r(1), st)
+        call rm_hyp1f1(a(1), a(2), a(3), r(1), st, detail)
       end if
     case ('hyp1f1_regularized')
       id = 18
       if (is32) then
-        call rm_hyp1f1_regularized(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), r32(1), st)
+        call rm_hyp1f1_regularized(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_hyp1f1_regularized(a(1), a(2), a(3), r(1), st)
+        call rm_hyp1f1_regularized(a(1), a(2), a(3), r(1), st, detail)
       end if
     case ('hyperu')
       id = 19
       if (is32) then
-        call rm_hyperu(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), r32(1), st)
+        call rm_hyperu(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_hyperu(a(1), a(2), a(3), r(1), st)
+        call rm_hyperu(a(1), a(2), a(3), r(1), st, detail)
       end if
     case ('hyp2f1')
       id = 20
       if (is32) then
-        call rm_hyp2f1(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), r32(1), st)
+        call rm_hyp2f1(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_hyp2f1(a(1), a(2), a(3), a(4), r(1), st)
+        call rm_hyp2f1(a(1), a(2), a(3), a(4), r(1), st, detail)
       end if
     case ('hyp2f1_regularized')
       id = 21
       if (is32) then
-        call rm_hyp2f1_regularized(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), r32(1), st)
+        call rm_hyp2f1_regularized(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_hyp2f1_regularized(a(1), a(2), a(3), a(4), r(1), st)
+        call rm_hyp2f1_regularized(a(1), a(2), a(3), a(4), r(1), st, detail)
       end if
     case ('fresnel')
       id = 22
       if (is32) then
-        call rm_fresnel(real(a(1), c_float), r32, st)
+        call rm_fresnel(real(a(1), c_float), r32, st, detail)
         r = real(r32, c_double)
       else
-        call rm_fresnel(a(1), r, st)
+        call rm_fresnel(a(1), r, st, detail)
       end if
     case ('hurwitz_zeta_complex')
       id = 23
       if (is32) then
-        call rm_hurwitz_zeta_complex(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), r32, st)
+        call rm_hurwitz_zeta_complex(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), r32, st, detail)
         r = real(r32, c_double)
       else
-        call rm_hurwitz_zeta_complex(a(1), a(2), a(3), r, st)
+        call rm_hurwitz_zeta_complex(a(1), a(2), a(3), r, st, detail)
       end if
     case ('gram_point')
       id = 24
       if (is32) then
-        call rm_gram_point(int(a(1), c_int32_t), r32(1), st)
+        call rm_gram_point(int(a(1), c_int32_t), r32(1), st, detail)
         r = real(r32, c_double)
       else
-        call rm_gram_point(int(a(1), c_int32_t), r(1), st)
+        call rm_gram_point(int(a(1), c_int32_t), r(1), st, detail)
       end if
     end select
   end subroutine evaluate
@@ -273,6 +274,7 @@ contains
     character(len=64) :: name, err
     real(c_double) :: a(4), want(2), got(2), bound, eps
     integer :: unit, ios, st, id, j, k, start, finish
+    type(rm_error_detail) :: detail
     open (newunit=unit, file=trim(dir)//'/'//file, status='old', action='read')
     eps = merge(real(epsilon(1.0_c_float), c_double), epsilon(1.0_c_double), is32)
     do
@@ -326,9 +328,9 @@ contains
       case (6)
         if (name /= 'hyp1f1' .and. name /= 'hyp1f1_regularized' .and. name /= 'hyperu') cycle
         start = 1
-        do
+        do while (start <= len_trim(f(2)))
           finish = index(f(2)(start:), ';')
-          if (finish == 0) exit
+          if (finish == 0) finish = len_trim(f(2)) - start + 2
           call split(f(2)(start:start+finish-2), ',', v)
           start = start + finish
           do j = 1, 3
@@ -337,10 +339,16 @@ contains
           ! Replay moderate parameters, including regularized denominator poles.
           if (maxval(abs(a)) > 5 .or. abs(a(3)) < 0.01_c_double) cycle
           want(1) = num(v(4))
-          call evaluate(trim(name), a, .false., got, st, id)
+          call evaluate(trim(name), a, .false., got, st, id, detail)
           seen(id) = seen(id) + 1; checked = checked + 1
-          call check(st == 0, trim(name)//' packed status')
-          bound = 2.0e-7_c_double * max(1.0_c_double, abs(want(1)))
+          if (st /= 0) then
+            call check(rm_error_kind(st) == rm_no_value .and. &
+                       index(rm_detail_reason(detail), 'not supported') == 1, 'documented unsupported status')
+            call check((name == 'hyperu' .and. unsupported_u(a)) .or. abs(want(1)) < 1.0e-12_c_double, &
+                       trim(name)//' documented unsupported region')
+            cycle
+          end if
+          bound = 1.0e-13_c_double * max(1.0_c_double, abs(want(1)))
           call check(abs(got(1)-want(1)) <= bound, trim(name)//' packed value')
         end do
         cycle
@@ -368,6 +376,19 @@ contains
     end do
     close (unit)
   end subroutine replay
+
+  ! Same supported-region contract as tests/hyperu.rs; unsupported rows must return NoValue.
+  logical function unsupported_u(a)
+    real(c_double), intent(in) :: a(4)
+    real(c_double) :: c
+    c = a(1) - a(2) + 1
+    if ((a(1) <= 0 .and. a(1) == anint(a(1))) .or. (c <= 0 .and. c == anint(c))) then
+      unsupported_u = .false.
+    else
+      unsupported_u = abs(a(2)-anint(a(2))) < 0.05_c_double .or. &
+                      a(3) >= 1 .or. (a(1) > 1 .and. a(3) > 0.01_c_double)
+    end if
+  end function unsupported_u
 
   subroutine measured_row(name, f, line)
     character(len=*), intent(in) :: name, f(:), line
