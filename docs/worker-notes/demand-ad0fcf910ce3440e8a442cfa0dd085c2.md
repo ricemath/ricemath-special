@@ -9,3 +9,4 @@ Language coverage and page checks pass; all 34 names left the generated gap list
 Generator and page checks remain green. Generated the native fixture-results input required by the existing Fortran suite; running the full Fortran package tests next with the release C library.
 Replay reached documented unsupported Kummer regions. Matched the existing Rust test contract: those rows must return NoValue with the documented unsupported reason; supported rows retain numerical checks. Packing now includes each final table point too.
 The new replay passes 5,920 oracle rows, including expected unsupported regions. Page/self-tests pass. Addressing generator formatting warnings and checking all existing Fortran tests and generator reproducibility next.
+Re-running the Fortran package without the accidental dummy path argument. The new replay is green; generator lint is clean. Running the Rust Fortran page/example and language-parity tests with mw-test as well.
