@@ -1,0 +1,9 @@
+name: uncertain_rest3
+module: uncertain_rest
+status: implemented
+functions: [trig_integral_g_u]
+summary: "Auxiliary trigonometric integral with a measured argument; independent first-order uncertainty."
+validation:
+  - route: P
+    test: tests/uncertain_rest.rs
+    what: "4000 fixed-seed Monte Carlo samples within 5 percent; exact nominal bits in f32 and f64"

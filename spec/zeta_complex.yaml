@@ -2,7 +2,7 @@ name: zeta_complex
 module: zeta_complex
 status: implemented
 row: SPECIAL-COMPLEX-ZETA-AND-L-FUNCTIONS-RS
-functions: [zeta_complex, hurwitz_zeta_complex, riemann_siegel_theta, hardy_z, gram_point, zeta_zero, stieltjes_gamma, dirichlet_l, riemann_siegel_theta_u, hardy_z_u]
+functions: [zeta_complex, hurwitz_zeta_complex, riemann_siegel_theta, hardy_z, gram_point, zeta_zero, stieltjes_gamma, dirichlet_l, riemann_siegel_theta_u, hardy_z_u, zeta_complex_u, hurwitz_zeta_complex_u, dirichlet_l_u]
 signatures: "pub fn zeta_complex<T: Float>(re: T, im: T) -> Result<(T, T), Error>; pub fn hurwitz_zeta_complex<T: Float>(re: T, im: T, a: T) -> Result<(T, T), Error>; pub fn riemann_siegel_theta<T: Float>(t: T) -> Result<T, Error>; pub fn hardy_z<T: Float>(t: T) -> Result<T, Error>; pub fn gram_point<T: Float>(n: i32) -> Result<T, Error>; pub fn zeta_zero<T: Float>(n: u32) -> Result<T, Error>; pub fn stieltjes_gamma<T: Float>(k: u32) -> Result<T, Error>; pub fn dirichlet_l<T: Float>(re: T, im: T, chi: &DirichletCharacter) -> Result<(T, T), Error>; pub fn riemann_siegel_theta_u<T: Float>(t: Measured<T>) -> Result<Uncertain<T>, UncertainError>; pub fn hardy_z_u<T: Float>(t: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
 summary: "The Riemann zeta function and the Hurwitz zeta function of complex argument (a complex number is a pair re, im), the Riemann-Siegel theta function, the Hardy function Z, Gram points, the zeros of zeta on the critical line, the Stieltjes constants, Dirichlet characters with the label of Conrey and Dirichlet L-functions"
 fixture: ../data/zeta_complex/zeta_complex.tsv zeta_complex
