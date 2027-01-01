@@ -221,7 +221,10 @@ fn distinct_f_function_does_not_implement_f32_form() {
     fs::write(root.join("go/a.go"), "func qux() {}\nfunc fresnel_f() {}\n").unwrap();
     assert!(run(&root, "--write").status.success());
     let text = read(&root, "go");
-    assert!(text.split_whitespace().any(|word| word == "fresnel_f32"), "{text}");
+    assert!(
+        text.split_whitespace().any(|word| word == "fresnel_f32"),
+        "{text}"
+    );
     assert!(!text.split_whitespace().any(|word| word == "fresnel_f"));
     let _ = fs::remove_dir_all(root);
 }
