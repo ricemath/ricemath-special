@@ -1,7 +1,8 @@
 # SVERIF-2 report
 
-Base: 74247fe. Date: 2026-12-06. Statements: `docs/sverif/dod.md`.
-Evidence: `tests/sverif.rs` and `tests/sverif/generated/fresh_points.tsv` (159 rows across all 44 functions; each A23 function has 3–4 fresh points; route O, mpmath 1.4.1, upstream none).
+Statement table rechecked 2027-01-01; declared base `99d43128bea571bf4e224d9bfd8876d50e1ef081`.
+Original report base: 74247fe. Original date: 2026-12-06. Statements: `docs/sverif/dod.md`.
+Current evidence: `tests/sverif.rs`, C fresh replay, and the commands in the independent final recheck below. The fresh corpus contains 1391 rows across the frozen B21/A23 scope of 44 functions. Earlier rechecks below are historical; their test counts and availability statements do not describe this head.
 
 Result key: yes = checked by the named test or command; partial = checks cover only part of the statement (F3/F8); finding = an observed discrepancy or retained failing proof; SKIPPED = outside this fix or a missing tool (D1/D5 require a missing-tool reason). Evidence below names tests in tests/sverif.rs unless another file is given.
 
@@ -20,7 +21,7 @@ Result key: yes = checked by the named test or command; partial = checks cover o
 | D1.11 | yes | `python3 -I tools/check_specs.py`; source search finds no todo!/unimplemented!/panic! in src; legitimate NoValue checks remain covered by domain_errors. |
 | D1.12 | yes | PLAN.md scope cuts 1/7 compared with src/lib.rs exports and all spec function lists: Bessel, Airy, elliptic, general polylog, hypergeometric and complex arguments stay excluded; dilog is order two only. |
 | D1.13 | yes | Scope reconciliation table in R2 recheck explicitly distinguishes the later polygamma/zeta/expint specs from older PLAN.md exclusions. |
-| D1.14 | finding F9 | Recheck 3: the pinned mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5 packages now import offline (`python3 -I`), so the inventories are available: scipy.special exports 363 public callables and mpmath 367. The classification of each as scoped, excluded with a PLAN reason, or neither is not done yet (F9); no exhaustive upstream claim. |
+| D1.14 | yes | `python3 -I tools/sverif/upstream_inventory.py --check`: 730 public callables (367 mpmath 1.3.0, 363 scipy.special 1.16.3); `closure::upstream_inventory_maps_only_existing_scoped_functions` passes. Classes are scoped, excluded or neither; mappings are domain/formula mappings, not signature equivalence. F9 closed. |
 | D1.15 | yes | Named, non-exhaustive reference-to-local mapping table in R2 recheck; general polylog beyond order two explicitly excluded. |
 | D1.16 | yes | Gate runs locked offline std, host no_std and thumb no_std builds; Cargo.toml dependency section has libm only; src/lib.rs forbids unsafe; src/float.rs routes transcendentals to libm; allocation/source inspection found no core allocation path. |
 | D2.1 | yes | `fresh_points_f64`, `fresh_points_f32`: gamma, ln_gamma, gamma_sign rows |
@@ -41,28 +42,28 @@ Result key: yes = checked by the named test or command; partial = checks cover o
 | D2.16 | yes | `fresh_points_f64`, `fresh_points_f32`; `later_points_are_fresh_and_complete` requires 3–6 distinct rows per A23 function absent from fixtures |
 | D2.17 | yes | `fresh_points_f64`, `fresh_points_f32`; `later_points_are_fresh_and_complete` requires 3–6 distinct rows per A23 function absent from fixtures |
 | D2.18 | yes | `fresh_points_f64`, `fresh_points_f32`; `later_points_are_fresh_and_complete` requires 3–6 distinct rows per A23 function absent from fixtures |
-| D2.19 | yes | generator header records seed, mpmath version, precisions and scales; references never call the crate; k comes from existing tables. X unavailable (`-`), no X points rejected. |
+| D2.19 | partial | Fresh generator headers and bounds remain recorded; O replay passes in both types. Historical fresh route X column remains `-`; pinned scipy now imports, but no fresh-X corpus was added. Existing family O/X/P suites pass. Source/route limits are recorded below (F3). |
 | D3.1 | yes | `non_finite_is_invalid_input` checks every B21 argument position in both types |
 | D3.2 | yes | `non_finite_is_invalid_input` checks every A23 float position, with ln_erfc(+infinity) NoValue |
-| D3.3 | finding F2 | `non_finite_is_invalid_input`, `domain_errors`; F2 for finite binomial n |
-| D3.4 | partial | edge fixture replay and `checked_*::input_edges`; exhaustive independent rounding sweep remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
-| D3.5 | partial | `domain_errors`, tests/gamma.rs and tests/polygamma.rs replay; adjacent-pole completeness remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
-| D3.6 | partial | tests/gamma.rs::poles_overflow_and_input_check, fixture replay; adjacent thresholds remain F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
-| D3.7 | partial | gamma/polygamma fixture replay; fresh root/switch-neighbor completeness remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
+| D3.3 | yes | `non_finite_is_invalid_input`, `domain_errors`, and the unignored `binomial_invalid_n_names_n` pass; F2 closed. |
+| D3.4 | partial | `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32` pass for the 1391-row finite corpus; original named family edge tests remain. The claimed all-position, pole and parameter-dependent switch coverage is still sampled (F3). |
+| D3.5 | partial | `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32` pass for the 1391-row finite corpus; original named family edge tests remain. The claimed all-position, pole and parameter-dependent switch coverage is still sampled (F3). |
+| D3.6 | partial | `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32` pass for the 1391-row finite corpus; original named family edge tests remain. The claimed all-position, pole and parameter-dependent switch coverage is still sampled (F3). |
+| D3.7 | partial | `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32` pass for the 1391-row finite corpus; original named family edge tests remain. The claimed all-position, pole and parameter-dependent switch coverage is still sampled (F3). |
 | D3.8 | yes | `domain_errors`; tests/gamma_ratio.rs::invalid_arguments and fixture replay |
-| D3.9 | partial | tests/erf.rs, tests/erfcx.rs replay; exact adjacent-switch coverage remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
-| D3.10 | partial | tests/erf.rs::zero_underflow_and_input, tests/erfcx.rs::exact_overflow_and_input; adjacent thresholds remain F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
+| D3.9 | partial | `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32` pass for the 1391-row finite corpus; original named family edge tests remain. The claimed all-position, pole and parameter-dependent switch coverage is still sampled (F3). |
+| D3.10 | partial | `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32` pass for the 1391-row finite corpus; original named family edge tests remain. The claimed all-position, pole and parameter-dependent switch coverage is still sampled (F3). |
 | D3.11 | yes | `domain_errors`; tests/erf_inv.rs::endpoints_and_input and fixture replay |
 | D3.12 | yes | `domain_errors`, `exact_special_values`; tests/incomplete_gamma.rs::zero_argument_and_input_checks |
-| D3.13 | partial | tests/incomplete_gamma.rs fixture replay; fresh neighbor sweep completeness remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
+| D3.13 | partial | `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32` pass for the 1391-row finite corpus; original named family edge tests remain. The claimed all-position, pole and parameter-dependent switch coverage is still sampled (F3). |
 | D3.14 | yes | `domain_errors`; tests/gamma_inv.rs::endpoints_and_invalid_inputs and subnormal_limits |
 | D3.15 | yes | `domain_errors`; tests/incomplete_beta.rs, tests/beta_inc_inv.rs, tests/beta_inc_c.rs |
-| D3.16 | partial | beta fixture replay; fresh exact/adjacent large-unequal-shape switch sweep remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
-| D3.17 | partial | `inverse_round_trips`, fresh inverse rows and existing inverse fixtures; complete fresh half-neighbor sweep remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
-| D3.18 | partial | tests/gamma.rs::f32_agrees_with_f64 and paired fresh replay; exhaustive paired edge classification remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
+| D3.16 | partial | `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32` pass for the 1391-row finite corpus; original named family edge tests remain. The claimed all-position, pole and parameter-dependent switch coverage is still sampled (F3). |
+| D3.17 | partial | `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32` pass for the 1391-row finite corpus; original named family edge tests remain. The claimed all-position, pole and parameter-dependent switch coverage is still sampled (F3). |
+| D3.18 | partial | `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32` pass for the 1391-row finite corpus; original named family edge tests remain. The claimed all-position, pole and parameter-dependent switch coverage is still sampled (F3). |
 | D3.19 | yes | `domain_errors`: gamma(NaN), gamma(0), gamma_p(1e12,1e12) witness all three variants |
-| D3.20 | partial | `domain_errors`, `checked_normal::oracle_rows`, `checked_quantile::oracle_rows`; adjacent overflow/switch completeness remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
-| D3.21 | finding F2 | `domain_errors`, `checked_binomial::input_edges`; F2 names the finite-invalid-n discrepancy |
+| D3.20 | partial | `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32` pass for the 1391-row finite corpus; original named family edge tests remain. The claimed all-position, pole and parameter-dependent switch coverage is still sampled (F3). |
+| D3.21 | yes | `domain_errors`, `checked_binomial::input_edges`, and `binomial_invalid_n_names_n` pass in the focused suite; first invalid finite n is named n. |
 | D3.22 | yes | `domain_errors`, `checked_distributions::routes_o_x_p` |
 | D3.23 | yes | `domain_errors`, `checked_expint::input_edges`, `checked_expint::oracle_rows` |
 | D3.24 | yes | tests/polygamma_n.rs::boundaries_and_error_precedence, replay_f64, replay_f32, identities |
@@ -72,8 +73,8 @@ Result key: yes = checked by the named test or command; partial = checks cover o
 | D4.3 | yes | tests/beta.rs: symmetry, unit_argument, recurrence, logarithm_gives_beta |
 | D4.4 | yes | tests/gamma_ratio.rs: pochhammer_zero_and_one, pochhammer_recurrence, gamma_ratio_identities |
 | D4.5 | yes | tests/erf.rs: oddness, erf_plus_erfc_is_one; monotonicity in fixture replay |
-| D4.6 | partial | tests/erfcx.rs: erfcx_tail; negative reflection coverage remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
-| D4.7 | partial | tests/erfcx.rs: dawson_is_odd, dawson_tail, dawson_derivative; high-precision derivative freshness remains F3 Fresh adjacent-representable rows (next f32 below and above poles, roots and switch values, made by `tools/sverif/fresh_points.py`, checked by `adjacent_sweeps_are_fresh` and `fresh_points_f64`/`fresh_points_f32`) were added; an exhaustive proof is not claimed. |
+| D4.6 | yes | `fresh_negative_reflection_and_dawson_derivative` passes in f32/f64; `python3 -I tools/sverif/recheck_references.py` independently evaluates negative erfcx directly at 100 digits. Existing `erfcx_tail` covers the tail. |
+| D4.7 | yes | `fresh_negative_reflection_and_dawson_derivative` passes in f32/f64; `python3 -I tools/sverif/recheck_references.py` independently differentiates Dawson at 100 digits; existing oddness/tail tests remain. |
 | D4.8 | yes | tests/erf_inv.rs: round_trip, erf_inv_is_odd, erfc_inv_complement; fixture monotonicity |
 | D4.9 | yes | tests/incomplete_gamma.rs: complementary_tails_sum_to_one, exponential_and_error_function_identities; fixture monotonicity |
 | D4.10 | yes | tests/gamma_inv.rs: round_trips, exponential_identity; fixture monotonicity |
@@ -92,7 +93,7 @@ Result key: yes = checked by the named test or command; partial = checks cover o
 | D5.2 | yes | `go_pure_and_c_have_every_function`: header declares every `rm_special_` name |
 | D5.3 | yes | `cargo test --offline --locked -j 2 -p ricemath-special-capi`: error_mapping, static_texts_and_version, fault_mapping_and_text_boundaries, panic_fills_detail_after_catch, f32_details/f64_details and replay input checks pass. |
 | D5.4 | yes | Same C command: f32_details/f64_details, detail_layout, concurrent_details_are_independent, four_threads_match_serial_codes_bits_and_details pass; sentinel outputs, null detail, zero numeric fields and success-after-error checked. |
-| D5.5 | partial | C replay checks all 21 B21 functions, both precisions, bits/codes/details; binding_replay_inventory requires its count assertions. A23 per-symbol C replay completeness is not established here (F3). |
+| D5.5 | yes | `mw-test --full -p ricemath-special-capi capi/tests/sverif_fresh.rs` passes: all 44 scoped C symbols in f32/f64 against independent O references. Original C fixture/error replay is also rechecked below. |
 | D5.6 | yes | `wasm_scalar_mapping_inventory` checks all 21 B21 wrapper names/arities; gate Node check-types.mjs verifies both surfaces against declarations; R2 Node scalar command invokes every wrapper in both precisions. |
 | D5.7 | yes | `wasm_scalar_mapping_inventory` checks all 23 A23 wrapper names/arities; R2 Node scalar command calls every wrapper and tests fractional/negative/too-large integer orders; gate executes declaration/runtime correspondence and all 44-function ABI replay. |
 | D5.8 | yes | R2 Node scalar command checks KIND, SpecialError code/kind/name/position/field/reason, bad/unknown calls, version, names and success-after-error; gate also runs check-types.mjs and replay.mjs. |
@@ -104,21 +105,23 @@ Result key: yes = checked by the named test or command; partial = checks cover o
 | D5.14 | yes | Gate cgo TestAgreement exercises typed InvalidInput/NoValue paths and concurrent calls; statusError reviewed for all three variants; R2 Go probe checks NoConvergence witness and sentinel meanings through cgo. |
 | D5.15 | yes | python/tests/test_replay.py::test_fixture_rows_replay and test_every_function_covered require bits/errors and all B21 functions/types; gate runs them. |
 | D5.16 | yes | Gate Python test_errors, test_missing_library, test_failing_calls_keep_their_own_details; R2 Python probe checks all three concrete exceptions under SpecialError and code/position/name/reason from a real NoConvergence call. |
-| D5.17 | partial | C sentinel/thread replay, cgo concurrent TestAgreement, Python thread replay, Go endpoint-precedence tests, R2 wasm instance/error/rounding checks and all f32 fixture replay run. Complete per-binding endpoint-pair and wasm worker-thread sweeps remain unproved; no claim of exhaustive coverage. |
-| D6.1 | finding F5 | Public Rust doc/spec inventory and `python3 -I tools/lint/check_fn_docs.py`; required sections pass, but units, citations and f32 rules are incomplete per item (F5). |
-| D6.2 | finding F5 | PLAN.md C1/C4 and generic Rust method bodies use T with from_f64 constants; `generic_computation_uses_the_callers_type` checks rounding witnesses in both types. No published-f64-formula classification is documented (F5). |
-| D6.3 | finding F6 | `cargo test --offline --locked -j 2 --doc --workspace` and gate binding example commands; numeric examples exist, but Float, VERSION and binding support items are not all mapped (F6). |
+| D5.17 | partial | Existing sentinel/thread, precedence and rounding tests cover named cases; C fresh scalar replay adds numeric coverage but no per-binding endpoint-pair matrix. F3 remains open. |
+| D6.1 | yes | `closure::scoped_item_docs_state_units_precision_and_spec` passes for all 44 scoped Rust items; `check_fn_docs.py` passes; item docs point to exact spec citation records, whose unread sources remain explicit. This closes the named F5 omissions. |
+| D6.2 | yes | Same 44-item documentation check and `generic_computation_uses_the_callers_type` pass. Scoped methods document general caller-type arithmetic; this does not assert a new published-f64 coefficient formula or a read source. |
+| D6.3 | partial | VERSION and Float doctests execute successfully, and `closure::support_items_have_executable_examples` passes. The universal inventory mapping every Error/binding support item to an executed documented example remains absent (F6). |
 | D6.4 | yes | `citation_records_keep_unread_sources_explicit` checks every spec citation source/locator/read field; compared with PROVENANCE.md. All records say read: none and explicitly missing or reference-values-only locators; historical reading cannot be independently established. |
-| D6.5 | finding F7 | Read PLAN.md cuts, README.md scope/domain/error tables, spec/beta_inc_c.yaml and binding docs. Older scope and finite-input statements conflict with later specs (F7); no missing binding implementation is inferred. |
+| D6.5 | yes | `readme_states_scope_and_f32_rule` and `closure::binding_documents_explain_infinite_log_erfc` pass. Inspected all five pages: the finite-input rule has the explicit ln_erfc(+infinity) NoValue exception. F7 closed for the reported conflicts. |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py` verifies all 6 manifest entries; inspected tools/oracle generator imports and O/S/X call paths, tests/data headers and tools/sverif/fresh_points.py. References come from mpmath/scipy definitions, not crate/binding outputs; mirror values calibrate bounds only. |
-| D7.2 | partial | Read tests/common/mod.rs replay/close, tests/replay_guard.rs and later replay bounds. `inverse_and_tail_replay_rejects_broken_results` rejects zero/sign/NaN/name mutations in both types. Full tolerance audit and nonvacuity remain F8. |
-| D7.3 | partial | `python3 -I tools/check_specs.py`: 21 specs, 44 implemented functions; spec validation files and both-type replay assertions inspected, focused/gate suites execute O/X/P and named input checks. Sole ignored Rust proof names F2; support-type route mapping remains F8. |
-| D7.4 | partial | Read family route-P assertions and replay guards; `inverse_and_tail_replay_rejects_broken_results` executes 64 rejecting replay mutations, covering inverse/tail values and argument names in both types. This is targeted mutation evidence, not exhaustive proof of every regime claim (F8). |
+| D7.2 | partial | `replay_rejects_subtle_factor_mutations_in_both_types` rejects factors for all 21 original replays; `all_fresh_replays_reject_subtle_factors` rejects them for all 44 scoped functions in both types. No complete per-assertion tolerance audit is established (F8). |
+| D7.3 | partial | 49 original verification checks pass with zero ignored, including original/later O/X/P suites and support-type checks. Fresh references retain no X column and support-example completeness remains F6; no historical ignored F2 remains. |
+| D7.4 | partial | Targeted mutations reject incorrect outputs for all 44 scoped functions and inverse/tail names. They do not mutate every property or error assertion individually; retain F8. |
 | D7.5 | yes | `verification_checklist_structure` checks unique numbered D1-D7 IDs, 40-150 statements, input/check columns, date/base first line and fewer than 400 lines. Read dod.md: inputs are declarations/specs, with no crate-derived oracle values. |
 | D7.6 | yes | Historical `git diff --name-status cea5dd04d8d97eee511ca15c3dbe620e7572bb65 f54bcc0d9ed62aa32f092d4c2a32237df0f4bfee`: only docs/sverif/dod.md and mandated docs/worker-notes/demand-14e6de6224e84123b8b9a94f42d7b240.md were added. This criterion concerns the original documentation task, not later verifier fixes. |
-| D7.7 | partial | Prescribed TMPDIR/XDG_CACHE_HOME gate run is being checked below; tests are fixed before execution. New targeted mutation test completed in 1.37 s; all new tests must remain under one minute. |
+| D7.7 | partial | Focused tests pass well below one minute each. The full gate is prohibited in this session and reserved for the factory; no current-head GATE GREEN is asserted (F4). |
 
-## Findings
+## Historical findings and rechecks
+
+The current dispositions are in the independent final recheck at the end.
 
 F1 (grade B, narrowed): A23 fresh-point coverage is now present, and D2–D4 have explicit evidence or residual findings below. D1/D5 are rechecked in the R2 recheck below; D6/D7 were checked in the D6/D7 recheck below.
 
@@ -379,9 +382,9 @@ SVERIF: B 2026-12-06 2a51169
 
 ## Open-finding repair evidence
 
-The current repair record is [followups.md](followups.md). It supersedes historical
-source-availability skips and records the remaining scope limits without assigning
-a new grade. The original checklist is unchanged.
+The repair evidence below is historical. Current remaining work is in
+[followups.md](followups.md); the independent final recheck assigns the grade.
+The original checklist is unchanged.
 
 D5.5 now has direct fresh O replay through each of the 44 scoped C symbols, in
 both precisions (`capi/tests/sverif_fresh.rs`). D4.6 and D4.7 now have independently
@@ -406,3 +409,57 @@ The generator now treats one smallest subnormal as an explicit absolute rounding
 budget, and computes a positive logarithmic CDF via log1p of its opposite tail.
 The Rust and Go implementations were corrected only after tighter oracle replay
 failed at x=6. The output change is recorded in CHANGELOG.d/sverif-open-findings.md.
+
+## Independent final recheck
+
+Date: 2027-01-01. Declared base: `99d43128bea571bf4e224d9bfd8876d50e1ef081`.
+Verification started on checkout commit `70a8b814347e827bf472888f19dcebb3b0cacecd`,
+which already contains the repair work. No implementation, fixture, generated
+reference or task-plan change is made by this recheck. The final grade applies
+to the frozen B21/A23 checklist, not later library expansions.
+
+The statement table above is current; all earlier recheck sections are history.
+The word repaired in the prior follow-up document was not treated as evidence.
+The following commands were rerun, with locked offline Rust dependencies and two
+build jobs:
+
+- `mw-test --full tests/sverif.rs tests/plain_api_unchanged.rs tests/erfi_normal.rs tests/normal_quantile.rs`: exit 0 before the new report regression; 49 verifier tests, six compatibility tests and four standalone normal/quantile tests pass, with no ignores. The final verifier rerun passes 50 tests, including the new grade regression, with zero failures or ignores.
+- `mw-test --full -p ricemath-special-capi capi/tests/sverif_fresh.rs`: exit 0; one test calls all 44 scoped C functions in both precisions, checking the 1391 independent O rows and asserting 88 function/type pairs. Selecting the C package is required; the initial invocation without `-p` selected the root package and could not find this target.
+- `mw-test --full -p ricemath-special-capi capi/tests/replay.rs capi/tests/threads.rs`: exit 0; 7196 fixture rows match core bits/codes/details, 480 input/null-output checks pass, and the four-thread test passes 24037 calls against serial results. These remain bounded named cases for D5.17.
+- `nice -n 10 cargo test --offline --locked -j 2 --doc VERSION` and the same command with filter `float::Float`: exit 0, one executable example each. These prove the repaired support examples, not every binding support item.
+- `python3 -I tools/sverif/upstream_inventory.py --check`: exit 0; 730 public callables. The pinned imports report mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5. The fallback interpreter was unnecessary.
+- `python3 -I tools/sverif/recheck_references.py`: exit 0; ten references agree at 34 significant digits. At 100 digits it evaluates negative erfcx directly, rather than through the generator's reflection expression, and independently differentiates the defining Dawson expression. It never calls the crate.
+- `python3 -I tools/check_fixtures.py`: exit 0; all six manifest entries match. `python3 -I tools/check_specs.py`: exit 0 (48 specs, 266 functions, 367 implemented); these counts include later work outside this checklist. `python3 -I tools/lint/check_fn_docs.py`: exit 0.
+
+| Finding | Status | Grade | Rechecked evidence and remaining extent |
+|---|---|---|---|
+| F1 | closed | A | `report_has_no_unexplained_numerical_skips`, `report_has_no_unexplained_api_or_binding_skips` and `documentation_and_validation_have_no_unexplained_skips` pass; every statement has evidence or an explicit remaining limit. Residual gaps are F3/F6/F8. |
+| F2 | closed | A | `binomial_invalid_n_names_n` and `domain_errors` pass without ignores. The finite invalid first argument is n; nonfinite and argument-order checks also pass. |
+| F3 | open | B | `adjacent_sweeps_are_fresh`, both `fresh_points` tests, `fresh_negative_reflection_and_dawson_derivative` and the C `all_44_c_symbols_replay_independent_fresh_rows` pass. The previously missing reflection, derivative and C symbol cases are closed. Finite samples still do not prove D3.4–7, D3.9–10, D3.13, D3.16–18 and D3.20 for every float position/regime; D5.17 lacks the complete per-binding endpoint-pair matrix. Fresh route X is not supplied. |
+| F4 | open | B | `tools/gate.sh` is reserved for factory merge tests by this session's explicit prohibition. The old Wine permission finding has historical closing evidence in Recheck 3, but that result cannot certify this changed head. No current full-gate pass is claimed. |
+| F5 | closed | A | `closure::scoped_item_docs_state_units_precision_and_spec` checks all 44 items, and `generic_computation_uses_the_callers_type` passes. The exact spec family supplies each item's citation record; unread source text is still declared unread. `check_fn_docs.py` confirms required sections. |
+| F6 | open | B | `closure::support_items_have_executable_examples` and the two filtered doctest commands pass for Float and VERSION. They do not enumerate every Error/binding support item or map each one to an executed documented example; the broader D6.3 claim remains unproved. |
+| F7 | closed | A | `closure::binding_documents_explain_infinite_log_erfc` and `readme_states_scope_and_f32_rule` pass; direct comparison of the five named binding pages confirms the ln_erfc(+infinity) NoValue exception. Historical release scope is distinguished from later specs. |
+| F8 | open | B | `replay_rejects_subtle_factor_mutations_in_both_types` passes for 21 original fixture replays, and `all_fresh_replays_reject_subtle_factors` passes for 44 fresh replays, each in both types. Tests assert rejection per function, not per assertion/property. D7.2's full tolerance audit and D7.4's assertion-level completeness remain limits. |
+| F9 | closed | A | `python3 -I tools/sverif/upstream_inventory.py --check` and `closure::upstream_inventory_maps_only_existing_scoped_functions` pass. All 730 public callables have deterministic scoped/excluded/neither classifications; neither means undecided, not excluded. This closes D1.14's missing inventory without claiming equivalent upstream signatures. |
+
+Historical SKIPPED/no statements were rechecked as follows. The missing pinned
+package inventory and route-X import are now available, as the import and
+inventory commands above prove. Previously generated fresh rows still have `-`
+for X: availability alone does not add independent X comparisons. The original
+handbook/DLMF text remains unread for these probes. DLMF terms in the provenance
+record are not checked, and no permitted local handbook text was supplied; this
+is a source limit, not evidence of a formula citation. No unavailable locator or
+quotation is invented, and no prohibited source is needed to retain grade B.
+`cargo public-api --version` confirms the optional tool is missing (no such command); the compiled generic API,
+sealed-trait structural check and explicit signature dispatch run successfully.
+They supply bounded evidence, not a newly claimed public-api tool run.
+
+Grade B is the lowest grade of the open findings F3, F4, F6 and F8. No grade A
+is inferred from passing samples. The new Rust regression fails on the old
+report, checks all nine current dispositions and requires the final line to
+match the lowest open grade, date and declared base. Follow-up work is listed in
+[followups.md](followups.md). The factory must run the complete gate and obtain
+exit 0 with final line `GATE GREEN` before acceptance criterion 3 is closed.
+
+SVERIF: B 2027-01-01 99d43128bea571bf4e224d9bfd8876d50e1ef081
