@@ -4,7 +4,7 @@
 //! bits, reference table, bad `std_dev`, `near_limit` and jump unavailable. The tests are skipped
 //! when `cobc` is not installed.
 
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
