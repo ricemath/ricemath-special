@@ -4181,7 +4181,6 @@ and note, with independent inputs. Correlation matrices, gradient buffers, compl
 pairs, character records and bulk-statistics records do not fit the supported
 XLL call shapes; see [language coverage](../language-coverage.md).
 
-<<<<<<< HEAD
 ## Excel XLL: Fermi, Fresnel, hypergeometric and Lambert calls
 
 The XLL offers `SPECIAL.FERMI_DIRAC`, `SPECIAL.FERMI_DIRAC_HALF`,
@@ -4199,8 +4198,6 @@ See [the XLL function list](../../excel-xll/README.md) for argument order and
 [language coverage](../language-coverage.md) for paired, complex, registry and
 correlation-buffer exclusions.
 
-=======
->>>>>>> 777843f925e0602fcd7b7a6365e967dd899b7b22
 ## Excel Office.js: complex zeta and Dirichlet calls
 
 The add-in exposes `SPECIAL.HURWITZ_ZETA_COMPLEX(re, im, a)`,
