@@ -85,7 +85,7 @@ def named(name: str) -> str | None:
 
 
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file and None for each other file.
+    """Return the language of a changed file, "" for a neutral file, "text" for a page and None for each other file.
 
     A file of tests/ gives "tests": the Rust steps run, and no language step. A page or text
     file that no language step reads is neutral.
@@ -103,7 +103,7 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    return "" if TEXT.fullmatch(name) else None
+    return "text" if TEXT.fullmatch(name) else None
 
 
 def kept(changed: list[str]) -> tuple[set[str], bool] | None:
@@ -111,10 +111,8 @@ def kept(changed: list[str]) -> tuple[set[str], bool] | None:
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
-    core = any(x in ("tests", "") for x in owners) and "tests" in owners or not any(
-        x not in ("tests", "") for x in owners
-    )
-    langs = {str(x) for x in owners if x and x != "tests"}
+    core = "tests" in owners or all(x in ("text", "") for x in owners)
+    langs = {str(x) for x in owners if x not in ("", "tests", "text")}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
