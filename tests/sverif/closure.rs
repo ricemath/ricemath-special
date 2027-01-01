@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 fn names() -> BTreeSet<&'static str> {
-    include_str!("sverif/generated/fresh_points.tsv")
+    include_str!("generated/fresh_points.tsv")
         .lines()
         .filter(|l| !l.starts_with('#'))
         .filter_map(|l| l.split_once('\t').map(|(n, _)| n))
@@ -46,8 +46,8 @@ fn scoped_item_docs_state_units_precision_and_spec() {
 #[test]
 fn support_items_have_executable_examples() {
     for (text, item) in [
-        (include_str!("../src/lib.rs"), "pub const VERSION"),
-        (include_str!("../src/float.rs"), "pub trait Float"),
+        (include_str!("../../src/lib.rs"), "pub const VERSION"),
+        (include_str!("../../src/float.rs"), "pub trait Float"),
     ] {
         let before = text.split_once(item).unwrap().0;
         let docs = before
@@ -110,7 +110,7 @@ fn upstream_inventory_maps_only_existing_scoped_functions() {
 
 #[test]
 fn every_finding_has_repair_evidence_or_an_explicit_limit() {
-    let text = include_str!("../docs/sverif/followups.md");
+    let text = include_str!("../../docs/sverif/followups.md");
     for id in 1..=9 {
         let row = text
             .lines()

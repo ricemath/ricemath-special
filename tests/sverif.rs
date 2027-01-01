@@ -1,6 +1,8 @@
 //! SVERIF-2 checks: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, route O,
 //! made by `tools/sverif/fresh_points.py`) and edge tests of statements of `docs/sverif/dod.md`.
-//! Ignored tests are the failing proofs of the findings of `docs/sverif/report.md`.
+//! Closure proofs remain in this repository-only suite alongside their required inputs.
+#[path = "sverif/closure.rs"]
+mod closure;
 mod common;
 
 use common::{eps, num, within};
