@@ -13,9 +13,12 @@ program special_gaps
   call replay('faddeeva/faddeeva_f32.tsv', 1, .true.)
   call replay('zeta_complex/dirichlet_characters.tsv', 2, .false.)
   call replay('zeta_complex/zeta_complex.tsv', 2, .false.)
+  call replay('zeta_complex/dirichlet_characters.tsv', 2, .true.)
+  call replay('zeta_complex/zeta_complex.tsv', 2, .true.)
   call replay('fresnel_trig/fresnel_trig.tsv', 3, .false.)
   call replay('polylog/polylog.tsv', 4, .false.)
   call replay('uncertain_reference_newer.tsv', 5, .false.)
+  call replay('uncertain_reference_newer.tsv', 5, .true.)
   call check(all(seen > 0), 'every nominal function has replay rows')
   call check(all(measured_seen > 0), 'every measured overload has replay rows')
   call errors()
@@ -93,7 +96,9 @@ contains
           seen(7) = seen(7) + 1; checked = checked + 1
           cycle
         end if
-        bound = merge(1.0e-9_c_double, 1.0e-14_c_double, name == 'dirichlet_l') * max(1.0_c_double, norm2(want))
+        bound = merge(1.0e-9_c_double, 1.0e-14_c_double, name == 'dirichlet_l')
+        if (is32) bound = 128 * eps
+        bound = bound * max(1.0_c_double, norm2(want))
       case (3)
         if (name /= 'cos_integral' .and. name /= 'cos_integral_cin' .and. name /= 'cosh_integral') cycle
         a(1) = num(f(2)); want(1) = num(f(3))
@@ -109,13 +114,19 @@ contains
         k = len_trim(name)
         if (k > 10) then
           if (name(k-9:k) == '_propagate') then
-            call measured_row(name(:k-10), f, line)
+            if (.not. is32) call measured_row(name(:k-10), f, line)
             cycle
           end if
         end if
-        if (name /= 'expint_ei' .and. name /= 'expint_ei_scaled' .and. name /= 'expint_ein') cycle
-        a(1) = num(f(2)); want(1) = num(f(3))
+        if (name /= 'expint_ei' .and. name /= 'expint_ei_scaled' .and. name /= 'expint_ein' .and. &
+            name /= 'cos_integral' .and. name /= 'cosh_integral' .and. &
+            name /= 'fermi_dirac' .and. name /= 'bose_einstein') cycle
+        call split(trim(f(2)), '|', values)
+        a(1) = num(values(1))
+        if (len_trim(values(2)) > 0) a(2) = num(values(2))
+        want(1) = num(f(3))
         bound = 1.0e-12_c_double * abs(want(1))
+        if (is32) bound = 128 * eps * abs(want(1))
       end select
       call evaluate(trim(name), a, is32, got, st, id)
       if (id == 0) stop 2
@@ -316,7 +327,10 @@ contains
       call check(abs(res%gradient(i) - num(d(i))) <= 1.0e-6_c_double * abs(num(d(i))) + &
                  1.0e-12_c_double, trim(name)//' gradient')
     end do
-    variance = sum((res%gradient(:n) * m(:n)%std_dev)**2)
+    variance = 0
+    do i = 1, n
+      if (m(i)%std_dev > 0) variance = variance + (res%gradient(i) * m(i)%std_dev)**2
+    end do
     call check(abs(res%std_dev - sqrt(variance)) <= 1.0e-12_c_double * sqrt(variance), trim(name)//' spread')
     call check(res%std_dev == correlated%std_dev, trim(name)//' identity correlation')
   end subroutine measured_row
@@ -338,5 +352,9 @@ contains
     call check(st /= 0 .and. rm_detail_field(det) == 'std_dev', 'invalid measured spread')
     call rm_fermi_dirac(measured(0.5_c_double, 0.0_c_double), measured(0.3_c_double, 0.0_c_double), res, st)
     call check(st == 0 .and. res%std_dev == 0, 'exact measured inputs')
+    call rm_fermi_dirac(measured(0.5_c_double, 0.01_c_double), measured(0.3_c_double, 0.01_c_double), res, st)
+    call check(st == rm_unavailable, 'uncertain Fermi order is unavailable')
+    call rm_bose_einstein(measured(0.5_c_double, 0.01_c_double), measured(-0.3_c_double, 0.01_c_double), res, st)
+    call check(st == rm_unavailable, 'uncertain Bose order is unavailable')
   end subroutine errors
 end program special_gaps

@@ -217,7 +217,7 @@ def generate_special_gaps(s: str) -> None:
             )
         procs = ', '.join(f'rm_{n}_{tag}' for tag, _, _ in variants)
         pub += (f'  interface rm_{n}\n    module procedure {procs}\n'
-                f'  end interface rm_{n}\n  public :: rm_{n}\n')
+                f'  end interface rm_{n}\n  public :: rm_{n}, {procs}\n')
     anchor = '  end interface\n\n  ! airy, bessel and stable helpers\n'
     assert anchor in s
     s = s.replace(anchor, ifc + anchor, 1)

@@ -2763,87 +2763,87 @@ module ricemath_special
   interface rm_bessel_in
     module procedure rm_bessel_in_f64, rm_bessel_in_f32
   end interface rm_bessel_in
-  public :: rm_bessel_in
+  public :: rm_bessel_in, rm_bessel_in_f64, rm_bessel_in_f32
   interface rm_bessel_ine
     module procedure rm_bessel_ine_f64, rm_bessel_ine_f32
   end interface rm_bessel_ine
-  public :: rm_bessel_ine
+  public :: rm_bessel_ine, rm_bessel_ine_f64, rm_bessel_ine_f32
   interface rm_bessel_jn
     module procedure rm_bessel_jn_f64, rm_bessel_jn_f32
   end interface rm_bessel_jn
-  public :: rm_bessel_jn
+  public :: rm_bessel_jn, rm_bessel_jn_f64, rm_bessel_jn_f32
   interface rm_bessel_kn
     module procedure rm_bessel_kn_f64, rm_bessel_kn_f32
   end interface rm_bessel_kn
-  public :: rm_bessel_kn
+  public :: rm_bessel_kn, rm_bessel_kn_f64, rm_bessel_kn_f32
   interface rm_bessel_kne
     module procedure rm_bessel_kne_f64, rm_bessel_kne_f32
   end interface rm_bessel_kne
-  public :: rm_bessel_kne
+  public :: rm_bessel_kne, rm_bessel_kne_f64, rm_bessel_kne_f32
   interface rm_bessel_yn
     module procedure rm_bessel_yn_f64, rm_bessel_yn_f32
   end interface rm_bessel_yn
-  public :: rm_bessel_yn
+  public :: rm_bessel_yn, rm_bessel_yn_f64, rm_bessel_yn_f32
   interface rm_cos_integral
     module procedure rm_cos_integral_f64, rm_cos_integral_f32
   end interface rm_cos_integral
-  public :: rm_cos_integral
+  public :: rm_cos_integral, rm_cos_integral_f64, rm_cos_integral_f32
   interface rm_cos_integral_cin
     module procedure rm_cos_integral_cin_f64, rm_cos_integral_cin_f32
   end interface rm_cos_integral_cin
-  public :: rm_cos_integral_cin
+  public :: rm_cos_integral_cin, rm_cos_integral_cin_f64, rm_cos_integral_cin_f32
   interface rm_cosh_integral
     module procedure rm_cosh_integral_f64, rm_cosh_integral_f32
   end interface rm_cosh_integral
-  public :: rm_cosh_integral
+  public :: rm_cosh_integral, rm_cosh_integral_f64, rm_cosh_integral_f32
   interface rm_expint_ei
     module procedure rm_expint_ei_f64, rm_expint_ei_f32
   end interface rm_expint_ei
-  public :: rm_expint_ei
+  public :: rm_expint_ei, rm_expint_ei_f64, rm_expint_ei_f32
   interface rm_expint_ei_scaled
     module procedure rm_expint_ei_scaled_f64, rm_expint_ei_scaled_f32
   end interface rm_expint_ei_scaled
-  public :: rm_expint_ei_scaled
+  public :: rm_expint_ei_scaled, rm_expint_ei_scaled_f64, rm_expint_ei_scaled_f32
   interface rm_expint_ein
     module procedure rm_expint_ein_f64, rm_expint_ein_f32
   end interface rm_expint_ein
-  public :: rm_expint_ein
+  public :: rm_expint_ein, rm_expint_ein_f64, rm_expint_ein_f32
   interface rm_fermi_dirac
     module procedure rm_fermi_dirac_f64, rm_fermi_dirac_f32
   end interface rm_fermi_dirac
-  public :: rm_fermi_dirac
+  public :: rm_fermi_dirac, rm_fermi_dirac_f64, rm_fermi_dirac_f32
   interface rm_bose_einstein
     module procedure rm_bose_einstein_f64, rm_bose_einstein_f32
   end interface rm_bose_einstein
-  public :: rm_bose_einstein
+  public :: rm_bose_einstein, rm_bose_einstein_f64, rm_bose_einstein_f32
   interface rm_erf_complex
     module procedure rm_erf_complex_f64, rm_erf_complex_f32
   end interface rm_erf_complex
-  public :: rm_erf_complex
+  public :: rm_erf_complex, rm_erf_complex_f64, rm_erf_complex_f32
   interface rm_erfc_complex
     module procedure rm_erfc_complex_f64, rm_erfc_complex_f32
   end interface rm_erfc_complex
-  public :: rm_erfc_complex
+  public :: rm_erfc_complex, rm_erfc_complex_f64, rm_erfc_complex_f32
   interface rm_erfi_complex
     module procedure rm_erfi_complex_f64, rm_erfi_complex_f32
   end interface rm_erfi_complex
-  public :: rm_erfi_complex
+  public :: rm_erfi_complex, rm_erfi_complex_f64, rm_erfi_complex_f32
   interface rm_faddeeva_w
     module procedure rm_faddeeva_w_f64, rm_faddeeva_w_f32
   end interface rm_faddeeva_w
-  public :: rm_faddeeva_w
+  public :: rm_faddeeva_w, rm_faddeeva_w_f64, rm_faddeeva_w_f32
   interface rm_dirichlet_l
     module procedure rm_dirichlet_l_f64, rm_dirichlet_l_f32
   end interface rm_dirichlet_l
-  public :: rm_dirichlet_l
+  public :: rm_dirichlet_l, rm_dirichlet_l_f64, rm_dirichlet_l_f32
   interface rm_dirichlet_character_value
     module procedure rm_dirichlet_character_value_f64, rm_dirichlet_character_value_f32
   end interface rm_dirichlet_character_value
-  public :: rm_dirichlet_character_value
+  public :: rm_dirichlet_character_value, rm_dirichlet_character_value_f64, rm_dirichlet_character_value_f32
   interface rm_dirichlet_character_info
     module procedure rm_dirichlet_character_info_f64
   end interface rm_dirichlet_character_info
-  public :: rm_dirichlet_character_info
+  public :: rm_dirichlet_character_info, rm_dirichlet_character_info_f64
   interface rm_gamma
     module procedure rm_gamma_f64, rm_gamma_f32
   end interface rm_gamma
@@ -8358,6 +8358,76 @@ contains
                status=status, correlation=correlation, detail=detail, f=c_p_zeta)
   end subroutine rm_zeta_u
 
+  subroutine rm_cos_integral_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_cos_integral)
+  end subroutine rm_cos_integral_u
+
+  subroutine rm_cosh_integral_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_cosh_integral)
+  end subroutine rm_cosh_integral_u
+
+  subroutine rm_expint_ei_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_expint_ei)
+  end subroutine rm_expint_ei_u
+
+  subroutine rm_expint_ei_scaled_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_expint_ei_scaled)
+  end subroutine rm_expint_ei_scaled_u
+
+  subroutine rm_expint_ein_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_expint_ein)
+  end subroutine rm_expint_ein_u
+
+  subroutine rm_fermi_dirac_u(s, x, result, status, correlation, detail)
+    type(measured), intent(in) :: s, x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 's', 'x'], inp=[s, x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_fermi_dirac)
+  end subroutine rm_fermi_dirac_u
+
+  subroutine rm_bose_einstein_u(s, x, result, status, correlation, detail)
+    type(measured), intent(in) :: s, x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 's', 'x'], inp=[s, x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_bose_einstein)
+  end subroutine rm_bose_einstein_u
+
   subroutine rm_bessel_in_f64(n, x, result, status, detail)
     integer(c_int32_t), intent(in) :: n
     real(c_double), intent(in) :: x
@@ -9007,75 +9077,5 @@ contains
     end if
     status = int(code)
   end subroutine rm_dirichlet_character_info_f64
-
-  subroutine rm_cos_integral_u(x, result, status, correlation, detail)
-    type(measured), intent(in) :: x
-    type(measured_result), intent(out) :: result
-    integer, intent(out) :: status
-    real(c_double), intent(in), optional :: correlation(:, :)
-    type(rm_error_detail), optional, intent(inout) :: detail
-    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
-               status=status, correlation=correlation, detail=detail, f=c_p_cos_integral)
-  end subroutine rm_cos_integral_u
-
-  subroutine rm_cosh_integral_u(x, result, status, correlation, detail)
-    type(measured), intent(in) :: x
-    type(measured_result), intent(out) :: result
-    integer, intent(out) :: status
-    real(c_double), intent(in), optional :: correlation(:, :)
-    type(rm_error_detail), optional, intent(inout) :: detail
-    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
-               status=status, correlation=correlation, detail=detail, f=c_p_cosh_integral)
-  end subroutine rm_cosh_integral_u
-
-  subroutine rm_expint_ei_u(x, result, status, correlation, detail)
-    type(measured), intent(in) :: x
-    type(measured_result), intent(out) :: result
-    integer, intent(out) :: status
-    real(c_double), intent(in), optional :: correlation(:, :)
-    type(rm_error_detail), optional, intent(inout) :: detail
-    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
-               status=status, correlation=correlation, detail=detail, f=c_p_expint_ei)
-  end subroutine rm_expint_ei_u
-
-  subroutine rm_expint_ei_scaled_u(x, result, status, correlation, detail)
-    type(measured), intent(in) :: x
-    type(measured_result), intent(out) :: result
-    integer, intent(out) :: status
-    real(c_double), intent(in), optional :: correlation(:, :)
-    type(rm_error_detail), optional, intent(inout) :: detail
-    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
-               status=status, correlation=correlation, detail=detail, f=c_p_expint_ei_scaled)
-  end subroutine rm_expint_ei_scaled_u
-
-  subroutine rm_expint_ein_u(x, result, status, correlation, detail)
-    type(measured), intent(in) :: x
-    type(measured_result), intent(out) :: result
-    integer, intent(out) :: status
-    real(c_double), intent(in), optional :: correlation(:, :)
-    type(rm_error_detail), optional, intent(inout) :: detail
-    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
-               status=status, correlation=correlation, detail=detail, f=c_p_expint_ein)
-  end subroutine rm_expint_ein_u
-
-  subroutine rm_fermi_dirac_u(s, x, result, status, correlation, detail)
-    type(measured), intent(in) :: s, x
-    type(measured_result), intent(out) :: result
-    integer, intent(out) :: status
-    real(c_double), intent(in), optional :: correlation(:, :)
-    type(rm_error_detail), optional, intent(inout) :: detail
-    call run_u(names=[character(len=8) :: 's', 'x'], inp=[s, x], res=result, &
-               status=status, correlation=correlation, detail=detail, f=c_p_fermi_dirac)
-  end subroutine rm_fermi_dirac_u
-
-  subroutine rm_bose_einstein_u(s, x, result, status, correlation, detail)
-    type(measured), intent(in) :: s, x
-    type(measured_result), intent(out) :: result
-    integer, intent(out) :: status
-    real(c_double), intent(in), optional :: correlation(:, :)
-    type(rm_error_detail), optional, intent(inout) :: detail
-    call run_u(names=[character(len=8) :: 's', 'x'], inp=[s, x], res=result, &
-               status=status, correlation=correlation, detail=detail, f=c_p_bose_einstein)
-  end subroutine rm_bose_einstein_u
 
 end module ricemath_special
