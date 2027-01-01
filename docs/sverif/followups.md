@@ -43,3 +43,12 @@ Package-test repair: the closure proofs are modules of the repository-only
 existing package exclusions cover both paths and all five proofs still run with
 `cargo test --offline --locked -j 2 --test sverif`. Cargo.toml matches the declared
 base; the unpacked crate no longer compiles a test whose inputs are absent.
+
+Review-fix validation: the focused sverif command above passed 49 tests with
+zero ignored. The gate package file-list/size check passed (221 files, below
+the 5,000,000-byte limit). After offline packaging, extraction to an independent
+temporary directory and copying the checked number crate as in the gate,
+`cargo test --offline -j 2 --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'`
+passed with only cargo, rustc and the C tool chain on PATH, including all 413
+doctests. This closes the retained missing-input package failure; the complete
+project gate remains a factory check.
