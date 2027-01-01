@@ -7,6 +7,8 @@ becomes shorter.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | bulk_stats_merge | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
+| excel | call_batch_stats | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
 | matlab | bessel_ik_nu | The one-value scalar gateway cannot return the I and K pair; use ricemath.special.bessel_i_nu and ricemath.special.bessel_k_nu separately. |
 | matlab | bessel_j_zeros | The C export takes an integer order and an output length together, which the existing fill/zero gateway cannot pass; use ricemath.special.bessel_j_zero for individual zeros. |
 | matlab | bessel_jy_nu | The one-value scalar gateway cannot return the J and Y pair; use ricemath.special.bessel_j_nu and ricemath.special.bessel_y_nu separately. |

@@ -4085,3 +4085,26 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `student_t_ppf_u`: `ricemath_special::uncertain_rest::student_t_ppf_u`.
 - `student_t_two_sided_quantile_u`: `ricemath_special::uncertain_rest::student_t_two_sided_quantile_u`.
 - `f_quantile_u`: `ricemath_special::uncertain_rest::f_quantile_u`.
+
+## Excel Office.js: complex zeta and Dirichlet calls
+
+The add-in exposes `SPECIAL.HURWITZ_ZETA_COMPLEX(re, im, a)`,
+`SPECIAL.HARDY_Z(t)`, `SPECIAL.GRAM_POINT(n)`,
+`SPECIAL.DIRICHLET_CHARACTER_VALUE(q, n, m)`,
+`SPECIAL.DIRICHLET_L(re, im, q, n)` and `SPECIAL.DIRICHLET_CHARACTER_INFO(q, n)`.
+Complex results spill as one row containing real and imaginary parts. Character
+information spills as order, conductor, even flag and principal flag, with flags
+encoded as 0 or 1. The scalar Hardy and Gram calls return one number.
+See [the Office.js function list](../../excel/README.md) for domains and errors,
+and [language coverage](../language-coverage.md) for the mutable statistics-record exclusions.
+
+The Office.js function list also includes `SPECIAL.BOSE_EINSTEIN`,
+`SPECIAL.FERMI_DIRAC`, `SPECIAL.FERMI_DIRAC_HALF`, `SPECIAL.FERMI_DIRAC_MINUS_HALF`,
+`SPECIAL.FERMI_DIRAC_THREE_HALVES`, `SPECIAL.HYP1F1`, `SPECIAL.HYP1F1_REGULARIZED`,
+`SPECIAL.HYP2F1`, `SPECIAL.HYP2F1_REGULARIZED`, `SPECIAL.FADDEEVA_W`,
+`SPECIAL.ERF_COMPLEX`, `SPECIAL.ERFC_COMPLEX` and `SPECIAL.ERFI_COMPLEX`.
+The Bose and Fermi calls have `_U` and `_PROPAGATE` forms, and Kummer has `_U`.
+`SPECIAL.FUNCTION_COUNT`, `SPECIAL.FUNCTION_ID`, `SPECIAL.FUNCTION_NAME` and
+`SPECIAL.FUNCTION_ARITY` query the C bulk registry; `SPECIAL.CALL_BATCH` accepts
+a worksheet range and spills value and status columns. See the Office.js README
+for argument order, uncertainty rows, domains and errors.
