@@ -79,7 +79,7 @@ export function measured(
   if (correlation)
     row.push(
       ...Array.from(new Float64Array(engine().exports.memory.buffer, gradient, n), (value): Cell =>
-        Number.isFinite(value)
+        !unavailable && Number.isFinite(value)
           ? value
           : (errorCell("#N/A", "derivative unavailable") as unknown as Cell),
       ),

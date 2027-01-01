@@ -161,3 +161,20 @@ await test("Given generated complex error points, when all four worksheet functi
   }
   assert.equal(seen.size, 4);
 });
+
+await test("Given a square invalid correlation matrix, when propagation runs, then Excel shows VALUE", (): void => {
+  assert.throws(
+    (): Cell[][] =>
+      extended.fermi_dirac_propagate(1, 0, 0, 1, [
+        [1, 2],
+        [2, 1],
+      ]),
+    { name: "#VALUE!" },
+  );
+  const row = extended.fermi_dirac_propagate(1, 0, 0, 0.1, [
+    [1, 0],
+    [0, 1],
+  ])[0];
+  assert.ok(row);
+  assert.equal((row[3] as unknown as Error).name, "#N/A");
+});
