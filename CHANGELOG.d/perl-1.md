@@ -1,0 +1,1 @@
+- Add the assigned Perl integer-order Bessel, integral, complex error, Dirichlet and bulk statistics bindings, with generated-data replay tests and measured-name coverage mappings.
