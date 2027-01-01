@@ -298,6 +298,7 @@ static void exercise_list(HMODULE library, unsigned index) {
     check_list_bad(library, index, kind);
 }
 static void exercise_args(const char *name, double *args) {
+    if (strcmp(name, "log_integral_offset") == 0) { args[0] = 2.5; }
     if (strcmp(name, "binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
     if (strcmp(name, "binomial_sf") == 0 || strcmp(name, "neg_binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
     if (strcmp(name, "poisson_cdf") == 0 || strcmp(name, "poisson_sf") == 0) { args[0] = 1.0; args[1] = 2.0; }
