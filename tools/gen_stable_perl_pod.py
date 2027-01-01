@@ -71,6 +71,14 @@ def main() -> None:
         "Same domains and errors.\n"
     )
     text = PM.read_text(encoding="utf-8")
+    names = [*ARGS, "logsumexp", "logsumexp_weighted"]
+    targets = "|".join(re.escape(name) for name in names)
+    text = re.sub(
+        rf"^=head2 (?:{targets})(?:_f32)?\n.*?(?=^=head[12] |\Z)",
+        "",
+        text,
+        flags=re.MULTILINE | re.DOTALL,
+    )
     text = text.replace("=head1 ERRORS", "\n".join(out) + "\n=head1 ERRORS", 1)
     PM.write_text(text, encoding="utf-8")
 

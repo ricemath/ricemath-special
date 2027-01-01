@@ -41,11 +41,34 @@ program coverage
     broken = source(:p - 1)//new_line('a')//'  interface rm_removed_airy_ai'// &
              source(p + len(new_line('a')//'  interface rm_airy_ai'):)
     nfound = 0
-    call scan(header, broken, nfound, p, .false.)
+    call scan('rm_special_airy_ai(', broken, nfound, p, .false.)
     if (p /= 1) then
       failures = failures + 1
       print '(a,i0,a)', 'coverage: FAILED: the broken copy gave ', p, ' failures, expected 1'
     end if
+  end if
+
+  ! Given a bound plain function, when its deferred number forms appear, then they are accepted.
+  broken = new_line('a')//'  interface rm_gamma'//new_line('a')// &
+           '  interface rm_erf'//new_line('a')
+  call scan('rm_special_gamma_f32( rm_special_gamma_as_ratio( rm_special_gamma_i64( rm_special_erf_ratio(', &
+            broken, nfound, nmiss, .false.)
+  if (nmiss /= 0 .or. nfound /= 0) then
+    failures = failures + 1
+    print '(a)', 'coverage: FAILED: deferred number forms require their plain binding'
+  end if
+
+  ! Given absent plain bindings or an unknown suffix, when scanned, then each remains an error.
+  call scan('rm_special_absent_f32( rm_special_absent_ratio( rm_special_absent_i64( '// &
+            'rm_special_gamma_other( rm_special_gamma_ratio(', broken, nfound, nmiss, .false.)
+  if (nmiss /= 5 .or. nfound /= 5) then
+    failures = failures + 1
+    print '(a)', 'coverage: FAILED: orphan forms and the plain gamma_ratio must remain errors'
+  end if
+  call scan('rm_special_gamma_as_ratio(', '', nfound, nmiss, .false.)
+  if (nmiss /= 1 .or. nfound /= 1) then
+    failures = failures + 1
+    print '(a)', 'coverage: FAILED: gamma_as_ratio requires the plain gamma binding'
   end if
 
   ! Given the uncertain header, when it is read, then each _propagate function has a binding
@@ -101,7 +124,28 @@ contains
                 index(text, 'subroutine rm_'//name//'(') > 0
   end function in_module
 
-  ! Walk the header: each token rm_special_<name>( without the suffix _f32 is one function.
+  logical function deferred_form(name, src)
+    character(len=*), intent(in) :: name, src
+    integer :: n, suffix
+    deferred_form = .false.
+    if (name == 'gamma_ratio') return
+    if (name == 'gamma_as_ratio') then
+      deferred_form = in_module('gamma', src)
+      return
+    end if
+    n = len_trim(name)
+    suffix = 0
+    if (n > 4) then
+      if (name(n - 3:n) == '_f32' .or. name(n - 3:n) == '_i64') suffix = 4
+    end if
+    if (n > 6) then
+      if (name(n - 5:n) == '_ratio') suffix = 6
+    end if
+    ! The number forms of this language come with their own task.
+    if (suffix > 0) deferred_form = in_module(name(:n - suffix), src)
+  end function deferred_form
+
+  ! Walk the header: each token rm_special_<name>( needs a binding or a justified exception.
   subroutine scan(h, src, count, nfail, verbose)
     character(len=*), intent(in) :: h, src
     integer, intent(out) :: count, nfail
@@ -127,9 +171,7 @@ contains
       if (q > len(h)) cycle
       if (h(q:q) /= '(') cycle
       name = h(start:q - 1)
-      if (len_trim(name) > 4) then
-        if (name(len_trim(name) - 3:len_trim(name)) == '_f32') cycle
-      end if
+      if (deferred_form(trim(name), src)) cycle
       if (index(seen, '|'//trim(name)//'|') > 0) cycle
       seen = seen//'|'//trim(name)//'|'
       count = count + 1
