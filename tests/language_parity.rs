@@ -206,3 +206,22 @@ fn full_function_name_does_not_implement_its_suffix() {
     assert!(!text.split_whitespace().any(|word| word == "foo_bar"));
     let _ = fs::remove_dir_all(root);
 }
+
+#[test]
+fn distinct_f_function_does_not_implement_f32_form() {
+    if !script_present() {
+        println!("Skipping precision-name check: tools/ is absent from the packaged crate");
+        return;
+    }
+    let root = tree("precision");
+    let header = root.join("capi/include/ricemath_special.h");
+    let mut text = fs::read_to_string(&header).unwrap();
+    text.push_str("double rm_special_fresnel(double x);\nfloat rm_special_fresnel_f32(float x);\ndouble rm_special_fresnel_f(double x);\n");
+    fs::write(header, text).unwrap();
+    fs::write(root.join("go/a.go"), "func qux() {}\nfunc fresnel_f() {}\n").unwrap();
+    assert!(run(&root, "--write").status.success());
+    let text = read(&root, "go");
+    assert!(text.split_whitespace().any(|word| word == "fresnel_f32"), "{text}");
+    assert!(!text.split_whitespace().any(|word| word == "fresnel_f"));
+    let _ = fs::remove_dir_all(root);
+}
