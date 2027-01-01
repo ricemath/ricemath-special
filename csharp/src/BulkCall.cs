@@ -7,6 +7,12 @@ internal static partial class Native
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_function_id", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int FunctionId(string name, out int id);
 
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_function_count")]
+    internal static partial int FunctionCount();
+
+    [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_function_name")]
+    internal static unsafe partial int FunctionName(int function, byte* buffer, nuint capacity);
+
     [LibraryImport("ricemath_special_capi", EntryPoint = "rm_special_function_arity")]
     internal static partial int FunctionArity(int function);
 
@@ -16,6 +22,31 @@ internal static partial class Native
 
 public static partial class SpecialFunctions
 {
+    /// <summary>The number of functions supported by the bulk catalogue.</summary>
+    public static int FunctionCount() => Native.FunctionCount();
+
+    /// <summary>The C name of a bulk function, for an id from 0 through FunctionCount() - 1.</summary>
+    /// <exception cref="SpecialException">The id is outside the catalogue.</exception>
+    public static unsafe string FunctionName(int function)
+    {
+        if (function < 0 || function >= FunctionCount())
+        {
+            throw SpecialException.Invalid("function", "unknown function id");
+        }
+
+        for (int capacity = 64; ; capacity = checked(capacity * 2))
+        {
+            byte[] buffer = new byte[capacity];
+            fixed (byte* pointer = buffer)
+            {
+                if (Native.FunctionName(function, pointer, (nuint)capacity) == 0)
+                {
+                    return Marshal.PtrToStringUTF8((nint)pointer)!;
+                }
+            }
+        }
+    }
+
     /// <summary>
     /// Calculates a whole column with one call into the C library. Each row uses the plain function of the same name.
     /// A column of length 1 is used for every row. A bad row has NaN in the value and a status that is not 0

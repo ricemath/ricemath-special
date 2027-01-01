@@ -52,7 +52,7 @@
 use crate::erfcx::dawson;
 use crate::error::{Error, check_finite, check_non_negative, value};
 use crate::float::Float;
-use crate::uncertain::{Measured, NRule, Uncertain, UncertainError, nary_u};
+use crate::uncertain::{Measured, NRule, Unavailable, Uncertain, UncertainError, nary_u};
 use core::f64::consts::{PI, SQRT_2};
 
 type C = (f64, f64);
@@ -706,3 +706,166 @@ pub fn voigt_profile_u<T: Float>(
 #[path = "generated/faddeeva.rs"]
 mod forms;
 pub use forms::*;
+
+/// Shared first-order propagation of the two outputs of a complex function.
+fn complex_u<T: Float>(
+    re: Measured<T>,
+    im: Measured<T>,
+    plain: fn(T, T) -> Result<(T, T), Error>,
+    plain64: fn(f64, f64) -> Result<(f64, f64), Error>,
+) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
+    let (p0, p1) = plain(re.value(), im.value())?;
+    let (spread, warning) = crate::numeric_slope::std_devs(
+        |[a, b]: &[f64; 2]| plain64(*a, *b).ok().map(|(u, v)| [u, v]),
+        &["re", "im"],
+        &[re.value().to_f64(), im.value().to_f64()],
+        &[re.std_dev().to_f64(), im.std_dev().to_f64()],
+    )?;
+    let make = |value: T, s: f64| {
+        let std_dev = T::from_f64(s);
+        if std_dev.is_finite() {
+            Ok(Uncertain {
+                value,
+                std_dev,
+                warning,
+            })
+        } else {
+            Err(UncertainError::Unavailable(Unavailable {
+                reason: "standard deviation is not finite in the result type",
+            }))
+        }
+    };
+    Ok((make(p0, spread[0])?, make(p1, spread[1])?))
+}
+
+/// [`faddeeva_w`] for measured inputs, with an independent uncertainty for each output.
+///
+/// # Usage
+/// First-order propagation for independent inputs; the values are those of [`faddeeva_w`], bit for bit.
+/// Outputs share the same uncertain inputs; their standard deviations do not imply that the
+/// outputs are independent.
+///
+/// # Errors
+/// Those of the plain function, or no finite single slope for an input with positive uncertainty.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = ricemath_special::faddeeva::faddeeva_w_u(m(0.8, 0.0016), m(0.6, 0.0012)).unwrap();
+/// assert!(r.0.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+/// [`faddeeva_w`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#faddeeva_w_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
+pub fn faddeeva_w_u<T: Float>(
+    re: Measured<T>,
+    im: Measured<T>,
+) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
+    complex_u(re, im, faddeeva_w, faddeeva_w::<f64>)
+}
+
+/// [`erf_complex`] for measured inputs, with an independent uncertainty for each output.
+///
+/// # Usage
+/// First-order propagation for independent inputs; the values are those of [`erf_complex`], bit for bit.
+/// Outputs share the same uncertain inputs; their standard deviations do not imply that the
+/// outputs are independent.
+///
+/// # Errors
+/// Those of the plain function, or no finite single slope for an input with positive uncertainty.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = ricemath_special::faddeeva::erf_complex_u(m(0.8, 0.0016), m(0.6, 0.0012)).unwrap();
+/// assert!(r.0.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+/// [`erf_complex`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#erf_complex_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
+pub fn erf_complex_u<T: Float>(
+    re: Measured<T>,
+    im: Measured<T>,
+) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
+    complex_u(re, im, erf_complex, erf_complex::<f64>)
+}
+
+/// [`erfc_complex`] for measured inputs, with an independent uncertainty for each output.
+///
+/// # Usage
+/// First-order propagation for independent inputs; the values are those of [`erfc_complex`], bit for bit.
+/// Outputs share the same uncertain inputs; their standard deviations do not imply that the
+/// outputs are independent.
+///
+/// # Errors
+/// Those of the plain function, or no finite single slope for an input with positive uncertainty.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = ricemath_special::faddeeva::erfc_complex_u(m(0.8, 0.0016), m(0.6, 0.0012)).unwrap();
+/// assert!(r.0.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+/// [`erfc_complex`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#erfc_complex_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
+pub fn erfc_complex_u<T: Float>(
+    re: Measured<T>,
+    im: Measured<T>,
+) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
+    complex_u(re, im, erfc_complex, erfc_complex::<f64>)
+}
+
+/// [`erfi_complex`] for measured inputs, with an independent uncertainty for each output.
+///
+/// # Usage
+/// First-order propagation for independent inputs; the values are those of [`erfi_complex`], bit for bit.
+/// Outputs share the same uncertain inputs; their standard deviations do not imply that the
+/// outputs are independent.
+///
+/// # Errors
+/// Those of the plain function, or no finite single slope for an input with positive uncertainty.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = ricemath_special::faddeeva::erfi_complex_u(m(0.8, 0.0016), m(0.6, 0.0012)).unwrap();
+/// assert!(r.0.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+/// [`erfi_complex`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#erfi_complex_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
+pub fn erfi_complex_u<T: Float>(
+    re: Measured<T>,
+    im: Measured<T>,
+) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
+    complex_u(re, im, erfi_complex, erfi_complex::<f64>)
+}
