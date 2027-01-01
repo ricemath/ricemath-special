@@ -2084,7 +2084,51 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **Errors:** an input that is not finite or is outside the domain gives the status `rm_invalid_input`; a pole or an overflow gives `rm_no_value`. The optional argument `detail` names the input. Example: `call rm_logit(2.0_c_double, r, status, det)` gives `rm_invalid_input` and `rm_detail_field(det)` is `p`.
 
-**Not in Fortran:** these functions have no uncertain form in the C library, so Fortran has none. The Bessel functions of whole order, the spherical Bessel functions and the other families that the module does not have are listed in `fortran/test/coverage.f90`, which fails when a C header function is neither in the module nor in its list. See [the Fortran page](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md).
+**Not in Fortran:** these functions have no uncertain form in the C library, so Fortran has none. The remaining families that the module does not have are listed in `fortran/test/coverage.f90`, which fails when a C header function is neither in the module nor in its list. See [the Fortran page](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md).
+
+## Fortran: additional special functions
+
+These calls use the same `result, status, detail` convention as the other subroutines.
+`detail` is optional. Plain real calls accept `real(c_double)` or `real(c_float)` inputs
+under one generic name; the result uses the same kind.
+
+| Call (before result and status) | Result |
+|---|---|
+| `rm_bessel_in(n, x)` | Integer-order modified Bessel I. |
+| `rm_bessel_ine(n, x)` | Scaled integer-order modified Bessel I. |
+| `rm_bessel_jn(n, x)` | Integer-order Bessel J. |
+| `rm_bessel_kn(n, x)` | Integer-order modified Bessel K. |
+| `rm_bessel_kne(n, x)` | Scaled integer-order modified Bessel K. |
+| `rm_bessel_yn(n, x)` | Integer-order Bessel Y. |
+| `rm_cos_integral(x)` | Cosine integral Ci, for positive `x`. |
+| `rm_cos_integral_cin(x)` | Entire cosine integral Cin. |
+| `rm_cosh_integral(x)` | Hyperbolic cosine integral Chi. |
+| `rm_expint_ei(x)` | Exponential integral Ei. |
+| `rm_expint_ei_scaled(x)` | Scaled exponential integral Ei. |
+| `rm_expint_ein(x)` | Entire exponential integral Ein. |
+| `rm_fermi_dirac(s, x)` | Fermi-Dirac integral of order `s`. |
+| `rm_bose_einstein(s, x)` | Bose-Einstein integral of order `s`. |
+| `rm_erf_complex(re, im)` | Complex error function. |
+| `rm_erfc_complex(re, im)` | Complex complementary error function. |
+| `rm_erfi_complex(re, im)` | Complex imaginary error function. |
+| `rm_faddeeva_w(re, im)` | Faddeeva function. |
+| `rm_dirichlet_l(re, im, q, n)` | Dirichlet L-function for the Conrey character `(q, n)`. |
+| `rm_dirichlet_character_value(q, n, m)` | Character value at `m`. |
+| `rm_dirichlet_character_info(q, n)` | Four integer properties: principal flag, even flag, order, conductor. |
+
+Complex results use a two-element real array, with the real part first and the imaginary
+part second. Character properties use `integer(c_int32_t) :: result(4)`. Bessel orders and
+character labels use `integer(c_int32_t)`. Character labels and properties carry the C
+unsigned 32-bit bit patterns in this storage; the wrappers perform no integer arithmetic.
+The character-info call has one form because it has only integer inputs and outputs.
+
+The measured overloads of `rm_cos_integral`, `rm_cosh_integral`, `rm_expint_ei`,
+`rm_expint_ei_scaled`, `rm_expint_ein`, `rm_fermi_dirac` and `rm_bose_einstein` accept
+`measured` inputs and return `measured_result`. They reach the C `_u` and `_propagate`
+operations through the `_propagate` binding, as the other measured calls do. They accept
+optional `correlation` and `detail`. For Fermi-Dirac and Bose-Einstein, the order `s` must
+have standard deviation zero: its derivative is unavailable. The output gradient has
+an unavailable entry for that exact order and a derivative with respect to `x`.
 
 ## COBOL: Airy, Bessel and stable helper functions
 
