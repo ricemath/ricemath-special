@@ -27,6 +27,7 @@
           05 ws-part comp-2 occurs 2.
        01 ws-want comp-2.
        01 ws-rc binary-long.
+       01 ws-kind binary-long.
        01 ws-id binary-long.
        01 ws-arity binary-long.
        01 ws-count binary-long.
@@ -211,6 +212,8 @@
                        function abs(ws-y - ws-want) >
                        function numval(ws-f(7)) * 2.220446049250313e-16
                        * function numval(ws-f(6))
+                       display "batch mismatch " ws-x " got " ws-y
+                           " expected " ws-want
                        add 1 to ws-fails
                    end-if
                    move ws-rows to ws-row
@@ -264,6 +267,10 @@
                " mean " RM-MEAN of ws-merged " / "
                RM-MEAN of ws-values " minrow " RM-MIN-ROW of ws-merged
                " / " RM-MIN-ROW of ws-values
+               " maxrow " RM-MAX-ROW of ws-merged " / "
+               RM-MAX-ROW of ws-values " failed " RM-FAILED of ws-merged
+               " deviation " RM-STD-DEV of ws-merged " / "
+               RM-STD-DEV of ws-values
            if RM-COUNT of ws-merged not = ws-rows or
                RM-FAILED of ws-merged not = 0 or
                RM-MIN-ROW of ws-merged not = RM-MIN-ROW of ws-values or
@@ -306,13 +313,15 @@
            call "rm_special_dirichlet_character_value" using
                by value ws-q ws-n ws-m
                by reference ws-complex RM-DETAIL returning ws-rc
-           display "invalid value status " ws-rc
-           if ws-rc not = 1 add 1 to ws-fails end-if
+           call "rm_special_error_kind" using by value ws-rc
+               returning ws-kind
+           if ws-kind not = 1 add 1 to ws-fails end-if
            call "rm_special_dirichlet_character_info" using
                by value ws-q ws-n by reference ws-props RM-DETAIL
                returning ws-rc
-           display "invalid info status " ws-rc
-           if ws-rc not = 1 add 1 to ws-fails end-if
+           call "rm_special_error_kind" using by value ws-rc
+               returning ws-kind
+           if ws-kind not = 1 add 1 to ws-fails end-if
            call "rm_special_summary_values_get" using
                by value ws-null by reference ws-values returning ws-rc
            if ws-rc not = 4 add 1 to ws-fails end-if
