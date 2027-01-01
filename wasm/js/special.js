@@ -1,3 +1,5 @@
+import { installNumberForms } from './number-forms.js';
+
 /** Error kinds shared with the module, plus wrapper call errors. */
 export const KIND = Object.freeze({
   OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
@@ -609,11 +611,15 @@ export async function load(source) {
     return result;
   }
 
+  const f64 = functions(exports.rm_special_wasm_call, exports.rm_special_wasm_call_u);
+  const f32 = functions(exports.rm_special_wasm_call_f32, exports.rm_special_wasm_call_u_f32);
+  installNumberForms(f64, f32, exports, failure);
+  installNumberForms(f32, f32, exports, failure);
   return {
     version: text(exports.rm_special_wasm_version()),
     exports,
     functionNames,
-    f64: functions(exports.rm_special_wasm_call, exports.rm_special_wasm_call_u),
-    f32: functions(exports.rm_special_wasm_call_f32, exports.rm_special_wasm_call_u_f32),
+    f64,
+    f32,
   };
 }

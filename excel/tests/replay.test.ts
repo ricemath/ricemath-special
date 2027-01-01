@@ -37,6 +37,9 @@ for (const name of "chi2_cdf chi2_sf chi_square_quantile chi_square_quantile_upp
 )) {
   stableNames.add(name);
 }
+// Excel cells use double values and cannot carry bigint ratios. Single precision
+// and exact-input forms are tested by wasm/tests/number-forms.mjs.
+const numberForm = /(?:F32|I64|Ratio)$/;
 const wrapperMembers = (): string[] =>
   Object.keys(special.f64).filter(
     (name): boolean =>
@@ -44,6 +47,7 @@ const wrapperMembers = (): string[] =>
       name !== "callArray" &&
       name !== "mergeStats" &&
       !wasmOnly.test(name) &&
+      !(numberForm.test(name) && name !== "gammaRatio") &&
       !stableNames.has(customName(name)),
   );
 function coverage(bindings: typeof bound): void {
