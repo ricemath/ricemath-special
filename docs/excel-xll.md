@@ -471,7 +471,6 @@ Arguments are finite real numbers without units. The argument order is listed in
 
 | Worksheet call | Arguments and result |
 | --- | --- |
-| `SPECIAL.LN_HYP1F1` | Logarithm of absolute Kummer M. |
 | `SPECIAL.LOG_INTEGRAL` | Logarithmic integral. |
 | `SPECIAL.LOG_INTEGRAL_OFFSET` | Offset logarithmic integral. |
 | `SPECIAL.POLYLOG` | Real polylogarithm; order s and x. |

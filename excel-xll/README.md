@@ -65,7 +65,6 @@ The C harness also replays `tests/data/lambert_w/lambert_w.tsv`,
 
 | Worksheet call | Arguments and result |
 | --- | --- |
-| `SPECIAL.LN_HYP1F1` | Logarithm of absolute Kummer M. |
 | `SPECIAL.LOG_INTEGRAL` | Logarithmic integral. |
 | `SPECIAL.LOG_INTEGRAL_OFFSET` | Offset logarithmic integral. |
 | `SPECIAL.POLYLOG` | Real polylogarithm; order s and x. |
@@ -91,3 +90,9 @@ The result spills value, standard deviation and note; inputs are independent.
 `POLYLOG_U` requires zero deviation for the order. Whole indices are unsigned
 32-bit integers; `ZETA_ZERO` starts at 1 and `STIELTJES_GAMMA` starts at 0.
 See [language coverage](../docs/language-coverage.md) for array, record, paired, complex and string exclusions.
+
+The harness also replays `tests/data/faddeeva/faddeeva.tsv` through the Voigt
+profile, all three derivatives and its measured form. The logarithmic, sine,
+hyperbolic sine, Wright omega and zeta calls use the integral, Lambert and
+complex-zeta reference files listed above. `LN_HYP1F1` returns a logarithm/sign
+pair in C, which the scalar XLL call shape cannot represent.

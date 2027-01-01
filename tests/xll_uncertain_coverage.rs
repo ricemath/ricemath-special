@@ -209,7 +209,6 @@ fn final_special_functions_have_scalar_and_measured_exports() {
     }
     let text = fs::read_to_string(path).expect("XLL scalar list");
     for name in [
-        "ln_hyp1f1",
         "log_integral",
         "log_integral_offset",
         "polylog",

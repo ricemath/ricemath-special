@@ -57,7 +57,7 @@ static unsigned special_points(HMODULE library, const char *name, char *points, 
         double numbers[5] = {0};
         const unsigned count = split_numbers(point, ",", numbers, 5);
         ++*rows;
-        const double bound = strcmp(name, "ln_hyp1f1") == 0 ? 1e-11 * fmax(1.0, fabs(numbers[3])) :
+        const double bound = strcmp(name) == 0 ? 1e-11 * fmax(1.0, fabs(numbers[3])) :
                              (numbers[4] > 0.5 ? 1e-10 : 1e-13) * fabs(numbers[3]);
         if ((count != 4 && count != 5) || special_value(library, name, numbers, numbers[3], bound) == 0) {
             if (differences < 10) { (void)printf("XLL special packed difference: %s %.8g\n", name, numbers[0]); }
@@ -90,7 +90,7 @@ static unsigned check_special(HMODULE library) {
         special_packed(library, "tests/data/hyp1f1/hyp1f1.tsv") +
         special_packed(library, "tests/data/hyperu/hyperu.tsv");
     static const char *const names[] = {"hyp1f1", "hyp1f1_regularized", "hyperu", "hyp2f1",
-                                       "hyp2f1_regularized", "hardy_z", "gram_point", "ln_hyp1f1",
+                                       "hyp2f1_regularized", "hardy_z", "gram_point",
                                        "riemann_siegel_theta", "stieltjes_gamma", "zeta_zero"};
     for (unsigned i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         const unsigned index = find_plain(names[i]);

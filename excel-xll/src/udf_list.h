@@ -185,7 +185,6 @@ UDF(hyp1f1_regularized, HYP1F1_REGULARIZED, ternary, "hyp1f1 regularized. Dimens
 UDF(hyperu, HYPERU, ternary, "hyperu. Dimensionless finite inputs and result.")
 UDF(hyp2f1, HYP2F1, quaternary, "hyp2f1. Dimensionless finite inputs and result.")
 UDF(hyp2f1_regularized, HYP2F1_REGULARIZED, quaternary, "hyp2f1 regularized. Dimensionless finite inputs and result.")
-UDF(ln_hyp1f1, LN_HYP1F1, ternary, "Logarithm of absolute Kummer M. Dimensionless arguments and result.")
 UDF(log_integral, LOG_INTEGRAL, unary, "Logarithmic integral. Dimensionless arguments and result.")
 UDF(log_integral_offset, LOG_INTEGRAL_OFFSET, unary, "Offset logarithmic integral. Dimensionless arguments and result.")
 UDF(polylog, POLYLOG, binary, "Real polylogarithm; order s and x. Dimensionless arguments and result.")

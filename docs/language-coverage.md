@@ -56,6 +56,7 @@ becomes shorter.
 | excel-xll | hyperu_u | the name is SPECIAL.HYPERU_U |
 | excel-xll | lambert_w0_u | the name is SPECIAL.LAMBERT_W0_U |
 | excel-xll | lambert_wm1_u | the name is SPECIAL.LAMBERT_WM1_U |
+| excel-xll | ln_hyp1f1 | The C call writes a pair of ln absolute M and its sign into a two-value buffer; the scalar XLL shape returns one value and the list shapes produce Airy values or zero and order sequences. |
 | excel-xll | log_integral_offset_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
 | excel-xll | log_integral_offset_u | the name is SPECIAL.LOG_INTEGRAL_OFFSET_U |
 | excel-xll | log_integral_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
