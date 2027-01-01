@@ -7,7 +7,9 @@ static int integral_name(const char *name) {
                                        "fermi_dirac_minus_half", "fermi_dirac_three_halves", "fresnel_c", "fresnel_s",
                                        "fresnel_f", "fresnel_g", "hyp1f1", "hyperu", "lambert_w0", "lambert_wm1",
                                        "lambert_w0_prime", "lambert_wm1_prime", "lambert_w0_branch", "lambert_wm1_branch",
-                                       "lambert_w0_prime_branch", "lambert_wm1_prime_branch"};
+                                       "lambert_w0_prime_branch", "lambert_wm1_prime_branch", "log_integral", "log_integral_offset",
+                                       "polylog", "sin_integral", "sin_integral_si", "sinh_integral", "trig_integral_f",
+                                       "trig_integral_g", "wright_omega", "wright_omega_prime"};
     for (unsigned i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         if (strcmp(name, names[i]) == 0) { return 1; }
     }
@@ -30,7 +32,7 @@ static double integral_bound(char **fields, unsigned format, double expected) {
 static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     const unsigned at = format == 2 ? 2U : 1U;
     double args[4] = {strtod(fields[1], NULL), format == 2 ? strtod(fields[2], NULL) : 0.0, 0.0};
-    if (format == 2 && strcmp(fields[0], "fermi_dirac") != 0 && strcmp(fields[0], "bose_einstein") != 0) { args[0] = args[1]; }
+    if (format == 2 && strcmp(fields[0], "fermi_dirac") != 0 && strcmp(fields[0], "bose_einstein") != 0 && strcmp(fields[0], "polylog") != 0) { args[0] = args[1]; }
     const unsigned index = find_plain(fields[0]);
     if (index == sizeof(entries) / sizeof(entries[0])) { return 0; }
     const XLOPER12 *actual = invoke(library, index, args);
@@ -123,7 +125,7 @@ static unsigned integral_measured(HMODULE library) {
     differences += (ferror(input) != 0 ? 1U : 0U) + (fclose(input) != 0 ? 1U : 0U);
     const unsigned functions = integral_seen(seen, (unsigned)(sizeof(seen) / sizeof(seen[0])));
     (void)printf("XLL integral measured: %u functions, %u rows, %u differences\n", functions, rows, differences);
-    return differences + (functions == 13 ? 0U : 1U);
+    return differences + (functions == 19 ? 0U : 1U);
 }
 static unsigned check_integrals(HMODULE library) {
     return integral_file(library, "tests/data/ei/ei.tsv", 0) +
