@@ -2,7 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-special/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-special/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-special/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-special/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-special/blob/main/cobol/README.md)
 
-`Math::RiceMath::Special` is the Perl module of `ricemath-special`. It has 137 functions. Each has a `f64` form and a `f32` form.
+`Math::RiceMath::Special` is the Perl module of `ricemath-special`. It has 153 functions. Each has a `f64` form and a `f32` form.
 
 This library calculates special functions. A special function is a named formula that many sciences need and that has no simple form. The library works on real numbers, for `f32` and `f64`.
 Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `gamma_q`.
@@ -2708,6 +2708,36 @@ Newest first. Only changes that a Perl user can see are here.
 - The C library that the module calls has every function in `f64` and `f32`, with error details.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.d/_frame.md).
+
+## Additional integral, profile and zeta calls
+
+`log_integral_offset` and `log_integral_offset_f32` use the same arguments as the C library.
+`riemann_siegel_theta` and `riemann_siegel_theta_f32` use the same arguments as the C library.
+`sin_integral` and `sin_integral_f32` use the same arguments as the C library.
+`sin_integral_si` and `sin_integral_si_f32` use the same arguments as the C library.
+`sinh_integral` and `sinh_integral_f32` use the same arguments as the C library.
+`trig_integral_f` and `trig_integral_f_f32` use the same arguments as the C library.
+`trig_integral_g` and `trig_integral_g_f32` use the same arguments as the C library.
+`voigt_profile` and `voigt_profile_f32` use the same arguments as the C library.
+`voigt_profile_dx` and `voigt_profile_dx_f32` use the same arguments as the C library.
+`voigt_profile_dsigma` and `voigt_profile_dsigma_f32` use the same arguments as the C library.
+`voigt_profile_dgamma` and `voigt_profile_dgamma_f32` use the same arguments as the C library.
+`wright_omega` and `wright_omega_f32` use the same arguments as the C library.
+`wright_omega_prime` and `wright_omega_prime_f32` use the same arguments as the C library.
+`zeta_zero` and `zeta_zero_f32` use the same arguments as the C library.
+`stieltjes_gamma` and `stieltjes_gamma_f32` use the same arguments as the C library.
+
+`sin_cos_integral` and `sin_cos_integral_f32` return (Si, Ci).
+`Math::RiceMath::Special::Complex::zeta_complex` and `zeta_complex_f32` return
+(real, imaginary). The integral names `log_integral_offset`, `sin_integral`, and
+`sinh_integral` accept measured records as described above.
+Voigt and Wright omega accept plain inputs: their measured C forms pass records
+by value, while this loader supports measured records through pointer forms.
+
+`Math::RiceMath::Special::Bulk::call_batch_stats` initializes native summary records
+and returns their `summary_values`. `Math::RiceMath::Special::Bulk::summary_merge`
+merges only the overall summaries of two such results and refreshes the values;
+use `bulk_stats_merge` to merge limits, histograms and groups as well.
 
 ## Help
 

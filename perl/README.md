@@ -35,3 +35,20 @@ function also has an `_f32` form. Measured inputs use `{ value => ..., std_dev =
 `perl/t/13-language-gaps.t` replays the generated reference data for these functions.
 The uncertain C forms ending in `_u` and `_propagate` are reached through the plain
 Perl name with a measured input.
+
+Part 3 adds `log_integral_offset`, `riemann_siegel_theta`, `sin_integral`,
+`sin_integral_si`, `sinh_integral`, `stieltjes_gamma`, `trig_integral_f`,
+`trig_integral_g`, `voigt_profile`, `voigt_profile_dx`, `voigt_profile_dsigma`,
+`voigt_profile_dgamma`, `wright_omega`, `wright_omega_prime`, and `zeta_zero`.
+`sin_cos_integral` returns (Si, Ci). `Math::RiceMath::Special::Complex::zeta_complex`
+returns (real, imaginary). Each has an `_f32` form.
+
+`log_integral_offset`, `sin_integral`, and `sinh_integral` also accept measured
+records and return value, standard deviation and gradient. The Voigt and Wright
+omega measured C forms pass records by value, which this pointer-based measured
+loader cannot call; use plain inputs for those functions.
+
+`Math::RiceMath::Special::Bulk::summary_merge` merges the overall summaries of
+results from `call_batch_stats`. That batch call initializes native summaries and
+returns extracted `summary_values`; merges refresh them. `perl/t/14-language-gaps.t`
+replays the generated references for these additions.
