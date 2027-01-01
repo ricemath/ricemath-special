@@ -62,6 +62,38 @@ public final class BindingTest {
         };
     }
 
+    // Given the catalogue, when its names replay the shared data, then names are unique and results meet the oracle bound.
+    static void catalogue() throws Exception {
+        int count = Special.functionCount();
+        require(count > 0, "catalogue count");
+        var names = new HashSet<String>();
+        for (int id = 0; id < count; id++) {
+            String name = Special.functionName(id);
+            require(!name.isEmpty() && names.add(name), "catalogue name");
+        }
+        int rows = 0;
+        for (String line : Files.readAllLines(Path.of("tests/data/erfi_normal.tsv"))) {
+            if (line.startsWith("#") || line.startsWith("function")) continue;
+            String[] row = line.split("\t");
+            require(names.contains(row[0]), "catalogue replay name");
+            if (!row[2].equals("-")) continue;
+            BulkResult result = Special.callArray(row[0], new double[] {Double.parseDouble(row[1])});
+            double bound = Double.parseDouble(row[6]) * Math.scalb(1.0, -52) * Double.parseDouble(row[5]);
+            require(result.status()[0] == 0 && Math.abs(result.value()[0] - Double.parseDouble(row[3])) <= bound,
+                    "catalogue replay value");
+            rows++;
+        }
+        require(rows > 0, "catalogue replay rows");
+        for (int id : new int[] {-1, count, count + 1, Integer.MAX_VALUE}) {
+            try {
+                Special.functionName(id);
+                throw new AssertionError("invalid catalogue id accepted");
+            } catch (SpecialException error) {
+                require(error.kind() == SpecialException.Kind.INVALID_INPUT, "catalogue invalid id");
+            }
+        }
+    }
+
     private static void coverage() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_special.h"));
         String page = Files.readString(Path.of("java/README.md"));
@@ -69,7 +101,7 @@ public final class BindingTest {
         int count = 0;
         while (functions.find()) {
             String name = functions.group(1).substring("rm_special_".length());
-            // The C bulk entry points are for C and Python only; Java has no binding for them.
+            // Catalogue and bulk entry points have dedicated tests.
             if (name.startsWith("function_") || name.startsWith("call_batch")
                     || name.startsWith("summary_") || name.startsWith("bulk_stats_")) continue;
             boolean single = name.endsWith("_f32");
@@ -455,6 +487,7 @@ public final class BindingTest {
      */
     public static void main(String[] args) throws Exception {
         coverage();
+        catalogue();
         zetaFamily();
         fixtures(false);
         fixtures(true);
