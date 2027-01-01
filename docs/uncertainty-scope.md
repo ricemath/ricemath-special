@@ -604,7 +604,7 @@ Other rows vary their sole real coordinate.
 | `trig_integrals::sin_cos_integral` | In scope | finite x; x > 0 for auxiliary and Ci forms where defined | none |
 | `trig_integrals::sin_cos_integral_u` | Out of scope: this is already an uncertainty form | Same as plain function and first-order propagation | Fixed-seed Monte Carlo or analytic slope, f64 and f32 exact-input bits |
 | `trig_integrals::trig_integral_f` | In scope | finite x; x > 0 for auxiliary and Ci forms where defined | none |
-| `trig_integrals::trig_integral_g` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::trig_integral_g` | `uncertain_rest::trig_integral_g_u`; analytic derivative f(x) - 1/x | finite x > 0 | `tests/uncertain_rest.rs::trig_integral_g_u_agrees_with_monte_carlo` |
 
 ## Finite approximation mismatch at fixed seams
 

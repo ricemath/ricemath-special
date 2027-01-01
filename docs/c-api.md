@@ -33508,10 +33508,15 @@ int32_t s = rm_special_beta_propagate(in, corr, &r, grad, NULL);
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-special/issues).
 
-The Rust measured forms `trig_integral_g_u`, `zeta_complex_u`,
-`hurwitz_zeta_complex_u` and `dirichlet_l_u` are not exported: the C forms
-come with their own task. The complex Rust forms return two marginal
-uncertainties; the scalar C uncertainty ABI cannot hold that pair.
+Rust measured forms outside this C interface:
+
+- `trig_integral_g_u`: not exported, the C form comes with its own task.
+- `zeta_complex_u`: not exported, the C form comes with its own task.
+- `hurwitz_zeta_complex_u`: not exported, the C form comes with its own task.
+- `dirichlet_l_u`: not exported, the C form comes with its own task.
+
+The complex Rust forms return two marginal uncertainties; the scalar C
+uncertainty ABI cannot hold that pair.
 
 ## Technical notes
 
