@@ -4054,7 +4054,7 @@ Python functions. The plain `gamma_ratio(a, b)` stays the quotient of two gamma
 values; the ratio form of `gamma` is called `gamma_as_ratio` at the boundary and
 is selected here by passing an integer or `Fraction`, without a new public name.
 
-Measured inputs keep their existing uncertainty handling. Lists and buffers keep
+Measured inputs keep their existing handling. Lists and buffers keep
 their existing plain and `_f32` entry points. They have no ratio form because the
 current boundary cannot carry a list of ratios without extra library storage.
 In particular, `logsumexp`, `logsumexp_weighted`, `bessel_j_zeros`, and the

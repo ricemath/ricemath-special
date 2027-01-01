@@ -574,7 +574,7 @@ python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEELS"
 mkdir -p target/wheel-run
 (cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-  "$WHEEL_ROOT/target/wheel-venv/bin/python" -c 'import pyrmathspecial, sys; sys.exit(0 if "/wheel-venv/" in pyrmathspecial.__file__ and pyrmathspecial._NATIVE_PYO3 is not None and "/wheel-venv/" in pyrmathspecial._NATIVE_PYO3.__file__ else pyrmathspecial.__file__)')
+  "$WHEEL_ROOT/target/wheel-venv/bin/python" -c 'import pyrmathspecial as p, struct, sys; n = p._NATIVE_PYO3; sys.exit(0 if "/wheel-venv/" in p.__file__ and p._BACKEND_NAME == "pyo3" and n is not None and "/wheel-venv/" in n.__file__ and struct.pack("d", p.gamma(3.5)) == struct.pack("d", n.gamma(3.5)) else "installed compiled module is not in use")' || fail "installed compiled module is not in use"
 # RICEMATH_SPECIAL_REQUIRE_PYO3=1: the pyo3 tests fail, not skip, when the compiled module is missing.
 (cd target/wheel-run && env -u RICEMATH_SPECIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_SPECIAL_REQUIRE_PYO3=1 \
   RICEMATH_SPECIAL_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
