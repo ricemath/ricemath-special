@@ -16,6 +16,22 @@ import com.ricemath.special.Special as JavaSpecial
  */
 object Special {
     /**
+     * The number of functions in the bulk catalogue.
+     * @return the number of valid ids
+     */
+    fun functionCount(): Int =
+        JavaSpecial.functionCount()
+
+    /**
+     * The C name of a bulk function.
+     * @param function an id from 0 through functionCount() - 1
+     * @return the function name
+     * @throws SpecialException if the id is outside the catalogue
+     */
+    fun functionName(function: Int): String =
+        JavaSpecial.functionName(function)
+
+    /**
      * Return the C library version.
      * @return version string
      *
@@ -5947,7 +5963,7 @@ object Special {
      * Make empty statistics for a bulk call with the parts that are asked for.
      * The Java class `BulkStatistics` does the work; close the result when it is done.
      *
-     * C functions: `rm_special_bulk_stats_merge`, `rm_special_call_batch`, `rm_special_call_batch_stats`, `rm_special_dirichlet_character_info`, `rm_special_error_kind`, `rm_special_function_arity`, `rm_special_function_id`, `rm_special_note_text`, `rm_special_summary_init`, `rm_special_summary_values_get`
+     * C functions: `rm_special_bulk_stats_merge`, `rm_special_call_batch`, `rm_special_call_batch_stats`, `rm_special_dirichlet_character_info`, `rm_special_error_kind`, `rm_special_function_arity`, `rm_special_function_count`, `rm_special_function_id`, `rm_special_function_name`, `rm_special_note_text`, `rm_special_summary_init`, `rm_special_summary_values_get`
      *
      * @param withSummary whether the summary of all rows is wanted
      * @param limits up to 16 limits, each counted as below and at or above
