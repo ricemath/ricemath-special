@@ -3708,7 +3708,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
 
-**Uncertain form:** none. `trig_integral_g` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+**Uncertain form:** `trig_integral_g_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The derivative is `f(x) - 1/x`. See [methods and validation](../methods/uncertain_rest.md#trig_integral_g_u). **Limits that give a warning:** `x` near 0. **Corners and jumps:** none inside the positive domain; the pole at 0 is excluded.
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -3727,6 +3727,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 - Excel XLL: `SPECIAL.COS_INTEGRAL`, `COS_INTEGRAL_CIN`, `COSH_INTEGRAL`, `EXPINT_EI`, `EXPINT_EI_SCALED` and `EXPINT_EIN`; all except `COS_INTEGRAL_CIN` have `_U` forms taking `x,x_sd`.
 - Not yet added: C#, Java, Fortran and COBOL. Their generators or hand-written wrappers do not yet know the new C functions.
 - Perl: the 34 Airy and Bessel functions of the C library are in `Math::RiceMath::Special`, each with an `_f32` form: the single-result functions return one number; `airy`, `airy_scaled`, the `*_zeros` functions and the `*_fill` functions return a list. The C library has no uncertain form for them, so a `{ value, std_dev }` record gives `InvalidInput`. See docs/perl.md.
+- Perl: part 2 adds `log_integral`, `fresnel_c`, `fresnel_s`, `fresnel_f`, `fresnel_g`, `fresnel`, the Lambert W value, slope and branch helpers, `hardy_z` and `gram_point` in `Math::RiceMath::Special`; `faddeeva_w` and `hurwitz_zeta_complex` in `Math::RiceMath::Special::Complex`; and `function_count`, `function_name`, `function_id` and `function_arity` in `Math::RiceMath::Special::Bulk`. Measured inputs to `log_integral`, `fresnel_c` and `fresnel_s` return the value, standard deviation and gradient. Replay tests are in `perl/t/13-language-gaps.t`.
 
 **Errors:** An input outside the limits gives the status `invalid_input`; a result that overflows gives `no_value`. A null out-pointer gives `null_pointer` and writes nothing. A panic never crosses the C call.
 
@@ -3783,7 +3784,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** [hurwitz_zeta_complex](#hurwitz_zeta_complex) is the general case; [hardy_z](#hardy_z) is `zeta` on the critical line as a real function.
 
-**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
+**Uncertain form:** `zeta_complex_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#zeta_complex_u). **Limits that give a warning:** an input spread reaches outside `|re| <= 200` or `|im| <= 10000`, or reaches the pole at `s = 1`. **Corners and jumps:** no single finite slope at a pole; propagation is unavailable when the slope checks fail.
 
 ### hurwitz_zeta_complex
 
@@ -3803,7 +3804,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** [dirichlet_l](#dirichlet_l) is a sum of these values.
 
-**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair.
+**Uncertain form:** `hurwitz_zeta_complex_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#hurwitz_zeta_complex_u). **Limits that give a warning:** an input spread reaches outside `0 <= re <= 200`, `|im| <= 10000` or `0 < a <= 1000`, or reaches the pole at `s = 1`. **Corners and jumps:** no single finite slope at a pole; propagation is unavailable when the slope checks fail.
 
 ### riemann_siegel_theta
 
@@ -3918,7 +3919,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** It sums [hurwitz_zeta_complex](#hurwitz_zeta_complex).
 
-**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair.
+**Uncertain form:** `dirichlet_l_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#dirichlet_l_u). **Limits that give a warning:** an input spread reaches outside `0 <= re <= 100` or `|im| <= 1000`, or reaches the pole at `s = 1` for a principal character. **Corners and jumps:** no single finite slope at a pole; propagation is unavailable when the slope checks fail.
 
 **When not to use this:** Use another tool for more than 15 digits, for zeros at great height and for formal proofs: PARI/GP, mpmath, FLINT or SageMath.
 
@@ -4173,6 +4174,10 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `fresnel_u`: `ricemath_special::fresnel::fresnel_u`.
 - `sin_cos_integral_u`: `ricemath_special::trig_integrals::sin_cos_integral_u`.
 - `hyp1f1_regularized_u`: `ricemath_special::hyp1f1::hyp1f1_regularized_u`.
+- `trig_integral_g_u`: `ricemath_special::uncertain_rest::trig_integral_g_u`.
+- `zeta_complex_u`: `ricemath_special::zeta_complex::zeta_complex_u`.
+- `hurwitz_zeta_complex_u`: `ricemath_special::zeta_complex::hurwitz_zeta_complex_u`.
+- `dirichlet_l_u`: `ricemath_special::zeta_complex::dirichlet_l_u`.
 
 
 ## Ada: integer orders, integral and complex functions, and bulk calls

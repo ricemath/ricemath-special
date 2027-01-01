@@ -91,6 +91,10 @@ func LnNormalCdf[T Float](x T) (T, error) {
 	if err := checkFinite("x", x); err != nil {
 		return 0, err
 	}
+	if x > 0 {
+		tail, err := NormalCdf(-x)
+		return checkedValue(ln1p(-tail), err)
+	}
 	e, err := LnErfc(-x / sqrt(T(2)))
 	return checkedValue(e-ln(T(2)), err)
 }

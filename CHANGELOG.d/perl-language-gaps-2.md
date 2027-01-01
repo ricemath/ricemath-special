@@ -1,0 +1,1 @@
+Perl: added `log_integral`, `fresnel`, `fresnel_c`, `fresnel_s`, `fresnel_f`, `fresnel_g`, the Lambert W functions, `hardy_z`, `gram_point`, `faddeeva_w`, `hurwitz_zeta_complex`, `function_count` and `function_name`, with replay tests; the uncertain forms are named in `docs/language-coverage.md`.

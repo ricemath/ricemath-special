@@ -42,6 +42,11 @@ use crate::incomplete_beta::{beta_density, beta_inc_ab};
 use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, nary, nary_u};
 
 /// The quantile `x` in `[0, 1]` satisfying `I_x(a, b) = p`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_inc_inv.yaml`.
+///
 /// It answers: which `x` gives `beta_inc(a, b, x) = p`? Use it to find a limit for a given chance.
 ///
 /// # Usage

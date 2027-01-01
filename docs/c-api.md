@@ -170,7 +170,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 - `out` is a pointer to the result. It must not be null. The caller owns the memory. The function writes `*out` only when it returns 0.
 - `detail` is a pointer to a `rm_special_error_detail`. It may be null. The caller owns the memory.
-- Every numeric argument must be finite. The functions return an `int32_t` code (see Errors).
+- Every numeric argument must be finite. The functions return an `int32_t` code (see Errors). The exception is `ln_erfc(+infinity)`: it reports `NoValue` (an infinite logarithmic limit), as specified in `spec/erfi_normal.yaml`.
 - Each example below sits inside `main`, after `#include "ricemath_special.h"` and `#include <stdio.h>`. It prints the `f64` result with `%.17g` and the `f32` result with `%.9g`.
 
 | Function | In plain words (short) |
@@ -33507,6 +33507,16 @@ int32_t s = rm_special_beta_propagate(in, corr, &r, grad, NULL);
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-special/issues).
+
+Rust measured forms outside this C interface:
+
+- `trig_integral_g_u`: not exported, the C form comes with its own task.
+- `zeta_complex_u`: not exported, the C form comes with its own task.
+- `hurwitz_zeta_complex_u`: not exported, the C form comes with its own task.
+- `dirichlet_l_u`: not exported, the C form comes with its own task.
+
+The complex Rust forms return two marginal uncertainties; the scalar C
+uncertainty ABI cannot hold that pair.
 
 ## Technical notes
 

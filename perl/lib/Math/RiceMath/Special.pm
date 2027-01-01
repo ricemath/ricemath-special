@@ -166,18 +166,33 @@ my @functions = (
     [ 'binomial_sf',         'rm_special_binomial_sf',         [qw(k n p)] ],
     [ 'neg_binomial_cdf',    'rm_special_neg_binomial_cdf',    [qw(k r p)] ],
 
-    [ 'cos_integral',     'rm_special_cos_integral',     [qw(x)] ],
-    [ 'cos_integral_cin', 'rm_special_cos_integral_cin', [qw(x)] ],
-    [ 'cosh_integral',    'rm_special_cosh_integral',    [qw(x)] ],
-    [ 'expint_ei',        'rm_special_expint_ei',        [qw(x)] ],
-    [ 'expint_ei_scaled', 'rm_special_expint_ei_scaled', [qw(x)] ],
-    [ 'expint_ein',       'rm_special_expint_ein',       [qw(x)] ],
-    [ 'bessel_in',        'rm_special_bessel_in',        [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_ine',       'rm_special_bessel_ine',       [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_jn',        'rm_special_bessel_jn',        [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_kn',        'rm_special_bessel_kn',        [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_kne',       'rm_special_bessel_kne',       [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_yn',        'rm_special_bessel_yn',        [qw(n x)], [ 'sint32', undef ] ],
+    [ 'cos_integral',             'rm_special_cos_integral',             [qw(x)] ],
+    [ 'cos_integral_cin',         'rm_special_cos_integral_cin',         [qw(x)] ],
+    [ 'cosh_integral',            'rm_special_cosh_integral',            [qw(x)] ],
+    [ 'expint_ei',                'rm_special_expint_ei',                [qw(x)] ],
+    [ 'expint_ei_scaled',         'rm_special_expint_ei_scaled',         [qw(x)] ],
+    [ 'expint_ein',               'rm_special_expint_ein',               [qw(x)] ],
+    [ 'log_integral',             'rm_special_log_integral',             [qw(x)] ],
+    [ 'fresnel_c',                'rm_special_fresnel_c',                [qw(x)] ],
+    [ 'fresnel_s',                'rm_special_fresnel_s',                [qw(x)] ],
+    [ 'fresnel_f',                'rm_special_fresnel_f',                [qw(x)] ],
+    [ 'fresnel_g',                'rm_special_fresnel_g',                [qw(x)] ],
+    [ 'lambert_w0',               'rm_special_lambert_w0',               [qw(x)] ],
+    [ 'lambert_wm1',              'rm_special_lambert_wm1',              [qw(x)] ],
+    [ 'lambert_w0_prime',         'rm_special_lambert_w0_prime',         [qw(x)] ],
+    [ 'lambert_wm1_prime',        'rm_special_lambert_wm1_prime',        [qw(x)] ],
+    [ 'lambert_w0_branch',        'rm_special_lambert_w0_branch',        [qw(p)] ],
+    [ 'lambert_wm1_branch',       'rm_special_lambert_wm1_branch',       [qw(p)] ],
+    [ 'lambert_w0_prime_branch',  'rm_special_lambert_w0_prime_branch',  [qw(p)] ],
+    [ 'lambert_wm1_prime_branch', 'rm_special_lambert_wm1_prime_branch', [qw(p)] ],
+    [ 'hardy_z',                  'rm_special_hardy_z',                  [qw(t)] ],
+    [ 'gram_point',               'rm_special_gram_point',               [qw(n)], ['sint32'] ],
+    [ 'bessel_in',                'rm_special_bessel_in',  [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_ine',               'rm_special_bessel_ine', [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_jn',                'rm_special_bessel_jn',  [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_kn',                'rm_special_bessel_kn',  [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_kne',               'rm_special_bessel_kne', [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_yn',                'rm_special_bessel_yn',  [qw(n x)], [ 'sint32', undef ] ],
 
     # Airy and Bessel functions: the C library has no uncertain form for them.
     [ 'airy_ai',            'rm_special_airy_ai',            [qw(x)] ],
@@ -223,7 +238,13 @@ my @list_functions = (
 my %no_propagate
     = map { $_->[0] => 1 } grep { $_->[0] =~ /\A(?:airy|bessel|spherical_bessel)/xms } @functions;
 
-$no_propagate{cos_integral_cin} = 1;
+$no_propagate{$_} = 1
+    for (
+    qw(cos_integral_cin fresnel_f fresnel_g hardy_z gram_point),
+    map {
+        ( "lambert_$_", "lambert_${_}_prime", "lambert_${_}_branch", "lambert_${_}_prime_branch" )
+    } qw(w0 wm1)
+    );
 
 # Measured calls: reached only after the plain path found a reference argument.
 my %exact_count = ( binomial_cdf => 2, expint_en => 1, polygamma => 1 );
@@ -361,6 +382,30 @@ for my $row (@functions) {
             return $out;
         };
     }
+}
+
+# C<fresnel> returns the pair (C, S); the C function writes two output values.
+for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
+    my ( $suffix, $type ) = @{$precision};
+    my $public = 'fresnel' . $suffix;
+    my $function;
+    push @EXPORT_OK, $public;
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table install.
+    *{$public} = sub {
+        Math::RiceMath::Special::Error::InvalidInput->throw(
+            message => "$public requires 1 arguments" )
+            if @_ != 1;
+        _invalid( 'value', "$public has no uncertain form" ) if ref $_[0];
+        $function
+            //= Math::RiceMath::Special::FFI::instance()
+            ->function( 'rm_special_' . $public, [ $type, "$type*", "$type*", 'detail' ],
+            'sint32' );
+        my ( $c, $s ) = ( 0, 0 );
+        my $detail = Math::RiceMath::Special::FFI::Detail->new;
+        my $status = $function->call( $_[0], \$s, \$c, $detail );
+        die Math::RiceMath::Special::Error->from_detail($detail) if $status;
+        return ( $c, $s );
+    };
 }
 
 sub _list_check {
@@ -1594,6 +1639,134 @@ Single precision form of L</logsumexp_weighted>. Same domains and errors.
 =head1 ERRORS
 
 Failures throw L<Math::RiceMath::Special::Error> objects. Catch them with C<eval>; test the class with C<< $@->isa('Math::RiceMath::Special::Error::InvalidInput') >>. Subclasses are C<Math::RiceMath::Special::Error::InvalidInput> (invalid inputs or argument count), C<Math::RiceMath::Special::Error::NoValue> (poles, infinite endpoints, overflow), C<Math::RiceMath::Special::Error::NoConvergence> (iteration limits), C<Math::RiceMath::Special::Error::NullPointer> (null C output), C<Math::RiceMath::Special::Error::Panic> (Rust panic), C<Math::RiceMath::Special::Error::UnknownError> (unknown C failure), and C<Math::RiceMath::Special::Error::LibraryNotFound> (library discovery failure). Stringification gives the message. Methods C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, and C<position> expose C details. Position is zero based or C<undef>. Numeric accessors C<expected>, C<found>, C<index>, C<expected_value>, and C<found_value> return C<undef> when unset; this library leaves them unset. Perl errors contain only a message. C<throw(%fields)> throws an object; C<from_detail($detail)> builds one.
+
+=head2 log_integral
+
+C<log_integral($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 log_integral_f32
+
+C<log_integral_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 fresnel_c
+
+C<fresnel_c($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 fresnel_c_f32
+
+C<fresnel_c_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 fresnel_s
+
+C<fresnel_s($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 fresnel_s_f32
+
+C<fresnel_s_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 fresnel_f
+
+C<fresnel_f($x)> calls the corresponding C function and returns one number. C<x> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 fresnel_f_f32
+
+C<fresnel_f_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 fresnel_g
+
+C<fresnel_g($x)> calls the corresponding C function and returns one number. C<x> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 fresnel_g_f32
+
+C<fresnel_g_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 lambert_w0
+
+C<lambert_w0($x)> calls the corresponding C function and returns one number. C<x> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 lambert_w0_f32
+
+C<lambert_w0_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 lambert_wm1
+
+C<lambert_wm1($x)> calls the corresponding C function and returns one number. C<x> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 lambert_wm1_f32
+
+C<lambert_wm1_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 lambert_w0_prime
+
+C<lambert_w0_prime($x)> calls the corresponding C function and returns one number. C<x> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 lambert_w0_prime_f32
+
+C<lambert_w0_prime_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 lambert_wm1_prime
+
+C<lambert_wm1_prime($x)> calls the corresponding C function and returns one number. C<x> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 lambert_wm1_prime_f32
+
+C<lambert_wm1_prime_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 lambert_w0_branch
+
+C<lambert_w0_branch($p)> calls the corresponding C function and returns one number. C<p> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 lambert_w0_branch_f32
+
+C<lambert_w0_branch_f32($p)> uses single precision with the same inputs, result shape and errors.
+
+=head2 lambert_wm1_branch
+
+C<lambert_wm1_branch($p)> calls the corresponding C function and returns one number. C<p> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 lambert_wm1_branch_f32
+
+C<lambert_wm1_branch_f32($p)> uses single precision with the same inputs, result shape and errors.
+
+=head2 lambert_w0_prime_branch
+
+C<lambert_w0_prime_branch($p)> calls the corresponding C function and returns one number. C<p> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 lambert_w0_prime_branch_f32
+
+C<lambert_w0_prime_branch_f32($p)> uses single precision with the same inputs, result shape and errors.
+
+=head2 lambert_wm1_prime_branch
+
+C<lambert_wm1_prime_branch($p)> calls the corresponding C function and returns one number. C<p> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 lambert_wm1_prime_branch_f32
+
+C<lambert_wm1_prime_branch_f32($p)> uses single precision with the same inputs, result shape and errors.
+
+=head2 hardy_z
+
+C<hardy_z($t)> calls the corresponding C function and returns one number. C<t> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 hardy_z_f32
+
+C<hardy_z_f32($t)> uses single precision with the same inputs, result shape and errors.
+
+=head2 gram_point
+
+C<gram_point($n)> calls the corresponding C function and returns one number. C<n> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 gram_point_f32
+
+C<gram_point_f32($n)> uses single precision with the same inputs, result shape and errors.
+
+=head2 fresnel
+
+C<fresnel($x)> calls the corresponding C function and returns the list C<($c, $s)> of the two Fresnel integrals. It has no uncertain form. Domain and numeric failures throw the structured C error.
+
+=head2 fresnel_f32
+
+C<fresnel_f32($x)> uses single precision with the same input, result shape and errors.
 
 =head1 NUMBER TYPES AND ACCURACY
 

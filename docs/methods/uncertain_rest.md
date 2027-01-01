@@ -453,3 +453,39 @@ Plain function: `trig_integrals::sin_cos_integral`. Validation: `tests/uncertain
 
 Plain function: `hyp1f1::hyp1f1_regularized`. Validation: `tests/uncertain_rest_hyp1f1.rs::hyp1f1_regularized_u_matches_analytic_slope`,
 the analytic slope `a * reg(a + 1, b + 1, x)` for the measured `x`.
+
+## trig_integral_g_u
+
+The derivative is `g'(x) = f(x) - 1/x`, obtained by differentiating the defining auxiliary integrals.
+
+Precision: first-order propagation. The nominal value is the plain result bit for bit;
+slopes use f64 and the spread is converted to the result type.
+Validation: `tests/uncertain_rest.rs::trig_integral_g_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples with a 5 percent bound and exact-input bit checks in f64 and f32.
+
+## zeta_complex_u
+
+Checked central differences propagate independent real inputs to each output. The character is an exact setting. The two output uncertainties are marginal standard deviations; their outputs can be correlated.
+
+Precision: first-order propagation. The nominal value is the plain result bit for bit;
+slopes use f64 and the spread is converted to the result type.
+Validation: `tests/uncertain_rest.rs::zeta_complex_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples with a 5 percent bound and exact-input bit checks in f64 and f32.
+
+## hurwitz_zeta_complex_u
+
+Checked central differences propagate independent real inputs to each output. The character is an exact setting. The two output uncertainties are marginal standard deviations; their outputs can be correlated.
+
+Precision: first-order propagation. The nominal value is the plain result bit for bit;
+slopes use f64 and the spread is converted to the result type.
+Validation: `tests/uncertain_rest.rs::hurwitz_zeta_complex_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples with a 5 percent bound and exact-input bit checks in f64 and f32.
+
+## dirichlet_l_u
+
+Checked central differences propagate independent real inputs to each output. The character is an exact setting. The two output uncertainties are marginal standard deviations; their outputs can be correlated.
+
+Precision: first-order propagation. The nominal value is the plain result bit for bit;
+slopes use f64 and the spread is converted to the result type.
+Validation: `tests/uncertain_rest.rs::dirichlet_l_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples with a 5 percent bound and exact-input bit checks in f64 and f32.

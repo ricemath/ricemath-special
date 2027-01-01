@@ -1,9 +1,21 @@
 //! Checks the Perl measured-input layer from its sources: the plain path comes first, every Perl
-//! function has a `_propagate` export in the C header, and the page has the required structure.
+//! function with measured inputs has a `_propagate` export in the C header, and the page has the required structure.
 use std::fs;
 
 fn read(path: &str) -> String {
     fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).expect("file readable")
+}
+
+fn repository_sources_available() -> bool {
+    if std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("perl")
+        .is_dir()
+    {
+        true
+    } else {
+        eprintln!("Perl source checks require the repository checkout");
+        false
+    }
 }
 
 fn perl_functions(module: &str) -> Vec<String> {
@@ -15,10 +27,24 @@ fn perl_functions(module: &str) -> Vec<String> {
         .collect()
 }
 
-/// The Airy and Bessel families have no uncertain form in the C library (see `%no_propagate` in the module).
+/// These plain-only functions have no propagation wrapper (see `%no_propagate` in the module).
 fn has_no_uncertain_form(name: &str) -> bool {
-    name == "cos_integral_cin"
-        || name.starts_with("airy")
+    matches!(
+        name,
+        "cos_integral_cin"
+            | "fresnel_f"
+            | "fresnel_g"
+            | "hardy_z"
+            | "gram_point"
+            | "lambert_w0"
+            | "lambert_wm1"
+            | "lambert_w0_prime"
+            | "lambert_wm1_prime"
+            | "lambert_w0_branch"
+            | "lambert_wm1_branch"
+            | "lambert_w0_prime_branch"
+            | "lambert_wm1_prime_branch"
+    ) || name.starts_with("airy")
         || name.starts_with("bessel")
         || name.starts_with("spherical_bessel")
 }
@@ -26,6 +52,9 @@ fn has_no_uncertain_form(name: &str) -> bool {
 // Given the Perl function table, when the C header is read, then every in-scope function has f64 and f32 propagate exports.
 #[test]
 fn every_perl_function_has_a_propagate_export() {
+    if !repository_sources_available() {
+        return;
+    }
     let module = read("perl/lib/Math/RiceMath/Special.pm");
     let header = read("capi/include/ricemath_special_uncertain.h");
     let names = perl_functions(&module);
@@ -56,6 +85,16 @@ fn every_perl_function_has_a_propagate_export() {
         "binomial_sf",
         "neg_binomial_",
     ];
+    // Plain-only entries must also agree with the header: a new wrapper needs measured coverage.
+    for name in names.iter().filter(|n| has_no_uncertain_form(n)) {
+        for suffix in ["", "_f32"] {
+            let symbol = format!("rm_special_{name}_propagate{suffix}(");
+            assert!(
+                !header.contains(&symbol),
+                "plain-only function has {symbol}"
+            );
+        }
+    }
     for name in names.iter().filter(|n| {
         !plain_only.contains(&n.as_str())
             && !has_no_uncertain_form(n)
@@ -71,6 +110,9 @@ fn every_perl_function_has_a_propagate_export() {
 // Given the public Perl sub, when its source is read, then the reference check precedes the record code.
 #[test]
 fn plain_path_is_checked_first() {
+    if !repository_sources_available() {
+        return;
+    }
     let module = read("perl/lib/Math/RiceMath/Special.pm");
     let reference = module
         .find("if ( ref $argument )")
@@ -89,6 +131,9 @@ fn plain_path_is_checked_first() {
 // Given docs/perl.md, when its structure is checked, then the plain call comes first and the notice sits by the section.
 #[test]
 fn perl_page_structure() {
+    if !repository_sources_available() {
+        return;
+    }
     let page = read("docs/perl.md");
     let quick = page.find("## Quick start").expect("quick start");
     let measured = page.find("## Measured inputs").expect("measured section");

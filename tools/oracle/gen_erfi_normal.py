@@ -24,6 +24,8 @@ def mirror(function: str, x: np.floating) -> np.floating:
         return core.FRAC_2_SQRT_PI * core.dawson(x) * half_exp * half_exp
     if function == "ln_erfc":
         return np.log1p(-core.erf(x)) if x < 0.5 else np.log(core.erfcx(x)) - x*x
+    if function == "ln_normal_cdf" and x > 0:
+        return np.log1p(-mirror("normal_cdf", -x))
     z = -x / np.sqrt(t(2))
     return (core.erfc(z) * t(0.5) if function == "normal_cdf"
             else mirror("ln_erfc", z) - np.log(t(2)))
@@ -53,8 +55,9 @@ def main() -> None:
               (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
                f"numpy {np.__version__}; scipy {scipy.__version__}; precision 80 digits"),
               "# O: mpmath; X: scipy erfi, log(erfcx)-x^2 (x<0.5: log1p(-erf)), ndtr, log_ndtr",
-              ("# bound: |y-o| <= k eps scale; scale = |o| + |x do/dx|; "
-               "k = pow2 >= 4 max mirror error in eps scale units, >= 16"),
+              ("# bound: |y-o| <= k eps scale + one smallest subnormal; scale = |o| + |x do/dx|; "
+               "k = pow2 >= 4 max mirror error after half a subnormal ulp, >= 16; "
+               "positive log CDF mirror uses log1p of the negative tail"),
               "function\ta1\terror\to\tx\tscale\tk"]
     header = [" ".join(header[:-1]), header[-1]]
     for suffix, t in (("", np.float64), ("_f32", np.float32)):
@@ -73,7 +76,11 @@ def main() -> None:
                     if abs(o) > float(np.finfo(t).max):
                         error = "NoValue"
                     else:
-                        measured = abs(mp.mpf(float(mirror(function, t(x)))) - o)
+                        # Subnormal rounding has an absolute half-ulp budget. Counting it
+                        # as relative error would loosen every normal-range row.
+                        half_ulp = mp.mpf(float(np.nextafter(t(0), t(1)))) / 2
+                        measured = max(0, abs(mp.mpf(float(mirror(function, t(x)))) - o)
+                                       - half_ulp)
                         units = measured / (float(np.finfo(t).eps) * scale) if scale else 0
                         worst[function] = max(worst[function], float(units))
                 values = [repr(float(v)) for v in (o, peer, scale)] if error == "-" else ["-"]*3
