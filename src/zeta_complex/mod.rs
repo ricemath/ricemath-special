@@ -1270,6 +1270,12 @@ fn measured_complex<T: Float, const N: usize>(
 ///
 /// # See also
 /// [`zeta_complex`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#zeta_complex_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn zeta_complex_u<T: Float>(
     re: Measured<T>,
     im: Measured<T>,
@@ -1301,6 +1307,12 @@ pub fn zeta_complex_u<T: Float>(
 ///
 /// # See also
 /// [`hurwitz_zeta_complex`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#hurwitz_zeta_complex_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn hurwitz_zeta_complex_u<T: Float>(
     re: Measured<T>,
     im: Measured<T>,
@@ -1334,6 +1346,12 @@ pub fn hurwitz_zeta_complex_u<T: Float>(
 ///
 /// # See also
 /// [`dirichlet_l`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#dirichlet_l_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn dirichlet_l_u<T: Float>(
     re: Measured<T>,
     im: Measured<T>,

@@ -3,17 +3,17 @@ kind = "derived"
 method = "docs/methods/uncertain_rest.md#trig_integral_g_u"
 note = "First-order propagation derived from the plain function; no external source read."
 
-["zeta_complex::zeta_complex_u"]
+["zeta_complex_u"]
 kind = "derived"
 method = "docs/methods/uncertain_rest.md#zeta_complex_u"
 note = "First-order propagation derived from the plain function; no external source read."
 
-["zeta_complex::hurwitz_zeta_complex_u"]
+["hurwitz_zeta_complex_u"]
 kind = "derived"
 method = "docs/methods/uncertain_rest.md#hurwitz_zeta_complex_u"
 note = "First-order propagation derived from the plain function; no external source read."
 
-["zeta_complex::dirichlet_l_u"]
+["dirichlet_l_u"]
 kind = "derived"
 method = "docs/methods/uncertain_rest.md#dirichlet_l_u"
 note = "First-order propagation derived from the plain function; no external source read."
