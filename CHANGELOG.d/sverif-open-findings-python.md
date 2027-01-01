@@ -1,0 +1,1 @@
+- Repair Python reference replay below the f32 normal range: require exact caller-type rounding, so the independent log-normal-CDF reference at 26 accepts its correctly rounded zero and rejects an incorrect nonzero subnormal. Keep normal-range tolerances and oracle data unchanged.

@@ -76,3 +76,14 @@ An independently extracted offline archive also passes `cargo test --offline
 and checked number-crate patch. The unpacked `erfi_normal` and `normal_quantile`
 suites pass all four tests. This checks the retained missing-input failure
 without changing Cargo.toml or running the full gate.
+
+Retained Python binding replay finding: repaired in
+`python/tests/test_missing_functions.py::_reference_close`. The independent
+`ln_normal_cdf(26)` reference is nonzero in f64 but below half the smallest f32
+subnormal, so its f32 result must round to zero. The replay now requires exact
+caller-type rounding for references below the f32 normal range; normal-range
+row bounds and all f64 comparisons are unchanged. This introduces no absolute
+error allowance and rejects even a one-subnormal nonzero result for this row.
+`test_underflow_reference_rounding` and
+`test_reference_rows[erfi_normal-_f32]` both failed with the original comparison
+before the repair. No oracle value, fixture or library result was changed.
