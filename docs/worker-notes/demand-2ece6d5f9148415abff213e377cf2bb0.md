@@ -5,3 +5,5 @@ Reproduced the missing fresnel_f propagation-symbol failure; resolved coverage r
 Coverage and page checks pass after conflict resolution. The focused Rust test is rerunning; I am checking runtime replay coverage for the retained part-2 implementation.
 The focused Rust tests now pass (13 tests via mw-test --full). Native C build is in progress for Perl replay and rejection checks.
 Added measured replay for log integral and Fresnel C/S, registry round trips, zeta helpers and paired Fresnel checks using existing generated data.
+Registry queries now have public wrappers, input checks and documentation. Split Fresnel replay into its own subroutine to preserve the existing complexity limit without exceptions.
+Replay exposed the paired Fresnel output ordering. All requested generator checks pass except the additional R generator invocation, which cannot handle an existing integer-only header signature; R generation is not a gate step.

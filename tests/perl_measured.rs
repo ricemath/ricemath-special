@@ -85,6 +85,16 @@ fn every_perl_function_has_a_propagate_export() {
         "binomial_sf",
         "neg_binomial_",
     ];
+    // Plain-only entries must also agree with the header: a new wrapper needs measured coverage.
+    for name in names.iter().filter(|n| has_no_uncertain_form(n)) {
+        for suffix in ["", "_f32"] {
+            let symbol = format!("rm_special_{name}_propagate{suffix}(");
+            assert!(
+                !header.contains(&symbol),
+                "plain-only function has {symbol}"
+            );
+        }
+    }
     for name in names.iter().filter(|n| {
         !plain_only.contains(&n.as_str())
             && !has_no_uncertain_form(n)
