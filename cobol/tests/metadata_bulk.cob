@@ -64,6 +64,7 @@
        copy RMSUMMARY replacing ==RM-SUMMARY== by ==WS-ALL==.
        copy RMSUMMARY replacing ==RM-SUMMARY== by ==WS-LEFT==.
        copy RMSUMMARY replacing ==RM-SUMMARY== by ==WS-RIGHT==.
+       copy RMSUMMARY replacing ==RM-SUMMARY== by ==WS-BULK-SUM==.
        copy RMVALUES replacing ==RM-VALUES== by ==WS-VALUES==.
        copy RMVALUES replacing ==RM-VALUES== by ==WS-MERGED==.
        copy RMBULK replacing ==RM-BULK== by ==WS-STATS==.
@@ -270,24 +271,27 @@
            call "rm_special_summary_values_get" using
                by reference ws-all ws-values returning ws-rc
            perform check-ok
+      *> Preserve the left chunk through the public summary operation.
+           call "rm_special_summary_init" using by reference ws-bulk-sum
+               by value ws-one returning ws-rc
+           perform check-ok
+           call "rm_special_summary_merge" using
+               by reference ws-bulk-sum ws-left returning ws-rc
+           perform check-ok
+           set RM-SUMMARY-PTR of ws-stats to address of ws-bulk-sum
+           set RM-SUMMARY-PTR of ws-other to address of ws-right
+           call "rm_special_bulk_stats_merge" using
+               by reference ws-stats ws-other returning ws-rc
+           perform check-ok
+           call "rm_special_summary_values_get" using
+               by reference ws-bulk-sum ws-merged returning ws-rc
+           perform check-ok
+           perform compare-values
            call "rm_special_summary_merge" using
                by reference ws-left ws-right returning ws-rc
            perform check-ok
            call "rm_special_summary_values_get" using
                by reference ws-left ws-merged returning ws-rc
-           perform check-ok
-           perform compare-values
-      *> Merge an empty summary into the completed summary via the bulk ABI.
-           call "rm_special_summary_init" using by reference ws-right
-               by value ws-one returning ws-rc
-           perform check-ok
-           set RM-SUMMARY-PTR of ws-stats to address of ws-right
-           set RM-SUMMARY-PTR of ws-other to address of ws-left
-           call "rm_special_bulk_stats_merge" using
-               by reference ws-stats ws-other returning ws-rc
-           perform check-ok
-           call "rm_special_summary_values_get" using
-               by reference ws-right ws-merged returning ws-rc
            perform check-ok
            perform compare-values.
        compare-values.
