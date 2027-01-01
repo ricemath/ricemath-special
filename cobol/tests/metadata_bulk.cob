@@ -39,6 +39,7 @@
        01 ws-x comp-2.
        01 ws-y comp-2.
        01 ws-status binary-long.
+       01 ws-null usage pointer value null.
        01 ws-inputs.
           05 ws-input usage pointer.
        01 ws-outputs.
@@ -286,14 +287,14 @@
                returning ws-rc
            if ws-rc not = 1 add 1 to ws-fails end-if
            call "rm_special_summary_values_get" using
-               by value null by reference ws-values returning ws-rc
+               by value ws-null by reference ws-values returning ws-rc
            if ws-rc not = 4 add 1 to ws-fails end-if
            call "rm_special_summary_merge" using
-               by value null by reference ws-left returning ws-rc
+               by value ws-null by reference ws-left returning ws-rc
            if ws-rc not = 4 add 1 to ws-fails end-if
-           call "rm_special_summary_init" using by value null ws-one
+           call "rm_special_summary_init" using by value ws-null ws-one
                returning ws-rc
            if ws-rc not = 4 add 1 to ws-fails end-if
            call "rm_special_bulk_stats_merge" using
-               by value null by reference ws-other returning ws-rc
+               by value ws-null by reference ws-other returning ws-rc
            if ws-rc not = 4 add 1 to ws-fails end-if.
