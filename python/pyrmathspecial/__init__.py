@@ -17,6 +17,7 @@ from ._bulk import call_array as call_array
 from ._bulk import call_batch as call_batch
 from ._bulk_stats import BulkStatistics as BulkStatistics
 from ._native import LIB as _LIB
+from ._number_forms import _install
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 from ._uncertain import NearLimitWarning as NearLimitWarning
 
@@ -90,3 +91,7 @@ if _NATIVE_PYO3 is not None:
                 _name,
                 _suffix,
             )
+
+# Number-type dispatch keeps the selected backend as the plain-call target.
+
+_install(globals())

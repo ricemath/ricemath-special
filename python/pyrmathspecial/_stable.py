@@ -2,17 +2,13 @@
 """The stable helper functions over the C library, in f64 and f32 (always the ctypes layer)."""
 
 import ctypes
+import sys
 from collections.abc import Callable, Sequence
 from inspect import Parameter, Signature
 from typing import Any
 
 from ._errors import check
 from ._native import LIB, ErrorDetail
-
-try:
-    import numpy as np
-except ImportError:
-    np = None
 
 # One entry for each name: the argument names of the scalar form.
 SCALAR = (
@@ -118,6 +114,7 @@ def _describe(function: Callable[..., Any], name: str, doc: str) -> None:
 
 def _buffer(values: Sequence[float], scalar: type) -> tuple[Sequence[float], int]:
     """Return (keep-alive object, address) of a contiguous array; NumPy input is not copied."""
+    np = sys.modules.get("numpy")
     if np is not None and isinstance(values, np.ndarray):
         dtype = np.float32 if scalar is ctypes.c_float else np.float64
         array = np.ascontiguousarray(values, dtype=dtype).reshape(-1)
