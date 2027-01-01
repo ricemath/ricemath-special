@@ -12,7 +12,8 @@ our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(erf_complex erfc_complex erfi_complex dirichlet_l
     dirichlet_character_value dirichlet_character_info erf_complex_f32 erfc_complex_f32
     erfi_complex_f32 dirichlet_l_f32 dirichlet_character_value_f32
-    faddeeva_w hurwitz_zeta_complex faddeeva_w_f32 hurwitz_zeta_complex_f32);
+    faddeeva_w hurwitz_zeta_complex faddeeva_w_f32 hurwitz_zeta_complex_f32
+    zeta_complex zeta_complex_f32);
 
 sub _call {
     my ( $name, $types, $given, $output ) = @_;
@@ -111,6 +112,16 @@ sub hurwitz_zeta_complex_f32 {
     return _call( 'hurwitz_zeta_complex_f32', [qw(float float float)], \@given, 'float' );
 }
 
+sub zeta_complex {
+    my @given = @_;
+    return _call( 'zeta_complex', [qw(double double)], \@given, 'double' );
+}
+
+sub zeta_complex_f32 {
+    my @given = @_;
+    return _call( 'zeta_complex_f32', [qw(float float)], \@given, 'float' );
+}
+
 1;
 __END__
 =head1 NAME
@@ -135,6 +146,8 @@ returns the character at m. Both return (real, imaginary).
 C<faddeeva_w(re, im)> returns the Faddeeva function of the complex argument and
 C<hurwitz_zeta_complex(re, im, a)> returns the Hurwitz zeta function of the complex
 argument with real shift a. Both return (real, imaginary).
+
+C<zeta_complex(re, im)> returns the Riemann zeta function as (real, imaginary).
 
 C<dirichlet_character_info(q, n)> returns (principal, even, order, conductor).
 The character arguments q, n and m must be unsigned 32-bit integers.

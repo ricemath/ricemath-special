@@ -2709,6 +2709,36 @@ Newest first. Only changes that a Perl user can see are here.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-special/blob/main/CHANGELOG.d/_frame.md).
 
+## Additional integral, profile and zeta calls
+
+`log_integral_offset` and `log_integral_offset_f32` use the same arguments as the C library.
+`riemann_siegel_theta` and `riemann_siegel_theta_f32` use the same arguments as the C library.
+`sin_integral` and `sin_integral_f32` use the same arguments as the C library.
+`sin_integral_si` and `sin_integral_si_f32` use the same arguments as the C library.
+`sinh_integral` and `sinh_integral_f32` use the same arguments as the C library.
+`trig_integral_f` and `trig_integral_f_f32` use the same arguments as the C library.
+`trig_integral_g` and `trig_integral_g_f32` use the same arguments as the C library.
+`voigt_profile` and `voigt_profile_f32` use the same arguments as the C library.
+`voigt_profile_dx` and `voigt_profile_dx_f32` use the same arguments as the C library.
+`voigt_profile_dsigma` and `voigt_profile_dsigma_f32` use the same arguments as the C library.
+`voigt_profile_dgamma` and `voigt_profile_dgamma_f32` use the same arguments as the C library.
+`wright_omega` and `wright_omega_f32` use the same arguments as the C library.
+`wright_omega_prime` and `wright_omega_prime_f32` use the same arguments as the C library.
+`zeta_zero` and `zeta_zero_f32` use the same arguments as the C library.
+`stieltjes_gamma` and `stieltjes_gamma_f32` use the same arguments as the C library.
+
+`sin_cos_integral` and `sin_cos_integral_f32` return (Si, Ci).
+`Math::RiceMath::Special::Complex::zeta_complex` and `zeta_complex_f32` return
+(real, imaginary). The integral names `log_integral_offset`, `sin_integral`, and
+`sinh_integral` accept measured records as described above.
+Voigt and Wright omega accept plain inputs: their measured C forms pass records
+by value, while this loader supports measured records through pointer forms.
+
+`Math::RiceMath::Special::Bulk::call_batch_stats` initializes native summary records
+and returns their `summary_values`. `Math::RiceMath::Special::Bulk::summary_merge`
+merges only the overall summaries of two such results and refreshes the values;
+use `bulk_stats_merge` to merge limits, histograms and groups as well.
+
 ## Help
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-special/issues).

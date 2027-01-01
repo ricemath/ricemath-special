@@ -1,0 +1,1 @@
+- Add Perl integral, Voigt, Wright omega and zeta bindings with both precisions, summary merging and generated-reference replay tests; document measured ABI limitations.

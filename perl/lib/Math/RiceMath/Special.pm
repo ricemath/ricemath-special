@@ -166,6 +166,21 @@ my @functions = (
     [ 'binomial_sf',         'rm_special_binomial_sf',         [qw(k n p)] ],
     [ 'neg_binomial_cdf',    'rm_special_neg_binomial_cdf',    [qw(k r p)] ],
 
+    [ 'log_integral_offset', 'rm_special_log_integral_offset', [qw(x)] ],
+    [ 'riemann_siegel_theta', 'rm_special_riemann_siegel_theta', [qw(t)] ],
+    [ 'sin_integral', 'rm_special_sin_integral', [qw(x)] ],
+    [ 'sin_integral_si', 'rm_special_sin_integral_si', [qw(x)] ],
+    [ 'sinh_integral', 'rm_special_sinh_integral', [qw(x)] ],
+    [ 'trig_integral_f', 'rm_special_trig_integral_f', [qw(x)] ],
+    [ 'trig_integral_g', 'rm_special_trig_integral_g', [qw(x)] ],
+    [ 'voigt_profile', 'rm_special_voigt_profile', [qw(x sigma gamma)] ],
+    [ 'voigt_profile_dx', 'rm_special_voigt_profile_dx', [qw(x sigma gamma)] ],
+    [ 'voigt_profile_dsigma', 'rm_special_voigt_profile_dsigma', [qw(x sigma gamma)] ],
+    [ 'voigt_profile_dgamma', 'rm_special_voigt_profile_dgamma', [qw(x sigma gamma)] ],
+    [ 'wright_omega', 'rm_special_wright_omega', [qw(x)] ],
+    [ 'wright_omega_prime', 'rm_special_wright_omega_prime', [qw(x)] ],
+    [ 'zeta_zero', 'rm_special_zeta_zero', [qw(n)], ['uint32'] ],
+    [ 'stieltjes_gamma', 'rm_special_stieltjes_gamma', [qw(k)], ['uint32'] ],
     [ 'cos_integral',             'rm_special_cos_integral',             [qw(x)] ],
     [ 'cos_integral_cin',         'rm_special_cos_integral_cin',         [qw(x)] ],
     [ 'cosh_integral',            'rm_special_cosh_integral',            [qw(x)] ],
@@ -240,7 +255,10 @@ my %no_propagate
 
 $no_propagate{$_} = 1
     for (
-    qw(cos_integral_cin fresnel_f fresnel_g hardy_z gram_point),
+    qw(cos_integral_cin fresnel_f fresnel_g hardy_z gram_point
+        riemann_siegel_theta sin_integral_si stieltjes_gamma trig_integral_f trig_integral_g
+        voigt_profile voigt_profile_dx voigt_profile_dsigma voigt_profile_dgamma
+        wright_omega wright_omega_prime zeta_zero),
     map {
         ( "lambert_$_", "lambert_${_}_prime", "lambert_${_}_branch", "lambert_${_}_prime_branch" )
     } qw(w0 wm1)
@@ -384,10 +402,11 @@ for my $row (@functions) {
     }
 }
 
-# C<fresnel> returns the pair (C, S); the C function writes two output values.
+# Pair functions write two separate output values.
+for my $name (qw(fresnel sin_cos_integral)) {
 for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
     my ( $suffix, $type ) = @{$precision};
-    my $public = 'fresnel' . $suffix;
+    my $public = $name . $suffix;
     my $function;
     push @EXPORT_OK, $public;
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table install.
@@ -404,8 +423,10 @@ for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
         my $detail = Math::RiceMath::Special::FFI::Detail->new;
         my $status = $function->call( $_[0], \$s, \$c, $detail );
         die Math::RiceMath::Special::Error->from_detail($detail) if $status;
-        return ( $c, $s );
+        return $name eq 'fresnel' ? ( $c, $s ) : ( $s, $c );
     };
+}
+
 }
 
 sub _list_check {
@@ -1467,6 +1488,134 @@ C<bessel_yn($n, $x)> calls the corresponding C function and returns one number. 
 =head2 bessel_yn_f32
 
 C<bessel_yn_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 log_integral_offset
+
+C<log_integral_offset($x)> returns the C library result as a number. Measured records return value, standard deviation and gradient. See the C library for the domain and errors.
+
+=head2 log_integral_offset_f32
+
+Single precision form of L</log_integral_offset> with the same arguments and result shape.
+
+=head2 riemann_siegel_theta
+
+C<riemann_siegel_theta($t)> returns the C library result as a number. Inputs must be plain numbers. See the C library for the domain and errors.
+
+=head2 riemann_siegel_theta_f32
+
+Single precision form of L</riemann_siegel_theta> with the same arguments and result shape.
+
+=head2 sin_integral
+
+C<sin_integral($x)> returns the C library result as a number. Measured records return value, standard deviation and gradient. See the C library for the domain and errors.
+
+=head2 sin_integral_f32
+
+Single precision form of L</sin_integral> with the same arguments and result shape.
+
+=head2 sin_integral_si
+
+C<sin_integral_si($x)> returns the C library result as a number. Inputs must be plain numbers. See the C library for the domain and errors.
+
+=head2 sin_integral_si_f32
+
+Single precision form of L</sin_integral_si> with the same arguments and result shape.
+
+=head2 sinh_integral
+
+C<sinh_integral($x)> returns the C library result as a number. Measured records return value, standard deviation and gradient. See the C library for the domain and errors.
+
+=head2 sinh_integral_f32
+
+Single precision form of L</sinh_integral> with the same arguments and result shape.
+
+=head2 trig_integral_f
+
+C<trig_integral_f($x)> returns the C library result as a number. Inputs must be plain numbers. See the C library for the domain and errors.
+
+=head2 trig_integral_f_f32
+
+Single precision form of L</trig_integral_f> with the same arguments and result shape.
+
+=head2 trig_integral_g
+
+C<trig_integral_g($x)> returns the C library result as a number. Inputs must be plain numbers. See the C library for the domain and errors.
+
+=head2 trig_integral_g_f32
+
+Single precision form of L</trig_integral_g> with the same arguments and result shape.
+
+=head2 voigt_profile
+
+C<voigt_profile($x, $sigma, $gamma)> returns the C library result as a number. Inputs must be plain numbers. See the C library for the domain and errors.
+
+=head2 voigt_profile_f32
+
+Single precision form of L</voigt_profile> with the same arguments and result shape.
+
+=head2 voigt_profile_dx
+
+C<voigt_profile_dx($x, $sigma, $gamma)> returns the C library result as a number. Inputs must be plain numbers. See the C library for the domain and errors.
+
+=head2 voigt_profile_dx_f32
+
+Single precision form of L</voigt_profile_dx> with the same arguments and result shape.
+
+=head2 voigt_profile_dsigma
+
+C<voigt_profile_dsigma($x, $sigma, $gamma)> returns the C library result as a number. Inputs must be plain numbers. See the C library for the domain and errors.
+
+=head2 voigt_profile_dsigma_f32
+
+Single precision form of L</voigt_profile_dsigma> with the same arguments and result shape.
+
+=head2 voigt_profile_dgamma
+
+C<voigt_profile_dgamma($x, $sigma, $gamma)> returns the C library result as a number. Inputs must be plain numbers. See the C library for the domain and errors.
+
+=head2 voigt_profile_dgamma_f32
+
+Single precision form of L</voigt_profile_dgamma> with the same arguments and result shape.
+
+=head2 wright_omega
+
+C<wright_omega($x)> returns the C library result as a number. Inputs must be plain numbers. See the C library for the domain and errors.
+
+=head2 wright_omega_f32
+
+Single precision form of L</wright_omega> with the same arguments and result shape.
+
+=head2 wright_omega_prime
+
+C<wright_omega_prime($x)> returns the C library result as a number. Inputs must be plain numbers. See the C library for the domain and errors.
+
+=head2 wright_omega_prime_f32
+
+Single precision form of L</wright_omega_prime> with the same arguments and result shape.
+
+=head2 zeta_zero
+
+C<zeta_zero($n)> returns the C library result as a number. Inputs must be plain numbers. See the C library for the domain and errors.
+
+=head2 zeta_zero_f32
+
+Single precision form of L</zeta_zero> with the same arguments and result shape.
+
+=head2 stieltjes_gamma
+
+C<stieltjes_gamma($k)> returns the C library result as a number. Inputs must be plain numbers. See the C library for the domain and errors.
+
+=head2 stieltjes_gamma_f32
+
+Single precision form of L</stieltjes_gamma> with the same arguments and result shape.
+
+=head2 sin_cos_integral
+
+C<sin_cos_integral($x)> returns the list (Si, Ci). Inputs must be plain numbers.
+
+=head2 sin_cos_integral_f32
+
+Single precision form of L</sin_cos_integral>.
 
 =head1 ERRORS
 

@@ -11,7 +11,7 @@ use Math::RiceMath::Special::FFI;
 use Math::RiceMath::Special::BulkRecord;
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK
-    = qw(call_batch call_batch_stats bulk_stats_merge function_count function_name function_id function_arity);
+    = qw(call_batch call_batch_stats bulk_stats_merge summary_merge function_count function_name function_id function_arity);
 
 sub _function {
     my ( $name, $types ) = @_;
@@ -209,8 +209,8 @@ sub call_batch_stats {
     return _refresh($state);
 }
 
-sub bulk_stats_merge {
-    my ( $into, $other ) = @_;
+sub _merge {
+    my ( $name, $into, $other ) = @_;
     for my $state ( $into, $other ) {
         croak 'expected statistics returned by call_batch_stats'
             if ref $state ne 'HASH'
@@ -219,10 +219,21 @@ sub bulk_stats_merge {
     croak 'cannot merge statistics with themselves'
         if refaddr( $into->{record} ) == refaddr( $other->{record} );
     my $type = 'record(Math::RiceMath::Special::BulkRecord)*';
-    _check(
-        _function( 'bulk_stats_merge', [ $type, $type ] )->call( $into->{record}, $other->{record} )
-    );
+    if ($name eq 'summary_merge') {
+        _check(_function($name, [qw(opaque opaque)])->call(
+            $into->{record}->summary, $other->{record}->summary));
+    } else {
+        _check(_function($name, [$type, $type])->call($into->{record}, $other->{record}));
+    }
     return _refresh($into);
+}
+
+sub bulk_stats_merge {
+    return _merge('bulk_stats_merge', @_);
+}
+
+sub summary_merge {
+    return _merge('summary_merge', @_);
 }
 
 1;
@@ -257,6 +268,11 @@ C<function_count()> returns the number of bulk-table functions. C<function_name(
 the bulk-table name of the function with the given id and throws for an unknown id.
 C<function_id(name)> returns the id for a bulk-table name. C<function_arity(id)> returns
 its number of input arguments. Both throw for unknown names or ids.
+
+C<summary_merge(into, other)> merges only the overall summaries of two results
+from C<call_batch_stats>. Limits, histograms, groups and original value/status
+arrays stay with their original batch. Self merges and invalid objects throw.
+C<call_batch_stats> initializes the C summaries and extracts C<summary_values>.
 
 C<bulk_stats_merge(into, other)> merges compatible native statistics into the first
 result and refreshes its statistics. Value and status arrays are those of the

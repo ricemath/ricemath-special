@@ -31,3 +31,4 @@ lib/Math/RiceMath/Special/Complex.pm
 lib/Math/RiceMath/Special/Bulk.pm
 lib/Math/RiceMath/Special/BulkRecord.pm
 t/13-language-gaps.t
+t/14-language-gaps.t
