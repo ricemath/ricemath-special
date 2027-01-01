@@ -6,7 +6,7 @@
 ! memory and expects the check to name it.
 program coverage
   implicit none
-  integer, parameter :: nexc = 54
+  integer, parameter :: nexc = 28
   ! Exceptions, with the reason of each group. A group is not written yet only when a later
   ! task row owns it; the reason names that family:
   ! - Remaining sine, sinh, logarithmic and auxiliary integrals, Voigt, Fresnel,
@@ -27,15 +27,12 @@ program coverage
     'sin_integral', 'sin_integral_si', 'sin_cos_integral', 'sinh_integral', &
     'log_integral', 'log_integral_offset', 'trig_integral_f', 'trig_integral_g', &
     'voigt_profile', 'voigt_profile_dgamma', 'voigt_profile_dsigma', 'voigt_profile_dx', &
-    'fresnel', 'fresnel_c', 'fresnel_f', 'fresnel_g', &
-    'fresnel_s', 'lambert_w0', 'lambert_w0_branch', 'lambert_w0_prime', &
-    'lambert_w0_prime_branch', 'lambert_wm1', 'lambert_wm1_branch', 'lambert_wm1_prime', &
-    'lambert_wm1_prime_branch', 'wright_omega', 'wright_omega_prime', 'hyp1f1', &
-    'hyp1f1_regularized', 'hyperu', 'ln_hyp1f1', 'hyp2f1', &
-    'hyp2f1_regularized', 'polylog', 'fermi_dirac_minus_half', 'fermi_dirac_half', &
-    'fermi_dirac_three_halves', 'zeta_complex', 'hurwitz_zeta_complex', 'riemann_siegel_theta', &
-    'hardy_z', 'gram_point', 'zeta_zero', 'stieltjes_gamma', &
-    'function_id', 'function_count', 'function_arity', 'function_name', &
+    'wright_omega', 'wright_omega_prime', &
+    'ln_hyp1f1', &
+    'polylog', &
+    'zeta_complex', 'riemann_siegel_theta', &
+    'zeta_zero', 'stieltjes_gamma', &
+    'function_id', 'function_arity', &
     'call_batch', 'call_batch_stats', 'summary_init', 'summary_values_get', &
     'summary_merge', 'bulk_stats_merge']
   character(len=:), allocatable :: header, source, broken, uheader
