@@ -62,3 +62,17 @@ The two plain-result tests failed before regeneration: the baseline named
 `erfcx::ln_normal_cdf`, which also masked the deliberate gamma mutation.
 The compatibility baseline and the gamma mutation/missing-row proof now pass;
 independent normal-tail oracle replay remains the accuracy check.
+
+Current focused validation: `mw-test --full tests/plain_api_unchanged.rs
+ tests/sverif.rs tests/erfi_normal.rs tests/normal_quantile.rs` exits 0. The
+compatibility suite has six passing checks; sverif has 49 passing checks and
+zero ignored. Results-only regeneration is identical on a second run.
+`ruff check --config tools/lint/ruff-baseline.toml tools/oracle/gen_plain_api.py`
+and `python3 -I tools/check_fixtures.py` pass. Byte comparisons confirm
+Cargo.toml matches both the declared base and the review's reference commit.
+The package file-list/size step passes with 221 files under its 5 MB bound.
+An independently extracted offline archive also passes `cargo test --offline
+-j 2 --no-run` for every packaged test target with the gate's restricted PATH
+and checked number-crate patch. The unpacked `erfi_normal` and `normal_quantile`
+suites pass all four tests. This checks the retained missing-input failure
+without changing Cargo.toml or running the full gate.
