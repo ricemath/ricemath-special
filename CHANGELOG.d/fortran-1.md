@@ -1,0 +1,1 @@
+- Added Fortran integer-order Bessel, cosine and exponential integrals, Fermi-Dirac and Bose-Einstein, complex error and Faddeeva, and Dirichlet bindings, with measured overloads for seven real functions and oracle replay tests.
