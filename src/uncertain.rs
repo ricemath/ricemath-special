@@ -13,8 +13,8 @@ use crate::float::Float;
 
 // The measured-value types are shared by the ricemath libraries: they come from `ricemath-core`
 // (alias `num_core`) and are exported again at the same public paths as before.
-pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// The error of an uncertain call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -283,11 +283,7 @@ fn nary_variance<const N: usize>(g: &[f64; N], s: &[f64; N], r: &[[f64; N]; N]) 
             let (si, sj) = (get(s, i).unwrap_or(0.0), get(s, j).unwrap_or(0.0));
             let rij = at(r, i, j);
             if si > 0.0 && sj > 0.0 && rij != 0.0 {
-                variance += get(g, i).unwrap_or(0.0)
-                    * get(g, j).unwrap_or(0.0)
-                    * si
-                    * sj
-                    * rij;
+                variance += get(g, i).unwrap_or(0.0) * get(g, j).unwrap_or(0.0) * si * sj * rij;
             }
         }
     }

@@ -66,4 +66,3 @@ fn reference_replay_two_inputs() {
     }
     assert!(n >= 100, "{n} rows");
 }
-
