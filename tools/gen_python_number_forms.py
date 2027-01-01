@@ -111,7 +111,7 @@ def main() -> None:
     args = parser.parse_args()
     text = render()
     if args.check:
-        if not TARGET.exists() or TARGET.read_text() != text:
+        if not TARGET.exists() or TARGET.read_text(encoding="utf-8") != text:
             sys.exit("Python number forms metadata is stale")
     else:
         TARGET.write_text(text)

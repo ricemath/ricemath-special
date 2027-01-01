@@ -38,7 +38,8 @@ def _checked_float(value: int | Fraction) -> float:
 
 def _ratio(value: int | Fraction) -> _Ratio:
     """Convert a ratio only after checking the range of both C fields."""
-    _checked_float(value)
+    if isinstance(value, int) or value.denominator == 1:
+        _checked_float(value)
     fraction = Fraction(value)
     if not -(2**63) <= fraction.numerator < 2**63 or fraction.denominator >= 2**63:
         message = "the fraction does not fit the signed 64-bit C ratio fields"
@@ -57,6 +58,10 @@ def _call_ratio(name: str, values: list[Any]) -> float | tuple[float, ...]:
         + [ctypes.POINTER(ErrorDetail)]
     )
     native.restype = ctypes.c_int32
+    for i, value in enumerate(values):
+        if i not in real and isinstance(value, int) and not 0 <= value < 2**32:
+            message = f"{name}: {arguments[i]} must be in 0..={2**32 - 1}"
+            raise OverflowError(message)
     converted = [_ratio(value) if i in real else value for i, value in enumerate(values)]
     outputs = (ctypes.c_double * count)()
     targets = [ctypes.byref(outputs, i * ctypes.sizeof(ctypes.c_double)) for i in range(pointers)]

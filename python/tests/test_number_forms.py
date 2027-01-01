@@ -87,7 +87,7 @@ def test_each_indexed_example(name: str, form: str) -> None:
         if not symbol:
             pytest.skip("The page explains the unavailable C ratio input shape")
         for i in reals:
-            args[i] = Fraction(args[i])
+            args[i] = Fraction(str(args[i]))
     elif form == "f32":
         if not single:
             pytest.skip("No indexed f32 form")
@@ -138,3 +138,20 @@ def test_numpy_is_not_imported_by_the_package() -> None:
         timeout=10,
     )
     _equal((result.returncode, result.stderr), (0, ""))
+
+
+@pytest.mark.parametrize("name", ["expint_en", "polygamma"])
+def test_integer_order_range(name: str) -> None:
+    """Given an invalid integer order, when a ratio form runs, then it cannot wrap in C."""
+    for order in (-1, 2**32):
+        with pytest.raises(OverflowError):
+            getattr(special, name)(order, Fraction(1, 1))
+
+
+def test_fraction_rounding_and_mixed_inputs() -> None:
+    """Given exact ratios, when selected, then the rounded C form accepts nonbinary ratios."""
+    _equal(special.gamma(Fraction(1, 3)), special.gamma(1.0 / 3.0))
+    _equal(special.beta(Fraction(1, 2), 2.0), special.beta(0.5, 2.0))
+    _equal(special.beta(b=2, a=3.0), special.beta(3.0, 2.0))
+    with pytest.raises(OverflowError):
+        special.erf(Fraction(1, 2**64))
