@@ -273,6 +273,7 @@ contains
     do i = 1, n
       a(i) = num(x(i)); m(i) = measured(a(i), 0.01_c_double)
     end do
+    if (n == 2) m(1)%std_dev = 0 ! The C API requires an exact integral order.
     call evaluate(name, a, .false., plain, st2, id)
     corr = 0; corr(1,1) = 1; corr(2,2) = 1
     select case (name)
@@ -315,7 +316,7 @@ contains
       call check(abs(res%gradient(i) - num(d(i))) <= 1.0e-6_c_double * abs(num(d(i))) + &
                  1.0e-12_c_double, trim(name)//' gradient')
     end do
-    variance = sum((res%gradient(:n) * 0.01_c_double)**2)
+    variance = sum((res%gradient(:n) * m(:n)%std_dev)**2)
     call check(abs(res%std_dev - sqrt(variance)) <= 1.0e-12_c_double * sqrt(variance), trim(name)//' spread')
     call check(res%std_dev == correlated%std_dev, trim(name)//' identity correlation')
   end subroutine measured_row
@@ -328,7 +329,7 @@ contains
     integer(c_int32_t) :: props(4)
     integer :: st
     call rm_cos_integral(0.0_c_double, r(1), st, det)
-    call check(rm_error_kind(st) == rm_no_value, 'Ci pole')
+    call check(rm_error_kind(st) == rm_invalid_input, 'Ci excludes zero')
     call rm_dirichlet_character_info(0_c_int32_t, 1_c_int32_t, props, st, det)
     call check(st /= 0 .and. rm_detail_field(det) == 'q', 'character invalid q detail')
     call rm_dirichlet_l(2.0_c_double, 0.0_c_double, 0_c_int32_t, 1_c_int32_t, r, st)
