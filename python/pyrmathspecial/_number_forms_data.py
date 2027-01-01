@@ -965,6 +965,17 @@ ENTRIES = {
     ),
 }
 
+UNINDEXED = {
+    "gamma_ratio": (
+        ("a", "b"),
+        (0, 1),
+        "",
+        True,
+        1,
+        (),
+    ),
+}
+
 EXCLUDED = {
     "airy_ai": "The present Python binding has no plain export.",
     "airy_aip": "The present Python binding has no plain export.",

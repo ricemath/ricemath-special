@@ -12,7 +12,9 @@ from typing import Any
 
 from ._bessel import check
 from ._native import LIB, ErrorDetail
-from ._number_forms_data import ENTRIES
+from ._number_forms_data import ENTRIES, UNINDEXED
+
+_SHAPES = ENTRIES | UNINDEXED
 
 
 class _Ratio(ctypes.Structure):
@@ -49,7 +51,7 @@ def _ratio(value: int | Fraction) -> _Ratio:
 
 def _call_ratio(name: str, values: list[Any]) -> float | tuple[float, ...]:
     """Use the C ratio form with its existing output shape and active error classes."""
-    arguments, real, symbol, _, shape, _ = ENTRIES[name]
+    arguments, real, symbol, _, shape, _ = _SHAPES[name]
     count, pointers = shape if isinstance(shape, tuple) else (shape, shape)
     native = getattr(LIB, symbol)
     native.argtypes = (
@@ -94,7 +96,7 @@ def _wrap(
 ) -> Callable[..., Any]:
     """Keep the signature and delegate plain calls to the selected existing backend."""
     signature = inspect.signature(plain)
-    _, real, symbol, has_single, _, _ = ENTRIES[name]
+    _, real, symbol, has_single, _, _ = _SHAPES[name]
 
     @functools.wraps(plain)
     def function(*args: object, **kwargs: object) -> float | tuple[float, ...]:
@@ -121,7 +123,7 @@ def _wrap(
 
 def _install(namespace: dict[str, Any]) -> None:
     """Wrap each supported existing name; add no public form names."""
-    for name in ENTRIES:
+    for name in _SHAPES:
         plain = namespace[name]
         single = namespace.get(name + "_f32", plain)
         namespace[name] = _wrap(name, plain, single)

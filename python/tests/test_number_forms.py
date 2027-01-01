@@ -161,3 +161,16 @@ def test_fraction_rounding_and_mixed_inputs() -> None:
     _equal(special.beta(b=2, a=3.0), special.beta(3.0, 2.0))
     with pytest.raises(OverflowError):
         special.erf(Fraction(1, 2**64))
+
+
+def test_gamma_quotient_keeps_its_name() -> None:
+    """Given the gamma quotient, when typed inputs are used, then it stays a two-input call."""
+    _equal(special.gamma_ratio(Fraction(5, 1), 3), special.gamma_ratio(5.0, 3.0))
+    numpy = pytest.importorskip("numpy")
+    _equal(
+        special.gamma_ratio(numpy.float32(5), numpy.float32(3)), special.gamma_ratio_f32(5.0, 3.0)
+    )
+    with pytest.raises((ValueError, OverflowError)):
+        special.gamma_ratio(2**53 + 1, 3.0)
+    with pytest.raises(TypeError):
+        special.gamma_ratio(a=True, b=3.0)

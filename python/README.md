@@ -4052,7 +4052,9 @@ or pairs of floats where the original function returns a pair. A mathematical
 exact-result form returns `fractions.Fraction`; none is listed for the current
 Python functions. The plain `gamma_ratio(a, b)` stays the quotient of two gamma
 values; the ratio form of `gamma` is called `gamma_as_ratio` at the boundary and
-is selected here by passing an integer or `Fraction`, without a new public name.
+is selected here by passing an integer or `Fraction`, without a new public name. The quotient `gamma_ratio` has no separate ratio
+row in the shared list, so its exact inputs use checked conversion to its plain
+form; its existing 32-bit form remains available.
 
 Measured inputs keep their existing handling. Lists and buffers keep
 their existing plain and `_f32` entry points. They have no ratio form because the

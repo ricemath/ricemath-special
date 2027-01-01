@@ -24,6 +24,17 @@ def render() -> str:
     header = (ROOT / "capi/include/ricemath_special.h").read_text()
     modules = {m: {f.name: f for f in forms.read_module(m)} for m in {r["module"] for r in rows}}
     entries, excluded = {}, {}
+    indexed = {r["function"] for r in rows}
+    unindexed = {}
+    for name in sorted(names - indexed):
+        match = re.search(r"\bint32_t rm_special_" + name + r"\(([^;]+)\);", header)
+        if not match or name.endswith("_f32"):
+            continue
+        inputs = match[1].split(", double *")[0].split(", ")
+        if not all(re.fullmatch(r"double \w+", p) for p in inputs):
+            continue
+        arguments = tuple(p.split()[1] for p in inputs)
+        unindexed[name] = (arguments, tuple(range(len(arguments))), "", True, 1, ())
     for row in rows:
         name = row["function"]
         f = modules[row["module"]][name]
@@ -82,6 +93,18 @@ def render() -> str:
         lines += [
             "    " + json.dumps(name) + ": (",
             "        " + arg_text + ",",
+            "        " + repr(real) + ",",
+            "        " + json.dumps(ratio) + ",",
+            "        " + repr(single) + ",",
+            "        " + repr(count) + ",",
+            "        " + repr(example) + ",",
+            "    ),",
+        ]
+    lines += ["}", "", "UNINDEXED = {"]
+    for name, (arguments, real, ratio, single, count, example) in unindexed.items():
+        lines += [
+            "    " + json.dumps(name) + ": (",
+            "        (" + ", ".join(json.dumps(x) for x in arguments) + "),",
             "        " + repr(real) + ",",
             "        " + json.dumps(ratio) + ",",
             "        " + repr(single) + ",",
