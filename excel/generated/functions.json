@@ -1041,6 +1041,606 @@
       }
     },
     {
+      "id": "BOSE_EINSTEIN",
+      "name": "BOSE_EINSTEIN",
+      "description": "Computes bose einstein.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FERMI_DIRAC",
+      "name": "FERMI_DIRAC",
+      "description": "Computes fermi dirac.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FERMI_DIRAC_HALF",
+      "name": "FERMI_DIRAC_HALF",
+      "description": "Computes fermi dirac half.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FERMI_DIRAC_MINUS_HALF",
+      "name": "FERMI_DIRAC_MINUS_HALF",
+      "description": "Computes fermi dirac minus half.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FERMI_DIRAC_THREE_HALVES",
+      "name": "FERMI_DIRAC_THREE_HALVES",
+      "description": "Computes fermi dirac three halves.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HYP1F1",
+      "name": "HYP1F1",
+      "description": "Computes hyp1f1.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HYP1F1_REGULARIZED",
+      "name": "HYP1F1_REGULARIZED",
+      "description": "Computes hyp1f1 regularized.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HYP2F1",
+      "name": "HYP2F1",
+      "description": "Computes hyp2f1.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HYP2F1_REGULARIZED",
+      "name": "HYP2F1_REGULARIZED",
+      "description": "Computes hyp2f1 regularized.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ERF_COMPLEX",
+      "name": "ERF_COMPLEX",
+      "description": "Computes erf complex.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "im",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ERFC_COMPLEX",
+      "name": "ERFC_COMPLEX",
+      "description": "Computes erfc complex.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "im",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ERFI_COMPLEX",
+      "name": "ERFI_COMPLEX",
+      "description": "Computes erfi complex.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "im",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FADDEEVA_W",
+      "name": "FADDEEVA_W",
+      "description": "Computes faddeeva w.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "im",
+          "description": "Finite dimensionless argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BOSE_EINSTEIN_U",
+      "name": "BOSE_EINSTEIN_U",
+      "description": "Computes bose einstein with input standard deviations.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_sd",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BOSE_EINSTEIN_PROPAGATE",
+      "name": "BOSE_EINSTEIN_PROPAGATE",
+      "description": "Computes bose einstein with input standard deviations.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_sd",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "correlation",
+          "description": "Row-major input correlation matrix.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FERMI_DIRAC_U",
+      "name": "FERMI_DIRAC_U",
+      "description": "Computes fermi dirac with input standard deviations.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_sd",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FERMI_DIRAC_PROPAGATE",
+      "name": "FERMI_DIRAC_PROPAGATE",
+      "description": "Computes fermi dirac with input standard deviations.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_sd",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "correlation",
+          "description": "Row-major input correlation matrix.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HYP1F1_U",
+      "name": "HYP1F1_U",
+      "description": "Computes hyp1f1 with input standard deviations.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Dimensionless input or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FUNCTION_COUNT",
+      "name": "FUNCTION_COUNT",
+      "description": "Gives the number of entries in the C bulk registry.",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FUNCTION_ID",
+      "name": "FUNCTION_ID",
+      "description": "Finds a C bulk registry ID by name.",
+      "parameters": [
+        {
+          "name": "name",
+          "description": "Exact C bulk function name without the rm_special prefix.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FUNCTION_ARITY",
+      "name": "FUNCTION_ARITY",
+      "description": "Gives the arity of a C bulk registry entry.",
+      "parameters": [
+        {
+          "name": "id",
+          "description": "Zero-based C bulk ID.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FUNCTION_NAME",
+      "name": "FUNCTION_NAME",
+      "description": "Gives the name of a C bulk registry entry.",
+      "parameters": [
+        {
+          "name": "id",
+          "description": "Zero-based C bulk ID.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CALL_BATCH",
+      "name": "CALL_BATCH",
+      "description": "Evaluates a C bulk function on rows of a worksheet range.",
+      "parameters": [
+        {
+          "name": "name",
+          "description": "Exact function name in the C bulk registry.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inputs",
+          "description": "One row per call, one column per input argument.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ERF",
       "name": "ERF",
       "description": "Reads the numbers of a range; a cell that is not a number is an error. */ function cells(range: number[][]): number[] { const values = range.flat(); if (values.some((v: unknown): boolean => typeof v !== \"number\")) throw errorCell(\"#VALUE!\", \"xs: every cell must be a number\"); return values; }  /** Computes the error function.",
@@ -4564,6 +5164,156 @@
       ],
       "result": {
         "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HURWITZ_ZETA_COMPLEX",
+      "name": "HURWITZ_ZETA_COMPLEX",
+      "description": "Computes the complex Hurwitz zeta function, spilling real and imaginary parts.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Real part of s, from 0 to 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "im",
+          "description": "Imaginary part of s, with absolute value at most 10000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Real shift, greater than 0 and at most 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HARDY_Z",
+      "name": "HARDY_Z",
+      "description": "Computes the Hardy function Z(t).",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Finite real coordinate with absolute value at most 1000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRAM_POINT",
+      "name": "GRAM_POINT",
+      "description": "Computes the Gram point with the given index.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Whole index from -1 to 10001.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIRICHLET_CHARACTER_VALUE",
+      "name": "DIRICHLET_CHARACTER_VALUE",
+      "description": "Computes a Dirichlet character value, spilling real and imaginary parts.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Whole modulus from 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Positive whole Conrey label coprime to q, reduced modulo q.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Whole nonnegative argument of the character, at most 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIRICHLET_L",
+      "name": "DIRICHLET_L",
+      "description": "Computes a Dirichlet L-function, spilling real and imaginary parts.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Real part of s, from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "im",
+          "description": "Imaginary part of s, with absolute value at most 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Whole modulus from 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Positive whole Conrey label coprime to q, reduced modulo q.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIRICHLET_CHARACTER_INFO",
+      "name": "DIRICHLET_CHARACTER_INFO",
+      "description": "Gives the properties of a Dirichlet character.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Whole modulus from 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Positive whole Conrey label coprime to q, reduced modulo q.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
         "dimensionality": "matrix"
       }
     }
