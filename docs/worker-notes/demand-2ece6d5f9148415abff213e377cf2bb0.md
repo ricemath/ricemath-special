@@ -16,3 +16,4 @@ Final verification: full Perl suite passes 14,577 assertions; focused Rust check
 Work complete: coverage conflict resolved; paired Fresnel corrected; registry exports, runtime replays and source checks added; no core/C-header changes. Full gate is deferred to factory validation; optional R regeneration has an existing i1 shape failure, with no R files changed.
 Corrected the final perltidy alignment in the replay test; the complete syntax, POD, formatting and lint sweep is rerunning.
 Clippy with warnings as errors passes for perl_measured; its three tests also pass with the language folder absent, confirming the distributed-crate skip path.
+Final checks finished: Perl syntax, POD, perltidy and perlcritic pass; the formatted replay test passes all 295 assertions. Full Perl suite previously passed 14,577 assertions. Coverage/pages and Rust checks pass; ready for factory gate.
