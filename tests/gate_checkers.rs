@@ -370,3 +370,87 @@ with tempfile.TemporaryDirectory() as directory:
 ",
     );
 }
+
+#[test]
+fn given_function_texts_when_read_then_all_requested_names_have_short_distinct_paragraphs() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page = std::fs::read_to_string(root.join("docs/pages/plain-words/part-1.md"))
+        .expect("read plain words page");
+    let expected: std::collections::BTreeSet<_> = [
+        "status_code",
+        "function_info",
+        "function_id",
+        "call_batch",
+        "call_batch_f32",
+        "beta_inc_c",
+        "f_cdf",
+        "f_sf",
+        "binomial_cdf",
+        "expint_en",
+        "polygamma",
+        "hurwitz_zeta",
+        "zeta",
+        "zetac",
+        "dilog",
+        "dirichlet_eta",
+        "logsumexp_weighted",
+        "struve_h0",
+        "struve_h1",
+        "struve_l0",
+        "struve_l1",
+    ]
+    .into_iter()
+    .collect();
+    let mut names = std::collections::BTreeSet::new();
+    let mut paragraphs = std::collections::BTreeSet::new();
+    for section in page.split("\n### ").skip(1) {
+        let (name, body) = section.split_once('\n').expect("heading and body");
+        assert!(names.insert(name), "repeated heading: {name}");
+        let text = body
+            .trim()
+            .strip_prefix("**In plain words:** ")
+            .expect("paragraph label");
+        assert!(!text.contains('\n'), "one paragraph for {name}");
+        assert!(
+            (1..=45).contains(&text.split_whitespace().count()),
+            "{name}"
+        );
+        assert!((1..=3).contains(&text.matches('.').count()), "{name}");
+        assert!(text.ends_with('.'), "complete sentence for {name}");
+        assert!(
+            ["Tells ", "Gives ", "Finds ", "Counts ", "Answers "]
+                .iter()
+                .any(|verb| text.starts_with(verb)),
+            "starts with a verb: {name}"
+        );
+        assert!(
+            text.contains(". Use it "),
+            "use in a second sentence: {name}"
+        );
+        assert!(
+            text.chars()
+                .all(|c| c.is_ascii_alphabetic() || c.is_ascii_whitespace() || ".,'-".contains(c)),
+            "no symbols, formulas or numeric literals: {name}"
+        );
+        assert!(
+            paragraphs.insert(text.to_lowercase()),
+            "distinct text: {name}"
+        );
+    }
+    assert_eq!(names, expected);
+}
+
+#[test]
+fn given_plain_words_checker_when_run_then_self_tests_and_repository_pass_and_gate_calls_it() {
+    python("import runpy; runpy.run_path('tools/check_plain_words.py', run_name='__main__')");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let part = std::fs::read_to_string(root.join("tools/gate.d/96-plain-words.sh"))
+        .expect("read plain words gate step");
+    assert!(
+        part.lines()
+            .any(|line| line == "python3 -I tools/check_plain_words.py")
+    );
+    let gate = std::fs::read_to_string(root.join("tools/gate.sh")).expect("read gate");
+    assert!(gate.contains("for part in tools/gate.d/[0-9][0-9]-*.sh; do"));
+    assert!(gate.contains("(. \"./$part\")"));
+}
