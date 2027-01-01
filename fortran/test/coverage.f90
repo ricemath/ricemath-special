@@ -49,8 +49,9 @@ program coverage
   end if
 
   ! Given a bound plain function, when its deferred number forms appear, then they are accepted.
-  broken = new_line('a')//'  interface rm_gamma'//new_line('a')
-  call scan('rm_special_gamma_f32( rm_special_gamma_as_ratio( rm_special_gamma_i64(', &
+  broken = new_line('a')//'  interface rm_gamma'//new_line('a')// &
+           '  interface rm_erf'//new_line('a')
+  call scan('rm_special_gamma_f32( rm_special_gamma_as_ratio( rm_special_gamma_i64( rm_special_erf_ratio(', &
             broken, nfound, nmiss, .false.)
   if (nmiss /= 0 .or. nfound /= 0) then
     failures = failures + 1
@@ -63,6 +64,11 @@ program coverage
   if (nmiss /= 5 .or. nfound /= 5) then
     failures = failures + 1
     print '(a)', 'coverage: FAILED: orphan forms and the plain gamma_ratio must remain errors'
+  end if
+  call scan('rm_special_gamma_as_ratio(', '', nfound, nmiss, .false.)
+  if (nmiss /= 1 .or. nfound /= 1) then
+    failures = failures + 1
+    print '(a)', 'coverage: FAILED: gamma_as_ratio requires the plain gamma binding'
   end if
 
   ! Given the uncertain header, when it is read, then each _propagate function has a binding
