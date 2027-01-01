@@ -1,0 +1,1 @@
+- Add fixed-seed randomized laws for Bessel zeros, exponential integrals, gamma ratios and Struve functions, with documented tolerance sources and module coverage checks.
