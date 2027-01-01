@@ -302,6 +302,8 @@ static void exercise(HMODULE library, unsigned index) {
     if (strcmp(name, "poisson_cdf") == 0 || strcmp(name, "poisson_sf") == 0) { args[0] = 1.0; args[1] = 2.0; }
     if (strcmp(name, "ln_normal_quantile") == 0) { args[0] = -1.0; }
     if (strcmp(name, "bose_einstein") == 0) { args[0] = 1.5; args[1] = -1.0; }
+    if (strcmp(name, "gram_point") == 0) { args[0] = 0.0; }
+    if (strncmp(name, "lambert_wm1", 11) == 0 && strstr(name, "branch") == NULL) { args[0] = -0.1; }
     if (strcmp(name, "hurwitz_zeta") == 0) { args[0] = 2.0; }
     if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0 || strncmp(name, "spherical_bessel_", 17) == 0) { args[0] = 1.0; }
     if (strstr(name, "bessel_") == name && strstr(name, "_zero") != NULL) { args[0] = 1.0; args[1] = 2.0; }
@@ -493,6 +495,7 @@ static unsigned replay(HMODULE library, const char *path) {
 #include "uncertain.inc"
 #include "integrals.inc"
 #include "reference.inc"
+#include "special.inc"
 static void check_replay_format(void) {
     char valid[] = "R\tf64\terf\tformat\t-\t0\t-\t-\r\n";
     char extra[] = "R\tf64\terf\tformat\t-\t0\t-\t-\t\n";
@@ -545,6 +548,7 @@ int main(int argc, char **argv) {
     failures += check_uncertain(library, "tests/data/uncertain_reference.tsv");
     failures += check_reference(library);
     failures += check_integrals(library);
+    failures += check_special(library);
     if (strcmp(argv[2], "--docs-only") != 0) { failures += replay(library, argv[2]); }
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};

@@ -101,6 +101,10 @@ fn load() -> (BTreeSet<String>, BTreeSet<String>) {
 
 #[test]
 fn every_uncertainty_function_has_an_xll_form() {
+    if !root().join("excel-xll").is_dir() {
+        println!("XLL coverage skipped in packaged crate");
+        return;
+    }
     let (header, xll) = load();
     assert!(
         header.len() >= 40,
@@ -113,6 +117,10 @@ fn every_uncertainty_function_has_an_xll_form() {
 
 #[test]
 fn a_removed_xll_form_fails_and_is_named() {
+    if !root().join("excel-xll").is_dir() {
+        println!("XLL coverage skipped in packaged crate");
+        return;
+    }
     let (header, mut xll) = load();
     assert!(xll.remove("erfi"), "erfi has an XLL form");
     let found = problems(&header, &xll, NOT_POSSIBLE);
@@ -121,6 +129,10 @@ fn a_removed_xll_form_fails_and_is_named() {
 
 #[test]
 fn every_list_entry_has_a_real_reason() {
+    if !root().join("excel-xll").is_dir() {
+        println!("XLL coverage skipped in packaged crate");
+        return;
+    }
     for (name, reason) in NOT_POSSIBLE {
         assert!(!reason.trim().is_empty(), "{name}: empty reason");
         assert!(
