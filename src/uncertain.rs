@@ -416,8 +416,12 @@ pub(crate) fn nary_u<T: Float, const N: usize>(
 mod tests {
     use super::*;
 
-    fn plain2(_: [f64; 2]) -> Result<f64, Error> {
-        Err(Error::NoValue { reason: "unused test callback" })
+    fn plain2(x: [f64; 2]) -> Result<f64, Error> {
+        if x[0] < 0.0 {
+            Err(Error::NoValue { reason: "unused test callback" })
+        } else {
+            Ok(1.0)
+        }
     }
 
     fn gradient_large_small(_: &[f64; 2], _: f64) -> [f64; 2] {
