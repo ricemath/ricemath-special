@@ -218,7 +218,12 @@ fn distinct_xll_f_function_does_not_implement_f32_form() {
     let mut text = fs::read_to_string(&header).unwrap();
     text.push_str("double rm_special_fresnel(double x);\nfloat rm_special_fresnel_f32(float x);\ndouble rm_special_fresnel_f(double x);\n");
     fs::write(header, text).unwrap();
-    fs::write(root.join("go/a.go"), "func qux() {}\nfunc fresnel_f() {}\n").unwrap();
+    fs::create_dir_all(root.join("excel-xll")).unwrap();
+    fs::write(
+        root.join("excel-xll/a.h"),
+        "UDF(fresnel_f, FRESNEL_F, unary, \"auxiliary F\")\n",
+    )
+    .unwrap();
     assert!(run(&root, "--write").status.success());
     let text = read(&root, "excel-xll");
     assert!(
