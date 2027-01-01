@@ -20,6 +20,13 @@ static int final_voigt_row(HMODULE library, char **fields, unsigned *seen) {
            row->val.array.lparray[1].xltype == xltypeNum &&
            fabs(row->val.array.lparray[1].val.num - expected) <= bound;
 }
+static unsigned final_fields(char *line, char **fields) {
+    char *context = NULL;
+    unsigned count = 0;
+    for (char *field = strtok_s(line, "\t\r\n", &context); field != NULL && count < 9;
+         field = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = field; }
+    return count;
+}
 static unsigned final_voigt(HMODULE library) {
     FILE *input = fopen("tests/data/faddeeva/faddeeva.tsv", "r");
     if (input == NULL) { return 1; }
@@ -31,10 +38,7 @@ static unsigned final_voigt(HMODULE library) {
     while (fgets(line, sizeof(line), input) != NULL) {
         if (strncmp(line, "voigt_profile", 13) != 0) { continue; }
         char *fields[9] = {0};
-        char *context = NULL;
-        unsigned count = 0;
-        for (char *field = strtok_s(line, "\t\r\n", &context); field != NULL && count < 9;
-             field = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = field; }
+        const unsigned count = final_fields(line, fields);
         ++rows;
         if (count == 9 && strcmp(fields[0], "voigt_profile_u") == 0) { ++measured; }
         if (count != 9 || final_voigt_row(library, fields, seen) == 0) {

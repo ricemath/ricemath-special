@@ -297,10 +297,7 @@ static void exercise_list(HMODULE library, unsigned index) {
     if (kind == 0) { check_list_nan(library, index); return; }
     check_list_bad(library, index, kind);
 }
-static void exercise(HMODULE library, unsigned index) {
-    double args[] = {0.5, 0.5, 0.5, 0.25};
-    const char *name = entries[index].procedure + 4;
-    if (is_family(name) != 0) { exercise_family(library, index); return; }
+static void exercise_args(const char *name, double *args) {
     if (strcmp(name, "binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
     if (strcmp(name, "binomial_sf") == 0 || strcmp(name, "neg_binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
     if (strcmp(name, "poisson_cdf") == 0 || strcmp(name, "poisson_sf") == 0) { args[0] = 1.0; args[1] = 2.0; }
@@ -313,6 +310,12 @@ static void exercise(HMODULE library, unsigned index) {
     if (strcmp(name, "hurwitz_zeta") == 0) { args[0] = 2.0; }
     if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0 || strncmp(name, "spherical_bessel_", 17) == 0) { args[0] = 1.0; }
     if (strstr(name, "bessel_") == name && strstr(name, "_zero") != NULL) { args[0] = 1.0; args[1] = 2.0; }
+}
+static void exercise(HMODULE library, unsigned index) {
+    double args[] = {0.5, 0.5, 0.5, 0.25};
+    const char *name = entries[index].procedure + 4;
+    if (is_family(name) != 0) { exercise_family(library, index); return; }
+    exercise_args(name, args);
     double expected = 0.0;
     check(entries[index].core(args, &expected) == 0);
     const XLOPER12 *actual = invoke(library, index, args);
