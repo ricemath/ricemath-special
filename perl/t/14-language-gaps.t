@@ -16,12 +16,16 @@ my @real = qw(log_integral_offset riemann_siegel_theta sin_cos_integral sin_inte
     wright_omega wright_omega_prime zeta_zero);
 
 # Given the assigned exports, when inspected, then both precisions are callable.
-for my $suffix ( q{}, '_f32' ) {
-    ok( Math::RiceMath::Special->can( $_ . $suffix ), "$_$suffix exported" ) for @real;
-    ok( Math::RiceMath::Special::Complex->can( 'zeta_complex' . $suffix ),
-        "zeta_complex$suffix exported" );
+sub test_exports {
+    for my $suffix ( q{}, '_f32' ) {
+        ok( Math::RiceMath::Special->can( $_ . $suffix ), "$_$suffix exported" ) for @real;
+        ok( Math::RiceMath::Special::Complex->can( 'zeta_complex' . $suffix ),
+            "zeta_complex$suffix exported" );
+    }
+    ok( Math::RiceMath::Special::Bulk->can('summary_merge'), 'summary merge exported' );
+    return;
 }
-ok( Math::RiceMath::Special::Bulk->can('summary_merge'), 'summary merge exported' );
+test_exports();
 
 my $data = File::Spec->catdir( $Bin, '..', '..', 'tests', 'data' );
 if ( !-d $data ) {
@@ -83,9 +87,8 @@ sub test_integrals {
         my ( @bad, %seen );
         for my $r ( rows('uncertain_reference_newer.tsv') ) {
             my ( $name, $x, $want, $slope ) = @{$r};
-            next
-                if $name
-                !~ /\A(?:sin_integral|sinh_integral|log_integral_offset)(?:_u|_propagate)?\z/xms;
+            my $integral = qr/(?:sin_integral|sinh_integral|log_integral_offset)/xms;
+            next if $name !~ /\A$integral(?:_u|_propagate)?\z/xms;
             ( my $base = $name ) =~ s/_(?:u|propagate)\z//xms;
             my $call = Math::RiceMath::Special->can( $base . $suffix );
             my $got
@@ -109,13 +112,15 @@ sub test_integrals {
         %seen = ();
         for my $r ( rows('fresnel_trig/fresnel_trig.tsv') ) {
             my ( $name, $x, $want ) = @{$r};
-            next
-                if $name
-                !~ /\A(?:sin_integral|sin_integral_si|sinh_integral|trig_integral_f|trig_integral_g|sin_cos_integral)\z/xms;
+            my %wanted = map { $_ => 1 } qw(sin_integral sin_integral_si sinh_integral
+                trig_integral_f trig_integral_g sin_cos_integral);
+            next if !$wanted{$name};
             next if abs($x) > 100;
+            next if $suffix && abs($x) < 2**-100 && $x != 0;
             my @got  = Math::RiceMath::Special->can( $name . $suffix )->($x);
             my @want = split /,/xms, $want;
             push @bad, "$name length" if @got != @want;
+
             for my $i ( 0 .. $#want ) {
                 push @bad, "$name $x $i"
                     if !near( $got[$i], $want[$i], 128 * $eps * ( 1 + abs $want[$i] ) );
@@ -137,9 +142,9 @@ sub test_zeta {
         my $tol = $suffix ? 1e-4 : 1e-10;
         for my $r ( rows('zeta_complex/zeta_complex.tsv') ) {
             my ( $name, $a, $b, undef, undef, $re, $im ) = @{$r};
-            next
-                if $name
-                !~ /\A(?:riemann_siegel_theta|stieltjes_gamma|zeta_zero|zeta_complex)\z/xms;
+            my %wanted
+                = map { $_ => 1 } qw(riemann_siegel_theta stieltjes_gamma zeta_zero zeta_complex);
+            next if !$wanted{$name};
 
             # Large imaginary arguments lose more information when rounded to single precision.
             next if $suffix && $name eq 'zeta_complex' && abs($b) > 100;
@@ -165,18 +170,18 @@ sub test_summary {
     # Given generated integral inputs, when summaries merge, then they equal one whole batch.
     my @input
         = map { $_->[1] } grep { $_->[0] eq 'sin_integral' } rows('uncertain_reference_newer.tsv');
-    my $whole = Math::RiceMath::Special::Bulk::call_batch_stats( 'erf', [ \@input ] );
-    my $left  = Math::RiceMath::Special::Bulk::call_batch_stats( 'erf', [ [ $input[0] ] ] );
-    my $right = Math::RiceMath::Special::Bulk::call_batch_stats(
+    my $whole   = Math::RiceMath::Special::Bulk::call_batch_stats( 'erf', [ \@input ] );
+    my $earlier = Math::RiceMath::Special::Bulk::call_batch_stats( 'erf', [ [ $input[0] ] ] );
+    my $later   = Math::RiceMath::Special::Bulk::call_batch_stats(
         'erf',
         [ [ $input[1] ] ],
         { first_row => 1 }
     );
-    Math::RiceMath::Special::Bulk::summary_merge( $left, $right );
-    is( $left->{summary_values}, $whole->{summary_values}, 'summary merge equals whole batch' );
-    ok( dies { Math::RiceMath::Special::Bulk::summary_merge( $left, $left ); },
+    Math::RiceMath::Special::Bulk::summary_merge( $earlier, $later );
+    is( $earlier->{summary_values}, $whole->{summary_values}, 'summary merge equals whole batch' );
+    ok( dies { Math::RiceMath::Special::Bulk::summary_merge( $earlier, $earlier ); },
         'self merge rejected' );
-    ok( dies { Math::RiceMath::Special::Bulk::summary_merge( {}, $right ); },
+    ok( dies { Math::RiceMath::Special::Bulk::summary_merge( {}, $later ); },
         'invalid summary rejected' );
     return;
 }

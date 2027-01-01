@@ -230,11 +230,13 @@ sub _merge {
 }
 
 sub bulk_stats_merge {
-    return _merge( 'bulk_stats_merge', @_ );
+    my ( $into, $other ) = @_;
+    return _merge( 'bulk_stats_merge', $into, $other );
 }
 
 sub summary_merge {
-    return _merge( 'summary_merge', @_ );
+    my ( $into, $other ) = @_;
+    return _merge( 'summary_merge', $into, $other );
 }
 
 1;
