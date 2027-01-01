@@ -3,3 +3,4 @@ Reproduce retained C tuple-coverage and uncertainty-guide failures, then repair 
 Keep plain function results and existing uncertainty methods unchanged; use focused Rust and generator checks.
 Do not run the full gate in this session; report concrete acceptance evidence and remaining merge validation.
 The C checker already includes the tuple-output exceptions from the retained review; focused reproduction is running. The function guide still gives hyp1f1_regularized_u an inaccurate measured-parameter description and omits its warning/corner fields.
+Reproduction: gate_checkers passed all 14 tests; uncertainty_guide failed at hyp1f1_regularized. Added the missing warning/corner descriptions to the rest-group guide lines and corrected the exact a/b parameters. Next: rerun the guide and numerical uncertainty tests with mw-test.
