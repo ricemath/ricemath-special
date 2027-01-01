@@ -23,7 +23,6 @@ def camel(name: str) -> str:
     return first + "".join(x[0].upper() + x[1:] for x in rest)
 
 
-
 def example_number(text: str) -> Fraction:
     """Reject nonnumeric indexed examples before rendering numeric test inputs."""
     value = forms.number(text)
