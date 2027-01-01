@@ -7,3 +7,18 @@ becomes shorter.
 
 | language | function | reason |
 | --- | --- | --- |
+| r | bessel_ik_nu | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
+| r | bessel_j_prime_zero | the call has two whole-number arguments, and R has no call shape for two whole numbers and one result |
+| r | bessel_j_zero | the call has two whole-number arguments, and R has no call shape for two whole numbers and one result |
+| r | bessel_j_zeros | the call has a whole-number order and a buffer that it fills, and R has no call shape for it |
+| r | bessel_jy_nu | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
+| r | bessel_y_zero | the call has two whole-number arguments, and R has no call shape for two whole numbers and one result |
+| r | dirichlet_character_info | the result is a record of properties written into a whole-number buffer, and an R call has no such output shape |
+| r | fresnel | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
+| r | function_count | the function lists the names of the C library; R calls a function by its own name in the package, so a table of C names is of no use there |
+| r | function_name | the function gives a C name by its index; R calls a function by its own name in the package, so a table of C names is of no use there |
+| r | hyp2f1 | the call has four numbers, and R has no call with four numbers |
+| r | hyp2f1_regularized | the call has four numbers, and R has no call with four numbers |
+| r | ln_hyp1f1 | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
+| r | sin_cos_integral | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
+| r | summary_merge | the call changes a C record of statistics through a pointer, and an R value cannot hold a C record that the library changes in place |
