@@ -2084,7 +2084,51 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **Errors:** an input that is not finite or is outside the domain gives the status `rm_invalid_input`; a pole or an overflow gives `rm_no_value`. The optional argument `detail` names the input. Example: `call rm_logit(2.0_c_double, r, status, det)` gives `rm_invalid_input` and `rm_detail_field(det)` is `p`.
 
-**Not in Fortran:** these functions have no uncertain form in the C library, so Fortran has none. The Bessel functions of whole order, the spherical Bessel functions and the other families that the module does not have are listed in `fortran/test/coverage.f90`, which fails when a C header function is neither in the module nor in its list. See [the Fortran page](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md).
+**Not in Fortran:** these functions have no uncertain form in the C library, so Fortran has none. The remaining families that the module does not have are listed in `fortran/test/coverage.f90`, which fails when a C header function is neither in the module nor in its list. See [the Fortran page](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md).
+
+## Fortran: additional special functions
+
+These calls use the same `result, status, detail` convention as the other subroutines.
+`detail` is optional. Plain real calls accept `real(c_double)` or `real(c_float)` inputs
+under one generic name; the result uses the same kind.
+
+| Call (before result and status) | Result |
+|---|---|
+| `rm_bessel_in(n, x)` | Integer-order modified Bessel I. |
+| `rm_bessel_ine(n, x)` | Scaled integer-order modified Bessel I. |
+| `rm_bessel_jn(n, x)` | Integer-order Bessel J. |
+| `rm_bessel_kn(n, x)` | Integer-order modified Bessel K. |
+| `rm_bessel_kne(n, x)` | Scaled integer-order modified Bessel K. |
+| `rm_bessel_yn(n, x)` | Integer-order Bessel Y. |
+| `rm_cos_integral(x)` | Cosine integral Ci, for positive `x`. |
+| `rm_cos_integral_cin(x)` | Entire cosine integral Cin. |
+| `rm_cosh_integral(x)` | Hyperbolic cosine integral Chi. |
+| `rm_expint_ei(x)` | Exponential integral Ei. |
+| `rm_expint_ei_scaled(x)` | Scaled exponential integral Ei. |
+| `rm_expint_ein(x)` | Entire exponential integral Ein. |
+| `rm_fermi_dirac(s, x)` | Fermi-Dirac integral of order `s`. |
+| `rm_bose_einstein(s, x)` | Bose-Einstein integral of order `s`. |
+| `rm_erf_complex(re, im)` | Complex error function. |
+| `rm_erfc_complex(re, im)` | Complex complementary error function. |
+| `rm_erfi_complex(re, im)` | Complex imaginary error function. |
+| `rm_faddeeva_w(re, im)` | Faddeeva function. |
+| `rm_dirichlet_l(re, im, q, n)` | Dirichlet L-function for the Conrey character `(q, n)`. |
+| `rm_dirichlet_character_value(q, n, m)` | Character value at `m`. |
+| `rm_dirichlet_character_info(q, n)` | Four integer properties: principal flag, even flag, order, conductor. |
+
+Complex results use a two-element real array, with the real part first and the imaginary
+part second. Character properties use `integer(c_int32_t) :: result(4)`. Bessel orders and
+character labels use `integer(c_int32_t)`. Character labels and properties carry the C
+unsigned 32-bit bit patterns in this storage; the wrappers perform no integer arithmetic.
+The character-info call has one form because it has only integer inputs and outputs.
+
+The measured overloads of `rm_cos_integral`, `rm_cosh_integral`, `rm_expint_ei`,
+`rm_expint_ei_scaled`, `rm_expint_ein`, `rm_fermi_dirac` and `rm_bose_einstein` accept
+`measured` inputs and return `measured_result`. They reach the C `_u` and `_propagate`
+operations through the `_propagate` binding, as the other measured calls do. They accept
+optional `correlation` and `detail`. For Fermi-Dirac and Bose-Einstein, the order `s` must
+have standard deviation zero: its derivative is unavailable. The output gradient has
+an unavailable entry for that exact order and a derivative with respect to `x`.
 
 ## COBOL: Airy, Bessel and stable helper functions
 
@@ -3680,7 +3724,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 - C: all 19 functions, each with an `_f32` form. These are `fresnel_c`, `fresnel_s`, `fresnel_f`, `fresnel_g`, `sin_integral`, `sin_integral_si`, `cos_integral`, `cos_integral_cin`, `sinh_integral`, `cosh_integral`, `trig_integral_f`, `trig_integral_g`, `expint_ein`, `expint_ei`, `expint_ei_scaled`, `log_integral`, `log_integral_offset`, and the pairs `fresnel` and `sin_cos_integral`. A pair has two out-pointers `out_a` and `out_b`: `(S, C)` for `fresnel` and `(Si, Ci)` for `sin_cos_integral`. Call `rm_special_fresnel_c(1.0, &y, NULL)` first; it gives `0.7798934003768228`.
 - Python: all 19 functions with `_f32` forms, through ctypes and pyo3. A pair is a tuple of two floats, for example `special.fresnel(1.0)`.
 - R and MATLAB and Octave: the 17 single-result functions. They are not offered for the two pairs `fresnel` and `sin_cos_integral`: the generators of these two languages read only functions with one result pointer.
-- Not yet added: C#, Java, Fortran, COBOL and the Excel XLL. Their generators or hand-written wrappers do not yet know the new C functions.
+- Excel XLL: `SPECIAL.COS_INTEGRAL`, `COS_INTEGRAL_CIN`, `COSH_INTEGRAL`, `EXPINT_EI`, `EXPINT_EI_SCALED` and `EXPINT_EIN`; all except `COS_INTEGRAL_CIN` have `_U` forms taking `x,x_sd`.
+- Not yet added: C#, Java, Fortran and COBOL. Their generators or hand-written wrappers do not yet know the new C functions.
 - Perl: the 34 Airy and Bessel functions of the C library are in `Math::RiceMath::Special`, each with an `_f32` form: the single-result functions return one number; `airy`, `airy_scaled`, the `*_zeros` functions and the `*_fill` functions return a list. The C library has no uncertain form for them, so a `{ value, std_dev }` record gives `InvalidInput`. See docs/perl.md.
 
 **Errors:** An input outside the limits gives the status `invalid_input`; a result that overflows gives `no_value`. A null out-pointer gives `null_pointer` and writes nothing. A panic never crosses the C call.
@@ -4085,3 +4130,32 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `student_t_ppf_u`: `ricemath_special::uncertain_rest::student_t_ppf_u`.
 - `student_t_two_sided_quantile_u`: `ricemath_special::uncertain_rest::student_t_two_sided_quantile_u`.
 - `f_quantile_u`: `ricemath_special::uncertain_rest::f_quantile_u`.
+
+The Excel XLL also offers `SPECIAL.BOSE_EINSTEIN(s,x)` and
+`SPECIAL.BOSE_EINSTEIN_U(s,x,s_sd,x_sd)`. Its measured forms spill value, std_dev
+and note, with independent inputs. Correlation matrices, gradient buffers, complex
+pairs, character records and bulk-statistics records do not fit the supported
+XLL call shapes; see [language coverage](../language-coverage.md).
+
+## Excel Office.js: complex zeta and Dirichlet calls
+
+The add-in exposes `SPECIAL.HURWITZ_ZETA_COMPLEX(re, im, a)`,
+`SPECIAL.HARDY_Z(t)`, `SPECIAL.GRAM_POINT(n)`,
+`SPECIAL.DIRICHLET_CHARACTER_VALUE(q, n, m)`,
+`SPECIAL.DIRICHLET_L(re, im, q, n)` and `SPECIAL.DIRICHLET_CHARACTER_INFO(q, n)`.
+Complex results spill as one row containing real and imaginary parts. Character
+information spills as order, conductor, even flag and principal flag, with flags
+encoded as 0 or 1. The scalar Hardy and Gram calls return one number.
+See [the Office.js function list](../../excel/README.md) for domains and errors,
+and [language coverage](../language-coverage.md) for the mutable statistics-record exclusions.
+
+The Office.js function list also includes `SPECIAL.BOSE_EINSTEIN`,
+`SPECIAL.FERMI_DIRAC`, `SPECIAL.FERMI_DIRAC_HALF`, `SPECIAL.FERMI_DIRAC_MINUS_HALF`,
+`SPECIAL.FERMI_DIRAC_THREE_HALVES`, `SPECIAL.HYP1F1`, `SPECIAL.HYP1F1_REGULARIZED`,
+`SPECIAL.HYP2F1`, `SPECIAL.HYP2F1_REGULARIZED`, `SPECIAL.FADDEEVA_W`,
+`SPECIAL.ERF_COMPLEX`, `SPECIAL.ERFC_COMPLEX` and `SPECIAL.ERFI_COMPLEX`.
+The Bose and Fermi calls have `_U` and `_PROPAGATE` forms, and Kummer has `_U`.
+`SPECIAL.FUNCTION_COUNT`, `SPECIAL.FUNCTION_ID`, `SPECIAL.FUNCTION_NAME` and
+`SPECIAL.FUNCTION_ARITY` query the C bulk registry; `SPECIAL.CALL_BATCH` accepts
+a worksheet range and spills value and status columns. See the Office.js README
+for argument order, uncertainty rows, domains and errors.

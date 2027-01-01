@@ -1,0 +1,1 @@
+- Record the 17 existing MATLAB gateway exclusions in the shared language coverage table, add a package README and coverage regression, and remove the documented names from the MATLAB gap list.
