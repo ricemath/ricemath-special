@@ -18,6 +18,10 @@ def main() -> None:
         "--results-only", action="store_true",
         help="refresh existing result pins while preserving the signature snapshot",
     )
+    parser.add_argument(
+        "--perl-normal-cdf-results-only", action="store_true",
+        help="refresh only the Perl logarithmic normal CDF bit snapshots",
+    )
     args = parser.parse_args()
     result = subprocess.run(
         [
@@ -49,6 +53,29 @@ def main() -> None:
     if not rows:
         message = "Rust exporter returned no pins"
         raise ValueError(message)
+    if args.perl_normal_cdf_results_only:
+        results = {
+            fields[2]: fields[3:5]
+            for row in rows
+            if (fields := row.split("\t"))[:2] == ["bits", "erfcx::ln_normal_cdf"]
+        }
+        target = ROOT / "perl/t/02-part2.t"
+        original = target.read_text(encoding="utf-8")
+        before, marker, data = original.partition("__DATA__\n")
+        if not marker:
+            message = "Perl snapshot DATA section is missing"
+            raise ValueError(message)
+        refreshed = []
+        for row in data.splitlines():
+            fields = row.split()
+            if fields and fields[0] == "ln_normal_cdf":
+                for index in range(1, len(fields), 3):
+                    fields[index + 1:index + 3] = results[fields[index]]
+                refreshed.append(" ".join(fields))
+            else:
+                refreshed.append(row)
+        target.write_text(before + marker + "\n".join(refreshed) + "\n", encoding="utf-8")
+        return
     target = ROOT / "tests/data/plain_api.txt"
     if args.results_only:
         results = {
