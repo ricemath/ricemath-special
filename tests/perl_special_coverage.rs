@@ -127,10 +127,53 @@ fn copy_without_a_function_fails_and_names_it() {
 /// Given the generated Perl documentation, every function has one link target.
 #[test]
 fn perl_documentation_has_unique_function_targets() {
-    let text = fs::read_to_string(root().join("perl/lib/Math/RiceMath/Special.pm"))
-        .expect("Special.pm");
+    let text =
+        fs::read_to_string(root().join("perl/lib/Math/RiceMath/Special.pm")).expect("Special.pm");
     let mut seen = BTreeSet::new();
     for name in text.lines().filter_map(|line| line.strip_prefix("=head2 ")) {
-        assert!(seen.insert(name), "duplicate Perl documentation target: {name}");
+        assert!(
+            seen.insert(name),
+            "duplicate Perl documentation target: {name}"
+        );
     }
+}
+
+/// Given existing POD entries, rerunning the generator preserves one copy of each entry.
+#[test]
+fn stable_perl_documentation_generation_is_idempotent() {
+    let script = "tools/gen_stable_perl_pod.py";
+    if !root().join(script).is_file() {
+        return;
+    }
+    let temporary = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("perl-pod-idempotent");
+    let module = "perl/lib/Math/RiceMath/Special.pm";
+    for file in [script, module] {
+        let destination = temporary.join(file);
+        fs::create_dir_all(destination.parent().unwrap()).unwrap();
+        fs::copy(root().join(file), destination).unwrap();
+    }
+    let pages = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "docs/pages/functions.md"])
+        .current_dir(root())
+        .output()
+        .unwrap();
+    assert!(pages.status.success());
+    fs::create_dir_all(temporary.join("docs/pages")).unwrap();
+    fs::write(temporary.join("docs/pages/functions.md"), pages.stdout).unwrap();
+    let generate = || {
+        let output = std::process::Command::new("python3")
+            .args(["-I", script])
+            .current_dir(&temporary)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        fs::read_to_string(temporary.join(module)).unwrap()
+    };
+    let once = generate();
+    assert_eq!(generate(), once);
+    assert_eq!(fs::read_to_string(root().join(module)).unwrap(), once);
 }

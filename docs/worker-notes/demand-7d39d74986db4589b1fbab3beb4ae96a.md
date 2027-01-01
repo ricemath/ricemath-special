@@ -3,3 +3,4 @@ Read repository rules and inspect the retained review findings against current f
 Repair only task-scoped implementation, generated artifacts, documentation, and binding checks.
 Run focused tests and lint checks; the factory will run the full gate after this session.
 Reproduced duplicate Perl POD targets; resolved the coverage conflict by retaining both sets of rows. Added a uniqueness regression before regenerating the Perl documentation.
+POD regeneration now removes existing stable entries first and podchecker reports no warnings. The merge added obsolete Python exception rows because Python forms already exist; removed those two rows. mw-test requires --full to avoid its Python collection option for Rust.
