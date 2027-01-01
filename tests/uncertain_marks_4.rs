@@ -52,8 +52,8 @@ fn named_functions_have_no_pending_reason() {
 #[test]
 fn given_list_forms_when_scope_generated_then_decisions_are_current_and_checked() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !root.join("tools/oracle/gen_uncertainty_scope.py").is_file() {
-        eprintln!("scope generator is absent in the unpacked package");
+    if !root.join("docs/number-forms").is_dir() {
+        eprintln!("number-form lists are absent in the unpacked package");
         return;
     }
     let output = std::process::Command::new("python3")
