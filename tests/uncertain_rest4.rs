@@ -34,6 +34,9 @@ fn logsum_analytic_slopes_and_plain_bits() {
     }
     let r = logsumexp_u(&[m(2.0, 0.03)], &mut [0.0]).unwrap();
     close(r.std_dev, 0.03);
+    let r = logsumexp_u(&[m(0.0, 0.0), m(-800.0, 1e300)], &mut [0.0; 2]).unwrap();
+    close(r.std_dev, (-800.0 + 1e300_f64.ln()).exp());
+
     let xs = [m(4.0, 0.02); 257];
     close(
         logsumexp_u(&xs, &mut [0.0; 257]).unwrap().std_dev,
@@ -178,6 +181,16 @@ fn domain_and_workspace_errors() {
             &[Measured::exact(f64::NAN)],
             &mut [0.0],
             &mut [0.0]
+        )
+        .is_err()
+    );
+    // The plain call is already nonfinite for an overflowing zero-weight exponential.
+    assert!(
+        logsumexp_weighted_u(
+            &[m(1000.0, 0.1), m(0.0, 0.01)],
+            &[Measured::exact(0.0), Measured::exact(1.0)],
+            &mut [0.0; 2],
+            &mut [0.0; 2]
         )
         .is_err()
     );

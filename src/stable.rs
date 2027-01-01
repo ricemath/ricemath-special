@@ -1404,10 +1404,15 @@ pub fn logsumexp_u<T: Float>(
     let sum = xs
         .iter()
         .fold(0.0, |s, x| s + libm::exp(x.value().to_f64() - max));
-    let sd = xs.iter().fold(0.0, |s, x| {
-        let part = libm::exp(x.value().to_f64() - max) / sum * x.std_dev().to_f64();
-        libm::hypot(s, part)
-    });
+    let log_sum = libm::log(sum);
+    let sd = xs
+        .iter()
+        .filter(|x| x.std_dev() != T::ZERO)
+        .fold(0.0, |s, x| {
+            let part =
+                libm::exp((x.value().to_f64() - max) - log_sum + libm::log(x.std_dev().to_f64()));
+            libm::hypot(s, part)
+        });
     sum_uncertain(value, sd)
 }
 
@@ -1457,7 +1462,7 @@ pub fn logsumexp_weighted_u<T: Float>(
     let (value, sign) = logsumexp_weighted(values, ws)?;
     if !value.is_finite() {
         return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
-            reason: "a zero weighted sum has no finite logarithm or slope",
+            reason: "the plain weighted log-sum has no finite logarithm or slope",
         }));
     }
     let max = xs
