@@ -79,3 +79,26 @@ func TestRangeWarningsAndErrors(t *testing.T) {
 		t.Fatal(res.Err)
 	}
 }
+
+func TestPropagateOverflowUncertainty(t *testing.T) {
+	rule := Rule{}
+	cases := []struct {
+		name string
+		x    []Measured
+		g    []float64
+		corr [][]float64
+		want float64
+	}{
+		{"zero deviation", []Measured{{1, 0}, {1, 1}}, []float64{1e200, 1}, nil, 1},
+		{"negative correlation", []Measured{{1, 1}, {1, 1}}, []float64{1e200, 1e200}, [][]float64{{1, -0.5}, {-0.5, 1}}, 1e200},
+		{"ordinary", []Measured{{1, 0}, {1, 2}}, []float64{1e200, 1}, nil, 2},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			res := Propagate(rule, tc.x, tc.corr, 1, tc.g)
+			if res.Err != nil || res.StdDev != tc.want {
+				t.Fatalf("got std_dev=%g err=%v, want %g", res.StdDev, res.Err, tc.want)
+			}
+		})
+	}
+}

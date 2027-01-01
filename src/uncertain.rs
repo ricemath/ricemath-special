@@ -276,6 +276,50 @@ fn get<T: Copy, const N: usize>(a: &[T; N], i: usize) -> Option<T> {
     a.get(i).copied()
 }
 
+fn nary_variance<const N: usize>(g: &[f64; N], s: &[f64; N], r: &[[f64; N]; N]) -> f64 {
+    let mut variance = 0.0_f64;
+    for i in 0..N {
+        for j in 0..N {
+            let (si, sj) = (get(s, i).unwrap_or(0.0), get(s, j).unwrap_or(0.0));
+            let rij = at(r, i, j);
+            if si > 0.0 && sj > 0.0 && rij != 0.0 {
+                variance += get(g, i).unwrap_or(0.0) * get(g, j).unwrap_or(0.0) * si * sj * rij;
+            }
+        }
+    }
+    variance
+}
+
+fn nary_std_dev<const N: usize>(g: &[f64; N], s: &[f64; N], r: &[[f64; N]; N]) -> Option<f64> {
+    let variance = nary_variance(g, s, r);
+    if variance.is_finite() {
+        return Some(variance.max(0.0).sqrt());
+    }
+    let mut scale = 0.0_f64;
+    for i in 0..N {
+        let product = get(g, i).unwrap_or(0.0) * get(s, i).unwrap_or(0.0);
+        if product.abs() > scale {
+            scale = product.abs();
+        }
+    }
+    if !scale.is_finite() {
+        return None;
+    }
+    let mut scaled_variance = 0.0_f64;
+    for i in 0..N {
+        for j in 0..N {
+            let (si, sj) = (get(s, i).unwrap_or(0.0), get(s, j).unwrap_or(0.0));
+            let rij = at(r, i, j);
+            if si > 0.0 && sj > 0.0 && rij != 0.0 {
+                scaled_variance += (get(g, i).unwrap_or(0.0) * si / scale)
+                    * (get(g, j).unwrap_or(0.0) * sj / scale)
+                    * rij;
+            }
+        }
+    }
+    Some(scale * scaled_variance.max(0.0).sqrt())
+}
+
 /// Run an N-input `_propagate` function. `_u` calls it with `corr = None` and drops the gradient.
 pub(crate) fn nary<T: Float, const N: usize>(
     value: [T; N],
@@ -319,7 +363,6 @@ pub(crate) fn nary<T: Float, const N: usize>(
     };
     let g = (rule.grad)(&v64, y64);
     let mut gradient = [T::ZERO; N];
-    let mut var = 0.0_f64;
     let mut warning = None;
     for i in 0..N {
         let (gi, si) = (get(&g, i).unwrap_or(f64::NAN), get(&s64, i).unwrap_or(0.0));
@@ -341,23 +384,17 @@ pub(crate) fn nary<T: Float, const N: usize>(
             }
         }
     }
-    for i in 0..N {
-        for j in 0..N {
-            let (si, sj) = (get(&s64, i).unwrap_or(0.0), get(&s64, j).unwrap_or(0.0));
-            if si > 0.0 && sj > 0.0 {
-                var +=
-                    get(&g, i).unwrap_or(0.0) * get(&g, j).unwrap_or(0.0) * si * sj * at(&r, i, j);
-            }
-        }
-    }
-    let sd = T::from_f64(var.max(0.0)).sqrt();
-    if !sd.is_finite() {
+    let Some(standard_deviation64) = nary_std_dev(&g, &s64, &r) else {
+        return Err(UncertainError::Unavailable(NO_SLOPE_N));
+    };
+    let standard_deviation = T::from_f64(standard_deviation64);
+    if !standard_deviation.is_finite() {
         return Err(UncertainError::Unavailable(NO_SLOPE_N));
     }
     Ok(Propagated {
         output: Uncertain {
             value: y,
-            std_dev: sd,
+            std_dev: standard_deviation,
             warning,
         },
         gradient,
@@ -373,4 +410,67 @@ pub(crate) fn nary_u<T: Float, const N: usize>(
     let value = x.map(|m| m.value());
     let std_dev = x.map(|m| m.std_dev());
     Ok(nary(value, std_dev, None, plain, rule)?.output)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn plain2(x: [f64; 2]) -> Result<f64, Error> {
+        if x[0] < 0.0 {
+            Err(Error::NoValue {
+                reason: "unused test callback",
+            })
+        } else {
+            Ok(1.0)
+        }
+    }
+
+    fn gradient_large_small(_: &[f64; 2], _: f64) -> [f64; 2] {
+        [1.0e200, 1.0]
+    }
+
+    fn gradient_large_large(_: &[f64; 2], _: f64) -> [f64; 2] {
+        [1.0e200, 1.0e200]
+    }
+
+    #[test]
+    fn nary_variance_handles_overflow_and_zero_deviation() {
+        let rule = NRule {
+            names: ["a", "b"],
+            lo: [f64::NEG_INFINITY; 2],
+            hi: [f64::INFINITY; 2],
+            plain64: plain2,
+            grad: gradient_large_small,
+        };
+        let p = nary([1.0, 1.0], [0.0, 1.0], None, plain2, &rule).unwrap();
+        assert_eq!(p.output.std_dev, 1.0);
+    }
+
+    #[test]
+    fn nary_variance_scales_overflowing_correlated_terms() {
+        let rule = NRule {
+            names: ["a", "b"],
+            lo: [f64::NEG_INFINITY; 2],
+            hi: [f64::INFINITY; 2],
+            plain64: plain2,
+            grad: gradient_large_large,
+        };
+        let corr = Some([[1.0, -0.5], [-0.5, 1.0]]);
+        let p = nary([1.0, 1.0], [1.0, 1.0], corr, plain2, &rule).unwrap();
+        assert_eq!(p.output.std_dev, 1.0e200);
+    }
+
+    #[test]
+    fn nary_variance_keeps_ordinary_result() {
+        let rule = NRule {
+            names: ["a", "b"],
+            lo: [f64::NEG_INFINITY; 2],
+            hi: [f64::INFINITY; 2],
+            plain64: plain2,
+            grad: gradient_large_small,
+        };
+        let p = nary([1.0, 1.0], [0.0, 2.0], None, plain2, &rule).unwrap();
+        assert_eq!(p.output.std_dev, 2.0);
+    }
 }
