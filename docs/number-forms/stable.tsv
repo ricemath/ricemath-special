@@ -3,8 +3,8 @@ log1pexp	yes	native	yes	rounded	yes		-40.0_f64
 log1mexp	yes	native	yes	rounded	yes		-1e-10_f64	
 logaddexp	yes	native	yes	rounded	yes		1000.0_f64, 1000.0	
 logsubexp	yes	native	yes	rounded	yes		0.0_f64, 1.0	
-logsumexp	yes	native	-	rounded	yes		&[1000.0_f64, 1000.0, 1000.0]	Analytic first-order propagation; see docs/methods/stable.md
-logsumexp_weighted	yes	native	-	rounded	yes		&[0.0_f64, 0.0], &[1.0, -3.0]	Analytic first-order propagation; see docs/methods/stable.md
+logsumexp	yes	native	yes	rounded	yes		&[1000.0_f64, 1000.0, 1000.0]	Analytic first-order propagation; see docs/methods/stable.md
+logsumexp_weighted	yes	native	yes	rounded	yes		&[0.0_f64, 0.0], &[1.0, -3.0]	Analytic first-order propagation; see docs/methods/stable.md
 logit	yes	native	yes	rounded	yes		0.5_f64	
 expit	yes	native	yes	rounded	yes		0.0_f64	
 log_expit	yes	native	yes	rounded	yes		-1000.0_f64	

@@ -3,3 +3,4 @@ I will add forms or precise supported reasons, with regression tests for the mar
 I will regenerate derived lists and run focused Rust and documentation checks; the factory runs the full gate.
 The marks test fails on the base Bessel fill reasons as expected; complex forms already exist. Implementing analytic log-sum propagation with caller scratch, and bulk-form reasons for Bessel.
 - 2027-01-01T16:23:51Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/number-forms/bessel.tsv, docs/number-forms/stable.tsv, docs/number-forms/zeta_complex/mod.tsv, docs/worker-notes/demand-86d304caabb84c058abaefd6d0ed8ac1.md, src/stable.rs, tests/uncertain_marks_4.rs.
+Added the two list forms and analytic tests for both float types, signed and zero weights, tiny weights, large shifts, cancellation and workspace errors. The marks test now passes; propagation tests are running.

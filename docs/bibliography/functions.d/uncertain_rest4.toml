@@ -1,0 +1,10 @@
+["logsumexp_u"]
+kind = "derived"
+method = "docs/methods/stable.md#logsumexp_u"
+note = "First-order propagation derived from the defining sum; no external source read."
+
+["logsumexp_weighted_u"]
+kind = "derived"
+method = "docs/methods/stable.md#logsumexp_weighted_u"
+note = "First-order propagation derived from the defining sum; no external source read."
+

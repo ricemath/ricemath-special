@@ -1350,7 +1350,11 @@ fn sum_uncertain<T: Float>(value: T, sd: f64) -> Result<Uncertain<T>, UncertainE
             reason: "the log-sum has no finite representable standard deviation",
         }));
     }
-    Ok(Uncertain { value, std_dev, warning: None })
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: None,
+    })
 }
 
 /// [`logsumexp`] for independent measured, finite, dimensionless inputs.
@@ -1379,7 +1383,10 @@ fn sum_uncertain<T: Float>(value: T, sd: f64) -> Result<Uncertain<T>, UncertainE
 /// [`logsumexp_weighted_u`].
 ///
 /// # References
-/// Method: `docs/methods/stable.md#logsumexp_u`; derived from [`logsumexp`].
+///
+/// Method: `docs/methods/stable.md#logsumexp_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn logsumexp_u<T: Float>(
     xs: &[Measured<T>],
     work: &mut [T],
@@ -1391,8 +1398,12 @@ pub fn logsumexp_u<T: Float>(
             reason: "an empty log-sum has no finite value or slope",
         }));
     }
-    let max = xs.iter().fold(f64::NEG_INFINITY, |m, x| m.max(x.value().to_f64()));
-    let sum = xs.iter().fold(0.0, |s, x| s + libm::exp(x.value().to_f64() - max));
+    let max = xs
+        .iter()
+        .fold(f64::NEG_INFINITY, |m, x| m.max(x.value().to_f64()));
+    let sum = xs
+        .iter()
+        .fold(0.0, |s, x| s + libm::exp(x.value().to_f64() - max));
     let sd = xs.iter().fold(0.0, |s, x| {
         let part = libm::exp(x.value().to_f64() - max) / sum * x.std_dev().to_f64();
         libm::hypot(s, part)
@@ -1431,7 +1442,10 @@ pub fn logsumexp_u<T: Float>(
 /// [`logsumexp_u`].
 ///
 /// # References
-/// Method: `docs/methods/stable.md#logsumexp_weighted_u`; derived from [`logsumexp_weighted`].
+///
+/// Method: `docs/methods/stable.md#logsumexp_weighted_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
 pub fn logsumexp_weighted_u<T: Float>(
     xs: &[Measured<T>],
     weights: &[Measured<T>],
@@ -1446,9 +1460,15 @@ pub fn logsumexp_weighted_u<T: Float>(
             reason: "a zero weighted sum has no finite logarithm or slope",
         }));
     }
-    let max = xs.iter().zip(weights).filter(|(_, w)| w.value() != T::ZERO)
+    let max = xs
+        .iter()
+        .zip(weights)
+        .filter(|(_, w)| w.value() != T::ZERO)
         .fold(f64::NEG_INFINITY, |m, (x, _)| m.max(x.value().to_f64()));
-    let sum = xs.iter().zip(weights).filter(|(_, w)| w.value() != T::ZERO)
+    let sum = xs
+        .iter()
+        .zip(weights)
+        .filter(|(_, w)| w.value() != T::ZERO)
         .fold(0.0, |s, (x, w)| {
             s + w.value().to_f64() * libm::exp(x.value().to_f64() - max)
         });
@@ -1457,8 +1477,9 @@ pub fn logsumexp_weighted_u<T: Float>(
     for (x, w) in xs.iter().zip(weights) {
         let exponent = (x.value().to_f64() - max) - log_sum;
         if x.std_dev() != T::ZERO && w.value() != T::ZERO {
-            let part = libm::exp(exponent + libm::log(w.value().to_f64().abs())
-                + libm::log(x.std_dev().to_f64()));
+            let part = libm::exp(
+                exponent + libm::log(w.value().to_f64().abs()) + libm::log(x.std_dev().to_f64()),
+            );
             sd = libm::hypot(sd, part);
         }
         if w.std_dev() != T::ZERO {

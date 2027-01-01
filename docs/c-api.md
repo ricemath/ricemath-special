@@ -33510,6 +33510,8 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 Rust measured forms outside this C interface:
 
+- `logsumexp_u`: not exported, the C form comes with its own task.
+- `logsumexp_weighted_u`: not exported, the C form comes with its own task.
 - `trig_integral_g_u`: not exported, the C form comes with its own task.
 - `zeta_complex_u`: not exported, the C form comes with its own task.
 - `hurwitz_zeta_complex_u`: not exported, the C form comes with its own task.

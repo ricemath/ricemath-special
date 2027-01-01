@@ -1,0 +1,1 @@
+- Added `stable::logsumexp_u` and `stable::logsumexp_weighted_u` for independent measured list inputs with caller-owned scratch and analytic derivatives. Resolved the six Bessel bulk uncertainty marks and recorded the existing three complex measured forms.
