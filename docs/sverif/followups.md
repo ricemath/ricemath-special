@@ -108,3 +108,9 @@ Before regeneration, `prove -I perl/lib perl/t/02-part2.t` failed tests 29 and
 with the release C library and the gate's Perl module search path. Repeating
 the generator produces identical bytes. Ruff, Perl syntax, Perlcritic and
 Perltidy checks cover the changed generator and test; no comparison is weakened.
+The gate's full Perl package replay (`prove -I perl/lib -r perl/t`, with the
+release C library and generated Rust fixture stream) passes all 16 files and
+14,221 assertions in 28 seconds. The focused Rust compatibility, sverif,
+erfi/normal and normal-quantile suites also pass; sverif has 49 passing tests
+and zero ignored. The fixture manifest and 730-callable upstream inventory
+checks pass. Criterion 3 still requires the factory's full gate for this head.
