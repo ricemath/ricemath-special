@@ -13,3 +13,4 @@ Part-2 replay passes all 295 assertions in 1 second; Rust source/parity tests pa
 The full suite also requires the user guide to name all new exports. I will add those signatures to docs/perl.md and update the exact export counts, then rerun the complete Perl checks.
 Updated both exact export-count assertions to 274, documented every added export on the Perl guide, and formatted Special.pm. The complete Perl suite is rerunning.
 Final verification: full Perl suite passes 14,577 assertions; focused Rust checks pass, coverage/pages checks pass, and all 30 assigned names are absent from the Perl gaps. Full gate remains with the factory as required.
+Work complete: coverage conflict resolved; paired Fresnel corrected; registry exports, runtime replays and source checks added; no core/C-header changes. Full gate is deferred to factory validation; optional R regeneration has an existing i1 shape failure, with no R files changed.
