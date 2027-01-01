@@ -111,7 +111,7 @@ sub test_measured {
             my $base = $name;
             $base =~ s/_(?:u|propagate)\z//xms;
             my %wanted = map { $_ => 1 }
-                qw(cos_integral cosh_integral expint_ei expint_ei_scaled expint_ein);
+                qw(cos_integral cosh_integral expint_ei expint_ei_scaled expint_ein log_integral fresnel_c fresnel_s);
             next if !$wanted{$base};
             my $call = Math::RiceMath::Special->can( $base . $suffix );
             my $got
@@ -131,7 +131,7 @@ sub test_measured {
             $have{$name}++;
         }
         is( \@bad,             [], "measured and plain$suffix replay" );
-        is( scalar keys %have, 15, 'all plain and uncertain forms replayed' );
+        is( scalar keys %have, 24, 'all plain and uncertain forms replayed' );
         @bad = ();
         for my $r ( rows('fresnel_trig/fresnel_trig.tsv') ) {
             my ( $name, $x, $want ) = @{$r};
@@ -297,18 +297,59 @@ sub test_bulk {
 
 sub test_plain_only_inputs {
 
-    # Given functions without propagation wrappers, when measured inputs are passed, then both precisions reject them.
+# Given functions without propagation wrappers, when measured inputs are passed, then both precisions reject them.
     my @plain = qw(fresnel_f fresnel_g hardy_z gram_point lambert_w0 lambert_wm1
         lambert_w0_prime lambert_wm1_prime lambert_w0_branch lambert_wm1_branch
         lambert_w0_prime_branch lambert_wm1_prime_branch);
     for my $suffix ( q{}, '_f32' ) {
         for my $name (@plain) {
-            my $call = Math::RiceMath::Special->can( $name . $suffix );
+            my $call  = Math::RiceMath::Special->can( $name . $suffix );
             my $error = dies { $call->( { value => 1, std_dev => 0.01 } ); };
             isa_ok( $error, ['Math::RiceMath::Special::Error::InvalidInput'] );
             like( "$error", qr/has no uncertain form/xms, "$name$suffix rejects measured input" );
         }
     }
+    return;
+}
+
+sub test_registry {
+
+# Given the bulk registry, when names and ids are round-tripped, then queries and batch arities agree.
+    my $package = 'Math::RiceMath::Special::Bulk';
+    my $count   = $package->can('function_count')->();
+    ok( $count > 0, 'registry is not empty' );
+    for my $id ( 0 .. $count - 1 ) {
+        my $name = $package->can('function_name')->($id);
+        is( $package->can('function_id')->($name), $id, "$name registry round trip" );
+        my $arity = $package->can('function_arity')->($id);
+        ok( $arity > 0, "$name has input arguments" );
+    }
+    ok( dies { $package->can('function_id')->('unknown'); }, 'unknown registry name rejected' );
+    for my $id ( -1, 0.5, 2**31, $count ) {
+        ok( dies { $package->can('function_arity')->($id); }, 'invalid registry id rejected' );
+    }
+    return;
+}
+
+sub test_zeta_helpers {
+
+# Given generated zeta-family rows, when replayed, then complex values, Hardy Z and Gram points match.
+    my %have;
+    my @bad;
+    for my $r ( rows('zeta_complex/zeta_complex.tsv') ) {
+        my ( $name, $a, $b, $c, undef, $re, $im ) = @{$r};
+        next if $name !~ /\A(?:hurwitz_zeta_complex|hardy_z|gram_point)\z/xms;
+        my ( $got_re, $got_im )
+            = $name eq 'hurwitz_zeta_complex'
+            ? Math::RiceMath::Special::Complex::hurwitz_zeta_complex( $a, $b, $c )
+            : ( Math::RiceMath::Special->can($name)->($a), 0 );
+        push @bad, "$name $a $b $c"
+            if !near( $got_re, $re, 1e-9 * ( 1 + abs $re ) )
+            || !near( $got_im, $im, 1e-9 * ( 1 + abs $im ) );
+        $have{$name}++;
+    }
+    is( \@bad, [], 'zeta helpers replay' );
+    ok( $have{$_}, "$_ replayed" ) for qw(hurwitz_zeta_complex hardy_z gram_point);
     return;
 }
 
@@ -319,7 +360,7 @@ sub test_part2 {
         lambert_wm1 lambert_w0_prime lambert_wm1_prime lambert_w0_branch lambert_wm1_branch
         lambert_w0_prime_branch lambert_wm1_prime_branch hardy_z gram_point);
     for my $suffix ( q{}, '_f32' ) {
-        ok( Math::RiceMath::Special->can( $_ . $suffix ), "$_$suffix exists" ) for @scalar;
+        ok( Math::RiceMath::Special->can( $_ . $suffix ),          "$_$suffix exists" ) for @scalar;
         ok( Math::RiceMath::Special::Complex->can( $_ . $suffix ), "$_$suffix exists" )
             for qw(faddeeva_w hurwitz_zeta_complex);
     }
@@ -360,6 +401,10 @@ sub test_part2 {
         my ( $name, $x, $want, $error ) = @{$r};
         next if $name !~ /\Afresnel_[csfg]\z/xms || ( $error // q{-} ) ne q{-};
         my $got = Math::RiceMath::Special->can($name)->($x);
+        if ( $name eq 'fresnel_c' || $name eq 'fresnel_s' ) {
+            my @pair = Math::RiceMath::Special::fresnel($x);
+            push @bad, "fresnel pair $name $x" if $pair[ $name eq 'fresnel_c' ? 0 : 1 ] != $got;
+        }
         push @bad, "$name $x" if !near( $got, $want, 2**-40 * ( 1 + abs $want ) );
         $count++;
     }
@@ -376,6 +421,8 @@ test_complex();
 test_dirichlet();
 test_bulk();
 test_plain_only_inputs();
+test_registry();
+test_zeta_helpers();
 test_part2();
 done_testing;
 1;
