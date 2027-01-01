@@ -295,6 +295,62 @@ sub test_bulk {
     return;
 }
 
+sub test_part2 {
+
+    # Given part 2 functions, when exported, then each plain, single precision and bulk name exists.
+    my @scalar = qw(log_integral fresnel_c fresnel_s fresnel_f fresnel_g fresnel lambert_w0
+        lambert_wm1 lambert_w0_prime lambert_wm1_prime lambert_w0_branch lambert_wm1_branch
+        lambert_w0_prime_branch lambert_wm1_prime_branch hardy_z gram_point);
+    for my $suffix ( q{}, '_f32' ) {
+        ok( Math::RiceMath::Special->can( $_ . $suffix ), "$_$suffix exists" ) for @scalar;
+        ok( Math::RiceMath::Special::Complex->can( $_ . $suffix ), "$_$suffix exists" )
+            for qw(faddeeva_w hurwitz_zeta_complex);
+    }
+    ok( Math::RiceMath::Special::Bulk->can($_), "$_ exists" ) for qw(function_count function_name);
+
+    # Given generated Faddeeva rows, when replayed, then each value meets its row bound.
+    my @bad;
+    my $count = 0;
+    for my $r ( rows('faddeeva/faddeeva.tsv') ) {
+        my ( $name, $re, $im, undef, $error, $want_re, $want_im, $scale, $k ) = @{$r};
+        next if $name ne 'faddeeva_w' || $error ne q{-};
+        my ( $got_re, $got_im ) = Math::RiceMath::Special::Complex::faddeeva_w( $re, $im );
+        push @bad, "$re $im"
+            if !near( $got_re, $want_re, $k * 2**-52 * $scale )
+            || !near( $got_im, $want_im, $k * 2**-52 * $scale );
+        $count++;
+    }
+    is( \@bad, [], 'faddeeva_w replay' );
+    ok( $count > 0, "faddeeva_w replay count $count" );
+
+    # Given generated Lambert W rows, when replayed, then each value meets its row bound.
+    @bad   = ();
+    $count = 0;
+    for my $r ( rows('lambert_w/lambert_w.tsv') ) {
+        my ( $name, $x, $error, $want, undef, $scale, $k ) = @{$r};
+        next if $name !~ /\Alambert_w(?:0|m1)(?:_prime)?(?:_branch)?\z/xms || $error ne q{-};
+        my $call = Math::RiceMath::Special->can($name) or next;
+        push @bad, "$name $x" if !near( $call->($x), $want, $k * 2**-52 * $scale );
+        $count++;
+    }
+    is( \@bad, [], 'lambert replay' );
+    ok( $count > 0, "lambert replay count $count" );
+
+    # Given generated Fresnel rows, when replayed, then each value is close to its reference.
+    @bad   = ();
+    $count = 0;
+    for my $r ( rows('fresnel_trig/fresnel_trig.tsv') ) {
+        my ( $name, $x, $want, $error ) = @{$r};
+        next if $name !~ /\Afresnel_[csfg]\z/xms || ( $error // q{-} ) ne q{-};
+        my $got = Math::RiceMath::Special->can($name)->($x);
+        push @bad, "$name $x" if !near( $got, $want, 2**-40 * ( 1 + abs $want ) );
+        $count++;
+    }
+    is( \@bad, [], 'fresnel replay' );
+    ok( $count > 0, "fresnel replay count $count" );
+    return;
+}
+
 test_exports();
 test_orders();
 test_ei();
@@ -302,5 +358,6 @@ test_measured();
 test_complex();
 test_dirichlet();
 test_bulk();
+test_part2();
 done_testing;
 1;

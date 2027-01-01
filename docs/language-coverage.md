@@ -18,6 +18,14 @@ becomes shorter.
 | perl | expint_ei_scaled_u | the name is expint_ei_scaled with a { value, std_dev } input; the returned record includes the gradient |
 | perl | expint_ein_propagate | the name is expint_ein with a { value, std_dev } input; the returned record includes the gradient |
 | perl | expint_ein_u | the name is expint_ein with a { value, std_dev } input; the returned record includes the gradient |
+| perl | fresnel_c_propagate | the name is fresnel_c with a { value, std_dev } input; the returned record includes the gradient |
+| perl | fresnel_c_u | the name is fresnel_c with a { value, std_dev } input; the returned record includes the gradient |
+| perl | fresnel_s_propagate | the name is fresnel_s with a { value, std_dev } input; the returned record includes the gradient |
+| perl | fresnel_s_u | the name is fresnel_s with a { value, std_dev } input; the returned record includes the gradient |
+| perl | log_integral_propagate | the name is log_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | log_integral_u | the name is log_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | lambert_w0_u | the C form takes its measured input record by value and the Perl loader passes such records only through the pointer form of the propagate functions; this function has no propagate symbol in the C library |
+| perl | lambert_wm1_u | the C form takes its measured input record by value and the Perl loader passes such records only through the pointer form of the propagate functions; this function has no propagate symbol in the C library |
 | excel | bulk_stats_merge | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
 | excel | call_batch_stats | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
 | go | dirichlet_character_info | the name is NewDirichletCharacter with DirichletCharacter.IsPrincipal, IsEven, Order and Conductor |
