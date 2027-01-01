@@ -4,3 +4,4 @@ Repair only task-scoped implementation, generated artifacts, documentation, and 
 Run focused tests and lint checks; the factory will run the full gate after this session.
 Reproduced duplicate Perl POD targets; resolved the coverage conflict by retaining both sets of rows. Added a uniqueness regression before regenerating the Perl documentation.
 POD regeneration now removes existing stable entries first and podchecker reports no warnings. The merge added obsolete Python exception rows because Python forms already exist; removed those two rows. mw-test requires --full to avoid its Python collection option for Rust.
+The Perl uniqueness test passes and lint standard v1 reports no findings. Added an idempotence test that runs the generator twice in a temporary repository copy; C examples, boundary cases and fixture replay are running through mw-test.
