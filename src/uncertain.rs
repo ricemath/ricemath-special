@@ -417,7 +417,7 @@ mod tests {
     use super::*;
 
     fn plain2(_: [f64; 2]) -> Result<f64, Error> {
-        Ok(1.0)
+        Err(Error::NoValue { reason: "unused test callback" })
     }
 
     fn gradient_large_small(_: &[f64; 2], _: f64) -> [f64; 2] {
