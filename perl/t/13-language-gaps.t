@@ -295,6 +295,23 @@ sub test_bulk {
     return;
 }
 
+sub test_plain_only_inputs {
+
+    # Given functions without propagation wrappers, when measured inputs are passed, then both precisions reject them.
+    my @plain = qw(fresnel_f fresnel_g hardy_z gram_point lambert_w0 lambert_wm1
+        lambert_w0_prime lambert_wm1_prime lambert_w0_branch lambert_wm1_branch
+        lambert_w0_prime_branch lambert_wm1_prime_branch);
+    for my $suffix ( q{}, '_f32' ) {
+        for my $name (@plain) {
+            my $call = Math::RiceMath::Special->can( $name . $suffix );
+            my $error = dies { $call->( { value => 1, std_dev => 0.01 } ); };
+            isa_ok( $error, ['Math::RiceMath::Special::Error::InvalidInput'] );
+            like( "$error", qr/has no uncertain form/xms, "$name$suffix rejects measured input" );
+        }
+    }
+    return;
+}
+
 sub test_part2 {
 
     # Given part 2 functions, when exported, then each plain, single precision and bulk name exists.
@@ -358,6 +375,7 @@ test_measured();
 test_complex();
 test_dirichlet();
 test_bulk();
+test_plain_only_inputs();
 test_part2();
 done_testing;
 1;

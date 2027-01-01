@@ -1,0 +1,1 @@
+- Align the Perl measured-export source check with plain-only Fresnel, Lambert W and zeta helpers, and verify their measured-input rejection in both precisions.
