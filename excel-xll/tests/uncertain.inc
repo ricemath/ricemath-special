@@ -102,7 +102,7 @@ static int check_reference_row(HMODULE library, char *line) {
     (void)snprintf(base, sizeof(base), "%.*s", (int)(name_length - 2), name);
     const unsigned plain = find_plain(base);
     if (index == sizeof(uentries) / sizeof(uentries[0]) || plain == sizeof(entries) / sizeof(entries[0])) { return 0; }
-    double args[3] = {0};
+    double args[4] = {0};
     double slopes[3] = {0};
     double deviations[3] = {0};
     const unsigned count = split_numbers(inputs, "|", args, 3);
@@ -140,7 +140,7 @@ static unsigned check_uncertain(HMODULE library, const char *path) {
     }
     (void)fclose(input);
     const unsigned erf = find_measured("erf_u");
-    const double args[3] = {0.5, 0.0, 0.0};
+    const double args[4] = {0.5, 0.0, 0.0};
     const double none[3] = {0.0, 0.0, 0.0};
     const double negative[3] = {-1.0, 0.0, 0.0};
     const double wide[3] = {0.01, 0.0, 0.0};

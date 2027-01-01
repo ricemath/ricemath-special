@@ -1,0 +1,1 @@
+- Add first-order uncertainty forms (`_u`) for 44 more special functions: distributions, Faddeeva and complex error functions, Voigt derivatives, Fresnel, hypergeometric, Lambert W, Fermi-Dirac, stable helpers and trigonometric integrals; `gamma_sign` and `ln_hyp1f1` have a written reason.

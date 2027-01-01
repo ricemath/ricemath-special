@@ -59,3 +59,8 @@ main = "bessel_real.f90"
 name = "special_gaps"
 source-dir = "test"
 main = "special_gaps.f90"
+
+[[test]]
+name = "special_gaps_2"
+source-dir = "test"
+main = "special_gaps_2.f90"

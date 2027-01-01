@@ -166,6 +166,19 @@ my @functions = (
     [ 'binomial_sf',         'rm_special_binomial_sf',         [qw(k n p)] ],
     [ 'neg_binomial_cdf',    'rm_special_neg_binomial_cdf',    [qw(k r p)] ],
 
+    [ 'cos_integral',     'rm_special_cos_integral',     [qw(x)] ],
+    [ 'cos_integral_cin', 'rm_special_cos_integral_cin', [qw(x)] ],
+    [ 'cosh_integral',    'rm_special_cosh_integral',    [qw(x)] ],
+    [ 'expint_ei',        'rm_special_expint_ei',        [qw(x)] ],
+    [ 'expint_ei_scaled', 'rm_special_expint_ei_scaled', [qw(x)] ],
+    [ 'expint_ein',       'rm_special_expint_ein',       [qw(x)] ],
+    [ 'bessel_in',        'rm_special_bessel_in',        [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_ine',       'rm_special_bessel_ine',       [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_jn',        'rm_special_bessel_jn',        [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_kn',        'rm_special_bessel_kn',        [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_kne',       'rm_special_bessel_kne',       [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_yn',        'rm_special_bessel_yn',        [qw(n x)], [ 'sint32', undef ] ],
+
     # Airy and Bessel functions: the C library has no uncertain form for them.
     [ 'airy_ai',            'rm_special_airy_ai',            [qw(x)] ],
     [ 'airy_aip',           'rm_special_airy_aip',           [qw(x)] ],
@@ -209,6 +222,8 @@ my @list_functions = (
 
 my %no_propagate
     = map { $_->[0] => 1 } grep { $_->[0] =~ /\A(?:airy|bessel|spherical_bessel)/xms } @functions;
+
+$no_propagate{cos_integral_cin} = 1;
 
 # Measured calls: reached only after the plain path found a reference argument.
 my %exact_count = ( binomial_cdf => 2, expint_en => 1, polygamma => 1 );
@@ -324,6 +339,13 @@ for my $row (@functions) {
                     _invalid( 'value', "$public has no uncertain form" ) if $no_propagate{$name};
                     return _measured( $public, $symbol, $suffix, $type, $arguments, $types, \@_ );
                 }
+            }
+            if ( $types && $types->[0] eq 'sint32' ) {
+                _invalid( 'n', 'must be a signed 32-bit integer' )
+                    if !looks_like_number( $_[0] // q{} )
+                    || $_[0] != int $_[0]
+                    || $_[0] < -2_147_483_648
+                    || $_[0] > 2_147_483_647;
             }
             $function //= Math::RiceMath::Special::FFI::instance()->function(
                 $symbol . $suffix,
@@ -1304,6 +1326,270 @@ Chance of at most C<k> failures before the C<r>-th success. Call: C<my $result =
 =head2 neg_binomial_cdf_f32
 
 Single precision form of L</neg_binomial_cdf>. C<my $result = neg_binomial_cdf_f32($k, $r, $p);> Same domains and errors. C<printf "%.10g\n", neg_binomial_cdf_f32(2.0, 3.0, 0.5);>
+
+=head2 log1pexp
+
+Gives ln(1 + e^x). Use it where the plain formula loses digits. Call: C<my $result = log1pexp($x);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", log1pexp(0.5);>
+
+=head2 log1pexp_f32
+
+Single precision form of L</log1pexp>. C<my $result = log1pexp_f32($x);> Same domains and errors.
+
+=head2 log1mexp
+
+Gives ln(1 - e^x) for x at most 0. Use it where the plain formula loses digits. Call: C<my $result = log1mexp($x);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", log1mexp(0.5);>
+
+=head2 log1mexp_f32
+
+Single precision form of L</log1mexp>. C<my $result = log1mexp_f32($x);> Same domains and errors.
+
+=head2 logaddexp
+
+Gives ln(e^a + e^b). Use it where the plain formula loses digits. Call: C<my $result = logaddexp($a, $b);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", logaddexp(0.5, 0.5);>
+
+=head2 logaddexp_f32
+
+Single precision form of L</logaddexp>. C<my $result = logaddexp_f32($a, $b);> Same domains and errors.
+
+=head2 logsubexp
+
+Gives ln(e^a - e^b) for a at least b. Use it where the plain formula loses digits. Call: C<my $result = logsubexp($a, $b);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", logsubexp(0.5, 0.5);>
+
+=head2 logsubexp_f32
+
+Single precision form of L</logsubexp>. C<my $result = logsubexp_f32($a, $b);> Same domains and errors.
+
+=head2 logit
+
+Gives ln(p / (1 - p)). Use it where the plain formula loses digits. Call: C<my $result = logit($p);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", logit(0.5);>
+
+=head2 logit_f32
+
+Single precision form of L</logit>. C<my $result = logit_f32($p);> Same domains and errors.
+
+=head2 expit
+
+Gives 1 / (1 + e^-x), the logistic function. Use it where the plain formula loses digits. Call: C<my $result = expit($x);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", expit(0.5);>
+
+=head2 expit_f32
+
+Single precision form of L</expit>. C<my $result = expit_f32($x);> Same domains and errors.
+
+=head2 log_expit
+
+Gives ln(expit(x)). Use it where the plain formula loses digits. Call: C<my $result = log_expit($x);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", log_expit(0.5);>
+
+=head2 log_expit_f32
+
+Single precision form of L</log_expit>. C<my $result = log_expit_f32($x);> Same domains and errors.
+
+=head2 xlogy
+
+Gives x ln y, with 0 when x = 0. Use it where the plain formula loses digits. Call: C<my $result = xlogy($x, $y);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", xlogy(0.5, 0.5);>
+
+=head2 xlogy_f32
+
+Single precision form of L</xlogy>. C<my $result = xlogy_f32($x, $y);> Same domains and errors.
+
+=head2 xlog1py
+
+Gives x ln(1 + y), with 0 when x = 0. Use it where the plain formula loses digits. Call: C<my $result = xlog1py($x, $y);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", xlog1py(0.5, 0.5);>
+
+=head2 xlog1py_f32
+
+Single precision form of L</xlog1py>. C<my $result = xlog1py_f32($x, $y);> Same domains and errors.
+
+=head2 entr
+
+Gives -x ln x. Use it where the plain formula loses digits. Call: C<my $result = entr($x);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", entr(0.5);>
+
+=head2 entr_f32
+
+Single precision form of L</entr>. C<my $result = entr_f32($x);> Same domains and errors.
+
+=head2 rel_entr
+
+Gives x ln(x / y). Use it where the plain formula loses digits. Call: C<my $result = rel_entr($x, $y);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", rel_entr(0.5, 0.5);>
+
+=head2 rel_entr_f32
+
+Single precision form of L</rel_entr>. C<my $result = rel_entr_f32($x, $y);> Same domains and errors.
+
+=head2 sinc
+
+Gives sin(x) / x. Use it where the plain formula loses digits. Call: C<my $result = sinc($x);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", sinc(0.5);>
+
+=head2 sinc_f32
+
+Single precision form of L</sinc>. C<my $result = sinc_f32($x);> Same domains and errors.
+
+=head2 sinc_pi
+
+Gives sin(pi x) / (pi x), the NumPy sinc. Use it where the plain formula loses digits. Call: C<my $result = sinc_pi($x);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", sinc_pi(0.5);>
+
+=head2 sinc_pi_f32
+
+Single precision form of L</sinc_pi>. C<my $result = sinc_pi_f32($x);> Same domains and errors.
+
+=head2 cosm1
+
+Gives cos(x) - 1. Use it where the plain formula loses digits. Call: C<my $result = cosm1($x);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", cosm1(0.5);>
+
+=head2 cosm1_f32
+
+Single precision form of L</cosm1>. C<my $result = cosm1_f32($x);> Same domains and errors.
+
+=head2 exprel
+
+Gives (e^x - 1) / x. Use it where the plain formula loses digits. Call: C<my $result = exprel($x);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", exprel(0.5);>
+
+=head2 exprel_f32
+
+Single precision form of L</exprel>. C<my $result = exprel_f32($x);> Same domains and errors.
+
+=head2 powm1
+
+Gives x^y - 1. Use it where the plain formula loses digits. Call: C<my $result = powm1($x, $y);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", powm1(0.5, 0.5);>
+
+=head2 powm1_f32
+
+Single precision form of L</powm1>. C<my $result = powm1_f32($x, $y);> Same domains and errors.
+
+=head2 sqrt1pm1
+
+Gives sqrt(1 + x) - 1. Use it where the plain formula loses digits. Call: C<my $result = sqrt1pm1($x);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", sqrt1pm1(0.5);>
+
+=head2 sqrt1pm1_f32
+
+Single precision form of L</sqrt1pm1>. C<my $result = sqrt1pm1_f32($x);> Same domains and errors.
+
+=head2 log1pmx
+
+Gives ln(1 + x) - x. Use it where the plain formula loses digits. Call: C<my $result = log1pmx($x);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", log1pmx(0.5);>
+
+=head2 log1pmx_f32
+
+Single precision form of L</log1pmx>. C<my $result = log1pmx_f32($x);> Same domains and errors.
+
+=head2 hypot3
+
+Gives sqrt(x^2 + y^2 + z^2). Use it where the plain formula loses digits. Call: C<my $result = hypot3($x, $y, $z);> Inputs: plain numbers, no unit. Result: One number. Errors: C<InvalidInput> when an input is outside the domain; see the user page. Example: C<printf "%.10g\n", hypot3(0.5, 0.5, 0.5);>
+
+=head2 hypot3_f32
+
+Single precision form of L</hypot3>. C<my $result = hypot3_f32($x, $y, $z);> Same domains and errors.
+
+=head2 logsumexp
+
+Gives ln of the sum of e^x over an array, without overflow. Call: C<my $result = logsumexp(\@x);> Inputs: a reference to an array of numbers; an empty array gives negative infinity. Result: One number. Errors: C<InvalidInput> when a value is not a number. Example: C<printf "%.10g\n", logsumexp([0, 0]);>
+
+=head2 logsumexp_f32
+
+Single precision form of L</logsumexp>. C<my $result = logsumexp_f32(\@x);> Same domains and errors.
+
+=head2 logsumexp_weighted
+
+Gives ln|sum(w e^x)| and the sign of the sum. Call: C<my ($value, $sign) = logsumexp_weighted(\@x, \@w);> Inputs: two array references of the same length. Result: a list of two numbers. Errors: C<InvalidInput> when the lengths differ. Example: C<my ($v, $s) = logsumexp_weighted([0, 0], [1, -3]);>
+
+=head2 logsumexp_weighted_f32
+
+Single precision form of L</logsumexp_weighted>. Same domains and errors.
+
+=head2 cos_integral
+
+C<cos_integral($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 cos_integral_f32
+
+C<cos_integral_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 cos_integral_cin
+
+C<cos_integral_cin($x)> calls the corresponding C function and returns one number. C<x> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 cos_integral_cin_f32
+
+C<cos_integral_cin_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 cosh_integral
+
+C<cosh_integral($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 cosh_integral_f32
+
+C<cosh_integral_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 expint_ei
+
+C<expint_ei($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 expint_ei_f32
+
+C<expint_ei_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 expint_ei_scaled
+
+C<expint_ei_scaled($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 expint_ei_scaled_f32
+
+C<expint_ei_scaled_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 expint_ein
+
+C<expint_ein($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 expint_ein_f32
+
+C<expint_ein_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 bessel_in
+
+C<bessel_in($n, $x)> calls the corresponding C function and returns one number. C<n> is a signed 32-bit integer; C<x> is a plain number. Domain and numeric failures throw the structured C error.
+
+=head2 bessel_in_f32
+
+C<bessel_in_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 bessel_ine
+
+C<bessel_ine($n, $x)> calls the corresponding C function and returns one number. C<n> is a signed 32-bit integer; C<x> is a plain number. Domain and numeric failures throw the structured C error.
+
+=head2 bessel_ine_f32
+
+C<bessel_ine_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 bessel_jn
+
+C<bessel_jn($n, $x)> calls the corresponding C function and returns one number. C<n> is a signed 32-bit integer; C<x> is a plain number. Domain and numeric failures throw the structured C error.
+
+=head2 bessel_jn_f32
+
+C<bessel_jn_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 bessel_kn
+
+C<bessel_kn($n, $x)> calls the corresponding C function and returns one number. C<n> is a signed 32-bit integer; C<x> is a plain number. Domain and numeric failures throw the structured C error.
+
+=head2 bessel_kn_f32
+
+C<bessel_kn_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 bessel_kne
+
+C<bessel_kne($n, $x)> calls the corresponding C function and returns one number. C<n> is a signed 32-bit integer; C<x> is a plain number. Domain and numeric failures throw the structured C error.
+
+=head2 bessel_kne_f32
+
+C<bessel_kne_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 bessel_yn
+
+C<bessel_yn($n, $x)> calls the corresponding C function and returns one number. C<n> is a signed 32-bit integer; C<x> is a plain number. Domain and numeric failures throw the structured C error.
+
+=head2 bessel_yn_f32
+
+C<bessel_yn_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
 
 =head2 log1pexp
 

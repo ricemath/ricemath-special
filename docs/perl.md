@@ -2710,3 +2710,12 @@ allowed), and `prove -r perl/t`. A lint exception needs a named policy and a rea
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Additional integral and integer-order functions
+
+`bessel_in`, `bessel_in_f32`, `bessel_ine`, `bessel_ine_f32`, `bessel_jn`, `bessel_jn_f32`, `bessel_kn`, `bessel_kn_f32`, `bessel_kne`, `bessel_kne_f32`, `bessel_yn`, `bessel_yn_f32`, `cos_integral`, `cos_integral_f32`, `cos_integral_cin`, `cos_integral_cin_f32`, `cosh_integral`, `cosh_integral_f32`, `expint_ei`, `expint_ei_f32`, `expint_ei_scaled`, `expint_ei_scaled_f32`, `expint_ein`, `expint_ein_f32`.
+
+These names are optional exports of `Math::RiceMath::Special`. Integer-order
+Bessel calls take `(n, x)` with a signed 32-bit order. The integrals take `(x)`;
+except for `cos_integral_cin`, a measured record propagates its deviation.
+See [the Perl package README](../perl/README.md) for complex and bulk calls.

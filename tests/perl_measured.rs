@@ -17,7 +17,10 @@ fn perl_functions(module: &str) -> Vec<String> {
 
 /// The Airy and Bessel families have no uncertain form in the C library (see `%no_propagate` in the module).
 fn has_no_uncertain_form(name: &str) -> bool {
-    name.starts_with("airy") || name.starts_with("bessel") || name.starts_with("spherical_bessel")
+    name == "cos_integral_cin"
+        || name.starts_with("airy")
+        || name.starts_with("bessel")
+        || name.starts_with("spherical_bessel")
 }
 
 // Given the Perl function table, when the C header is read, then every in-scope function has f64 and f32 propagate exports.

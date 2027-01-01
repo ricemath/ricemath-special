@@ -20,7 +20,9 @@ export function headerNames(header: string): string[] {
   const names = [...header.matchAll(/^\s*int32_t rm_special_(\w+)\(/gm)].map((m) => m[1] ?? "");
   return [
     ...new Set(
-      names.filter((n) => /^(airy|bessel|spherical_bessel)/.test(n) && !/_(f32|ratio|i64)$/.test(n)),
+      names.filter(
+        (n) => /^(airy|bessel|spherical_bessel)/.test(n) && !/_(f32|ratio|i64)$/.test(n),
+      ),
     ),
   ];
 }
