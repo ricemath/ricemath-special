@@ -165,7 +165,7 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *nam
     const char *strings[16] = {procedure, type, name, names, "", "ricemath special", "", "", help,
                             "Dimensionless finite real number; order n must be an unsigned 32-bit integer.",
                             "Dimensionless finite real number.", "Dimensionless finite real number.",
-                            SD_HELP, SD_HELP, SD_HELP, SD_HELP};
+                            "Dimensionless finite real number.", SD_HELP, SD_HELP, SD_HELP};
     XLOPER12 values[16];
     XLOPER12 *arguments[17] = {module};
     unsigned count = 7 + (unsigned)strlen(type);

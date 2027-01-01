@@ -160,17 +160,48 @@ fn assigned_special_functions_have_scalar_and_measured_exports() {
     }
     let text = fs::read_to_string(path).expect("XLL scalar list");
     let names = [
-        "fermi_dirac", "fermi_dirac_half", "fermi_dirac_minus_half", "fermi_dirac_three_halves",
-        "fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "gram_point", "hardy_z",
-        "hyp1f1", "hyp1f1_regularized", "hyp2f1", "hyp2f1_regularized", "hyperu",
-        "lambert_w0", "lambert_w0_branch", "lambert_w0_prime", "lambert_w0_prime_branch",
-        "lambert_wm1", "lambert_wm1_branch", "lambert_wm1_prime", "lambert_wm1_prime_branch",
+        "fermi_dirac",
+        "fermi_dirac_half",
+        "fermi_dirac_minus_half",
+        "fermi_dirac_three_halves",
+        "fresnel_c",
+        "fresnel_s",
+        "fresnel_f",
+        "fresnel_g",
+        "gram_point",
+        "hardy_z",
+        "hyp1f1",
+        "hyp1f1_regularized",
+        "hyp2f1",
+        "hyp2f1_regularized",
+        "hyperu",
+        "lambert_w0",
+        "lambert_w0_branch",
+        "lambert_w0_prime",
+        "lambert_w0_prime_branch",
+        "lambert_wm1",
+        "lambert_wm1_branch",
+        "lambert_wm1_prime",
+        "lambert_wm1_prime_branch",
     ];
     for name in names {
         assert_eq!(text.matches(&format!("UDF({name},")).count(), 1, "{name}");
     }
-    let text = fs::read_to_string(root().join("excel-xll/src/udf_list_u.h")).expect("XLL measured list");
-    for name in ["fermi_dirac", "fresnel_c", "fresnel_s", "hyp1f1", "hyperu", "lambert_w0", "lambert_wm1"] {
-        assert_eq!(text.matches(&format!("UDFU({name},")).count(), 1, "{name}_u");
+    let text =
+        fs::read_to_string(root().join("excel-xll/src/udf_list_u.h")).expect("XLL measured list");
+    for name in [
+        "fermi_dirac",
+        "fresnel_c",
+        "fresnel_s",
+        "hyp1f1",
+        "hyperu",
+        "lambert_w0",
+        "lambert_wm1",
+    ] {
+        assert_eq!(
+            text.matches(&format!("UDFU({name},")).count(),
+            1,
+            "{name}_u"
+        );
     }
 }

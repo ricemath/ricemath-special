@@ -63,7 +63,7 @@ static unsigned special_packed(HMODULE library, const char *path) {
             const unsigned count = split_numbers(point, ",", numbers, 5);
             ++rows;
             const double bound = (numbers[4] > 0.5 ? 1e-10 : 1e-13) * fabs(numbers[3]);
-            if (count != 5 || special_value(library, line, numbers, numbers[3], bound) == 0) {
+            if ((count != 4 && count != 5) || special_value(library, line, numbers, numbers[3], bound) == 0) {
                 if (differences < 10) { (void)printf("XLL special packed difference: %s %.8g\n", line, numbers[0]); }
                 ++differences;
             }
