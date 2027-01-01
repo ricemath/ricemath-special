@@ -3783,8 +3783,6 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** [hurwitz_zeta_complex](#hurwitz_zeta_complex) is the general case; [hardy_z](#hardy_z) is `zeta` on the critical line as a real function.
 
-**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
-
 **Uncertain form:** `zeta_complex_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#zeta_complex_u).
 
 ### hurwitz_zeta_complex
@@ -3804,8 +3802,6 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 **More detail:** The relative error is below 4e-12 in the tests. For example `hurwitz_zeta_complex(2.0_f64, 0.0, 0.5)` is `pi^2 / 2`.
 
 **How it fits:** [dirichlet_l](#dirichlet_l) is a sum of these values.
-
-**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair.
 
 **Uncertain form:** `hurwitz_zeta_complex_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#hurwitz_zeta_complex_u).
 
