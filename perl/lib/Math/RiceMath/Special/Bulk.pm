@@ -10,7 +10,7 @@ use Math::RiceMath::Special;
 use Math::RiceMath::Special::FFI;
 use Math::RiceMath::Special::BulkRecord;
 our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = qw(call_batch call_batch_stats bulk_stats_merge);
+our @EXPORT_OK = qw(call_batch call_batch_stats bulk_stats_merge function_count function_name);
 
 sub _function {
     my ( $name, $types ) = @_;
@@ -54,6 +54,21 @@ sub _columns {
     }
     my @pointers = map { ( scalar_to_buffer($_) )[0] } @buffers;
     return ( $id, $rows, \@buffers, \@pointers );
+}
+
+sub function_count {
+    return _function( 'function_count', [] )->call();
+}
+
+sub function_name {
+    my ($id) = @_;
+    croak 'function id must be a nonnegative integer'
+        if !defined $id || ref $id || !looks_like_number($id) || $id != int $id || $id < 0;
+    my $buffer = "\0" x 128;
+    my ($pointer) = scalar_to_buffer($buffer);
+    my $status = _function( 'function_name', [qw(sint32 opaque size_t)] )->call( $id, $pointer, 128 );
+    croak "unknown function id $id" if $status;
+    return unpack 'Z*', $buffer;
 }
 
 sub call_batch {
@@ -220,6 +235,9 @@ count, failed, mean, std_dev, min_row, min, max_row, max. Options are C<first_ro
 256 bins), C<groups> (ids indexed by the absolute row number), and C<n_groups>.
 Results include C<limit_counts> ([threshold, below, at_or_above]), C<bin_counts>,
 C<hist_below>, C<hist_above>, and C<group_summaries>. All statistics come from C.
+
+C<function_count()> returns the number of bulk-table functions. C<function_name(id)> returns
+the bulk-table name of the function with the given id and throws for an unknown id.
 
 C<bulk_stats_merge(into, other)> merges compatible native statistics into the first
 result and refreshes its statistics. Value and status arrays are those of the
