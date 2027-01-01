@@ -1,4 +1,5 @@
 with Interfaces.C;
+with Ricemath_Special.Extended;
 with Ricemath_Special.Gamma;
 with Ricemath_Special.Beta;
 with Ricemath_Special.Erfcx;
@@ -21,6 +22,8 @@ is
 
    use type Interfaces.C.int;
    use Ricemath_Special.Uncertain_C;
+
+   package Exf is new Ricemath_Special.Extended (Real);
 
    package G is new Ricemath_Special.Gamma (Real);
    package Bf is new Ricemath_Special.Beta (G);
@@ -184,7 +187,7 @@ is
       if not Plain_Ok then
          return (Ok => False, Failure => Plain_Fail);
       end if;
-      Item.Count := Input'Length;
+      Item.Count := (if Id = F_Hyp1f1 then 0 else Input'Length);
       for Index in 1 .. Input'Length loop
          Item.Gradient (Index) := Real (Long_Float (C_Grad (Index)));
       end loop;
@@ -985,5 +988,44 @@ is
 
    function Bessel_K_Nu_Scaled (Nu, X : Measured) return Result
    is (Bessel_Result (F_Bessel_K_Nu_Scaled, Nu, X));
+
+   function Fermi_Dirac (S, X : Measured) return Result is
+      P : constant Exf.R.Result := Exf.Fermi_Dirac (S.Value, X.Value);
+   begin
+      return
+        Finish
+          (F_Fermi_Dirac,
+           "s,x",
+           [S, X],
+           P.Ok,
+           (if P.Ok then P.Value else 0.0),
+           (if P.Ok then Nothing else P.Failure));
+   end Fermi_Dirac;
+
+   function Bose_Einstein (S, X : Measured) return Result is
+      P : constant Exf.R.Result := Exf.Bose_Einstein (S.Value, X.Value);
+   begin
+      return
+        Finish
+          (F_Bose_Einstein,
+           "s,x",
+           [S, X],
+           P.Ok,
+           (if P.Ok then P.Value else 0.0),
+           (if P.Ok then Nothing else P.Failure));
+   end Bose_Einstein;
+
+   function Hyp1f1 (A, B, X : Measured) return Result is
+      P : constant Exf.R.Result := Exf.Hyp1f1 (A.Value, B.Value, X.Value);
+   begin
+      return
+        Finish
+          (F_Hyp1f1,
+           "a,b,x",
+           [A, B, X],
+           P.Ok,
+           (if P.Ok then P.Value else 0.0),
+           (if P.Ok then Nothing else P.Failure));
+   end Hyp1f1;
 
 end Ricemath_Special.Uncertain;

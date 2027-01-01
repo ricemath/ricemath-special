@@ -7,7 +7,9 @@ static int integral_name(const char *name) {
                                        "fermi_dirac_minus_half", "fermi_dirac_three_halves", "fresnel_c", "fresnel_s",
                                        "fresnel_f", "fresnel_g", "hyp1f1", "hyperu", "lambert_w0", "lambert_wm1",
                                        "lambert_w0_prime", "lambert_wm1_prime", "lambert_w0_branch", "lambert_wm1_branch",
-                                       "lambert_w0_prime_branch", "lambert_wm1_prime_branch"};
+                                       "lambert_w0_prime_branch", "lambert_wm1_prime_branch", "log_integral", "log_integral_offset",
+                                       "polylog", "sin_integral", "sin_integral_si", "sinh_integral", "trig_integral_f",
+                                       "trig_integral_g", "wright_omega", "wright_omega_prime"};
     for (unsigned i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         if (strcmp(name, names[i]) == 0) { return 1; }
     }
@@ -27,10 +29,17 @@ static double integral_bound(char **fields, unsigned format, double expected) {
     }
     return bound;
 }
+static int integral_error(unsigned index, const double *args, const XLOPER12 *actual) {
+    double ignored = 0.0;
+    const int32_t code = entries[index].core(args, &ignored);
+    const int32_t kind = rm_special_error_kind(code);
+    const int32_t error = kind == RM_SPECIAL_INVALID_INPUT || kind == RM_SPECIAL_NO_VALUE ? xlerrNum : xlerrValue;
+    return code != 0 && actual->xltype == xltypeErr && actual->val.err == error;
+}
 static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     const unsigned at = format == 2 ? 2U : 1U;
     double args[4] = {strtod(fields[1], NULL), format == 2 ? strtod(fields[2], NULL) : 0.0, 0.0};
-    if (format == 2 && strcmp(fields[0], "fermi_dirac") != 0 && strcmp(fields[0], "bose_einstein") != 0) { args[0] = args[1]; }
+    if (format == 2 && strcmp(fields[0], "fermi_dirac") != 0 && strcmp(fields[0], "bose_einstein") != 0 && strcmp(fields[0], "polylog") != 0) { args[0] = args[1]; }
     const unsigned index = find_plain(fields[0]);
     if (index == sizeof(entries) / sizeof(entries[0])) { return 0; }
     const XLOPER12 *actual = invoke(library, index, args);
@@ -38,12 +47,14 @@ static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     if (format != 1 && strcmp(fields[at + 1], "-inf") == 0) {
         return actual->xltype == xltypeNum && actual->val.num == -(double)INFINITY;
     }
-    if (format != 1 && strcmp(fields[at + 1], "-") != 0) {
+    const int supported_optional = format == 2 && strcmp(fields[at + 1], "NS-OK") == 0;
+    if (supported_optional != 0 && actual->xltype == xltypeErr) {
         double ignored = 0.0;
-        const int32_t code = entries[index].core(args, &ignored);
-        const int32_t kind = rm_special_error_kind(code);
-        const int32_t error = kind == RM_SPECIAL_INVALID_INPUT || kind == RM_SPECIAL_NO_VALUE ? xlerrNum : xlerrValue;
-        return code != 0 && actual->xltype == xltypeErr && actual->val.err == error;
+        return rm_special_error_kind(entries[index].core(args, &ignored)) == RM_SPECIAL_NO_VALUE &&
+               actual->val.err == xlerrNum;
+    }
+    if (format != 1 && supported_optional == 0 && strcmp(fields[at + 1], "-") != 0) {
+        return integral_error(index, args, actual);
     }
     if (actual->xltype != xltypeNum) { return 0; }
     const double expected = strtod(fields[at + (format == 1 ? 1U : 2U)], NULL);
@@ -123,7 +134,7 @@ static unsigned integral_measured(HMODULE library) {
     differences += (ferror(input) != 0 ? 1U : 0U) + (fclose(input) != 0 ? 1U : 0U);
     const unsigned functions = integral_seen(seen, (unsigned)(sizeof(seen) / sizeof(seen[0])));
     (void)printf("XLL integral measured: %u functions, %u rows, %u differences\n", functions, rows, differences);
-    return differences + (functions == 13 ? 0U : 1U);
+    return differences + (functions == 19 ? 0U : 1U);
 }
 static unsigned check_integrals(HMODULE library) {
     return integral_file(library, "tests/data/ei/ei.tsv", 0) +

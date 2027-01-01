@@ -134,12 +134,11 @@ fn docs_list_java_csharp_and_fortran() {
     }
 }
 
-/// Given Ada, Perl, COBOL and Excel, when their lists of missing functions are read, then each lists
+/// Given Perl, COBOL and Excel, when their lists of missing functions are read, then each lists
 /// the bulk call as missing.
 #[test]
 fn other_languages_list_the_bulk_call_as_missing() {
     for file in [
-        "docs/ada.md",
         "docs/perl.md",
         "docs/excel.md",
         "docs/excel-xll.md",

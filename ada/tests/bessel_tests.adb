@@ -36,8 +36,15 @@ procedure Bessel_Tests with SPARK_Mode => Off is
          return (if St.Ok then B.R.Success (V (N)) else St);
       end Fill;
 
-      function Call (Name : String; N : Natural; X : Real) return B.R.Result is
+      function Call (Name : String; N : Integer; X : Real) return B.R.Result is
       begin
+         if Name = "bessel_jn" then return B.Bessel_Jn (N, X);
+         elsif Name = "bessel_yn" then return B.Bessel_Yn (N, X);
+         elsif Name = "bessel_in" then return B.Bessel_In (N, X);
+         elsif Name = "bessel_ine" then return B.Bessel_Ine (N, X);
+         elsif Name = "bessel_kn" then return B.Bessel_Kn (N, X);
+         elsif Name = "bessel_kne" then return B.Bessel_Kne (N, X);
+         end if;
          if Name = "spherical_bessel_j" then
             return B.Spherical_Bessel_J (N, X);
          elsif Name = "spherical_bessel_y" then
@@ -89,6 +96,8 @@ procedure Bessel_Tests with SPARK_Mode => Off is
                 | "bessel_i0" | "bessel_i1" | "bessel_i0e" | "bessel_i1e"
                 | "bessel_k0" | "bessel_k1" | "bessel_k0e" | "bessel_k1e"
                 | "spherical_bessel_j" | "spherical_bessel_y"
+                | "bessel_jn" | "bessel_yn" | "bessel_in" | "bessel_ine"
+                | "bessel_kn" | "bessel_kne"
                 | "bessel_j_fill" | "bessel_y_fill" | "bessel_i_fill"
                 | "bessel_ie_fill" | "bessel_k_fill" | "bessel_ke_fill";
          begin
@@ -96,7 +105,7 @@ procedure Bessel_Tests with SPARK_Mode => Off is
                declare
                   Res : constant B.R.Result :=
                     Call
-                      (Name, Natural (Num (To_String (Row (CN)))),
+                      (Name, Integer (Num (To_String (Row (CN)))),
                        Real (Num (To_String (Row (CX)))));
                   Err : constant String := To_String (Row (CE));
                   Os  : constant String := To_String (Row (CO));

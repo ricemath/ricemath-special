@@ -5,6 +5,29 @@ package body Ricemath_Special.Uncertain_C
   with SPARK_Mode => Off
 is
 
+   function P_Fermi_Dirac
+     (Input, Corr : System.Address;
+      Output      : out C_Out;
+      Gradient    : out C_Gradient;
+      Detail      : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_fermi_dirac_propagate";
+   function P_Bose_Einstein
+     (Input, Corr : System.Address;
+      Output      : out C_Out;
+      Gradient    : out C_Gradient;
+      Detail      : out C_Detail) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_special_bose_einstein_propagate";
+   function U_Hyp1f1
+     (A, B, X : C_Measured; Output : out C_Out; Detail : out C_Detail)
+      return Interfaces.C.int
+   with Import, Convention => C, External_Name => "rm_special_hyp1f1_u";
+
    function P_Beta
      (Input    : System.Address;
       Corr     : System.Address;
@@ -838,6 +861,16 @@ is
       N : constant System.Address := System.Null_Address;
    begin
       case Id is
+         when F_Fermi_Dirac   =>
+            return P_Fermi_Dirac (A, N, Output, Gradient, Detail);
+
+         when F_Bose_Einstein =>
+            return P_Bose_Einstein (A, N, Output, Gradient, Detail);
+
+         when F_Hyp1f1        =>
+            Gradient := [others => 0.0];
+            return U_Hyp1f1 (Input (1), Input (2), Input (3), Output, Detail);
+
          when F_Erfi          =>
             return P_Erfi (A, N, Output, Gradient, Detail);
 

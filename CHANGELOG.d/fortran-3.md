@@ -1,0 +1,1 @@
+- Fortran wraps ln_hyp1f1, polylog, the log, sin and sinh integrals, Voigt profile and its derivatives, Wright omega, complex zeta, zeta zeros, Stieltjes constants and summary merge, with their measured forms and a replay test.
