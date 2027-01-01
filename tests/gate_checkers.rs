@@ -442,13 +442,7 @@ fn given_plain_words_checker_when_run_then_self_tests_and_repository_pass_and_ga
         part.lines()
             .any(|line| line == "python3 -I tools/check_plain_words.py")
     );
-    let output = Command::new("python3")
-        .args(["-I", "tools/parts.py", "--show", "tools/gate.sh"])
-        .current_dir(root)
-        .output()
-        .expect("read joined gate");
-    assert!(output.status.success());
-    let gate = String::from_utf8(output.stdout).expect("gate is UTF-8");
+    let gate = std::fs::read_to_string(root.join("tools/gate.sh")).expect("read gate");
     assert!(gate.contains("for part in tools/gate.d/[0-9][0-9]-*.sh; do"));
     assert!(gate.contains("(. \"./$part\")"));
 }

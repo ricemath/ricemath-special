@@ -41,7 +41,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### expint_en
 
-**In plain words:** Gives an accumulated total of contributions that fade exponentially and are further reduced by a chosen whole power of distance. Use it when a calculation adds fading contributions over an unbounded range.
+**In plain words:** Gives an accumulated total of contributions that fade exponentially and are further reduced by a chosen whole power of position along the range. Use it when a calculation adds fading contributions over an unbounded range.
 
 ### polygamma
 
