@@ -166,21 +166,21 @@ my @functions = (
     [ 'binomial_sf',         'rm_special_binomial_sf',         [qw(k n p)] ],
     [ 'neg_binomial_cdf',    'rm_special_neg_binomial_cdf',    [qw(k r p)] ],
 
-    [ 'log_integral_offset', 'rm_special_log_integral_offset', [qw(x)] ],
-    [ 'riemann_siegel_theta', 'rm_special_riemann_siegel_theta', [qw(t)] ],
-    [ 'sin_integral', 'rm_special_sin_integral', [qw(x)] ],
-    [ 'sin_integral_si', 'rm_special_sin_integral_si', [qw(x)] ],
-    [ 'sinh_integral', 'rm_special_sinh_integral', [qw(x)] ],
-    [ 'trig_integral_f', 'rm_special_trig_integral_f', [qw(x)] ],
-    [ 'trig_integral_g', 'rm_special_trig_integral_g', [qw(x)] ],
-    [ 'voigt_profile', 'rm_special_voigt_profile', [qw(x sigma gamma)] ],
-    [ 'voigt_profile_dx', 'rm_special_voigt_profile_dx', [qw(x sigma gamma)] ],
-    [ 'voigt_profile_dsigma', 'rm_special_voigt_profile_dsigma', [qw(x sigma gamma)] ],
-    [ 'voigt_profile_dgamma', 'rm_special_voigt_profile_dgamma', [qw(x sigma gamma)] ],
-    [ 'wright_omega', 'rm_special_wright_omega', [qw(x)] ],
-    [ 'wright_omega_prime', 'rm_special_wright_omega_prime', [qw(x)] ],
-    [ 'zeta_zero', 'rm_special_zeta_zero', [qw(n)], ['uint32'] ],
-    [ 'stieltjes_gamma', 'rm_special_stieltjes_gamma', [qw(k)], ['uint32'] ],
+    [ 'log_integral_offset',      'rm_special_log_integral_offset',      [qw(x)] ],
+    [ 'riemann_siegel_theta',     'rm_special_riemann_siegel_theta',     [qw(t)] ],
+    [ 'sin_integral',             'rm_special_sin_integral',             [qw(x)] ],
+    [ 'sin_integral_si',          'rm_special_sin_integral_si',          [qw(x)] ],
+    [ 'sinh_integral',            'rm_special_sinh_integral',            [qw(x)] ],
+    [ 'trig_integral_f',          'rm_special_trig_integral_f',          [qw(x)] ],
+    [ 'trig_integral_g',          'rm_special_trig_integral_g',          [qw(x)] ],
+    [ 'voigt_profile',            'rm_special_voigt_profile',            [qw(x sigma gamma)] ],
+    [ 'voigt_profile_dx',         'rm_special_voigt_profile_dx',         [qw(x sigma gamma)] ],
+    [ 'voigt_profile_dsigma',     'rm_special_voigt_profile_dsigma',     [qw(x sigma gamma)] ],
+    [ 'voigt_profile_dgamma',     'rm_special_voigt_profile_dgamma',     [qw(x sigma gamma)] ],
+    [ 'wright_omega',             'rm_special_wright_omega',             [qw(x)] ],
+    [ 'wright_omega_prime',       'rm_special_wright_omega_prime',       [qw(x)] ],
+    [ 'zeta_zero',                'rm_special_zeta_zero',                [qw(n)], ['uint32'] ],
+    [ 'stieltjes_gamma',          'rm_special_stieltjes_gamma',          [qw(k)], ['uint32'] ],
     [ 'cos_integral',             'rm_special_cos_integral',             [qw(x)] ],
     [ 'cos_integral_cin',         'rm_special_cos_integral_cin',         [qw(x)] ],
     [ 'cosh_integral',            'rm_special_cosh_integral',            [qw(x)] ],
@@ -256,9 +256,9 @@ my %no_propagate
 $no_propagate{$_} = 1
     for (
     qw(cos_integral_cin fresnel_f fresnel_g hardy_z gram_point
-        riemann_siegel_theta sin_integral_si stieltjes_gamma trig_integral_f trig_integral_g
-        voigt_profile voigt_profile_dx voigt_profile_dsigma voigt_profile_dgamma
-        wright_omega wright_omega_prime zeta_zero),
+    riemann_siegel_theta sin_integral_si stieltjes_gamma trig_integral_f trig_integral_g
+    voigt_profile voigt_profile_dx voigt_profile_dsigma voigt_profile_dgamma
+    wright_omega wright_omega_prime zeta_zero),
     map {
         ( "lambert_$_", "lambert_${_}_prime", "lambert_${_}_branch", "lambert_${_}_prime_branch" )
     } qw(w0 wm1)
@@ -404,28 +404,27 @@ for my $row (@functions) {
 
 # Pair functions write two separate output values.
 for my $name (qw(fresnel sin_cos_integral)) {
-for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
-    my ( $suffix, $type ) = @{$precision};
-    my $public = $name . $suffix;
-    my $function;
-    push @EXPORT_OK, $public;
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table install.
-    *{$public} = sub {
-        Math::RiceMath::Special::Error::InvalidInput->throw(
-            message => "$public requires 1 arguments" )
-            if @_ != 1;
-        _invalid( 'value', "$public has no uncertain form" ) if ref $_[0];
-        $function
-            //= Math::RiceMath::Special::FFI::instance()
-            ->function( 'rm_special_' . $public, [ $type, "$type*", "$type*", 'detail' ],
-            'sint32' );
-        my ( $c, $s ) = ( 0, 0 );
-        my $detail = Math::RiceMath::Special::FFI::Detail->new;
-        my $status = $function->call( $_[0], \$s, \$c, $detail );
-        die Math::RiceMath::Special::Error->from_detail($detail) if $status;
-        return $name eq 'fresnel' ? ( $c, $s ) : ( $s, $c );
-    };
-}
+    for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
+        my ( $suffix, $type ) = @{$precision};
+        my $public = $name . $suffix;
+        my $function;
+        push @EXPORT_OK, $public;
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table install.
+        *{$public} = sub {
+            Math::RiceMath::Special::Error::InvalidInput->throw(
+                message => "$public requires 1 arguments" )
+                if @_ != 1;
+            _invalid( 'value', "$public has no uncertain form" ) if ref $_[0];
+            $function
+                //= Math::RiceMath::Special::FFI::instance()->function( 'rm_special_' . $public,
+                [ $type, "$type*", "$type*", 'detail' ], 'sint32' );
+            my ( $c, $s ) = ( 0, 0 );
+            my $detail = Math::RiceMath::Special::FFI::Detail->new;
+            my $status = $function->call( $_[0], \$s, \$c, $detail );
+            die Math::RiceMath::Special::Error->from_detail($detail) if $status;
+            return $name eq 'fresnel' ? ( $c, $s ) : ( $s, $c );
+        };
+    }
 
 }
 

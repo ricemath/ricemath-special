@@ -133,8 +133,6 @@ becomes shorter.
 | perl | sin_integral_u | the name is sin_integral with a { value, std_dev } input; the returned record includes the gradient |
 | perl | sinh_integral_propagate | the name is sinh_integral with a { value, std_dev } input; the returned record includes the gradient |
 | perl | sinh_integral_u | the name is sinh_integral with a { value, std_dev } input; the returned record includes the gradient |
-| perl | summary_init | the name is Math::RiceMath::Special::Bulk::call_batch_stats; each call initializes the native summary records |
-| perl | summary_values_get | the name is Math::RiceMath::Special::Bulk::call_batch_stats and its summary_values result; merges refresh that result |
 | perl | voigt_profile_u | the C form takes its measured input record by value and the Perl loader passes such records only through the pointer form of the propagate functions; this function has no propagate symbol in the C library |
 | perl | wright_omega_u | the C form takes its measured input record by value and the Perl loader passes such records only through the pointer form of the propagate functions; this function has no propagate symbol in the C library |
 | r | bessel_ik_nu | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |

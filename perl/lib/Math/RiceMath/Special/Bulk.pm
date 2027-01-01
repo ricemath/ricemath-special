@@ -219,21 +219,22 @@ sub _merge {
     croak 'cannot merge statistics with themselves'
         if refaddr( $into->{record} ) == refaddr( $other->{record} );
     my $type = 'record(Math::RiceMath::Special::BulkRecord)*';
-    if ($name eq 'summary_merge') {
-        _check(_function($name, [qw(opaque opaque)])->call(
-            $into->{record}->summary, $other->{record}->summary));
-    } else {
-        _check(_function($name, [$type, $type])->call($into->{record}, $other->{record}));
+    if ( $name eq 'summary_merge' ) {
+        _check( _function( $name, [qw(opaque opaque)] )
+                ->call( $into->{record}->summary, $other->{record}->summary ) );
+    }
+    else {
+        _check( _function( $name, [ $type, $type ] )->call( $into->{record}, $other->{record} ) );
     }
     return _refresh($into);
 }
 
 sub bulk_stats_merge {
-    return _merge('bulk_stats_merge', @_);
+    return _merge( 'bulk_stats_merge', @_ );
 }
 
 sub summary_merge {
-    return _merge('summary_merge', @_);
+    return _merge( 'summary_merge', @_ );
 }
 
 1;
