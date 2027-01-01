@@ -57,6 +57,13 @@ for domains. Function Wizard labels are generic; the table gives their meanings.
 
 | Excel name | Arguments (dimensionless) | C function |
 |---|---|---|
+| `SPECIAL.BOSE_EINSTEIN` | `s, x` | `rm_special_bose_einstein` |
+| `SPECIAL.COS_INTEGRAL` | `x` | `rm_special_cos_integral` |
+| `SPECIAL.COS_INTEGRAL_CIN` | `x` | `rm_special_cos_integral_cin` |
+| `SPECIAL.COSH_INTEGRAL` | `x` | `rm_special_cosh_integral` |
+| `SPECIAL.EXPINT_EI` | `x` | `rm_special_expint_ei` |
+| `SPECIAL.EXPINT_EI_SCALED` | `x` | `rm_special_expint_ei_scaled` |
+| `SPECIAL.EXPINT_EIN` | `x` | `rm_special_expint_ein` |
 | `SPECIAL.ERF` | `x` | `rm_special_erf` |
 | `SPECIAL.ERFC` | `x` | `rm_special_erfc` |
 | `SPECIAL.ERFCX` | `x` | `rm_special_erfcx` |
@@ -421,3 +428,10 @@ against exactly one table row and reports the first differing example line.
 For a focused check, replace the reference-results argument with `--docs-only`
 to skip fixture replay. The document path is relative to the repository root.
 Run the full gate before handing in.
+
+The integral functions above also have `SPECIAL.BOSE_EINSTEIN_U(s,x,s_sd,x_sd)`,
+`SPECIAL.COS_INTEGRAL_U`, `SPECIAL.COSH_INTEGRAL_U`, `SPECIAL.EXPINT_EI_U`,
+`SPECIAL.EXPINT_EI_SCALED_U` and `SPECIAL.EXPINT_EIN_U` (each unary form takes `x,x_sd`).
+They return the same three cells as other measured forms: value, std_dev and note.
+These forms assume independent inputs; they do not accept correlation matrices or return gradients.
+See [language coverage](language-coverage.md) for the C functions whose buffers or records do not fit the supported XLL shapes.
