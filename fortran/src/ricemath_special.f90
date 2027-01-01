@@ -2482,6 +2482,430 @@ module ricemath_special
       type(rm_error_detail), optional :: detail
       integer(c_int32_t) :: code
     end function c_dirichlet_character_info
+    function c_fermi_dirac_minus_half(x, out, detail) &
+        bind(c, name='rm_special_fermi_dirac_minus_half') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fermi_dirac_minus_half
+    function c_fermi_dirac_minus_half_f32(x, out, detail) &
+        bind(c, name='rm_special_fermi_dirac_minus_half_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fermi_dirac_minus_half_f32
+    function c_fermi_dirac_half(x, out, detail) &
+        bind(c, name='rm_special_fermi_dirac_half') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fermi_dirac_half
+    function c_fermi_dirac_half_f32(x, out, detail) &
+        bind(c, name='rm_special_fermi_dirac_half_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fermi_dirac_half_f32
+    function c_fermi_dirac_three_halves(x, out, detail) &
+        bind(c, name='rm_special_fermi_dirac_three_halves') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fermi_dirac_three_halves
+    function c_fermi_dirac_three_halves_f32(x, out, detail) &
+        bind(c, name='rm_special_fermi_dirac_three_halves_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fermi_dirac_three_halves_f32
+    function c_fresnel_c(x, out, detail) &
+        bind(c, name='rm_special_fresnel_c') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fresnel_c
+    function c_fresnel_c_f32(x, out, detail) &
+        bind(c, name='rm_special_fresnel_c_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fresnel_c_f32
+    function c_fresnel_s(x, out, detail) &
+        bind(c, name='rm_special_fresnel_s') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fresnel_s
+    function c_fresnel_s_f32(x, out, detail) &
+        bind(c, name='rm_special_fresnel_s_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fresnel_s_f32
+    function c_fresnel_f(x, out, detail) &
+        bind(c, name='rm_special_fresnel_f') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fresnel_f
+    function c_fresnel_f_f32(x, out, detail) &
+        bind(c, name='rm_special_fresnel_f_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fresnel_f_f32
+    function c_fresnel_g(x, out, detail) &
+        bind(c, name='rm_special_fresnel_g') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fresnel_g
+    function c_fresnel_g_f32(x, out, detail) &
+        bind(c, name='rm_special_fresnel_g_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fresnel_g_f32
+    function c_hardy_z(x, out, detail) &
+        bind(c, name='rm_special_hardy_z') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hardy_z
+    function c_hardy_z_f32(x, out, detail) &
+        bind(c, name='rm_special_hardy_z_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hardy_z_f32
+    function c_lambert_w0(x, out, detail) &
+        bind(c, name='rm_special_lambert_w0') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_w0
+    function c_lambert_w0_f32(x, out, detail) &
+        bind(c, name='rm_special_lambert_w0_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_w0_f32
+    function c_lambert_wm1(x, out, detail) &
+        bind(c, name='rm_special_lambert_wm1') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_wm1
+    function c_lambert_wm1_f32(x, out, detail) &
+        bind(c, name='rm_special_lambert_wm1_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_wm1_f32
+    function c_lambert_w0_prime(x, out, detail) &
+        bind(c, name='rm_special_lambert_w0_prime') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_w0_prime
+    function c_lambert_w0_prime_f32(x, out, detail) &
+        bind(c, name='rm_special_lambert_w0_prime_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_w0_prime_f32
+    function c_lambert_wm1_prime(x, out, detail) &
+        bind(c, name='rm_special_lambert_wm1_prime') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_wm1_prime
+    function c_lambert_wm1_prime_f32(x, out, detail) &
+        bind(c, name='rm_special_lambert_wm1_prime_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_wm1_prime_f32
+    function c_lambert_w0_branch(p, out, detail) &
+        bind(c, name='rm_special_lambert_w0_branch') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_w0_branch
+    function c_lambert_w0_branch_f32(p, out, detail) &
+        bind(c, name='rm_special_lambert_w0_branch_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_w0_branch_f32
+    function c_lambert_wm1_branch(p, out, detail) &
+        bind(c, name='rm_special_lambert_wm1_branch') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_wm1_branch
+    function c_lambert_wm1_branch_f32(p, out, detail) &
+        bind(c, name='rm_special_lambert_wm1_branch_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_wm1_branch_f32
+    function c_lambert_w0_prime_branch(p, out, detail) &
+        bind(c, name='rm_special_lambert_w0_prime_branch') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_w0_prime_branch
+    function c_lambert_w0_prime_branch_f32(p, out, detail) &
+        bind(c, name='rm_special_lambert_w0_prime_branch_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_w0_prime_branch_f32
+    function c_lambert_wm1_prime_branch(p, out, detail) &
+        bind(c, name='rm_special_lambert_wm1_prime_branch') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: p
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_wm1_prime_branch
+    function c_lambert_wm1_prime_branch_f32(p, out, detail) &
+        bind(c, name='rm_special_lambert_wm1_prime_branch_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: p
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_lambert_wm1_prime_branch_f32
+    function c_hyp1f1(a, b, x, out, detail) &
+        bind(c, name='rm_special_hyp1f1') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hyp1f1
+    function c_hyp1f1_f32(a, b, x, out, detail) &
+        bind(c, name='rm_special_hyp1f1_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: a
+      real(c_float), value :: b
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hyp1f1_f32
+    function c_hyp1f1_regularized(a, b, x, out, detail) &
+        bind(c, name='rm_special_hyp1f1_regularized') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hyp1f1_regularized
+    function c_hyp1f1_regularized_f32(a, b, x, out, detail) &
+        bind(c, name='rm_special_hyp1f1_regularized_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: a
+      real(c_float), value :: b
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hyp1f1_regularized_f32
+    function c_hyperu(a, b, x, out, detail) &
+        bind(c, name='rm_special_hyperu') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hyperu
+    function c_hyperu_f32(a, b, x, out, detail) &
+        bind(c, name='rm_special_hyperu_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: a
+      real(c_float), value :: b
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hyperu_f32
+    function c_hyp2f1(a, b, c, x, out, detail) &
+        bind(c, name='rm_special_hyp2f1') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), value :: c
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hyp2f1
+    function c_hyp2f1_f32(a, b, c, x, out, detail) &
+        bind(c, name='rm_special_hyp2f1_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: a
+      real(c_float), value :: b
+      real(c_float), value :: c
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hyp2f1_f32
+    function c_hyp2f1_regularized(a, b, c, x, out, detail) &
+        bind(c, name='rm_special_hyp2f1_regularized') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), value :: c
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hyp2f1_regularized
+    function c_hyp2f1_regularized_f32(a, b, c, x, out, detail) &
+        bind(c, name='rm_special_hyp2f1_regularized_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: a
+      real(c_float), value :: b
+      real(c_float), value :: c
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hyp2f1_regularized_f32
+    function c_fresnel(x, out_a, out_b, detail) &
+        bind(c, name='rm_special_fresnel') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: x
+      real(c_double), intent(out) :: out_a, out_b
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fresnel
+    function c_fresnel_f32(x, out_a, out_b, detail) &
+        bind(c, name='rm_special_fresnel_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: x
+      real(c_float), intent(out) :: out_a, out_b
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fresnel_f32
+    function c_hurwitz_zeta_complex(re, im, a, out, detail) &
+        bind(c, name='rm_special_hurwitz_zeta_complex') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_double), value :: re
+      real(c_double), value :: im
+      real(c_double), value :: a
+      real(c_double), intent(out) :: out(2)
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hurwitz_zeta_complex
+    function c_hurwitz_zeta_complex_f32(re, im, a, out, detail) &
+        bind(c, name='rm_special_hurwitz_zeta_complex_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      real(c_float), value :: re
+      real(c_float), value :: im
+      real(c_float), value :: a
+      real(c_float), intent(out) :: out(2)
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hurwitz_zeta_complex_f32
+    function c_gram_point(n, out, detail) &
+        bind(c, name='rm_special_gram_point') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      real(c_double), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gram_point
+    function c_gram_point_f32(n, out, detail) &
+        bind(c, name='rm_special_gram_point_f32') result(code)
+      import :: c_int32_t, c_double, c_float, rm_error_detail
+      integer(c_int32_t), value :: n
+      real(c_float), intent(out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gram_point_f32
+
+    function c_function_count() bind(c, name='rm_special_function_count') result(count)
+      import :: c_int32_t
+      integer(c_int32_t) :: count
+    end function c_function_count
+    function c_function_name(id, buffer, capacity) bind(c, name='rm_special_function_name') result(code)
+      import :: c_int32_t, c_char, c_size_t
+      integer(c_int32_t), value :: id
+      character(kind=c_char) :: buffer(*)
+      integer(c_size_t), value :: capacity
+      integer(c_int32_t) :: code
+    end function c_function_name
   end interface
 
   ! airy, bessel and stable helpers
@@ -2844,6 +3268,107 @@ module ricemath_special
     module procedure rm_dirichlet_character_info_f64
   end interface rm_dirichlet_character_info
   public :: rm_dirichlet_character_info, rm_dirichlet_character_info_f64
+  interface rm_fermi_dirac_minus_half
+    module procedure rm_fermi_dirac_minus_half_f64, rm_fermi_dirac_minus_half_f32
+  end interface rm_fermi_dirac_minus_half
+  public :: rm_fermi_dirac_minus_half, rm_fermi_dirac_minus_half_f64, rm_fermi_dirac_minus_half_f32
+  interface rm_fermi_dirac_half
+    module procedure rm_fermi_dirac_half_f64, rm_fermi_dirac_half_f32
+  end interface rm_fermi_dirac_half
+  public :: rm_fermi_dirac_half, rm_fermi_dirac_half_f64, rm_fermi_dirac_half_f32
+  interface rm_fermi_dirac_three_halves
+    module procedure rm_fermi_dirac_three_halves_f64, rm_fermi_dirac_three_halves_f32
+  end interface rm_fermi_dirac_three_halves
+  public :: rm_fermi_dirac_three_halves, rm_fermi_dirac_three_halves_f64, rm_fermi_dirac_three_halves_f32
+  interface rm_fresnel_c
+    module procedure rm_fresnel_c_f64, rm_fresnel_c_f32
+  end interface rm_fresnel_c
+  public :: rm_fresnel_c, rm_fresnel_c_f64, rm_fresnel_c_f32
+  interface rm_fresnel_s
+    module procedure rm_fresnel_s_f64, rm_fresnel_s_f32
+  end interface rm_fresnel_s
+  public :: rm_fresnel_s, rm_fresnel_s_f64, rm_fresnel_s_f32
+  interface rm_fresnel_f
+    module procedure rm_fresnel_f_f64, rm_fresnel_f_f32
+  end interface rm_fresnel_f
+  public :: rm_fresnel_f, rm_fresnel_f_f64, rm_fresnel_f_f32
+  interface rm_fresnel_g
+    module procedure rm_fresnel_g_f64, rm_fresnel_g_f32
+  end interface rm_fresnel_g
+  public :: rm_fresnel_g, rm_fresnel_g_f64, rm_fresnel_g_f32
+  interface rm_hardy_z
+    module procedure rm_hardy_z_f64, rm_hardy_z_f32
+  end interface rm_hardy_z
+  public :: rm_hardy_z, rm_hardy_z_f64, rm_hardy_z_f32
+  interface rm_lambert_w0
+    module procedure rm_lambert_w0_f64, rm_lambert_w0_f32
+  end interface rm_lambert_w0
+  public :: rm_lambert_w0, rm_lambert_w0_f64, rm_lambert_w0_f32
+  interface rm_lambert_wm1
+    module procedure rm_lambert_wm1_f64, rm_lambert_wm1_f32
+  end interface rm_lambert_wm1
+  public :: rm_lambert_wm1, rm_lambert_wm1_f64, rm_lambert_wm1_f32
+  interface rm_lambert_w0_prime
+    module procedure rm_lambert_w0_prime_f64, rm_lambert_w0_prime_f32
+  end interface rm_lambert_w0_prime
+  public :: rm_lambert_w0_prime, rm_lambert_w0_prime_f64, rm_lambert_w0_prime_f32
+  interface rm_lambert_wm1_prime
+    module procedure rm_lambert_wm1_prime_f64, rm_lambert_wm1_prime_f32
+  end interface rm_lambert_wm1_prime
+  public :: rm_lambert_wm1_prime, rm_lambert_wm1_prime_f64, rm_lambert_wm1_prime_f32
+  interface rm_lambert_w0_branch
+    module procedure rm_lambert_w0_branch_f64, rm_lambert_w0_branch_f32
+  end interface rm_lambert_w0_branch
+  public :: rm_lambert_w0_branch, rm_lambert_w0_branch_f64, rm_lambert_w0_branch_f32
+  interface rm_lambert_wm1_branch
+    module procedure rm_lambert_wm1_branch_f64, rm_lambert_wm1_branch_f32
+  end interface rm_lambert_wm1_branch
+  public :: rm_lambert_wm1_branch, rm_lambert_wm1_branch_f64, rm_lambert_wm1_branch_f32
+  interface rm_lambert_w0_prime_branch
+    module procedure rm_lambert_w0_prime_branch_f64, rm_lambert_w0_prime_branch_f32
+  end interface rm_lambert_w0_prime_branch
+  public :: rm_lambert_w0_prime_branch, rm_lambert_w0_prime_branch_f64, rm_lambert_w0_prime_branch_f32
+  interface rm_lambert_wm1_prime_branch
+    module procedure rm_lambert_wm1_prime_branch_f64, rm_lambert_wm1_prime_branch_f32
+  end interface rm_lambert_wm1_prime_branch
+  public :: rm_lambert_wm1_prime_branch, rm_lambert_wm1_prime_branch_f64, rm_lambert_wm1_prime_branch_f32
+  interface rm_hyp1f1
+    module procedure rm_hyp1f1_f64, rm_hyp1f1_f32
+  end interface rm_hyp1f1
+  public :: rm_hyp1f1, rm_hyp1f1_f64, rm_hyp1f1_f32
+  interface rm_hyp1f1_regularized
+    module procedure rm_hyp1f1_regularized_f64, rm_hyp1f1_regularized_f32
+  end interface rm_hyp1f1_regularized
+  public :: rm_hyp1f1_regularized, rm_hyp1f1_regularized_f64, rm_hyp1f1_regularized_f32
+  interface rm_hyperu
+    module procedure rm_hyperu_f64, rm_hyperu_f32
+  end interface rm_hyperu
+  public :: rm_hyperu, rm_hyperu_f64, rm_hyperu_f32
+  interface rm_hyp2f1
+    module procedure rm_hyp2f1_f64, rm_hyp2f1_f32
+  end interface rm_hyp2f1
+  public :: rm_hyp2f1, rm_hyp2f1_f64, rm_hyp2f1_f32
+  interface rm_hyp2f1_regularized
+    module procedure rm_hyp2f1_regularized_f64, rm_hyp2f1_regularized_f32
+  end interface rm_hyp2f1_regularized
+  public :: rm_hyp2f1_regularized, rm_hyp2f1_regularized_f64, rm_hyp2f1_regularized_f32
+  interface rm_fresnel
+    module procedure rm_fresnel_f64, rm_fresnel_f32
+  end interface rm_fresnel
+  public :: rm_fresnel, rm_fresnel_f64, rm_fresnel_f32
+  interface rm_hurwitz_zeta_complex
+    module procedure rm_hurwitz_zeta_complex_f64, rm_hurwitz_zeta_complex_f32
+  end interface rm_hurwitz_zeta_complex
+  public :: rm_hurwitz_zeta_complex, rm_hurwitz_zeta_complex_f64, rm_hurwitz_zeta_complex_f32
+  interface rm_gram_point
+    module procedure rm_gram_point_f64, rm_gram_point_f32
+  end interface rm_gram_point
+  public :: rm_gram_point, rm_gram_point_f64, rm_gram_point_f32
+  public :: rm_function_count, rm_function_name
+  interface rm_hyp1f1; module procedure rm_hyp1f1_u; end interface rm_hyp1f1
+  interface rm_hyperu; module procedure rm_hyperu_u; end interface rm_hyperu
+  interface rm_lambert_w0; module procedure rm_lambert_w0_u; end interface rm_lambert_w0
+  interface rm_lambert_wm1; module procedure rm_lambert_wm1_u; end interface rm_lambert_wm1
   interface rm_gamma
     module procedure rm_gamma_f64, rm_gamma_f32
   end interface rm_gamma
@@ -3442,6 +3967,48 @@ module ricemath_special
       type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
       real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
     end function c_p_bose_einstein
+    function c_p_fresnel_c(i, c, o, g, d) bind(c, name='rm_special_fresnel_c_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_fresnel_c
+    function c_p_fresnel_s(i, c, o, g, d) bind(c, name='rm_special_fresnel_s_propagate') result(code)
+      import :: c_measured, c_ptr, c_measured_out, c_double, rm_error_detail, c_int32_t
+      type(c_measured) :: i(*); type(c_ptr), value :: c; type(c_measured_out) :: o
+      real(c_double) :: g(*); type(rm_error_detail) :: d; integer(c_int32_t) :: code
+    end function c_p_fresnel_s
+    function c_u_hyp1f1(a, b, x, out, detail) &
+        bind(c, name='rm_special_hyp1f1_u') result(code)
+      import :: c_measured, c_measured_out, rm_error_detail, c_int32_t
+      type(c_measured), value :: a, b, x
+      type(c_measured_out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_u_hyp1f1
+    function c_u_hyperu(a, b, x, out, detail) &
+        bind(c, name='rm_special_hyperu_u') result(code)
+      import :: c_measured, c_measured_out, rm_error_detail, c_int32_t
+      type(c_measured), value :: a, b, x
+      type(c_measured_out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_u_hyperu
+    function c_u_lambert_w0(x, out, detail) &
+        bind(c, name='rm_special_lambert_w0_u') result(code)
+      import :: c_measured, c_measured_out, rm_error_detail, c_int32_t
+      type(c_measured), value :: x
+      type(c_measured_out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_u_lambert_w0
+    function c_u_lambert_wm1(x, out, detail) &
+        bind(c, name='rm_special_lambert_wm1_u') result(code)
+      import :: c_measured, c_measured_out, rm_error_detail, c_int32_t
+      type(c_measured), value :: x
+      type(c_measured_out) :: out
+      type(rm_error_detail), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_u_lambert_wm1
     function c_note_text(note) bind(c, name='rm_special_note_text') result(p)
       import :: c_int32_t, c_ptr
       integer(c_int32_t), value :: note
@@ -3518,6 +4085,8 @@ module ricemath_special
   interface rm_gamma_q_inv; module procedure rm_gamma_q_inv_u; end interface rm_gamma_q_inv
   interface rm_beta_inc; module procedure rm_beta_inc_u; end interface rm_beta_inc
   interface rm_beta_inc_inv; module procedure rm_beta_inc_inv_u; end interface rm_beta_inc_inv
+  interface rm_fresnel_c; module procedure rm_fresnel_c_u; end interface rm_fresnel_c
+  interface rm_fresnel_s; module procedure rm_fresnel_s_u; end interface rm_fresnel_s
   interface rm_cos_integral; module procedure rm_cos_integral_u; end interface rm_cos_integral
   interface rm_cosh_integral; module procedure rm_cosh_integral_u; end interface rm_cosh_integral
   interface rm_expint_ei; module procedure rm_expint_ei_u; end interface rm_expint_ei
@@ -9077,5 +9646,861 @@ contains
     end if
     status = int(code)
   end subroutine rm_dirichlet_character_info_f64
+
+  subroutine rm_fermi_dirac_minus_half_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fermi_dirac_minus_half(x, result, detail)
+    else
+      code = c_fermi_dirac_minus_half(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fermi_dirac_minus_half_f64
+
+  subroutine rm_fermi_dirac_minus_half_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fermi_dirac_minus_half_f32(x, result, detail)
+    else
+      code = c_fermi_dirac_minus_half_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fermi_dirac_minus_half_f32
+
+  subroutine rm_fermi_dirac_half_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fermi_dirac_half(x, result, detail)
+    else
+      code = c_fermi_dirac_half(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fermi_dirac_half_f64
+
+  subroutine rm_fermi_dirac_half_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fermi_dirac_half_f32(x, result, detail)
+    else
+      code = c_fermi_dirac_half_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fermi_dirac_half_f32
+
+  subroutine rm_fermi_dirac_three_halves_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fermi_dirac_three_halves(x, result, detail)
+    else
+      code = c_fermi_dirac_three_halves(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fermi_dirac_three_halves_f64
+
+  subroutine rm_fermi_dirac_three_halves_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fermi_dirac_three_halves_f32(x, result, detail)
+    else
+      code = c_fermi_dirac_three_halves_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fermi_dirac_three_halves_f32
+
+  subroutine rm_fresnel_c_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fresnel_c(x, result, detail)
+    else
+      code = c_fresnel_c(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fresnel_c_f64
+
+  subroutine rm_fresnel_c_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fresnel_c_f32(x, result, detail)
+    else
+      code = c_fresnel_c_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fresnel_c_f32
+
+  subroutine rm_fresnel_s_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fresnel_s(x, result, detail)
+    else
+      code = c_fresnel_s(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fresnel_s_f64
+
+  subroutine rm_fresnel_s_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fresnel_s_f32(x, result, detail)
+    else
+      code = c_fresnel_s_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fresnel_s_f32
+
+  subroutine rm_fresnel_f_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fresnel_f(x, result, detail)
+    else
+      code = c_fresnel_f(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fresnel_f_f64
+
+  subroutine rm_fresnel_f_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fresnel_f_f32(x, result, detail)
+    else
+      code = c_fresnel_f_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fresnel_f_f32
+
+  subroutine rm_fresnel_g_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fresnel_g(x, result, detail)
+    else
+      code = c_fresnel_g(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fresnel_g_f64
+
+  subroutine rm_fresnel_g_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fresnel_g_f32(x, result, detail)
+    else
+      code = c_fresnel_g_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_fresnel_g_f32
+
+  subroutine rm_hardy_z_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hardy_z(x, result, detail)
+    else
+      code = c_hardy_z(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_hardy_z_f64
+
+  subroutine rm_hardy_z_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hardy_z_f32(x, result, detail)
+    else
+      code = c_hardy_z_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_hardy_z_f32
+
+  subroutine rm_lambert_w0_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_w0(x, result, detail)
+    else
+      code = c_lambert_w0(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_w0_f64
+
+  subroutine rm_lambert_w0_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_w0_f32(x, result, detail)
+    else
+      code = c_lambert_w0_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_w0_f32
+
+  subroutine rm_lambert_wm1_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_wm1(x, result, detail)
+    else
+      code = c_lambert_wm1(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_wm1_f64
+
+  subroutine rm_lambert_wm1_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_wm1_f32(x, result, detail)
+    else
+      code = c_lambert_wm1_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_wm1_f32
+
+  subroutine rm_lambert_w0_prime_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_w0_prime(x, result, detail)
+    else
+      code = c_lambert_w0_prime(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_w0_prime_f64
+
+  subroutine rm_lambert_w0_prime_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_w0_prime_f32(x, result, detail)
+    else
+      code = c_lambert_w0_prime_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_w0_prime_f32
+
+  subroutine rm_lambert_wm1_prime_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_wm1_prime(x, result, detail)
+    else
+      code = c_lambert_wm1_prime(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_wm1_prime_f64
+
+  subroutine rm_lambert_wm1_prime_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_wm1_prime_f32(x, result, detail)
+    else
+      code = c_lambert_wm1_prime_f32(x, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_wm1_prime_f32
+
+  subroutine rm_lambert_w0_branch_f64(p, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_w0_branch(p, result, detail)
+    else
+      code = c_lambert_w0_branch(p, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_w0_branch_f64
+
+  subroutine rm_lambert_w0_branch_f32(p, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_w0_branch_f32(p, result, detail)
+    else
+      code = c_lambert_w0_branch_f32(p, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_w0_branch_f32
+
+  subroutine rm_lambert_wm1_branch_f64(p, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_wm1_branch(p, result, detail)
+    else
+      code = c_lambert_wm1_branch(p, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_wm1_branch_f64
+
+  subroutine rm_lambert_wm1_branch_f32(p, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_wm1_branch_f32(p, result, detail)
+    else
+      code = c_lambert_wm1_branch_f32(p, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_wm1_branch_f32
+
+  subroutine rm_lambert_w0_prime_branch_f64(p, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_w0_prime_branch(p, result, detail)
+    else
+      code = c_lambert_w0_prime_branch(p, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_w0_prime_branch_f64
+
+  subroutine rm_lambert_w0_prime_branch_f32(p, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_w0_prime_branch_f32(p, result, detail)
+    else
+      code = c_lambert_w0_prime_branch_f32(p, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_w0_prime_branch_f32
+
+  subroutine rm_lambert_wm1_prime_branch_f64(p, result, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_wm1_prime_branch(p, result, detail)
+    else
+      code = c_lambert_wm1_prime_branch(p, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_wm1_prime_branch_f64
+
+  subroutine rm_lambert_wm1_prime_branch_f32(p, result, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_lambert_wm1_prime_branch_f32(p, result, detail)
+    else
+      code = c_lambert_wm1_prime_branch_f32(p, result)
+    end if
+    status = int(code)
+  end subroutine rm_lambert_wm1_prime_branch_f32
+
+  subroutine rm_hyp1f1_f64(a, b, x, result, status, detail)
+    real(c_double), intent(in) :: a
+    real(c_double), intent(in) :: b
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hyp1f1(a, b, x, result, detail)
+    else
+      code = c_hyp1f1(a, b, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_hyp1f1_f64
+
+  subroutine rm_hyp1f1_f32(a, b, x, result, status, detail)
+    real(c_float), intent(in) :: a
+    real(c_float), intent(in) :: b
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hyp1f1_f32(a, b, x, result, detail)
+    else
+      code = c_hyp1f1_f32(a, b, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_hyp1f1_f32
+
+  subroutine rm_hyp1f1_regularized_f64(a, b, x, result, status, detail)
+    real(c_double), intent(in) :: a
+    real(c_double), intent(in) :: b
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hyp1f1_regularized(a, b, x, result, detail)
+    else
+      code = c_hyp1f1_regularized(a, b, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_hyp1f1_regularized_f64
+
+  subroutine rm_hyp1f1_regularized_f32(a, b, x, result, status, detail)
+    real(c_float), intent(in) :: a
+    real(c_float), intent(in) :: b
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hyp1f1_regularized_f32(a, b, x, result, detail)
+    else
+      code = c_hyp1f1_regularized_f32(a, b, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_hyp1f1_regularized_f32
+
+  subroutine rm_hyperu_f64(a, b, x, result, status, detail)
+    real(c_double), intent(in) :: a
+    real(c_double), intent(in) :: b
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hyperu(a, b, x, result, detail)
+    else
+      code = c_hyperu(a, b, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_hyperu_f64
+
+  subroutine rm_hyperu_f32(a, b, x, result, status, detail)
+    real(c_float), intent(in) :: a
+    real(c_float), intent(in) :: b
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hyperu_f32(a, b, x, result, detail)
+    else
+      code = c_hyperu_f32(a, b, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_hyperu_f32
+
+  subroutine rm_hyp2f1_f64(a, b, c, x, result, status, detail)
+    real(c_double), intent(in) :: a
+    real(c_double), intent(in) :: b
+    real(c_double), intent(in) :: c
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hyp2f1(a, b, c, x, result, detail)
+    else
+      code = c_hyp2f1(a, b, c, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_hyp2f1_f64
+
+  subroutine rm_hyp2f1_f32(a, b, c, x, result, status, detail)
+    real(c_float), intent(in) :: a
+    real(c_float), intent(in) :: b
+    real(c_float), intent(in) :: c
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hyp2f1_f32(a, b, c, x, result, detail)
+    else
+      code = c_hyp2f1_f32(a, b, c, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_hyp2f1_f32
+
+  subroutine rm_hyp2f1_regularized_f64(a, b, c, x, result, status, detail)
+    real(c_double), intent(in) :: a
+    real(c_double), intent(in) :: b
+    real(c_double), intent(in) :: c
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hyp2f1_regularized(a, b, c, x, result, detail)
+    else
+      code = c_hyp2f1_regularized(a, b, c, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_hyp2f1_regularized_f64
+
+  subroutine rm_hyp2f1_regularized_f32(a, b, c, x, result, status, detail)
+    real(c_float), intent(in) :: a
+    real(c_float), intent(in) :: b
+    real(c_float), intent(in) :: c
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hyp2f1_regularized_f32(a, b, c, x, result, detail)
+    else
+      code = c_hyp2f1_regularized_f32(a, b, c, x, result)
+    end if
+    status = int(code)
+  end subroutine rm_hyp2f1_regularized_f32
+
+  subroutine rm_fresnel_f64(x, result, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: result(2)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fresnel(x, result(1), result(2), detail)
+    else
+      code = c_fresnel(x, result(1), result(2))
+    end if
+    status = int(code)
+  end subroutine rm_fresnel_f64
+
+  subroutine rm_fresnel_f32(x, result, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: result(2)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_fresnel_f32(x, result(1), result(2), detail)
+    else
+      code = c_fresnel_f32(x, result(1), result(2))
+    end if
+    status = int(code)
+  end subroutine rm_fresnel_f32
+
+  subroutine rm_hurwitz_zeta_complex_f64(re, im, a, result, status, detail)
+    real(c_double), intent(in) :: re
+    real(c_double), intent(in) :: im
+    real(c_double), intent(in) :: a
+    real(c_double), intent(out) :: result(2)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hurwitz_zeta_complex(re, im, a, result, detail)
+    else
+      code = c_hurwitz_zeta_complex(re, im, a, result)
+    end if
+    status = int(code)
+  end subroutine rm_hurwitz_zeta_complex_f64
+
+  subroutine rm_hurwitz_zeta_complex_f32(re, im, a, result, status, detail)
+    real(c_float), intent(in) :: re
+    real(c_float), intent(in) :: im
+    real(c_float), intent(in) :: a
+    real(c_float), intent(out) :: result(2)
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_hurwitz_zeta_complex_f32(re, im, a, result, detail)
+    else
+      code = c_hurwitz_zeta_complex_f32(re, im, a, result)
+    end if
+    status = int(code)
+  end subroutine rm_hurwitz_zeta_complex_f32
+
+  subroutine rm_gram_point_f64(n, result, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    real(c_double), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gram_point(n, result, detail)
+    else
+      code = c_gram_point(n, result)
+    end if
+    status = int(code)
+  end subroutine rm_gram_point_f64
+
+  subroutine rm_gram_point_f32(n, result, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    real(c_float), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    integer(c_int32_t) :: code
+    result = 0
+    if (present(detail)) then
+      code = c_gram_point_f32(n, result, detail)
+    else
+      code = c_gram_point_f32(n, result)
+    end if
+    status = int(code)
+  end subroutine rm_gram_point_f32
+
+  function rm_function_count() result(count)
+    integer(c_int32_t) :: count
+    count = c_function_count()
+  end function rm_function_count
+
+  subroutine rm_function_name(id, name, status)
+    integer(c_int32_t), intent(in) :: id
+    character(len=*), intent(out) :: name
+    integer, intent(out) :: status
+    character(kind=c_char) :: buffer(len(name) + 1)
+    buffer = c_null_char
+    name = ''
+    status = int(c_function_name(id, buffer, size(buffer, kind=c_size_t)))
+    if (status == 0) name = chars_to_string(buffer)
+  end subroutine rm_function_name
+
+  subroutine rm_fresnel_c_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_fresnel_c)
+  end subroutine rm_fresnel_c_u
+
+  subroutine rm_fresnel_s_u(x, result, status, correlation, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_error_detail), optional, intent(inout) :: detail
+    call run_u(names=[character(len=8) :: 'x'], inp=[x], res=result, &
+               status=status, correlation=correlation, detail=detail, f=c_p_fresnel_s)
+  end subroutine rm_fresnel_s_u
+
+  subroutine rm_hyp1f1_u(a, b, x, result, status, detail)
+    type(measured), intent(in) :: a, b, x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    type(c_measured_out) :: out
+    integer :: pos
+    character(len=8), parameter :: names(*) = [character(len=8) :: 'a', 'b', 'x']
+    status = int(c_u_hyp1f1( &
+      c_measured(a%value, a%std_dev), c_measured(b%value, b%std_dev), c_measured(x%value, x%std_dev), out, detail))
+    if (status /= 0) return
+    result%value = out%value
+    result%std_dev = out%std_dev
+    result%note_kind = int(iand(out%note, 255_c_int32_t))
+    pos = int(out%note/256_c_int32_t)
+    if (pos >= 1 .and. pos <= size(names)) result%note_input = trim(names(pos))
+  end subroutine rm_hyp1f1_u
+
+  subroutine rm_hyperu_u(a, b, x, result, status, detail)
+    type(measured), intent(in) :: a, b, x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    type(c_measured_out) :: out
+    integer :: pos
+    character(len=8), parameter :: names(*) = [character(len=8) :: 'a', 'b', 'x']
+    status = int(c_u_hyperu( &
+      c_measured(a%value, a%std_dev), c_measured(b%value, b%std_dev), c_measured(x%value, x%std_dev), out, detail))
+    if (status /= 0) return
+    result%value = out%value
+    result%std_dev = out%std_dev
+    result%note_kind = int(iand(out%note, 255_c_int32_t))
+    pos = int(out%note/256_c_int32_t)
+    if (pos >= 1 .and. pos <= size(names)) result%note_input = trim(names(pos))
+  end subroutine rm_hyperu_u
+
+  subroutine rm_lambert_w0_u(x, result, status, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    type(c_measured_out) :: out
+    integer :: pos
+    character(len=8), parameter :: names(*) = [character(len=8) :: 'x']
+    status = int(c_u_lambert_w0( &
+      c_measured(x%value, x%std_dev), out, detail))
+    if (status /= 0) return
+    result%value = out%value
+    result%std_dev = out%std_dev
+    result%note_kind = int(iand(out%note, 255_c_int32_t))
+    pos = int(out%note/256_c_int32_t)
+    if (pos >= 1 .and. pos <= size(names)) result%note_input = trim(names(pos))
+  end subroutine rm_lambert_w0_u
+
+  subroutine rm_lambert_wm1_u(x, result, status, detail)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: result
+    integer, intent(out) :: status
+    type(rm_error_detail), optional, intent(inout) :: detail
+    type(c_measured_out) :: out
+    integer :: pos
+    character(len=8), parameter :: names(*) = [character(len=8) :: 'x']
+    status = int(c_u_lambert_wm1( &
+      c_measured(x%value, x%std_dev), out, detail))
+    if (status /= 0) return
+    result%value = out%value
+    result%std_dev = out%std_dev
+    result%note_kind = int(iand(out%note, 255_c_int32_t))
+    pos = int(out%note/256_c_int32_t)
+    if (pos >= 1 .and. pos <= size(names)) result%note_input = trim(names(pos))
+  end subroutine rm_lambert_wm1_u
 
 end module ricemath_special

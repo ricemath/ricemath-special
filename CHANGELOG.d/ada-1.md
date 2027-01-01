@@ -1,0 +1,1 @@
+- Add Ada scalar integer-order Bessel bindings, integral/Kummer and complex error function bindings, measured integral/Kummer overloads, and bulk calls with statistics merging. Document existing Dirichlet character names and replay the generated reference data.

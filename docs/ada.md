@@ -992,7 +992,18 @@ R1 : constant PG.R.Result := PG.Dilog (0.5);
 R1 : constant PG.R.Result := PG.Dirichlet_Eta (2.0);
 ```
 
-Not in this language: erf_inv, erfc_inv, call_array, call_array_stats
+## Bulk calls and statistics
+
+`Ricemath_Special.Bulk.Call_Batch` is the Ada form of `call_batch`.
+`Call_Batch_Stats` also collects statistics through the C library, and
+`Bulk_Stats_Merge` merges summaries from separate chunks. Both calls return
+status codes as values; inspect each row status before using its output.
+The caller owns the columns, output arrays and statistics storage. Initialize
+each summary with `Initialize_Summary` and set `Bulk_Stats.Struct_Size` to
+`Bulk_Stats'Size / System.Storage_Unit` before use. See
+[the Ada README](../ada/README.md#bulk-calls-and-statistics) for the array and
+storage requirements. `ada/tests/language_gaps_tests.adb` checks batch shape
+errors, summary values and chunk merging.
 
 ## Fresnel, sine, cosine and exponential integrals
 

@@ -74,7 +74,10 @@ is
       F_Exprel,
       F_Log1pexp,
       F_Sinc,
-      F_Xlogy);
+      F_Xlogy,
+      F_Fermi_Dirac,
+      F_Bose_Einstein,
+      F_Hyp1f1);
 
    type C_Measured is record
       Value   : Interfaces.C.double;

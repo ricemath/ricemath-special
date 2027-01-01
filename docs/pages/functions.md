@@ -4175,6 +4175,26 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `hyp1f1_regularized_u`: `ricemath_special::hyp1f1::hyp1f1_regularized_u`.
 
 
+## Ada: integer orders, integral and complex functions, and bulk calls
+
+Ada now offers `Bessel_Jn`, `Bessel_Yn`, `Bessel_In`, `Bessel_Ine`, `Bessel_Kn`
+and `Bessel_Kne` in `Ricemath_Special.Bessel`. The C-backed generic package
+`Ricemath_Special.Extended` offers `Fermi_Dirac`, `Bose_Einstein`,
+`Fermi_Dirac_Half`, `Fermi_Dirac_Minus_Half`, `Fermi_Dirac_Three_Halves`,
+`Hyp1f1`, `Hyp1f1_Regularized`, `Faddeeva_W`, `Erf_Complex`, `Erfc_Complex`
+and `Erfi_Complex`. Arguments and results have no unit. Errors are values.
+The `Uncertain` measured overloads of `Fermi_Dirac` and `Bose_Einstein` cover
+both `_u` and `_propagate`; the measured `Hyp1f1` covers `_u` without a gradient.
+`Dirichlet_Character_Value` is named `Zeta_Complex.Value` after
+`Make_Character`; character information comes from `Is_Principal`, `Is_Even`,
+`Order` and `Conductor`.
+
+`Ricemath_Special.Bulk` offers `Function_Count`, `Function_Arity`,
+`Function_Name`, `Call_Batch`, `Call_Batch_Stats` and `Bulk_Stats_Merge`.
+It uses caller-owned arrays and statistics storage over the C double ABI.
+For signatures, linking, errors and replay tests, see the
+[Ada package README](https://github.com/ricemath/ricemath-special/blob/main/ada/README.md).
+
 The Excel XLL also offers `SPECIAL.BOSE_EINSTEIN(s,x)` and
 `SPECIAL.BOSE_EINSTEIN_U(s,x,s_sd,x_sd)`. Its measured forms spill value, std_dev
 and note, with independent inputs. Correlation matrices, gradient buffers, complex
@@ -4197,6 +4217,25 @@ branches also have `_U` forms that spill value, standard deviation and note.
 See [the XLL function list](../../excel-xll/README.md) for argument order and
 [language coverage](../language-coverage.md) for paired, complex, registry and
 correlation-buffer exclusions.
+
+## Additional Perl bindings
+
+The optional exports of `Math::RiceMath::Special` include `bessel_in`, `bessel_ine`,
+`bessel_jn`, `bessel_kn`, `bessel_kne`, `bessel_yn`, `cos_integral`,
+`cos_integral_cin`, `cosh_integral`, `expint_ei`, `expint_ei_scaled`, and `expint_ein`.
+Each has an `_f32` form. The five integrals other than Cin also take measured
+records, exposing the C `_u` and `_propagate` forms through the plain name.
+
+`Math::RiceMath::Special::Complex` exports `erf_complex`, `erfc_complex`,
+`erfi_complex`, `dirichlet_l`, `dirichlet_character_value`, and
+`dirichlet_character_info`. Complex outputs are lists of real and imaginary
+parts. Character info returns principal, even, order, conductor. Each complex
+output function has an `_f32` form.
+
+`Math::RiceMath::Special::Bulk` exports `call_batch`, `call_batch_stats`, and
+`bulk_stats_merge`. Statistics, including limits, histogram bins and groups,
+are calculated by C. See [the package README](../../perl/README.md),
+the module POD, and `perl/t/13-language-gaps.t` for signatures and replay tests.
 
 ## Excel Office.js: complex zeta and Dirichlet calls
 

@@ -278,4 +278,8 @@ is
 
    function Bessel_K_Nu_Scaled (Nu, X : Measured) return Result;
 
+   function Fermi_Dirac (S, X : Measured) return Result;
+   function Bose_Einstein (S, X : Measured) return Result;
+   function Hyp1f1 (A, B, X : Measured) return Result;
+   --  Hyp1f1 uses the C _u form and has Count = 0 (no gradient).
 end Ricemath_Special.Uncertain;

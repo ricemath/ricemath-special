@@ -1,0 +1,1 @@
+- Add bulk catalogue count and name access in C#, Go cgo and Java; record existing summary merge and Go Dirichlet character names in language coverage.

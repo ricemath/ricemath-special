@@ -101,6 +101,8 @@ The Kotlin package has no wrapper for the C functions in the file `kotlin/not-in
 
 | Function | Inputs (all without unit) | Result (without unit) | Forms |
 | --- | --- | --- | --- |
+| `Special.functionCount` | none | `Int` | Int |
+| `Special.functionName` | `function: Int` | `String` | String |
 | `Special.version` | none | `String` | String |
 | `Special.errorKind` | `code: Int` | `com.ricemath.special.SpecialException.Kind` | com.ricemath.special.SpecialException.Kind |
 | `Special.errorKindName` | `code: Int` | `String` | String |
