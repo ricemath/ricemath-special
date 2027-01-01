@@ -329,7 +329,7 @@ static void check_struve(HMODULE library) {
     for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (strncmp(entries[i].procedure, "xll_struve_", 11) != 0) { continue; }
         for (unsigned j = 0; j < sizeof(points) / sizeof(points[0]); ++j) {
-            const double args[] = {points[j], 0.0, 0.0};
+            const double args[] = {points[j], 0.0, 0.0, 0.0};
             double expected = 0.0;
             const int32_t code = entries[i].core(args, &expected);
             const XLOPER12 *actual = invoke(library, i, args);
@@ -352,10 +352,10 @@ static void check_orders(HMODULE library) {
     for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (strcmp(entries[i].names, "n,x") != 0) { continue; }
         for (unsigned j = 0; j < sizeof(invalid) / sizeof(invalid[0]); ++j) {
-            const double args[] = {invalid[j], 0.5, 0.0};
+            const double args[] = {invalid[j], 0.5, 0.0, 0.0};
             check_error(invoke(library, i, args));
         }
-        double args[] = {0.0, 0.5, 0.0};
+        double args[] = {0.0, 0.5, 0.0, 0.0};
         const XLOPER12 *zero = invoke(library, i, args);
         check(zero != NULL && zero->xltype == xltypeNum);
         args[0] = 4294967295.0;

@@ -29,7 +29,7 @@ static double integral_bound(char **fields, unsigned format, double expected) {
 }
 static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     const unsigned at = format == 2 ? 2U : 1U;
-    double args[3] = {strtod(fields[1], NULL), format == 2 ? strtod(fields[2], NULL) : 0.0, 0.0};
+    double args[4] = {strtod(fields[1], NULL), format == 2 ? strtod(fields[2], NULL) : 0.0, 0.0};
     if (format == 2 && strcmp(fields[0], "fermi_dirac") != 0 && strcmp(fields[0], "bose_einstein") != 0) { args[0] = args[1]; }
     const unsigned index = find_plain(fields[0]);
     if (index == sizeof(entries) / sizeof(entries[0])) { return 0; }

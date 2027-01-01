@@ -29,11 +29,12 @@ static unsigned special_table(HMODULE library, const char *path, unsigned format
         char *fields[8] = {0};
         const unsigned count = integral_fields(line, fields);
         if (count != 7 || find_plain(fields[0]) == sizeof(entries) / sizeof(entries[0])) { continue; }
-        double args[4] = {strtod(fields[1], NULL), strtod(fields[2], NULL), strtod(fields[3], NULL),
+        const double args[4] = {strtod(fields[1], NULL), strtod(fields[2], NULL), strtod(fields[3], NULL),
                           strtod(fields[4], NULL)};
         const double expected = strtod(fields[5], NULL);
-        const double bound = format == 0 ? 1e-13 * fabs(expected) :
-                             (strcmp(fields[0], "gram_point") == 0 ? 1e-8 : (args[0] < 1e4 ? 1e-9 : 5e-8));
+        double bound = 1e-13 * fabs(expected);
+        if (format != 0) { bound = args[0] < 1e4 ? 1e-9 : 5e-8; }
+        if (strcmp(fields[0], "gram_point") == 0) { bound = 1e-8; }
         ++rows;
         if (special_value(library, fields[0], args, expected, bound) == 0) {
             if (differences < 10) { (void)printf("XLL special difference: %s %s\n", fields[0], fields[1]); }
@@ -43,6 +44,22 @@ static unsigned special_table(HMODULE library, const char *path, unsigned format
     differences += (ferror(input) != 0 ? 1U : 0U) + (fclose(input) != 0 ? 1U : 0U);
     (void)printf("XLL special %s: %u rows, %u differences\n", path, rows, differences);
     return differences + (rows == 0 ? 1U : 0U);
+}
+static unsigned special_points(HMODULE library, const char *name, char *points, unsigned *rows) {
+    unsigned differences = 0;
+    char *context = NULL;
+    for (char *point = strtok_s(points, ";\r\n", &context); point != NULL;
+         point = strtok_s(NULL, ";\r\n", &context)) {
+        double numbers[5] = {0};
+        const unsigned count = split_numbers(point, ",", numbers, 5);
+        ++*rows;
+        const double bound = (numbers[4] > 0.5 ? 1e-10 : 1e-13) * fabs(numbers[3]);
+        if ((count != 4 && count != 5) || special_value(library, name, numbers, numbers[3], bound) == 0) {
+            if (differences < 10) { (void)printf("XLL special packed difference: %s %.8g\n", name, numbers[0]); }
+            ++differences;
+        }
+    }
+    return differences;
 }
 static unsigned special_packed(HMODULE library, const char *path) {
     FILE *input = fopen(path, "r");
@@ -56,18 +73,7 @@ static unsigned special_packed(HMODULE library, const char *path) {
         if (tab == NULL) { ++differences; continue; }
         *tab = '\0';
         if (find_plain(line) == sizeof(entries) / sizeof(entries[0])) { continue; }
-        char *context = NULL;
-        for (char *point = strtok_s(tab + 1, ";\r\n", &context); point != NULL;
-             point = strtok_s(NULL, ";\r\n", &context)) {
-            double numbers[5] = {0};
-            const unsigned count = split_numbers(point, ",", numbers, 5);
-            ++rows;
-            const double bound = (numbers[4] > 0.5 ? 1e-10 : 1e-13) * fabs(numbers[3]);
-            if ((count != 4 && count != 5) || special_value(library, line, numbers, numbers[3], bound) == 0) {
-                if (differences < 10) { (void)printf("XLL special packed difference: %s %.8g\n", line, numbers[0]); }
-                ++differences;
-            }
-        }
+        differences += special_points(library, line, tab + 1, &rows);
     }
     differences += (ferror(input) != 0 ? 1U : 0U) + (fclose(input) != 0 ? 1U : 0U);
     (void)printf("XLL special %s: %u rows, %u differences\n", path, rows, differences);
