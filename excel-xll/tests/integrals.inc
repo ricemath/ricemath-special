@@ -17,7 +17,11 @@ static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     const XLOPER12 *actual = invoke(library, index, args);
     if (actual == NULL) { return 0; }
     if (format != 1 && strcmp(fields[at + 1], "-") != 0) {
-        return actual->xltype == xltypeErr && actual->val.err == xlerrNum;
+        double ignored = 0.0;
+        const int32_t code = entries[index].core(args, &ignored);
+        const int32_t kind = rm_special_error_kind(code);
+        const int32_t error = kind == RM_SPECIAL_INVALID_INPUT || kind == RM_SPECIAL_NO_VALUE ? xlerrNum : xlerrValue;
+        return code != 0 && actual->xltype == xltypeErr && actual->val.err == error;
     }
     if (actual->xltype != xltypeNum) { return 0; }
     const double expected = strtod(fields[at + (format == 1 ? 1U : 2U)], NULL);
@@ -34,6 +38,24 @@ static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     }
     return fabs(actual->val.num - expected) <= bound;
 }
+static unsigned integral_fields(char *line, char **fields) {
+    unsigned count = 0;
+    char *context = NULL;
+    for (char *part = strtok_s(line, "\t", &context); part != NULL && count < 8;
+         part = strtok_s(NULL, "\t", &context)) { fields[count++] = part; }
+    return count;
+}
+static unsigned integral_format_fields(unsigned format) {
+    static const unsigned counts[] = {7, 4, 6};
+    return counts[format];
+}
+static unsigned integral_seen(const unsigned *seen, unsigned count) {
+    unsigned functions = 0;
+    for (unsigned i = 0; i < count; ++i) {
+        if (seen[i] != 0) { ++functions; }
+    }
+    return functions;
+}
 static unsigned integral_file(HMODULE library, const char *path, unsigned format) {
     FILE *input = fopen(path, "r");
     if (input == NULL) { (void)printf("XLL integrals: missing %s\n", path); return 1; }
@@ -44,15 +66,12 @@ static unsigned integral_file(HMODULE library, const char *path, unsigned format
         if (line[0] == '#' || strncmp(line, "function\t", 9) == 0) { continue; }
         line[strcspn(line, "\r\n")] = '\0';
         char *fields[8] = {0};
-        unsigned count = 0;
-        char *context = NULL;
-        for (char *part = strtok_s(line, "\t", &context); part != NULL && count < 8;
-             part = strtok_s(NULL, "\t", &context)) { fields[count++] = part; }
+        const unsigned count = integral_fields(line, fields);
         if (count == 0 || integral_name(fields[0]) == 0) { continue; }
         ++rows;
-        const unsigned required = format == 0 ? 7U : (format == 1 ? 4U : 6U);
+        const unsigned required = integral_format_fields(format);
         if (count != required || integral_scalar(library, fields, format) == 0) {
-            if (differences < 10) { (void)printf("XLL integral difference: %s %s\n", fields[0], fields[1]); }
+            (void)printf("XLL integral difference: %s %s\n", fields[0], fields[1]);
             ++differences;
         }
     }
@@ -89,10 +108,7 @@ static unsigned integral_measured(HMODULE library) {
         }
     }
     differences += (ferror(input) != 0 ? 1U : 0U) + (fclose(input) != 0 ? 1U : 0U);
-    unsigned functions = 0;
-    for (unsigned i = 0; i < sizeof(seen) / sizeof(seen[0]); ++i) {
-        if (seen[i] != 0) { ++functions; }
-    }
+    const unsigned functions = integral_seen(seen, (unsigned)(sizeof(seen) / sizeof(seen[0])));
     (void)printf("XLL integral measured: %u functions, %u rows, %u differences\n", functions, rows, differences);
     return differences + (functions == 6 ? 0U : 1U);
 }
