@@ -6,22 +6,13 @@
 ! memory and expects the check to name it.
 program coverage
   implicit none
-  integer, parameter :: nexc = 27
-  ! Remaining families and C-only bulk helpers keep their existing exceptions.
-  ! Requested Fresnel, Lambert W, hypergeometric, fixed Fermi-Dirac, complex
-  ! Hurwitz zeta, Hardy Z, Gram points and registry calls must be present.
+  integer, parameter :: nexc = 6
+  ! C-only bulk helpers and registry internals keep their exceptions.
+  ! The functions that were listed here before (integrals, Voigt, Wright omega, polylog,
+  ! complex zeta, zeta zeros, Stieltjes constants, summary merge) now have a generic.
   character(len=32), parameter :: exceptions(nexc) = [character(len=32) :: &
-    'sin_integral', 'sin_integral_si', 'sin_cos_integral', 'sinh_integral', &
-    'log_integral', 'log_integral_offset', 'trig_integral_f', 'trig_integral_g', &
-    'voigt_profile', 'voigt_profile_dgamma', 'voigt_profile_dsigma', 'voigt_profile_dx', &
-    'wright_omega', 'wright_omega_prime', &
-    'ln_hyp1f1', &
-    'polylog', &
-    'zeta_complex', 'riemann_siegel_theta', &
-    'zeta_zero', 'stieltjes_gamma', &
     'function_id', 'function_arity', &
-    'call_batch', 'call_batch_stats', 'summary_init', 'summary_values_get', &
-    'summary_merge']
+    'call_batch', 'call_batch_stats', 'summary_init', 'summary_values_get']
   character(len=:), allocatable :: header, source, broken, uheader
   character(len=1024) :: hpath, spath, upath
   integer :: failures, nfound, p, nmiss

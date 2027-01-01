@@ -23,6 +23,7 @@ static int whole_number(double value) { return value >= 0.0 && value <= (double)
 #define CALL_binary(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
 #define CALL_ternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (out), NULL)
 #define CALL_quaternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (a)[3], (out), NULL)
+#define CALL_unsigned_index(name, a, out) (whole_number((a)[0]) == 0 ? RM_SPECIAL_INVALID_INPUT : rm_special_##name((uint32_t)(a)[0], (out), NULL))
 #define CALL_signed_index(name, a, out) (!((a)[0] >= (double)INT32_MIN && (a)[0] <= (double)INT32_MAX) || (a)[0] != (double)(int32_t)(a)[0] ? RM_SPECIAL_INVALID_INPUT : rm_special_##name((int32_t)(a)[0], (out), NULL))
 #define CALL_order(name, a, out) rm_special_##name((uint32_t)(a)[0], (a)[1], (out), NULL)
 #define CALL_nu_x(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
@@ -35,6 +36,7 @@ static int whole_number(double value) { return value >= 0.0 && value <= (double)
 #define ARITY_binary 2
 #define ARITY_ternary 3
 #define ARITY_quaternary 4
+#define ARITY_unsigned_index 1
 #define ARITY_signed_index 1
 #define ARITY_order 2
 #define ARITY_zero 2
@@ -295,21 +297,27 @@ static void exercise_list(HMODULE library, unsigned index) {
     if (kind == 0) { check_list_nan(library, index); return; }
     check_list_bad(library, index, kind);
 }
-static void exercise(HMODULE library, unsigned index) {
-    double args[] = {0.5, 0.5, 0.5, 0.25};
-    const char *name = entries[index].procedure + 4;
-    if (is_family(name) != 0) { exercise_family(library, index); return; }
+static void exercise_args(const char *name, double *args) {
+    if (strcmp(name, "log_integral_offset") == 0) { args[0] = 2.5; }
     if (strcmp(name, "binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
     if (strcmp(name, "binomial_sf") == 0 || strcmp(name, "neg_binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
     if (strcmp(name, "poisson_cdf") == 0 || strcmp(name, "poisson_sf") == 0) { args[0] = 1.0; args[1] = 2.0; }
     if (strcmp(name, "ln_normal_quantile") == 0) { args[0] = -1.0; }
     if (strcmp(name, "bose_einstein") == 0) { args[0] = 1.5; args[1] = -1.0; }
     if (strncmp(name, "lambert_w", 9) == 0 && strstr(name, "branch") != NULL) { args[0] = 0.1; }
+    if (strcmp(name, "stieltjes_gamma") == 0 || strcmp(name, "zeta_zero") == 0) { args[0] = 1.0; }
     if (strcmp(name, "gram_point") == 0) { args[0] = 0.0; }
     if (strncmp(name, "lambert_wm1", 11) == 0 && strstr(name, "branch") == NULL) { args[0] = -0.1; }
     if (strcmp(name, "hurwitz_zeta") == 0) { args[0] = 2.0; }
     if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0 || strncmp(name, "spherical_bessel_", 17) == 0) { args[0] = 1.0; }
     if (strstr(name, "bessel_") == name && strstr(name, "_zero") != NULL) { args[0] = 1.0; args[1] = 2.0; }
+}
+static void exercise(HMODULE library, unsigned index) {
+    const unsigned before = failures;
+    double args[] = {0.5, 0.5, 0.5, 0.25};
+    const char *name = entries[index].procedure + 4;
+    if (is_family(name) != 0) { exercise_family(library, index); return; }
+    exercise_args(name, args);
     double expected = 0.0;
     check(entries[index].core(args, &expected) == 0);
     const XLOPER12 *actual = invoke(library, index, args);
@@ -325,6 +333,7 @@ static void exercise(HMODULE library, unsigned index) {
     check_error(invoke(library, index, args));
     args[0] = INFINITY;
     check_error(invoke(library, index, args));
+    if (failures != before) { (void)printf("XLL scalar exercise failed: %s\n", name); }
 }
 /* Given Struve arguments in each method range, the UDF bits and errors match the C library. */
 static void check_struve(HMODULE library) {
@@ -499,6 +508,7 @@ static unsigned replay(HMODULE library, const char *path) {
 #include "integrals.inc"
 #include "reference.inc"
 #include "special.inc"
+#include "final.inc"
 static void check_replay_format(void) {
     char valid[] = "R\tf64\terf\tformat\t-\t0\t-\t-\r\n";
     char extra[] = "R\tf64\terf\tformat\t-\t0\t-\t-\t\n";
@@ -552,6 +562,7 @@ int main(int argc, char **argv) {
     failures += check_reference(library);
     failures += check_integrals(library);
     failures += check_special(library);
+    failures += check_final(library);
     if (strcmp(argv[2], "--docs-only") != 0) { failures += replay(library, argv[2]); }
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};

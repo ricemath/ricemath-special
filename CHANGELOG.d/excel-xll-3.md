@@ -1,0 +1,1 @@
+- Added the final scalar and measured XLL special functions, reference replays, and coverage reasons for unsupported C call shapes.

@@ -188,12 +188,12 @@ trig_integrals	sinh_integral	yes	native	yes	rounded	yes		1.0_f64
 trig_integrals	cosh_integral	yes	native	yes	rounded	yes		1.0_f64	
 trig_integrals	sin_cos_integral	yes	native	yes	rounded	yes		1.0_f64	
 trig_integrals	trig_integral_f	yes	native	yes	rounded	yes		100.0_f64	
-trig_integrals	trig_integral_g	yes	native	-	rounded	yes		100.0_f64	uncertain: to do
-zeta_complex/mod	zeta_complex	yes	native	-	rounded	yes		2.0_f64, 0.0	uncertain: to do
-zeta_complex/mod	hurwitz_zeta_complex	yes	native	-	rounded	yes		2.0_f64, 0.0, 0.5	uncertain: to do
+trig_integrals	trig_integral_g	yes	native	yes	rounded	yes		100.0_f64	
+zeta_complex/mod	zeta_complex	yes	native	yes	rounded	yes		2.0_f64, 0.0	
+zeta_complex/mod	hurwitz_zeta_complex	yes	native	yes	rounded	yes		2.0_f64, 0.0, 0.5	
 zeta_complex/mod	riemann_siegel_theta	yes	native	yes	rounded	yes		0.0_f64	
 zeta_complex/mod	hardy_z	yes	native	yes	rounded	yes		14.134_725_141_734_694_f64	
 zeta_complex/mod	gram_point	yes	native	-	-	-			no real parameter
 zeta_complex/mod	zeta_zero	yes	native	-	-	-			no real parameter
 zeta_complex/mod	stieltjes_gamma	yes	native	-	-	-			no real parameter
-zeta_complex/mod	dirichlet_l	yes	-	-	-	-			generated form cannot name the DirichletCharacter parameter; uncertain: to do
+zeta_complex/mod	dirichlet_l	yes	-	yes	-	-			generated form cannot name the DirichletCharacter parameter

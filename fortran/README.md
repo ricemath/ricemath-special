@@ -155,6 +155,15 @@ string too short for the name give a nonzero status and a blank string.
 measured deviations and Fresnel gradients, and tests registry boundaries and
 invalid inputs. `test/coverage.f90` requires all these nominal bindings.
 
+The module also wraps these functions: `rm_ln_hyp1f1`, `rm_polylog`, `rm_log_integral`,
+`rm_log_integral_offset`, `rm_sin_integral`, `rm_sin_integral_si`, `rm_sin_cos_integral`,
+`rm_sinh_integral`, `rm_trig_integral_f`, `rm_trig_integral_g`, `rm_riemann_siegel_theta`,
+`rm_zeta_complex`, `rm_zeta_zero`, `rm_stieltjes_gamma`, `rm_wright_omega`, `rm_wright_omega_prime`,
+`rm_voigt_profile` (and the `_dx`, `_dsigma` and `_dgamma` forms) and `rm_summary_merge`. The measured
+forms (`_u` and `_propagate` of the C names) are the generic calls with `type(measured)` arguments, for
+example `rm_sin_integral(measured(x, sd), result, status)`. `test/special_gaps_3.f90` replays the
+oracle tables under `tests/data/` for all of them.
+
 ## Bulk call
 
 `call rm_call_array(name, value, status, call_status, x1, x2)` calculates a whole column with one call into

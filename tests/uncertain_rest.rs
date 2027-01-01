@@ -2171,3 +2171,163 @@ fn sin_cos_integral_u_agrees_with_monte_carlo() {
     assert_eq!(r.1.value.to_bits(), p.1.to_bits());
     assert_eq!(r.1.std_dev, 0.0);
 }
+
+#[test]
+fn trig_integral_g_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::uncertain_rest::trig_integral_g_u(m(1.2, 0.0024)).unwrap();
+    let f = |[a0]: &[f64; 1]| [ricemath_special::trig_integrals::trig_integral_g(*a0).unwrap()];
+    check(
+        "trig_integral_g",
+        [1.2],
+        [0.0024],
+        f,
+        [(r.value, r.std_dev)],
+    );
+    let p = ricemath_special::trig_integrals::trig_integral_g(1.2_f64).unwrap();
+    let r = ricemath_special::uncertain_rest::trig_integral_g_u(Measured::exact(1.2_f64)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+    let p = ricemath_special::trig_integrals::trig_integral_g(1.2_f32).unwrap();
+    let r = ricemath_special::uncertain_rest::trig_integral_g_u(Measured::exact(1.2_f32)).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+    assert_eq!(r.std_dev, 0.0);
+}
+
+#[test]
+fn zeta_complex_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::zeta_complex::zeta_complex_u(m(2.3, 0.0046), m(0.7, 0.0014)).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| {
+        let r = ricemath_special::zeta_complex::zeta_complex(*a0, *a1).unwrap();
+        [r.0, r.1]
+    };
+    check(
+        "zeta_complex",
+        [2.3, 0.7],
+        [0.0046, 0.0014],
+        f,
+        [(r.0.value, r.0.std_dev), (r.1.value, r.1.std_dev)],
+    );
+    let p = ricemath_special::zeta_complex::zeta_complex(2.3_f64, 0.7_f64).unwrap();
+    let r = ricemath_special::zeta_complex::zeta_complex_u(
+        Measured::exact(2.3_f64),
+        Measured::exact(0.7_f64),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+    let p = ricemath_special::zeta_complex::zeta_complex(2.3_f32, 0.7_f32).unwrap();
+    let r = ricemath_special::zeta_complex::zeta_complex_u(
+        Measured::exact(2.3_f32),
+        Measured::exact(0.7_f32),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+}
+
+#[test]
+fn hurwitz_zeta_complex_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::zeta_complex::hurwitz_zeta_complex_u(
+        m(2.3, 0.0046),
+        m(0.7, 0.0014),
+        m(1.2, 0.0024),
+    )
+    .unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        let r = ricemath_special::zeta_complex::hurwitz_zeta_complex(*a0, *a1, *a2).unwrap();
+        [r.0, r.1]
+    };
+    check(
+        "hurwitz_zeta_complex",
+        [2.3, 0.7, 1.2],
+        [0.0046, 0.0014, 0.0024],
+        f,
+        [(r.0.value, r.0.std_dev), (r.1.value, r.1.std_dev)],
+    );
+    let p =
+        ricemath_special::zeta_complex::hurwitz_zeta_complex(2.3_f64, 0.7_f64, 1.2_f64).unwrap();
+    let r = ricemath_special::zeta_complex::hurwitz_zeta_complex_u(
+        Measured::exact(2.3_f64),
+        Measured::exact(0.7_f64),
+        Measured::exact(1.2_f64),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+    let p =
+        ricemath_special::zeta_complex::hurwitz_zeta_complex(2.3_f32, 0.7_f32, 1.2_f32).unwrap();
+    let r = ricemath_special::zeta_complex::hurwitz_zeta_complex_u(
+        Measured::exact(2.3_f32),
+        Measured::exact(0.7_f32),
+        Measured::exact(1.2_f32),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+}
+
+#[test]
+fn dirichlet_l_u_agrees_with_monte_carlo() {
+    let r = ricemath_special::zeta_complex::dirichlet_l_u(
+        m(2.3, 0.0046),
+        m(0.7, 0.0014),
+        &ricemath_special::zeta_complex::DirichletCharacter::new(4, 3).unwrap(),
+    )
+    .unwrap();
+    let f = |[a0, a1]: &[f64; 2]| {
+        let r = ricemath_special::zeta_complex::dirichlet_l(
+            *a0,
+            *a1,
+            &ricemath_special::zeta_complex::DirichletCharacter::new(4, 3).unwrap(),
+        )
+        .unwrap();
+        [r.0, r.1]
+    };
+    check(
+        "dirichlet_l",
+        [2.3, 0.7],
+        [0.0046, 0.0014],
+        f,
+        [(r.0.value, r.0.std_dev), (r.1.value, r.1.std_dev)],
+    );
+    let p = ricemath_special::zeta_complex::dirichlet_l(
+        2.3_f64,
+        0.7_f64,
+        &ricemath_special::zeta_complex::DirichletCharacter::new(4, 3).unwrap(),
+    )
+    .unwrap();
+    let r = ricemath_special::zeta_complex::dirichlet_l_u(
+        Measured::exact(2.3_f64),
+        Measured::exact(0.7_f64),
+        &ricemath_special::zeta_complex::DirichletCharacter::new(4, 3).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+    let p = ricemath_special::zeta_complex::dirichlet_l(
+        2.3_f32,
+        0.7_f32,
+        &ricemath_special::zeta_complex::DirichletCharacter::new(4, 3).unwrap(),
+    )
+    .unwrap();
+    let r = ricemath_special::zeta_complex::dirichlet_l_u(
+        Measured::exact(2.3_f32),
+        Measured::exact(0.7_f32),
+        &ricemath_special::zeta_complex::DirichletCharacter::new(4, 3).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(r.0.value.to_bits(), p.0.to_bits());
+    assert_eq!(r.0.std_dev, 0.0);
+    assert_eq!(r.1.value.to_bits(), p.1.to_bits());
+    assert_eq!(r.1.std_dev, 0.0);
+}
