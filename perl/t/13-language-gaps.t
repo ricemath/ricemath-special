@@ -31,10 +31,7 @@ my @orders  = qw(bessel_in bessel_ine bessel_jn bessel_kn bessel_kne bessel_yn);
 my @real    = qw(cos_integral cos_integral_cin cosh_integral expint_ei expint_ei_scaled expint_ein);
 my @complex = qw(erf_complex erfc_complex erfi_complex dirichlet_l dirichlet_character_value);
 
-my %seen;
-my @bad;
-
-subtest 'replay group 1' => sub {
+sub test_exports {
 
     # Given assigned functions, when exported, then every scalar and complex precision exists.
     for my $suffix ( q{}, '_f32' ) {
@@ -43,9 +40,10 @@ subtest 'replay group 1' => sub {
             for @complex;
     }
 
-};
+    return;
+}
 
-subtest 'replay group 2' => sub {
+sub test_orders {
 
    # Given generated integer-order and Ei rows, when replayed, then each result meets its row bound.
     for my $precision ( [ q{}, 2**-52, 'bessel.tsv' ], [ '_f32', 2**-23, 'bessel_f32.tsv' ] ) {
@@ -69,9 +67,12 @@ subtest 'replay group 2' => sub {
         is( \@bad, [], "Bessel$suffix replay" );
         ok( $have{$_} > 0, "$_$suffix replay count $have{$_}" ) for @orders;
     }
-};
+    return;
+}
 
-subtest 'replay group 3' => sub {
+sub test_ei {
+    my @bad;
+    my %seen;
 
     # Given generated Ei rows, when replayed, then values or errors match.
     for my $r ( rows('ei/ei.tsv') ) {
@@ -91,10 +92,14 @@ subtest 'replay group 3' => sub {
         $seen{$name}++;
     }
     is( \@bad, [], 'Ei replay' );
+    ok( $seen{$_}, "$_ replayed" ) for qw(expint_ei expint_ei_scaled expint_ein);
 
-};
+    return;
+}
 
-subtest 'replay group 4' => sub {
+sub test_measured {
+    my @bad;
+    my %seen;
 
 # Given integral and measured references, when either precision runs, then values and gradients match.
     for my $suffix ( q{}, '_f32' ) {
@@ -138,11 +143,14 @@ subtest 'replay group 4' => sub {
         is( \@bad, [], "Cin$suffix replay" );
     }
     ok( $seen{$_}, "$_ reference rows replayed" )
-        for qw(expint_ei expint_ei_scaled expint_ein cos_integral_cin);
+        for qw(cos_integral_cin);
 
-};
+    return;
+}
 
-subtest 'replay group 5' => sub {
+sub test_complex {
+    my @bad;
+    my %seen;
 
     # Given complex reference rows, when replayed, then both returned components meet the bound.
     for my $precision ( [ q{}, 2**-52, 'faddeeva.tsv' ], [ '_f32', 2**-23, 'faddeeva_f32.tsv' ] ) {
@@ -169,9 +177,12 @@ subtest 'replay group 5' => sub {
         ok( $have{$_}, "$_$suffix replayed" ) for qw(erf_complex erfc_complex erfi_complex);
     }
 
-};
+    return;
+}
 
-subtest 'replay group 6' => sub {
+sub test_dirichlet {
+    my @bad;
+    my %seen;
 
     # Given generated character and L rows, when called, then properties and complex values match.
     for my $suffix ( q{}, '_f32' ) {
@@ -207,9 +218,12 @@ subtest 'replay group 6' => sub {
         is( scalar keys %have, 3,  'properties, character values and L replayed' );
     }
 
-};
+    return;
+}
 
-subtest 'replay group 7' => sub {
+sub test_bulk {
+    my @bad;
+    my %seen;
 
 # Given generated erf data, when batched or partitioned and merged, then values and native statistics agree.
     my @source = grep { $_->[0] eq 'erf_complex' && $_->[2] == 0 && $_->[4] eq q{-} }
@@ -273,6 +287,15 @@ subtest 'replay group 7' => sub {
         'fractional character index rejected' );
     isa_ok( dies { Math::RiceMath::Special::Complex::dirichlet_character_info( 0, 0 ); },
         ['Math::RiceMath::Special::Error::InvalidInput'] );
-};
+    return;
+}
+
+test_exports();
+test_orders();
+test_ei();
+test_measured();
+test_complex();
+test_dirichlet();
+test_bulk();
 done_testing;
 1;
