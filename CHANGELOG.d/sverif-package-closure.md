@@ -1,0 +1,1 @@
+- Move the five independent-verification closure proofs into the repository-only sverif suite so packaged crate tests compile without repository documents or fresh-point data; preserve the base Cargo.toml.

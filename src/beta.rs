@@ -74,6 +74,11 @@ fn ln_beta_core<T: Float>(a: T, b: T) -> T {
 }
 
 /// The beta function `B(a, b) = Gamma(a) Gamma(b) / Gamma(a + b)`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta.yaml`.
+///
 /// It is the scale factor of the beta distribution, built from three gamma values.
 ///
 /// # Usage
@@ -134,6 +139,11 @@ pub fn beta<T: Float>(a: T, b: T) -> Result<T, Error> {
 }
 
 /// The natural logarithm of beta, `ln B(a, b)`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta.yaml`.
+///
 /// It gives the logarithm of the beta function: use it when beta itself is too big or too small to
 /// store.
 ///

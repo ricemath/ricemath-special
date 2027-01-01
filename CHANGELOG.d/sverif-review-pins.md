@@ -1,0 +1,1 @@
+- Regenerate the two f64 positive-input `ln_normal_cdf` compatibility pins affected by the log1p accuracy correction; preserve every other result and all signature pins. Add a results-only snapshot regeneration option so additive API declarations do not expand this repair's scope.

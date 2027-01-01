@@ -16,6 +16,15 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_special::Float;
+/// fn norm<T: Float>(x: T, y: T) -> T { (x * x + y * y).sqrt() }
+/// assert_eq!(norm(3.0_f32, 4.0_f32), 5.0_f32);
+/// assert_eq!(norm(3.0_f64, 4.0_f64), 5.0_f64);
+/// ```
 pub trait Float:
     Copy
     + Debug
