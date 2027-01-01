@@ -403,7 +403,10 @@ fn given_function_texts_when_read_then_all_requested_names_have_short_distinct_p
             .strip_prefix("**In plain words:** ")
             .expect("paragraph label");
         assert!(!text.contains('\n'), "one paragraph for {name}");
-        assert!((1..=45).contains(&text.split_whitespace().count()), "{name}");
+        assert!(
+            (1..=45).contains(&text.split_whitespace().count()),
+            "{name}"
+        );
         assert!((1..=3).contains(&text.matches('.').count()), "{name}");
         assert!(text.ends_with('.'), "complete sentence for {name}");
         assert!(
@@ -412,14 +415,19 @@ fn given_function_texts_when_read_then_all_requested_names_have_short_distinct_p
                 .any(|verb| text.starts_with(verb)),
             "starts with a verb: {name}"
         );
-        assert!(text.contains(". Use it "), "use in a second sentence: {name}");
         assert!(
-            text.chars().all(|c| c.is_ascii_alphabetic()
-                || c.is_ascii_whitespace()
-                || ".,'-".contains(c)),
+            text.contains(". Use it "),
+            "use in a second sentence: {name}"
+        );
+        assert!(
+            text.chars()
+                .all(|c| c.is_ascii_alphabetic() || c.is_ascii_whitespace() || ".,'-".contains(c)),
             "no symbols, formulas or numeric literals: {name}"
         );
-        assert!(paragraphs.insert(text.to_lowercase()), "distinct text: {name}");
+        assert!(
+            paragraphs.insert(text.to_lowercase()),
+            "distinct text: {name}"
+        );
     }
     assert_eq!(names, expected);
 }
