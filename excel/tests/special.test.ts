@@ -74,9 +74,13 @@ await test("Given generated Kummer forms, when logarithmic M replays an interior
     const [name, data = ""] = line.split("\t");
     if (name !== "ln_hyp1f1") continue;
     for (const point of data.split(";")) {
-      const [a = 0, b = 0, x = 0, value = 0] = point.split(",").map(Number);
-      if (a <= 0 || a > 5 || b <= 0 || b > 10 || Math.abs(x) > 10) continue;
-      close(extended.ln_hyp1f1(a, b, x), value, 1e-12 * Math.max(1, Math.abs(value)), point);
+      const [a = 0, b = 0, x = 0, value = 0, sign = 0] = point.split(",").map(Number);
+      if (Math.abs(a) > 5 || b <= 0 || b > 10 || Math.abs(x) > 10) continue;
+      const result = extended.ln_hyp1f1(a, b, x);
+      assert.equal(result.length, 1);
+      assert.equal(result[0]?.length, 2);
+      close(result[0][0] ?? NaN, value, 1e-12 * Math.max(1, Math.abs(value)), point);
+      assert.equal(result[0][1], sign, point);
       logarithms++;
     }
   }
@@ -207,7 +211,7 @@ await test("Given invalid integer, real, uncertainty and correlation inputs, whe
   assert.throws((): number => extended.stieltjes_gamma(21), { name: "#NUM!" });
   assert.throws((): number[][] => extended.zeta_complex(1, 0), { name: "#NUM!" });
   assert.throws((): number => extended.hyperu(1, 2, -1), { name: "#NUM!" });
-  assert.throws((): number => extended.ln_hyp1f1(NaN, 2, 1), { name: "#NUM!" });
+  assert.throws((): number[][] => extended.ln_hyp1f1(NaN, 2, 1), { name: "#NUM!" });
   assert.throws((): number => extended.voigt_profile(0, -1, 1), { name: "#NUM!" });
   assert.throws((): number => extended.riemann_siegel_theta(Infinity), { name: "#NUM!" });
   assert.throws((): Cell[][] => extended.hyperu_u(1, 2, 1, 0, 0, -1), { name: "#NUM!" });

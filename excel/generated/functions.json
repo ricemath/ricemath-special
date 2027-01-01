@@ -1695,7 +1695,7 @@
       ],
       "result": {
         "type": "number",
-        "dimensionality": "scalar"
+        "dimensionality": "matrix"
       }
     },
     {

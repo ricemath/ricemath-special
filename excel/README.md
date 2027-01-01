@@ -97,7 +97,7 @@ its derivative in the order may be unavailable and appear as `#N/A`.
 | Excel name                         | Arguments                                   | Result                                                                      |
 | ---------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
 | `SPECIAL.HYPERU`                   | `a, b, x`                                   | Real function value.                                                        |
-| `SPECIAL.LN_HYP1F1`                | `a, b, x`                                   | Real function value.                                                        |
+| `SPECIAL.LN_HYP1F1`                | `a, b, x`                                   | One row: logarithm of the absolute value, sign.                             |
 | `SPECIAL.POLYLOG`                  | `s, x`                                      | Real function value.                                                        |
 | `SPECIAL.LAMBERT_W0`               | `x`                                         | Real function value.                                                        |
 | `SPECIAL.LAMBERT_WM1`              | `x`                                         | Real function value.                                                        |

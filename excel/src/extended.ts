@@ -313,10 +313,10 @@ export function hyperu(a: number, b: number, x: number): number {
  * @param a Finite argument; the core checks the function domain.
  * @param b Finite argument; the core checks the function domain.
  * @param x Finite argument; the core checks the function domain.
- * @returns Real function value.
+ * @returns One row: logarithm of the absolute value, sign.
  */
-export function ln_hyp1f1(a: number, b: number, x: number): number {
-  return numeric("ln_hyp1f1", [a, b, x], 1)[0] ?? 0;
+export function ln_hyp1f1(a: number, b: number, x: number): number[][] {
+  return [numeric("ln_hyp1f1", [a, b, x], 2)];
 }
 
 /**
