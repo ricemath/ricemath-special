@@ -67,12 +67,6 @@ becomes shorter.
 | excel-xll | hyperu_u | the name is SPECIAL.HYPERU_U |
 | excel-xll | lambert_w0_u | the name is SPECIAL.LAMBERT_W0_U |
 | excel-xll | lambert_wm1_u | the name is SPECIAL.LAMBERT_WM1_U |
-<<<<<<< HEAD
-| go | dirichlet_character_info | the name is NewDirichletCharacter with DirichletCharacter.IsPrincipal, IsEven, Order and Conductor |
-| go | dirichlet_character_value | the name is DirichletValue |
-| go | summary_merge | the name is specialcgo.Statistics.Merge; with summary-only objects it joins their summaries |
-| java | summary_merge | the name is BulkStatistics.merge; with summary-only objects it joins their summaries |
-=======
 | excel-xll | ln_hyp1f1 | The C call writes a pair of ln absolute M and its sign into a two-value buffer; the scalar XLL shape returns one value and the list shapes produce Airy values or zero and order sequences. |
 | excel-xll | log_integral_offset_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
 | excel-xll | log_integral_offset_u | the name is SPECIAL.LOG_INTEGRAL_OFFSET_U |
@@ -94,7 +88,10 @@ becomes shorter.
 | excel-xll | voigt_profile_u | the name is SPECIAL.VOIGT_PROFILE_U |
 | excel-xll | wright_omega_u | the name is SPECIAL.WRIGHT_OMEGA_U |
 | excel-xll | zeta_complex | The C result is a complex pair, which the scalar XLL shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |
->>>>>>> 8297738cabe7910976ce6b5800e418a6d77a6b3e
+| go | dirichlet_character_info | the name is NewDirichletCharacter with DirichletCharacter.IsPrincipal, IsEven, Order and Conductor |
+| go | dirichlet_character_value | the name is DirichletValue |
+| go | summary_merge | the name is specialcgo.Statistics.Merge; with summary-only objects it joins their summaries |
+| java | summary_merge | the name is BulkStatistics.merge; with summary-only objects it joins their summaries |
 | matlab | bessel_ik_nu | The one-value scalar gateway cannot return the I and K pair; use ricemath.special.bessel_i_nu and ricemath.special.bessel_k_nu separately. |
 | matlab | bessel_j_zeros | The C export takes an integer order and an output length together, which the existing fill/zero gateway cannot pass; use ricemath.special.bessel_j_zero for individual zeros. |
 | matlab | bessel_jy_nu | The one-value scalar gateway cannot return the J and Y pair; use ricemath.special.bessel_j_nu and ricemath.special.bessel_y_nu separately. |
@@ -112,7 +109,6 @@ becomes shorter.
 | matlab | sin_cos_integral | The one-value scalar gateway cannot return the Si and Ci pair; use ricemath.special.sin_integral and ricemath.special.cos_integral separately. |
 | matlab | summary_merge | The C export merges opaque C summary handles, which the package does not expose; ricemath.special.bulk_stats_merge merges the package statistics instead. |
 | matlab | zeta_complex | The C export returns real and imaginary parts; the scalar gateway accepts real arrays and returns one real value per input. |
-<<<<<<< HEAD
 | perl | cos_integral_propagate | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
 | perl | cos_integral_u | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
 | perl | cosh_integral_propagate | the name is cosh_integral with a { value, std_dev } input; the returned record includes the gradient |
@@ -131,8 +127,6 @@ becomes shorter.
 | perl | lambert_wm1_u | the C form takes its measured input record by value and the Perl loader passes such records only through the pointer form of the propagate functions; this function has no propagate symbol in the C library |
 | perl | log_integral_propagate | the name is log_integral with a { value, std_dev } input; the returned record includes the gradient |
 | perl | log_integral_u | the name is log_integral with a { value, std_dev } input; the returned record includes the gradient |
-=======
->>>>>>> 8297738cabe7910976ce6b5800e418a6d77a6b3e
 | r | bessel_ik_nu | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
 | r | bessel_j_prime_zero | the call has two whole-number arguments, and R has no call shape for two whole numbers and one result |
 | r | bessel_j_zero | the call has two whole-number arguments, and R has no call shape for two whole numbers and one result |
@@ -148,8 +142,6 @@ becomes shorter.
 | r | ln_hyp1f1 | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
 | r | sin_cos_integral | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
 | r | summary_merge | the call changes a C record of statistics through a pointer, and an R value cannot hold a C record that the library changes in place |
-<<<<<<< HEAD
-=======
 
 ## Rust measured forms outside the C ABI
 
@@ -158,4 +150,3 @@ becomes shorter.
 own task. Packages that call the C or wasm ABI therefore do not expose these
 Rust forms. Complex results carry two marginal uncertainties and can be
 correlated; a binding needs a return shape that preserves both results.
->>>>>>> 8297738cabe7910976ce6b5800e418a6d77a6b3e
