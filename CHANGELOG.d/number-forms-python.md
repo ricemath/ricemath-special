@@ -1,0 +1,2 @@
+- Python scalar names now select the C ratio form for integers and fractions and the existing single-precision form for NumPy float32 inputs. Plain float calls retain the selected backend and their bits; booleans and precision-losing integers are refused.
+- Generate Python form metadata from the number-forms index, check every indexed example, and document unavailable input shapes. Importing the package no longer imports NumPy.

@@ -4005,11 +4005,69 @@ The functions check the arguments in signature order, so the first bad argument 
 
 ## Number types
 
-- The functions without a suffix take `float` arguments and calculate in f64 (64-bit floating point).
-- The `_f32` functions round each argument to f32 (32-bit floating point) and calculate in f32.
-- All functions return a Python `float`. A good f32 result is widened exactly to a Python `float`.
-- Every argument must be finite: not NaN (not a number) and not infinite.
-- The type stubs of the package (`py.typed`) give each function the type `float`.
+Keep the same function name and choose the input type. Python `float` inputs use
+64-bit arithmetic. Integer inputs and `fractions.Fraction` inputs use the ratio
+form. These forms check that conversion to a float loses no value. An integer
+such as `2**53 + 1` raises an error instead of being rounded. A ratio numerator
+and denominator must each fit a signed 64-bit integer; the denominator must be
+positive. `Fraction` itself refuses a zero denominator. A float beside an exact
+input selects the plain form, with the exact input checked before conversion.
+Booleans are refused.
+
+```python
+from fractions import Fraction
+import pyrmathspecial as special
+
+print(special.gamma(5.0))
+print(special.gamma(5))
+print(special.gamma(Fraction(5, 1)))
+```
+
+```text
+24.0
+24.0
+24.0
+```
+
+If all real inputs are `numpy.float32`, the same name selects 32-bit arithmetic.
+The package does not load NumPy unless you import it. The existing names ending
+in `_f32` also select this form and return Python floats. A finite input above
+the range of this form raises `OverflowError`.
+
+```python
+import numpy as np
+import pyrmathspecial as special
+
+print(special.gamma(np.float32(5)))
+print(special.gamma_f32(5.0))
+```
+
+```text
+24.0
+24.0
+```
+
+All ratio forms in the current list are rounded forms: their results are floats,
+or pairs of floats where the original function returns a pair. A mathematical
+exact-result form returns `fractions.Fraction`; none is listed for the current
+Python functions. The plain `gamma_ratio(a, b)` stays the quotient of two gamma
+values; the ratio form of `gamma` is called `gamma_as_ratio` at the boundary and
+is selected here by passing an integer or `Fraction`, without a new public name. The quotient `gamma_ratio` has no separate ratio
+row in the shared list, so its exact inputs use checked conversion to its plain
+form; its existing 32-bit form remains available.
+
+Measured inputs keep their existing handling. Lists and buffers keep
+their existing plain and `_f32` entry points. They have no ratio form because the
+current boundary cannot carry a list of ratios without extra library storage.
+In particular, `logsumexp`, `logsumexp_weighted`, `bessel_j_zeros`, and the
+integer-only `bessel_j_zero`, `bessel_y_zero`, `bessel_j_prime_zero` keep those
+forms. The bulk operations `call_batch` and `call_batch_stats` accept columns
+rather than scalar ratios.
+
+The following functions in the shared list have no plain export in this package,
+so they also have no added number forms:
+
+`airy_ai`, `airy_aip`, `airy_bi`, `airy_bip`, `airy_aie`, `airy_aipe`, `airy_bie`, `airy_bipe`, `airy`, `airy_scaled`, `airy_ai_zeros`, `airy_aip_zeros`, `airy_bi_zeros`, `airy_bip_zeros`, `bessel_jn`, `bessel_j0`, `bessel_j1`, `bessel_yn`, `bessel_y0`, `bessel_y1`, `bessel_in`, `bessel_ine`, `bessel_i0`, `bessel_i1`, `bessel_i0e`, `bessel_i1e`, `bessel_kn`, `bessel_kne`, `bessel_k0`, `bessel_k1`, `bessel_k0e`, `bessel_k1e`, `spherical_bessel_j`, `spherical_bessel_y`, `bessel_j_fill`, `bessel_y_fill`, `bessel_i_fill`, `bessel_ie_fill`, `bessel_k_fill`, `bessel_ke_fill`, `status_code`, `function_info`, `function_id`, `call_batch`, `call_batch_stats`, `erfi`, `faddeeva_w`, `erf_complex`, `erfc_complex`, `erfi_complex`, `voigt_profile`, `voigt_profile_dx`, `voigt_profile_dsigma`, `voigt_profile_dgamma`, `lambert_w0`, `lambert_wm1`, `lambert_w0_branch`, `lambert_wm1_branch`, `lambert_w0_prime`, `lambert_wm1_prime`, `lambert_w0_prime_branch`, `lambert_wm1_prime_branch`, `wright_omega`, `wright_omega_prime`, `zeta_complex`, `hurwitz_zeta_complex`, `riemann_siegel_theta`, `hardy_z`, `gram_point`, `zeta_zero`, `stieltjes_gamma`, `dirichlet_l`.
 
 ## Accuracy
 

@@ -7,6 +7,7 @@ Plain pytest (this project has no pytest-bdd). Each test names its Given / When 
 
 import array
 import math
+import operator
 import re
 import threading
 from pathlib import Path
@@ -208,7 +209,7 @@ def test_threads_with_merge() -> None:
         t.start()
     for t in threads:
         t.join()
-    parts.sort(key=lambda p: p[0])
+    parts.sort(key=operator.itemgetter(0))
     joined = parts[0][1]
     for _k, st in parts[1:]:
         joined.merge(st)
