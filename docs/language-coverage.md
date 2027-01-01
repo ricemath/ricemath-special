@@ -7,3 +7,13 @@ becomes shorter.
 
 | language | function | reason |
 | --- | --- | --- |
+| perl | cos_integral_propagate | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | cos_integral_u | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | cosh_integral_propagate | the name is cosh_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | cosh_integral_u | the name is cosh_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ei_propagate | the name is expint_ei with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ei_u | the name is expint_ei with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ei_scaled_propagate | the name is expint_ei_scaled with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ei_scaled_u | the name is expint_ei_scaled with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ein_propagate | the name is expint_ein with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ein_u | the name is expint_ein with a { value, std_dev } input; the returned record includes the gradient |

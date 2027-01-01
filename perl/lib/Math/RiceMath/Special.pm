@@ -166,6 +166,19 @@ my @functions = (
     [ 'binomial_sf',         'rm_special_binomial_sf',         [qw(k n p)] ],
     [ 'neg_binomial_cdf',    'rm_special_neg_binomial_cdf',    [qw(k r p)] ],
 
+    [ 'cos_integral', 'rm_special_cos_integral', [qw(x)] ],
+    [ 'cos_integral_cin', 'rm_special_cos_integral_cin', [qw(x)] ],
+    [ 'cosh_integral', 'rm_special_cosh_integral', [qw(x)] ],
+    [ 'expint_ei', 'rm_special_expint_ei', [qw(x)] ],
+    [ 'expint_ei_scaled', 'rm_special_expint_ei_scaled', [qw(x)] ],
+    [ 'expint_ein', 'rm_special_expint_ein', [qw(x)] ],
+    [ 'bessel_in', 'rm_special_bessel_in', [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_ine', 'rm_special_bessel_ine', [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_jn', 'rm_special_bessel_jn', [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_kn', 'rm_special_bessel_kn', [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_kne', 'rm_special_bessel_kne', [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_yn', 'rm_special_bessel_yn', [qw(n x)], [ 'sint32', undef ] ],
+
     # Airy and Bessel functions: the C library has no uncertain form for them.
     [ 'airy_ai',            'rm_special_airy_ai',            [qw(x)] ],
     [ 'airy_aip',           'rm_special_airy_aip',           [qw(x)] ],
@@ -209,6 +222,8 @@ my @list_functions = (
 
 my %no_propagate
     = map { $_->[0] => 1 } grep { $_->[0] =~ /\A(?:airy|bessel|spherical_bessel)/xms } @functions;
+
+$no_propagate{cos_integral_cin} = 1;
 
 # Measured calls: reached only after the plain path found a reference argument.
 my %exact_count = ( binomial_cdf => 2, expint_en => 1, polygamma => 1 );
@@ -324,6 +339,11 @@ for my $row (@functions) {
                     _invalid( 'value', "$public has no uncertain form" ) if $no_propagate{$name};
                     return _measured( $public, $symbol, $suffix, $type, $arguments, $types, \@_ );
                 }
+            }
+            if ( $types && $types->[0] eq 'sint32' ) {
+                _invalid( 'n', 'must be a signed 32-bit integer' )
+                    if !looks_like_number( $_[0] // q{} ) || $_[0] != int $_[0]
+                    || $_[0] < -2_147_483_648 || $_[0] > 2_147_483_647;
             }
             $function //= Math::RiceMath::Special::FFI::instance()->function(
                 $symbol . $suffix,
@@ -1304,6 +1324,102 @@ Chance of at most C<k> failures before the C<r>-th success. Call: C<my $result =
 =head2 neg_binomial_cdf_f32
 
 Single precision form of L</neg_binomial_cdf>. C<my $result = neg_binomial_cdf_f32($k, $r, $p);> Same domains and errors. C<printf "%.10g\n", neg_binomial_cdf_f32(2.0, 3.0, 0.5);>
+
+=head2 cos_integral
+
+C<cos_integral($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 cos_integral_f32
+
+C<cos_integral_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 cos_integral_cin
+
+C<cos_integral_cin($x)> calls the corresponding C function and returns one number. C<x> is a number. Domain and numeric failures throw the structured C error.
+
+=head2 cos_integral_cin_f32
+
+C<cos_integral_cin_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 cosh_integral
+
+C<cosh_integral($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 cosh_integral_f32
+
+C<cosh_integral_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 expint_ei
+
+C<expint_ei($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 expint_ei_f32
+
+C<expint_ei_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 expint_ei_scaled
+
+C<expint_ei_scaled($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 expint_ei_scaled_f32
+
+C<expint_ei_scaled_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 expint_ein
+
+C<expint_ein($x)> calls the corresponding C function and returns one number. C<x> is a number. A C<{ value =E<gt> ..., std_dev =E<gt> ... }> input propagates its deviation and returns a record with value, std_dev and gradient. Domain and numeric failures throw the structured C error.
+
+=head2 expint_ein_f32
+
+C<expint_ein_f32($x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 bessel_in
+
+C<bessel_in($n, $x)> calls the corresponding C function and returns one number. C<n> is a signed 32-bit integer; C<x> is a plain number. Domain and numeric failures throw the structured C error.
+
+=head2 bessel_in_f32
+
+C<bessel_in_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 bessel_ine
+
+C<bessel_ine($n, $x)> calls the corresponding C function and returns one number. C<n> is a signed 32-bit integer; C<x> is a plain number. Domain and numeric failures throw the structured C error.
+
+=head2 bessel_ine_f32
+
+C<bessel_ine_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 bessel_jn
+
+C<bessel_jn($n, $x)> calls the corresponding C function and returns one number. C<n> is a signed 32-bit integer; C<x> is a plain number. Domain and numeric failures throw the structured C error.
+
+=head2 bessel_jn_f32
+
+C<bessel_jn_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 bessel_kn
+
+C<bessel_kn($n, $x)> calls the corresponding C function and returns one number. C<n> is a signed 32-bit integer; C<x> is a plain number. Domain and numeric failures throw the structured C error.
+
+=head2 bessel_kn_f32
+
+C<bessel_kn_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 bessel_kne
+
+C<bessel_kne($n, $x)> calls the corresponding C function and returns one number. C<n> is a signed 32-bit integer; C<x> is a plain number. Domain and numeric failures throw the structured C error.
+
+=head2 bessel_kne_f32
+
+C<bessel_kne_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
+
+=head2 bessel_yn
+
+C<bessel_yn($n, $x)> calls the corresponding C function and returns one number. C<n> is a signed 32-bit integer; C<x> is a plain number. Domain and numeric failures throw the structured C error.
+
+=head2 bessel_yn_f32
+
+C<bessel_yn_f32($n, $x)> uses single precision with the same inputs, result shape and errors.
 
 =head1 ERRORS
 

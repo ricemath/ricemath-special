@@ -14,3 +14,19 @@ perl -MMath::RiceMath::Special=erf,gamma -E 'say erf(0); say gamma(1)'
 If the registry does not have this version, build it from the source; see the [source build steps](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md).
 
 See the [Perl guide](https://github.com/ricemath/ricemath-special/blob/HEAD/docs/perl.md). This distribution is licensed under MIT OR Apache-2.0. See `LICENSE`.
+
+The additional functions and their replay tests are listed below. Each scalar or complex
+function also has an `_f32` form. Measured inputs use `{ value => ..., std_dev => ... }`.
+
+| Package | Functions | Result |
+| --- | --- | --- |
+| `Math::RiceMath::Special` | `bessel_in`, `bessel_ine`, `bessel_jn`, `bessel_kn`, `bessel_kne`, `bessel_yn` | One number; signed integer order |
+| `Math::RiceMath::Special` | `cos_integral`, `cosh_integral`, `expint_ei`, `expint_ei_scaled`, `expint_ein` | One number or a measured result with gradient |
+| `Math::RiceMath::Special` | `cos_integral_cin` | One number |
+| `Math::RiceMath::Special::Complex` | `erf_complex`, `erfc_complex`, `erfi_complex`, `dirichlet_l`, `dirichlet_character_value` | List: real part, imaginary part |
+| `Math::RiceMath::Special::Complex` | `dirichlet_character_info` | List: principal, even, order, conductor |
+| `Math::RiceMath::Special::Bulk` | `call_batch`, `call_batch_stats`, `bulk_stats_merge` | Column results with row statuses and optional native statistics |
+
+`perl/t/13-language-gaps.t` replays the generated reference data for these functions.
+The uncertain C forms ending in `_u` and `_propagate` are reached through the plain
+Perl name with a measured input.
