@@ -15,6 +15,7 @@ internal static class BulkTests
 
     internal static void Run()
     {
+        Catalogue();
         double[] x = [1, 2.5, double.NaN, 4];
         (double[] value, int[] status) = SpecialFunctions.CallArray("ln_gamma", x);
         Require(value.Length == 4 && status.Length == 4, "bulk lengths");
@@ -61,6 +62,50 @@ internal static class BulkTests
         }
 
         Statistics();
+    }
+
+    // Given the catalogue, when its names replay the shared data, then names are unique and results meet the oracle bound.
+    private static void Catalogue()
+    {
+        int count = SpecialFunctions.FunctionCount();
+        Require(count > 0, "catalogue count");
+        HashSet<string> names = [];
+        for (int id = 0; id < count; id++)
+        {
+            string name = SpecialFunctions.FunctionName(id);
+            Require(name.Length > 0 && names.Add(name), "catalogue name");
+        }
+
+        int rows = 0;
+        foreach (string line in File.ReadLines("tests/data/erfi_normal.tsv").Where(l => !l.StartsWith('#')).Skip(1))
+        {
+            string[] row = line.Split('\t');
+            Require(names.Contains(row[0]), "catalogue replay name");
+            if (row[2] != "-")
+            {
+                continue;
+            }
+
+            static double Parse(string s) => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+            (double[] value, int[] status) = SpecialFunctions.CallArray(row[0], [Parse(row[1])]);
+            double bound = Parse(row[6]) * Math.ScaleB(1.0, -52) * Parse(row[5]);
+            Require(status[0] == 0 && Math.Abs(value[0] - Parse(row[3])) <= bound, "catalogue replay value");
+            rows++;
+        }
+
+        Require(rows > 0, "catalogue replay rows");
+        foreach (int id in new[] { -1, count, count + 1, int.MaxValue })
+        {
+            try
+            {
+                SpecialFunctions.FunctionName(id);
+                throw new InvalidOperationException("invalid catalogue id accepted");
+            }
+            catch (SpecialException error)
+            {
+                Require(error.Kind == SpecialErrorKind.InvalidInput && error.Field == "function", "catalogue invalid id");
+            }
+        }
     }
 
     private static double[] StatsInput(int n)

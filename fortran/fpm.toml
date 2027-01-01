@@ -54,3 +54,8 @@ main = "distributions.f90"
 name = "bessel_real"
 source-dir = "test"
 main = "bessel_real.f90"
+
+[[test]]
+name = "special_gaps"
+source-dir = "test"
+main = "special_gaps.f90"

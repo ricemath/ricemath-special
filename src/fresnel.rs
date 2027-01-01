@@ -439,3 +439,38 @@ pub fn fresnel_s_propagate<T: Float>(
 #[path = "generated/fresnel.rs"]
 mod forms;
 pub use forms::*;
+
+/// [`fresnel`] for measured inputs, with an independent uncertainty for each output.
+///
+/// # Usage
+/// First-order propagation for independent inputs; the values are those of [`fresnel`], bit for bit.
+/// Outputs share the same uncertain inputs; their standard deviations do not imply that the
+/// outputs are independent.
+///
+/// # Errors
+/// Those of the plain function, or no finite single slope for an input with positive uncertainty.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = ricemath_special::fresnel::fresnel_u(m(1.2, 0.0024)).unwrap();
+/// assert!(r.0.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+/// [`fresnel`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#fresnel_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
+pub fn fresnel_u<T: Float>(x: Measured<T>) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError> {
+    let plain = fresnel(x.value())?;
+    let mut r0 = fresnel_s_u(x)?;
+    r0.value = plain.0;
+    let mut r1 = fresnel_c_u(x)?;
+    r1.value = plain.1;
+    Ok((r0, r1))
+}

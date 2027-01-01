@@ -238,3 +238,218 @@ Plain function: `distributions::student_t_two_sided_quantile`. Validation: `test
 
 Plain function: `distributions::f_quantile`. Validation: `tests/uncertain_rest.rs::f_quantile_u_agrees_with_monte_carlo`,
 4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## f_quantile_upper_u
+
+Plain function: `distributions::f_quantile_upper`. Validation: `tests/uncertain_rest.rs::f_quantile_upper_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## binomial_sf_u
+
+Plain function: `distributions::binomial_sf`. Validation: `tests/uncertain_rest.rs::binomial_sf_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## neg_binomial_cdf_u
+
+Plain function: `distributions::neg_binomial_cdf`. Validation: `tests/uncertain_rest.rs::neg_binomial_cdf_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## voigt_profile_dx_u
+
+Plain function: `faddeeva::voigt_profile_dx`. Validation: `tests/uncertain_rest.rs::voigt_profile_dx_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## voigt_profile_dsigma_u
+
+Plain function: `faddeeva::voigt_profile_dsigma`. Validation: `tests/uncertain_rest.rs::voigt_profile_dsigma_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## voigt_profile_dgamma_u
+
+Plain function: `faddeeva::voigt_profile_dgamma`. Validation: `tests/uncertain_rest.rs::voigt_profile_dgamma_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## fresnel_f_u
+
+Plain function: `fresnel::fresnel_f`. Validation: `tests/uncertain_rest.rs::fresnel_f_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## fresnel_g_u
+
+Plain function: `fresnel::fresnel_g`. Validation: `tests/uncertain_rest.rs::fresnel_g_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## hyp2f1_u
+
+Plain function: `hyp2f1::hyp2f1`. Validation: `tests/uncertain_rest.rs::hyp2f1_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## hyp2f1_regularized_u
+
+Plain function: `hyp2f1::hyp2f1_regularized`. Validation: `tests/uncertain_rest.rs::hyp2f1_regularized_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## lambert_w0_branch_u
+
+Plain function: `lambert_w::lambert_w0_branch`. Validation: `tests/uncertain_rest.rs::lambert_w0_branch_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## lambert_wm1_branch_u
+
+Plain function: `lambert_w::lambert_wm1_branch`. Validation: `tests/uncertain_rest.rs::lambert_wm1_branch_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## lambert_w0_prime_u
+
+Plain function: `lambert_w::lambert_w0_prime`. Validation: `tests/uncertain_rest.rs::lambert_w0_prime_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## lambert_wm1_prime_u
+
+Plain function: `lambert_w::lambert_wm1_prime`. Validation: `tests/uncertain_rest.rs::lambert_wm1_prime_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## lambert_w0_prime_branch_u
+
+Plain function: `lambert_w::lambert_w0_prime_branch`. Validation: `tests/uncertain_rest.rs::lambert_w0_prime_branch_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## lambert_wm1_prime_branch_u
+
+Plain function: `lambert_w::lambert_wm1_prime_branch`. Validation: `tests/uncertain_rest.rs::lambert_wm1_prime_branch_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## wright_omega_prime_u
+
+Plain function: `lambert_w::wright_omega_prime`. Validation: `tests/uncertain_rest.rs::wright_omega_prime_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## fermi_dirac_minus_half_u
+
+Plain function: `polylog::fermi_dirac_minus_half`. Validation: `tests/uncertain_rest.rs::fermi_dirac_minus_half_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## fermi_dirac_half_u
+
+Plain function: `polylog::fermi_dirac_half`. Validation: `tests/uncertain_rest.rs::fermi_dirac_half_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## fermi_dirac_three_halves_u
+
+Plain function: `polylog::fermi_dirac_three_halves`. Validation: `tests/uncertain_rest.rs::fermi_dirac_three_halves_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## log1mexp_u
+
+Plain function: `stable::log1mexp`. Validation: `tests/uncertain_rest.rs::log1mexp_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## logaddexp_u
+
+Plain function: `stable::logaddexp`. Validation: `tests/uncertain_rest.rs::logaddexp_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## logsubexp_u
+
+Plain function: `stable::logsubexp`. Validation: `tests/uncertain_rest.rs::logsubexp_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## log_expit_u
+
+Plain function: `stable::log_expit`. Validation: `tests/uncertain_rest.rs::log_expit_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## xlog1py_u
+
+Plain function: `stable::xlog1py`. Validation: `tests/uncertain_rest.rs::xlog1py_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## entr_u
+
+Plain function: `stable::entr`. Validation: `tests/uncertain_rest.rs::entr_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## rel_entr_u
+
+Plain function: `stable::rel_entr`. Validation: `tests/uncertain_rest.rs::rel_entr_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## sinc_pi_u
+
+Plain function: `stable::sinc_pi`. Validation: `tests/uncertain_rest.rs::sinc_pi_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## cosm1_u
+
+Plain function: `stable::cosm1`. Validation: `tests/uncertain_rest.rs::cosm1_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## powm1_u
+
+Plain function: `stable::powm1`. Validation: `tests/uncertain_rest.rs::powm1_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## sqrt1pm1_u
+
+Plain function: `stable::sqrt1pm1`. Validation: `tests/uncertain_rest.rs::sqrt1pm1_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## log1pmx_u
+
+Plain function: `stable::log1pmx`. Validation: `tests/uncertain_rest.rs::log1pmx_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## hypot3_u
+
+Plain function: `stable::hypot3`. Validation: `tests/uncertain_rest.rs::hypot3_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## sin_integral_si_u
+
+Plain function: `trig_integrals::sin_integral_si`. Validation: `tests/uncertain_rest.rs::sin_integral_si_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## cos_integral_cin_u
+
+Plain function: `trig_integrals::cos_integral_cin`. Validation: `tests/uncertain_rest.rs::cos_integral_cin_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## trig_integral_f_u
+
+Plain function: `trig_integrals::trig_integral_f`. Validation: `tests/uncertain_rest.rs::trig_integral_f_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## faddeeva_w_u
+
+Plain function: `faddeeva::faddeeva_w`. Validation: `tests/uncertain_rest.rs::faddeeva_w_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## erf_complex_u
+
+Plain function: `faddeeva::erf_complex`. Validation: `tests/uncertain_rest.rs::erf_complex_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## erfc_complex_u
+
+Plain function: `faddeeva::erfc_complex`. Validation: `tests/uncertain_rest.rs::erfc_complex_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## erfi_complex_u
+
+Plain function: `faddeeva::erfi_complex`. Validation: `tests/uncertain_rest.rs::erfi_complex_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## fresnel_u
+
+Plain function: `fresnel::fresnel`. Validation: `tests/uncertain_rest.rs::fresnel_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## sin_cos_integral_u
+
+Plain function: `trig_integrals::sin_cos_integral`. Validation: `tests/uncertain_rest.rs::sin_cos_integral_u_agrees_with_monte_carlo`,
+4000 fixed-seed samples, a 5 percent bound, and exact-input bit checks in f64 and f32.
+
+## hyp1f1_regularized_u
+
+Plain function: `hyp1f1::hyp1f1_regularized`. Validation: `tests/uncertain_rest_hyp1f1.rs::hyp1f1_regularized_u_matches_analytic_slope`,
+the analytic slope `a * reg(a + 1, b + 1, x)` for the measured `x`.
