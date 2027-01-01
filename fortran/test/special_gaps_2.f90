@@ -54,7 +54,10 @@ contains
     num = 0
     if (text == '-') return
     read (text, *, iostat=ios) num
-    if (ios /= 0) stop 2
+    if (ios /= 0) then
+      print '(a)', 'invalid reference number: '//trim(text)
+      stop 2
+    end if
   end function num
 
   subroutine evaluate(name, a, is32, r, st, id)
@@ -350,7 +353,10 @@ contains
         bound = 1.0e-8_c_double * max(1.0_c_double, abs(want(1)))
       end select
       call evaluate(trim(name), a, is32, got, st, id)
-      if (id == 0) stop 2
+      if (id == 0) then
+        print '(a)', 'unhandled reference name: '//trim(name)
+        stop 2
+      end if
       seen(id) = seen(id) + 1; checked = checked + 1
       if (err /= '-') then
         call check(st /= 0, trim(name)//' expected error')

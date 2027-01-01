@@ -5,3 +5,4 @@ The existing generators append C bindings and measured overloads; coverage curre
 The strengthened coverage test failed for all 26 nominal functions as expected. Added generator entries for their C ABI shapes and direct measured wrappers; compiling the generated module now before replay tests.
 The generated module compiles and nominal/propagation coverage now passes. Added a Fortran replay program for all requested families, registry boundaries, invalid inputs and measured outputs; building the C library for execution.
 Recognizing public subroutines also exposed a stale exception for the already implemented bulk_stats_merge; removed that exception to strengthen coverage. Next run replays and update the Fortran usage page.
+Language coverage and page checks pass; all 34 names left the generated gap list. First replay execution stopped on table parsing, so added explicit parse diagnostics and bounds checks before continuing numerical validation.
