@@ -9,7 +9,10 @@ fn final_grade_matches_open_findings() {
         .expect("current recheck");
     let mut lowest = 'A';
     let mut count = 0;
-    for row in current.lines().filter(|line| line.starts_with("| F")) {
+    for row in current.lines().filter(|line| {
+        line.strip_prefix("| F")
+            .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
+    }) {
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
         assert!(cells.len() >= 6, "finding row: {row}");
         assert!(
