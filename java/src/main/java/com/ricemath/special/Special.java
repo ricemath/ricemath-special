@@ -7,6 +7,19 @@ package com.ricemath.special;
 public final class Special {
     private Special() {}
 
+    /** The number of functions in the bulk catalogue.
+     * @return the number of valid ids
+     */
+    public static int functionCount() { return Native.functionCount(); }
+
+    /** The C name of a bulk function.
+     * @param function an id from 0 through functionCount() - 1
+     * @return the function name
+     * @throws SpecialException if the id is outside the catalogue
+     */
+    public static String functionName(int function) { return Native.functionName(function); }
+
+
     /** Return the C library version.
      * @return version string
      */

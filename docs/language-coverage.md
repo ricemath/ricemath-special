@@ -7,3 +7,8 @@ becomes shorter.
 
 | language | function | reason |
 | --- | --- | --- |
+| csharp | summary_merge | the name is BulkStatistics.Merge; with summary-only objects it joins their summaries |
+| go | dirichlet_character_info | the name is NewDirichletCharacter with DirichletCharacter.IsPrincipal, IsEven, Order and Conductor |
+| go | dirichlet_character_value | the name is DirichletValue |
+| go | summary_merge | the name is specialcgo.Statistics.Merge; with summary-only objects it joins their summaries |
+| java | summary_merge | the name is BulkStatistics.merge; with summary-only objects it joins their summaries |
