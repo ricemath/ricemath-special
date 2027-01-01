@@ -3,6 +3,7 @@
 The mathematical limits use mpmath values only. Finite approximation mismatches
 are listed separately and use formulas transcribed from this repository's src/.
 No external implementation is read, ported, or used as the method under test.
+Use --list-forms [--check] to refresh only the measured log-sum inventory rows.
 """
 
 import re

@@ -100,6 +100,7 @@ with patch.object(Path, 'read_text', return_value='No scope rows\n'):
         assert 'stable::logsumexp: missing plain scope row' in str(error)
     else:
         raise AssertionError('missing plain row passed')
+update(check=True)
 ",
         ])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
