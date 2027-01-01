@@ -7,3 +7,20 @@ becomes shorter.
 
 | language | function | reason |
 | --- | --- | --- |
+| matlab | bessel_ik_nu | The one-value scalar gateway cannot return the I and K pair; use ricemath.special.bessel_i_nu and ricemath.special.bessel_k_nu separately. |
+| matlab | bessel_j_zeros | The C export takes an integer order and an output length together, which the existing fill/zero gateway cannot pass; use ricemath.special.bessel_j_zero for individual zeros. |
+| matlab | bessel_jy_nu | The one-value scalar gateway cannot return the J and Y pair; use ricemath.special.bessel_j_nu and ricemath.special.bessel_y_nu separately. |
+| matlab | dirichlet_character_info | The C export returns four values; the one-value scalar gateway cannot represent this result. |
+| matlab | dirichlet_character_value | The C export returns real and imaginary parts; the scalar gateway accepts real arrays and returns one real value per input. |
+| matlab | dirichlet_l | The C export returns real and imaginary parts; the scalar gateway accepts real arrays and returns one real value per input. |
+| matlab | erf_complex | The C export takes and returns complex values; the scalar gateway accepts real arrays and returns one real value per input. |
+| matlab | erfc_complex | The C export takes and returns complex values; the scalar gateway accepts real arrays and returns one real value per input. |
+| matlab | erfi_complex | The C export takes and returns complex values; the scalar gateway accepts real arrays and returns one real value per input. |
+| matlab | faddeeva_w | The C export takes and returns complex values; the scalar gateway accepts real arrays and returns one real value per input. |
+| matlab | function_count | Registry metadata is internal to the MEX bulk-call gateway used by ricemath.special.call_array; it has no separate namespace wrapper. |
+| matlab | function_name | Registry metadata is internal to the MEX bulk-call gateway used by ricemath.special.call_array; it has no separate namespace wrapper. |
+| matlab | hurwitz_zeta_complex | The C export returns real and imaginary parts; the scalar gateway accepts real arrays and returns one real value per input. |
+| matlab | ln_hyp1f1 | The C export returns both a logarithm and a sign; the one-value scalar gateway cannot represent this result. |
+| matlab | sin_cos_integral | The one-value scalar gateway cannot return the Si and Ci pair; use ricemath.special.sin_integral and ricemath.special.cos_integral separately. |
+| matlab | summary_merge | The C export merges opaque C summary handles, which the package does not expose; ricemath.special.bulk_stats_merge merges the package statistics instead. |
+| matlab | zeta_complex | The C export returns real and imaginary parts; the scalar gateway accepts real arrays and returns one real value per input. |
