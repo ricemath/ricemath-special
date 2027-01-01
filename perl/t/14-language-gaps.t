@@ -186,6 +186,7 @@ sub test_summary {
     return;
 }
 
+sub test_references {
 test_integrals();
 test_zeta();
 for my $suffix ( q{}, '_f32' ) {
@@ -198,5 +199,8 @@ for my $suffix ( q{}, '_f32' ) {
         1 );
 }
 test_summary();
+return;
+}
+test_references();
 done_testing;
 1;
