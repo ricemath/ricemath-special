@@ -312,6 +312,7 @@ static void exercise_args(const char *name, double *args) {
     if (strstr(name, "bessel_") == name && strstr(name, "_zero") != NULL) { args[0] = 1.0; args[1] = 2.0; }
 }
 static void exercise(HMODULE library, unsigned index) {
+    const unsigned before = failures;
     double args[] = {0.5, 0.5, 0.5, 0.25};
     const char *name = entries[index].procedure + 4;
     if (is_family(name) != 0) { exercise_family(library, index); return; }
@@ -331,6 +332,7 @@ static void exercise(HMODULE library, unsigned index) {
     check_error(invoke(library, index, args));
     args[0] = INFINITY;
     check_error(invoke(library, index, args));
+    if (failures != before) { (void)printf("XLL scalar exercise failed: %s\n", name); }
 }
 /* Given Struve arguments in each method range, the UDF bits and errors match the C library. */
 static void check_struve(HMODULE library) {

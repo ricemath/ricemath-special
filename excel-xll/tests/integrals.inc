@@ -40,7 +40,13 @@ static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     if (format != 1 && strcmp(fields[at + 1], "-inf") == 0) {
         return actual->xltype == xltypeNum && actual->val.num == -(double)INFINITY;
     }
-    if (format != 1 && strcmp(fields[at + 1], "-") != 0) {
+    const int supported_optional = format == 2 && strcmp(fields[at + 1], "NS-OK") == 0;
+    if (supported_optional != 0 && actual->xltype == xltypeErr) {
+        double ignored = 0.0;
+        return rm_special_error_kind(entries[index].core(args, &ignored)) == RM_SPECIAL_NO_VALUE &&
+               actual->val.err == xlerrNum;
+    }
+    if (format != 1 && supported_optional == 0 && strcmp(fields[at + 1], "-") != 0) {
         double ignored = 0.0;
         const int32_t code = entries[index].core(args, &ignored);
         const int32_t kind = rm_special_error_kind(code);
