@@ -17,6 +17,11 @@ static int special_value(HMODULE library, const char *name, const double *args, 
     return actual->xltype == xltypeNum && same_bits(value, actual->val.num) &&
            fabs(actual->val.num - expected) <= bound;
 }
+static double special_bound(const char *name, unsigned format, double x, double expected) {
+    if (format == 0) { return 1e-13 * fabs(expected); }
+    if (strcmp(name, "gram_point") == 0) { return 1e-8; }
+    return x < 1e4 ? 1e-9 : 5e-8;
+}
 static unsigned special_table(HMODULE library, const char *path, unsigned format) {
     FILE *input = fopen(path, "r");
     if (input == NULL) { (void)printf("XLL special: missing %s\n", path); return 1; }
@@ -25,16 +30,15 @@ static unsigned special_table(HMODULE library, const char *path, unsigned format
     char line[4096];
     while (fgets(line, sizeof(line), input) != NULL) {
         if (line[0] == '#' || strncmp(line, "function\t", 9) == 0) { continue; }
-        line[strcspn(line, "\r\n")] = '\0';
+        const size_t end = strcspn(line, "\r\n");
+        if (end < sizeof(line)) { line[end] = '\0'; }
         char *fields[8] = {0};
         const unsigned count = integral_fields(line, fields);
         if (count != 7 || find_plain(fields[0]) == sizeof(entries) / sizeof(entries[0])) { continue; }
         const double args[4] = {strtod(fields[1], NULL), strtod(fields[2], NULL), strtod(fields[3], NULL),
                           strtod(fields[4], NULL)};
         const double expected = strtod(fields[5], NULL);
-        double bound = 1e-13 * fabs(expected);
-        if (format != 0) { bound = args[0] < 1e4 ? 1e-9 : 5e-8; }
-        if (strcmp(fields[0], "gram_point") == 0) { bound = 1e-8; }
+        const double bound = special_bound(fields[0], format, args[0], expected);
         ++rows;
         if (special_value(library, fields[0], args, expected, bound) == 0) {
             if (differences < 10) { (void)printf("XLL special difference: %s %s\n", fields[0], fields[1]); }
