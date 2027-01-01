@@ -87,3 +87,11 @@ error allowance and rejects even a one-subnormal nonzero result for this row.
 `test_underflow_reference_rounding` and
 `test_reference_rows[erfi_normal-_f32]` both failed with the original comparison
 before the repair. No oracle value, fixture or library result was changed.
+
+Validation of the Python replay repair: the gate's Python package test command
+(with the generated fixture/Struve result streams and release C library) exits 0:
+213 passed, 5 skipped in 23.35 seconds. The affected test file separately passes
+all 68 tests in 0.70 seconds. Ruff check with the gate's `--select ALL` and format
+check both pass. The focused Rust command listed above also exits 0 for this
+head, including 49 sverif checks with zero ignored. Fixture manifest and pinned
+upstream inventory checks pass. Full-gate validation remains with the factory.
