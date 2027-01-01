@@ -2,11 +2,10 @@
 
 The target is fortran/src/ricemath_special.f90.
 
-Run once from the repository root. The script refuses to run twice: it stops when the module has
-the marker comment. Standard library only.
+Run from the repository root. Existing bindings are preserved; missing special-family
+bindings are appended. Standard library only.
 """
 
-import sys
 from pathlib import Path
 
 PATH = Path("fortran/src/ricemath_special.f90")
@@ -59,7 +58,9 @@ def c_decl(ins: list[tuple[str, str]], kt: str) -> tuple[str, list[str]]:
     return decl, cargs
 
 
-def wrap_decl(ins: list[tuple[str, str]], kt: str) -> tuple[str, str, list[str], list[str]]:
+def wrap_decl(
+    ins: list[tuple[str, str]], kt: str
+) -> tuple[str, str, list[str], list[str]]:
     """Return the wrapper declarations, checks, call list and signature of the inputs."""
     d, pre, call_list, sig = "", "", [], []
     for a, role in ins:
@@ -83,7 +84,8 @@ def main() -> None:
     """Insert the generated Fortran bindings into the module file."""
     s = PATH.read_text()
     if MARK in s:
-        sys.exit("already generated")
+        generate_special_gaps(s)
+        return
     ifc, pub, wr = "", "", ""
     for n, kind in SPEC.items():
         ins = args_of(kind)
@@ -146,7 +148,106 @@ def main() -> None:
     s = s.replace(b, "  " + MARK + "\n" + pub + b, 1)
     s = s.replace("\nend module ricemath_special", wr + "\nend module ricemath_special")
     PATH.write_text(s)
+    generate_special_gaps(PATH.read_text())
     print(len(SPEC), "functions")
+
+
+# Additional C ABI shapes: signed integer orders, complex pairs and character metadata.
+GAPS = {
+    **{
+        n: ([("n", "int"), ("x", "real")], 1)
+        for n in (
+            "bessel_in",
+            "bessel_ine",
+            "bessel_jn",
+            "bessel_kn",
+            "bessel_kne",
+            "bessel_yn",
+        )
+    },
+    **{
+        n: ([("x", "real")], 1)
+        for n in (
+            "cos_integral",
+            "cos_integral_cin",
+            "cosh_integral",
+            "expint_ei",
+            "expint_ei_scaled",
+            "expint_ein",
+        )
+    },
+    **{
+        n: ([("s", "real"), ("x", "real")], 1) for n in ("fermi_dirac", "bose_einstein")
+    },
+    **{
+        n: ([("re", "real"), ("im", "real")], 2)
+        for n in ("erf_complex", "erfc_complex", "erfi_complex", "faddeeva_w")
+    },
+    "dirichlet_l": ([("re", "real"), ("im", "real"), ("q", "uint"), ("n", "uint")], 2),
+    "dirichlet_character_value": ([("q", "uint"), ("n", "uint"), ("m", "uint")], 2),
+    "dirichlet_character_info": ([("q", "uint"), ("n", "uint")], 4),
+}
+
+
+def generate_special_gaps(s: str) -> None:
+    """Append missing bindings; an unchanged second run writes identical bytes.
+
+    Unsigned C inputs and outputs use c_int32_t storage with their full bit patterns.
+    No arithmetic is performed on those representations in the wrappers.
+    """
+    ifc, pub, wr = "", "", ""
+    for n, (ins, count) in GAPS.items():
+        if f"  interface rm_{n}\n" in s:
+            continue
+        info = n == "dirichlet_character_info"
+        variants = KINDS[:1] if info else KINDS
+        for tag, kt, suf in variants:
+            cdecl, wdecl, args = "", "", []
+            for a, role in ins:
+                typ = f"real({kt})" if role == "real" else "integer(c_int32_t)"
+                cdecl += f"      {typ}, value :: {a}\n"
+                wdecl += f"    {typ}, intent(in) :: {a}\n"
+                args.append(a)
+            out_type = "integer(c_int32_t)" if info else f"real({kt})"
+            shape = f"({count})" if count > 1 else ""
+            cdecl += f"      {out_type}, intent(out) :: out{shape}\n"
+            wdecl += f"    {out_type}, intent(out) :: result{shape}\n"
+            cargs = ", ".join([*args, "out", "detail"])
+            ifc += (
+                f"    function c_{n}{suf}({cargs}) &\n"
+                f"        bind(c, name='rm_special_{n}{suf}') result(code)\n"
+                "      import :: c_int32_t, c_double, c_float, rm_error_detail\n"
+                f"{cdecl}      type(rm_error_detail), optional :: detail\n"
+                "      integer(c_int32_t) :: code\n"
+                f"    end function c_{n}{suf}\n"
+            )
+            call = ", ".join([*args, "result"])
+            sig = ", ".join([*args, "result", "status", "detail"])
+            wr += (
+                f"\n  subroutine rm_{n}_{tag}({sig})\n{wdecl}"
+                "    integer, intent(out) :: status\n"
+                "    type(rm_error_detail), optional, intent(inout) :: detail\n"
+                "    integer(c_int32_t) :: code\n"
+                "    result = 0\n"
+                "    if (present(detail)) then\n"
+                f"      code = c_{n}{suf}({call}, detail)\n"
+                "    else\n"
+                f"      code = c_{n}{suf}({call})\n"
+                "    end if\n"
+                "    status = int(code)\n"
+                f"  end subroutine rm_{n}_{tag}\n"
+            )
+        procs = ", ".join(f"rm_{n}_{tag}" for tag, _, _ in variants)
+        pub += (
+            f"  interface rm_{n}\n    module procedure {procs}\n"
+            f"  end interface rm_{n}\n  public :: rm_{n}, {procs}\n"
+        )
+    anchor = "  end interface\n\n  ! airy, bessel and stable helpers\n"
+    assert anchor in s
+    s = s.replace(anchor, ifc + anchor, 1)
+    s = s.replace("  interface rm_gamma\n", pub + "  interface rm_gamma\n", 1)
+    s = s.replace("\nend module ricemath_special", wr + "\nend module ricemath_special")
+    PATH.write_text(s)
 
 
 main()

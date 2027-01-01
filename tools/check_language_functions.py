@@ -110,13 +110,16 @@ def names(root: Path, language: str) -> set[str]:
     """Return the names in the sources of a language, also without the start of the C name."""
     found: set[str] = set()
     folder = root / language
+    known = {plain(n) for n in functions(root)}
     for path in folder.rglob("*"):
         name = str(path.relative_to(folder))
         if path.suffix not in LANGUAGES[language] or SKIP.search(name) or TEST.search(name):
             continue
         for word in {path.stem, *WORD.findall(path.read_text(encoding="utf-8", errors="replace"))}:
             pieces = word.split("_")
-            found |= {plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))}
+            candidates = [plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))]
+            # A complete function name does not also implement its shorter suffix.
+            found.update(candidates[:1] if candidates[0] in known else candidates)
     return found
 
 
