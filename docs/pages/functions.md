@@ -3708,7 +3708,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
 
-**Uncertain form:** `trig_integral_g_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The derivative is `f(x) - 1/x`. See [methods and validation](../methods/uncertain_rest.md#trig_integral_g_u).
+**Uncertain form:** `trig_integral_g_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The derivative is `f(x) - 1/x`. See [methods and validation](../methods/uncertain_rest.md#trig_integral_g_u). **Limits that give a warning:** `x` near 0. **Corners and jumps:** none inside the positive domain; the pole at 0 is excluded.
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -3783,7 +3783,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** [hurwitz_zeta_complex](#hurwitz_zeta_complex) is the general case; [hardy_z](#hardy_z) is `zeta` on the critical line as a real function.
 
-**Uncertain form:** `zeta_complex_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#zeta_complex_u).
+**Uncertain form:** `zeta_complex_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#zeta_complex_u). **Limits that give a warning:** an input spread reaches outside `|re| <= 200` or `|im| <= 10000`, or reaches the pole at `s = 1`. **Corners and jumps:** no single finite slope at a pole; propagation is unavailable when the slope checks fail.
 
 ### hurwitz_zeta_complex
 
@@ -3803,7 +3803,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** [dirichlet_l](#dirichlet_l) is a sum of these values.
 
-**Uncertain form:** `hurwitz_zeta_complex_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#hurwitz_zeta_complex_u).
+**Uncertain form:** `hurwitz_zeta_complex_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#hurwitz_zeta_complex_u). **Limits that give a warning:** an input spread reaches outside `0 <= re <= 200`, `|im| <= 10000` or `0 < a <= 1000`, or reaches the pole at `s = 1`. **Corners and jumps:** no single finite slope at a pole; propagation is unavailable when the slope checks fail.
 
 ### riemann_siegel_theta
 
@@ -3918,7 +3918,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** It sums [hurwitz_zeta_complex](#hurwitz_zeta_complex).
 
-**Uncertain form:** `dirichlet_l_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#dirichlet_l_u).
+**Uncertain form:** `dirichlet_l_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#dirichlet_l_u). **Limits that give a warning:** an input spread reaches outside `0 <= re <= 100` or `|im| <= 1000`, or reaches the pole at `s = 1` for a principal character. **Corners and jumps:** no single finite slope at a pole; propagation is unavailable when the slope checks fail.
 
 **When not to use this:** Use another tool for more than 15 digits, for zeros at great height and for formal proofs: PARI/GP, mpmath, FLINT or SageMath.
 
