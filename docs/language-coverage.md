@@ -72,3 +72,11 @@ becomes shorter.
 | matlab | sin_cos_integral | The one-value scalar gateway cannot return the Si and Ci pair; use ricemath.special.sin_integral and ricemath.special.cos_integral separately. |
 | matlab | summary_merge | The C export merges opaque C summary handles, which the package does not expose; ricemath.special.bulk_stats_merge merges the package statistics instead. |
 | matlab | zeta_complex | The C export returns real and imaginary parts; the scalar gateway accepts real arrays and returns one real value per input. |
+
+## Rust measured forms outside the C ABI
+
+`trig_integral_g_u`, `zeta_complex_u`, `hurwitz_zeta_complex_u` and
+`dirichlet_l_u` have no C export in this task. The C forms come with their
+own task. Packages that call the C or wasm ABI therefore do not expose these
+Rust forms. Complex results carry two marginal uncertainties and can be
+correlated; a binding needs a return shape that preserves both results.
