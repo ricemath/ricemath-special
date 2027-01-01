@@ -178,7 +178,9 @@ def main() -> None:
     if initial:
         assert old in s
         s = s.replace(old, new, 1)
-    s = s.replace("\nend module ricemath_special", subs + "\nend module ricemath_special")
+    s = s.replace(
+        "\nend module ricemath_special", subs + "\nend module ricemath_special"
+    )
     PATH.write_text(s)
     print(len(SPEC), "functions")
 
