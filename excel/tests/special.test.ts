@@ -227,3 +227,48 @@ await test("Given invalid integer, real, uncertainty and correlation inputs, whe
     { name: "#VALUE!" },
   );
 });
+
+await test("Given the 31 assigned C names, when Excel coverage is checked, then 28 registered bindings and three technical exclusions leave no assigned gap", (): void => {
+  const assigned =
+    "hyperu hyperu_u lambert_w0 lambert_w0_u lambert_w0_branch lambert_w0_prime lambert_w0_prime_branch lambert_wm1 lambert_wm1_u lambert_wm1_branch lambert_wm1_prime lambert_wm1_prime_branch ln_hyp1f1 polylog polylog_propagate polylog_u riemann_siegel_theta stieltjes_gamma summary_init summary_merge summary_values_get voigt_profile voigt_profile_u voigt_profile_dgamma voigt_profile_dsigma voigt_profile_dx wright_omega wright_omega_u wright_omega_prime zeta_complex zeta_zero".split(
+      " ",
+    );
+  const coverage = readFileSync(
+    new URL("../../docs/language-coverage.md", import.meta.url),
+    "utf8",
+  );
+  const gapText = readFileSync(
+    new URL("../../tools/language_gaps/excel.txt", import.meta.url),
+    "utf8",
+  );
+  const gaps = new Set(
+    gapText
+      .split("\n")
+      .filter((line): boolean => !line.startsWith("#"))
+      .join(" ")
+      .split(/\s+/u),
+  );
+  const metadata = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string }[] };
+  const ids = new Set(metadata.functions.map((f): string => f.id));
+  let implemented = 0;
+  for (const name of assigned) {
+    assert.ok(!gaps.has(name), name);
+    if (name.startsWith("summary_")) {
+      const row = coverage
+        .split("\n")
+        .find((line): boolean => line.startsWith(`| excel | ${name} |`));
+      assert.ok(row, name);
+      assert.match(row, /opaque mutable summary accumulator state/u);
+      assert.match(row, /worksheet cells cannot retain/u);
+      assert.ok(!ids.has(name.toUpperCase()), name);
+    } else {
+      assert.equal(typeof (extended as unknown as Record<string, unknown>)[name], "function", name);
+      assert.ok(ids.has(name.toUpperCase()), name);
+      implemented++;
+    }
+  }
+  assert.equal(assigned.length, 31);
+  assert.equal(implemented, 28);
+});
