@@ -3708,7 +3708,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
 
-**Uncertain form:** none. `trig_integral_g` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+**Uncertain form:** `trig_integral_g_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The derivative is `f(x) - 1/x`. See [methods and validation](../methods/uncertain_rest.md#trig_integral_g_u).
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -3765,8 +3765,6 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 ## Zeta function of complex argument, Hardy Z, zeros of zeta and Dirichlet L-functions
 
 These functions compute the Riemann zeta function and the Dirichlet L-functions for a complex number `s`, the real function `Z(t)` whose zeros are the zeros of zeta on the line `Re s = 1/2`, and the places of these zeros. Plots of the zeros of zeta, studies of the distribution of primes and checks of number theory results need them. They are in the Rust module `zeta_complex`, in the C library (`rm_special_zeta_complex` and the names of the same pattern, with `_f32` forms), in C#, Go, Ada and JavaScript (`ZetaComplex`, `HurwitzZetaComplex`, `RiemannSiegelTheta`, `HardyZ`, `GramPoint`, `ZetaZero`, `StieltjesGamma`, `DirichletL` and the character type). Excel does not have them, because a pair or a character record does not fit one cell. Ada has all but `riemann_siegel_theta_u` and `hardy_z_u`. The other languages do not have them yet. In C and C# a complex result is a pair of two values, and a Dirichlet character is given by its Conrey label `q`, `n`. A complex number is a pair `(re, im)`.
-
-**Uncertain form:** `trig_integral_g_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The derivative is `f(x) - 1/x`. See [methods and validation](../methods/uncertain_rest.md#trig_integral_g_u).
 
 ### zeta_complex
 
@@ -3924,7 +3922,7 @@ These functions compute the Riemann zeta function and the Dirichlet L-functions 
 
 **How it fits:** It sums [hurwitz_zeta_complex](#hurwitz_zeta_complex).
 
-**Uncertain form:** none. This function takes plain numbers only. Reason: the result is a complex pair.
+**Uncertain form:** `dirichlet_l_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#dirichlet_l_u).
 
 **When not to use this:** Use another tool for more than 15 digits, for zeros at great height and for formal proofs: PARI/GP, mpmath, FLINT or SageMath.
 
@@ -4179,14 +4177,11 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `fresnel_u`: `ricemath_special::fresnel::fresnel_u`.
 - `sin_cos_integral_u`: `ricemath_special::trig_integrals::sin_cos_integral_u`.
 - `hyp1f1_regularized_u`: `ricemath_special::hyp1f1::hyp1f1_regularized_u`.
-<<<<<<< HEAD
 - `trig_integral_g_u`: `ricemath_special::uncertain_rest::trig_integral_g_u`.
 - `zeta_complex_u`: `ricemath_special::zeta_complex::zeta_complex_u`.
 - `hurwitz_zeta_complex_u`: `ricemath_special::zeta_complex::hurwitz_zeta_complex_u`.
 - `dirichlet_l_u`: `ricemath_special::zeta_complex::dirichlet_l_u`.
-=======
 
->>>>>>> eb116abc058957e035aedecedf97da1bb7402611
 
 The Excel XLL also offers `SPECIAL.BOSE_EINSTEIN(s,x)` and
 `SPECIAL.BOSE_EINSTEIN_U(s,x,s_sd,x_sd)`. Its measured forms spill value, std_dev
@@ -4252,8 +4247,4 @@ The Bose and Fermi calls have `_U` and `_PROPAGATE` forms, and Kummer has `_U`.
 `SPECIAL.FUNCTION_ARITY` query the C bulk registry; `SPECIAL.CALL_BATCH` accepts
 a worksheet range and spills value and status columns. See the Office.js README
 for argument order, uncertainty rows, domains and errors.
-<<<<<<< HEAD
 
-**Uncertain form:** `dirichlet_l_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#dirichlet_l_u).
-=======
->>>>>>> eb116abc058957e035aedecedf97da1bb7402611

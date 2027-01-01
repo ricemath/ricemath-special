@@ -949,11 +949,6 @@ beta_inc_inv(2.0, 3.0, 0.5) = 0.38572756813238956
 
 - **Method:** A bracketed Newton solver that works with the smaller of the two tails.
 
-Measured forms `uncertain_rest::trig_integral_g_u`, `zeta_complex::zeta_complex_u`,
-`zeta_complex::hurwitz_zeta_complex_u` and `zeta_complex::dirichlet_l_u` preserve
-the plain values and propagate independent input standard deviations. Complex
-results report marginal standard deviations; the outputs can be correlated.
-
 ## Errors
 
 All arguments must be finite. There is one exception: `ln_erfc(+infinity)` returns `NoValue`, because the logarithm is minus infinity.
@@ -995,6 +990,11 @@ This value is not a bound in ulps (units in the last place). These are results o
 ## Numbers with an uncertainty
 
 Use this section only if your inputs have a standard deviation. The plain call above does not change.
+
+Measured forms `uncertain_rest::trig_integral_g_u`, `zeta_complex::zeta_complex_u`,
+`zeta_complex::hurwitz_zeta_complex_u` and `zeta_complex::dirichlet_l_u` preserve
+the plain values and propagate independent input standard deviations. Complex
+results report marginal standard deviations; the outputs can be correlated.
 
 ```rust
 use ricemath_special::{erf, erf::erf_u, uncertain::Measured};
