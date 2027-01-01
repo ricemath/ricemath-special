@@ -1,0 +1,3 @@
+I will inspect the Fortran bindings, generators, and replay coverage for the 34 requested functions.
+I will preserve the C ABI and core results, and make generated changes through their generators.
+I will run focused Fortran, coverage, page, and generator checks; the full gate is reserved for factory validation.
