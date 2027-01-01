@@ -17,6 +17,8 @@
   "exports": { ".": { "types": "./special.d.ts", "default": "./special.js" } },
   "files": [
     "special.js",
+    "number-forms.js",
+    "number-forms.d.ts",
     "special.d.ts",
     "ricemath_special_wasm.wasm",
     "README.md",

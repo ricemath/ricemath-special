@@ -4,3 +4,4 @@ I will run focused package, coverage, and lint checks; the full gate is reserved
 The prerequisites exist. Existing bindings use camelCase inside f64/f32 namespaces; I am checking C exports to reuse checked conversion forms without changing plain calls.
 Added a failing Node test for missing gamma forms and invalid exact inputs. I will generate metadata and declarations from the shared index and reuse the checked C ABI exports where available.
 - 2027-01-01T19:54:47Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-3ae8ebec916e407c98cd1e2246ce4b44.md, wasm/tests/number-forms.mjs.
+Confirmed the original wasm exports all C number forms. Generated wrappers now pass gamma smoke/error tests; next I am expanding indexed example coverage and fixing generator lint findings.

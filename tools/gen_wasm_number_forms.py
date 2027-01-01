@@ -38,34 +38,73 @@ def outputs() -> dict[str, str]:
         kinds = [p.kind for p in f.params]
         result_count = f.result.count("f64")
         pointer_count = signature.count("*") - 1
-        for column, suffix, abi in (("f32", "F32", "f32"), ("ratio", "Ratio", "ratio"),
-                                    ("integer", "I64", "i64")):
+        for column, suffix, abi in (
+            ("f32", "F32", "f32"),
+            ("ratio", "Ratio", "ratio"),
+            ("integer", "I64", "i64"),
+        ):
             if row[column] == "-":
                 continue
             name = camel(f.name) + ("AsRatio" if f.name == "gamma" and abi == "ratio" else suffix)
             symbol = capi.name_of(f.name, abi)
-            meta.append([name, symbol, kinds, [p.name for p in f.params],
-                         result_count, pointer_count, abi])
+            meta.append(
+                [name, symbol, kinds, [p.name for p in f.params], result_count, pointer_count, abi]
+            )
             args = ", ".join(
-                p.name + ": " + ("RatioInput" if p.kind == "real" and abi == "ratio"
-                                  else "bigint" if p.kind == "real" and abi == "i64" else "number")
+                p.name
+                + ": "
+                + (
+                    "RatioInput"
+                    if p.kind == "real" and abi == "ratio"
+                    else "bigint"
+                    if p.kind == "real" and abi == "i64"
+                    else "number"
+                )
                 for p in f.params
             )
             result = "number" if result_count == 1 else "Float64Array"
             declarations.append(f"  {name}({args}): {result};")
         cases.append([f.name, [[x.numerator, x.denominator] for x in values], kinds])
         supported.add(f.name)
+    fallback, omitted, extra = omissions(rows, supported)
+    declarations.extend(extra)
+    page = (ROOT / "wasm/js/README.md").read_text()
+    block = START + "\n| Function | Omitted forms | Reason |\n| --- | --- | --- |\n"
+    block += "\n".join(omitted) + "\n" + END
+    page = re.sub(START + r"[\s\S]*?" + END, lambda _: block, page)
+    return {
+        "wasm/js/number-forms.js": BANNER
+        + RUNTIME.replace("__META__", json.dumps(meta)).replace(
+            "__FALLBACK__", json.dumps(fallback)
+        ),
+        "wasm/js/number-forms.d.ts": BANNER
+        + (
+            "/** Signed 64-bit numerator and denominator; zero denominator is invalid. */\n"
+            "export interface Ratio { num: bigint; den: bigint; }\n"
+            "export type RatioInput = bigint | Ratio;\n"
+            "export interface NumberForms {\n" + "\n".join(declarations) + "\n}\n"
+        ),
+        "wasm/tests/number-form-cases.mjs": BANNER + "export default " + json.dumps(cases) + ";\n",
+        "wasm/js/README.md": page,
+    }
+
+
+def omissions(rows: list[dict[str, str]], supported: set[str]) -> tuple[list, list, list]:
+    """Describe forms which require an existing list or structured binding."""
     js = (ROOT / "wasm/js/special.js").read_text()
-    members = dict((b, a) for a, b in re.findall(r'\["(\w+)", "(\w+)",', js))
-    fallback, omitted = [], []
+    members = {b: a for a, b in re.findall(r'\["(\w+)", "(\w+)",', js)}
+    fallback, omitted, declarations = [], [], []
     for row in rows:
         name = row["function"]
         if name in supported:
             continue
         if row["f32"] != "-" and name in members:
             fallback.append([members[name] + "F32", members[name]])
-            declaration = re.search(r"^  " + members[name] + r"\(([^\n]+)",
-                                    (ROOT / "wasm/js/special.d.ts").read_text(), re.MULTILINE)
+            declaration = re.search(
+                r"^  " + members[name] + r"\(([^\n]+)",
+                (ROOT / "wasm/js/special.d.ts").read_text(),
+                re.MULTILINE,
+            )
             if declaration is None:
                 raise ValueError(name)
             declarations.append("  " + members[name] + "F32(" + declaration[1])
@@ -77,29 +116,17 @@ def outputs() -> dict[str, str]:
         if row["integer"] != "-":
             missing.append("I64")
         if missing:
-            why = ("The present binding cannot convert input lists to exact inputs without "
-                   "temporary storage." if name.startswith("logsumexp") else
-                   "The present wasm binding has no matching scalar ABI for this structured input.")
+            why = (
+                "The present binding cannot convert input lists to exact inputs without "
+                "temporary storage."
+                if name.startswith("logsumexp")
+                else "The present wasm binding has no matching scalar ABI for this structured input."
+            )
             omitted.append(f"| `{name}` | {', '.join(missing)} | {why} |")
-    page = (ROOT / "wasm/js/README.md").read_text()
-    block = START + "\n| Function | Omitted forms | Reason |\n| --- | --- | --- |\n"
-    block += "\n".join(omitted) + "\n" + END
-    page = re.sub(START + r"[\s\S]*?" + END, lambda _: block, page)
-    return {
-        "wasm/js/number-forms.js": BANNER + RUNTIME.replace("__META__", json.dumps(meta))
-        .replace("__FALLBACK__", json.dumps(fallback)),
-        "wasm/js/number-forms.d.ts": BANNER + (
-            "/** Signed 64-bit numerator and denominator; zero denominator is invalid. */\n"
-            "export interface Ratio { num: bigint; den: bigint; }\n"
-            "export type RatioInput = bigint | Ratio;\n"
-            "export interface NumberForms {\n" + "\n".join(declarations) + "\n}\n"
-        ),
-        "wasm/tests/number-form-cases.mjs": BANNER + "export default " + json.dumps(cases) + ";\n",
-        "wasm/js/README.md": page,
-    }
+    return fallback, omitted, declarations
 
 
-RUNTIME = '''/** @typedef {import('./number-forms.d.ts').RatioInput} RatioInput */
+RUNTIME = """/** @typedef {import('./number-forms.d.ts').RatioInput} RatioInput */
 /**
  * Install the indexed forms without changing the existing plain calls.
  * @param {any} target @param {any} single @param {any} abi
@@ -144,7 +171,8 @@ export function installNumberForms(target, single, abi, failure) {
       const code = abi[symbol](...input, ...outputs, detail);
       if (code !== 0) {
         const bytes = new Uint8Array(abi.memory.buffer, detail, 208);
-        const text = (start, size) => new TextDecoder().decode(bytes.subarray(start, start + size)).split('\\0')[0];
+        const text = (start, size) =>
+          new TextDecoder().decode(bytes.subarray(start, start + size)).split('\\0')[0];
         throw failure(code, text(48, 32), text(80, 128));
       }
       const result = form === "f32" ? new Float32Array(abi.memory.buffer, out, count)
@@ -156,7 +184,7 @@ export function installNumberForms(target, single, abi, failure) {
     target[member] = (...args) => single[plain](...args);
   }
 }
-'''
+"""
 
 
 def main() -> int:

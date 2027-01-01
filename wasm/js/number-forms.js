@@ -44,7 +44,8 @@ export function installNumberForms(target, single, abi, failure) {
       const code = abi[symbol](...input, ...outputs, detail);
       if (code !== 0) {
         const bytes = new Uint8Array(abi.memory.buffer, detail, 208);
-        const text = (start, size) => new TextDecoder().decode(bytes.subarray(start, start + size)).split('\0')[0];
+        const text = (start, size) =>
+          new TextDecoder().decode(bytes.subarray(start, start + size)).split('\0')[0];
         throw failure(code, text(48, 32), text(80, 128));
       }
       const result = form === "f32" ? new Float32Array(abi.memory.buffer, out, count)
