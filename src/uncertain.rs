@@ -388,10 +388,10 @@ pub(crate) fn nary<T: Float, const N: usize>(
             }
         }
     }
-    let Some(sd64) = nary_std_dev(&g, &s64, &r) else {
+    let Some(standard_deviation64) = nary_std_dev(&g, &s64, &r) else {
         return Err(UncertainError::Unavailable(NO_SLOPE_N));
     };
-    let standard_deviation = T::from_f64(sd64);
+    let standard_deviation = T::from_f64(standard_deviation64);
     if !standard_deviation.is_finite() {
         return Err(UncertainError::Unavailable(NO_SLOPE_N));
     }
