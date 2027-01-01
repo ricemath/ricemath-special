@@ -123,3 +123,65 @@ fn copy_without_a_function_fails_and_names_it() {
     let gone = missing(&header(), &perl, OPEN);
     assert_eq!(gone, vec!["bessel_j0".to_string()]);
 }
+
+/// Given the generated Perl documentation, every function has one link target.
+#[test]
+fn perl_documentation_has_unique_function_targets() {
+    let text =
+        fs::read_to_string(root().join("perl/lib/Math/RiceMath/Special.pm")).expect("Special.pm");
+    let mut seen = BTreeSet::new();
+    for name in text.lines().filter_map(|line| line.strip_prefix("=head2 ")) {
+        assert!(
+            seen.insert(name),
+            "duplicate Perl documentation target: {name}"
+        );
+    }
+}
+
+/// Given existing POD entries, rerunning the generator preserves one copy of each entry.
+#[test]
+fn stable_perl_documentation_generation_is_idempotent() {
+    let script = "tools/gen_stable_perl_pod.py";
+    if !root().join(script).is_file() {
+        return;
+    }
+    let temporary = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("perl-pod-idempotent");
+    let module = "perl/lib/Math/RiceMath/Special.pm";
+    for file in [script, module] {
+        let destination = temporary.join(file);
+        fs::create_dir_all(destination.parent().unwrap()).unwrap();
+        fs::copy(root().join(file), destination).unwrap();
+    }
+    let original = fs::read_to_string(root().join(module)).unwrap();
+    let pages: String = original
+        .lines()
+        .filter_map(|line| line.strip_prefix("=head2 "))
+        .fold(String::new(), |mut pages, name| {
+            pages.push_str("#### ");
+            pages.push_str(name);
+            pages.push_str("\n\n**In plain words:** Example description.\n");
+            pages
+        });
+    fs::create_dir_all(temporary.join("docs/pages")).unwrap();
+    fs::write(temporary.join("docs/pages/functions.md"), pages).unwrap();
+    let generate = || {
+        let output = std::process::Command::new("python3")
+            .args(["-I", script])
+            .current_dir(&temporary)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        fs::read_to_string(temporary.join(module)).unwrap()
+    };
+    let once = generate();
+    assert_eq!(generate(), once);
+    assert_eq!(
+        once.matches("=head2 ").count(),
+        original.matches("=head2 ").count()
+    );
+    assert!(once.contains("=head2 bessel_yn\n"));
+}

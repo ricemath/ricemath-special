@@ -125,6 +125,8 @@ def parse_header() -> list[dict]:
         pending = False
     funcs = []
     for name, info in found.items():
+        if any(kind in ("rm_ratio", "int64_t") for kind, _ in info["args"]):
+            continue  # the forms of this language come with its own task
         if name.endswith("_f32"):
             continue
         if info["pair"]:

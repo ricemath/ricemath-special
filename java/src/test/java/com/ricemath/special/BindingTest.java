@@ -100,6 +100,8 @@ public final class BindingTest {
         var functions = Pattern.compile("(?:int32_t|const char \\*)\\s*(rm_special_\\w+)\\(([^;]*)\\);").matcher(header);
         int count = 0;
         while (functions.find()) {
+            // The forms of this language come with its own task.
+            if (functions.group(2).contains("rm_ratio") || (functions.group(2).startsWith("int64_t ") || functions.group(2).contains(", int64_t "))) continue;
             String name = functions.group(1).substring("rm_special_".length());
             // Catalogue and bulk entry points have dedicated tests.
             if (name.startsWith("function_") || name.startsWith("call_batch")

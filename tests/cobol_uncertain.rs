@@ -4,6 +4,7 @@
 //! bits, reference table, bad `std_dev`, `near_limit` and jump unavailable. The tests are skipped
 //! when `cobc` is not installed.
 
+use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -152,4 +153,86 @@ fn cobol_page_orders_plain_before_uncertain() {
     assert!(page[unc..].contains("### How to read the note"));
     assert!(page[unc..].contains("Plain calls do not change"));
     assert!(page[unc..].contains("RM-U-NOTE-TEXT"));
+}
+
+// Given the C header with number forms, when the replay shim is generated, then
+// every generated C call has a declaration and plain functions stay in dispatch.
+#[test]
+fn generated_cobol_replay_shim_uses_only_declared_f32_functions() {
+    if !have("cc") || !have("python3") {
+        return;
+    }
+    let dir = scratch("cobol_dispatch_forms");
+    let root = root();
+    run(
+        Command::new("python3")
+            .arg("-I")
+            .arg(root.join("cobol/tools/gen_dispatch.py"))
+            .arg(root.join("capi/include/ricemath_special.h"))
+            .arg(&dir),
+        "gen_dispatch",
+    );
+    let dispatch = std::fs::read_to_string(dir.join("dispatch.cpy")).expect("dispatch");
+    for name in ["gamma", "gamma_ratio", "airy_ai", "bessel_j0"] {
+        assert!(dispatch.contains(&format!("WHEN \"{name}\"")), "{name}");
+    }
+    run(
+        Command::new("cc")
+            .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
+            .arg("-I")
+            .arg(root.join("capi/include"))
+            .arg("-fsyntax-only")
+            .arg(dir.join("rmcob_f32.c")),
+        "compile generated COBOL shim",
+    );
+}
+
+// Given an orphan form or an unknown suffix, when dispatch is generated, then
+// the name stays visible while forms of an existing plain function are deferred.
+#[test]
+fn cobol_dispatch_defers_only_forms_with_a_plain_export() {
+    if !have("python3") {
+        return;
+    }
+    let dir = scratch("cobol_dispatch_orphans");
+    let header = dir.join("forms.h");
+    let mut declarations = String::new();
+    for (name, input) in [
+        ("gamma", "double"),
+        ("gamma_ratio", "double"),
+        ("gamma_as_ratio", "rm_ratio"),
+        ("gamma_i64", "int64_t"),
+        ("gamma_ratio_ratio", "rm_ratio"),
+        ("orphan_ratio", "rm_ratio"),
+        ("orphan_i64", "int64_t"),
+        ("gamma_other", "double"),
+    ] {
+        writeln!(
+            declarations,
+            "int32_t rm_special_{name}({input} x, double *out, rm_special_error_detail *detail);"
+        )
+        .expect("write declaration");
+    }
+    std::fs::write(&header, declarations).expect("synthetic header");
+    run(
+        Command::new("python3")
+            .arg("-I")
+            .arg(root().join("cobol/tools/gen_dispatch.py"))
+            .arg(&header)
+            .arg(&dir),
+        "gen_dispatch with orphan forms",
+    );
+    let dispatch = std::fs::read_to_string(dir.join("dispatch.cpy")).expect("dispatch");
+    for name in [
+        "gamma",
+        "gamma_ratio",
+        "orphan_ratio",
+        "orphan_i64",
+        "gamma_other",
+    ] {
+        assert!(dispatch.contains(&format!("WHEN \"{name}\"")), "{name}");
+    }
+    for name in ["gamma_as_ratio", "gamma_i64", "gamma_ratio_ratio"] {
+        assert!(!dispatch.contains(&format!("WHEN \"{name}\"")), "{name}");
+    }
 }

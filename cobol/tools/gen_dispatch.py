@@ -13,7 +13,9 @@ def main() -> None:
     """Generate the shim and the copybook from the header."""
     header, out = Path(sys.argv[1]), Path(sys.argv[2])
     funcs = []
-    for name, params in PAT.findall(header.read_text()):
+    declarations = PAT.findall(header.read_text())
+    names = {name for name, _ in declarations}
+    for name, params in declarations:
         parts = [p.strip() for p in params.split(",")]
         # Only scalar results: "double *out" is the second last parameter. The fill and zeros
         # functions have a length after out and are not in the replay dispatch.
@@ -21,6 +23,13 @@ def main() -> None:
         if name.endswith("_f32") or len(parts) < 2 or parts[-2].strip() != "double *out":
             continue
         args = parts[:-2]
+        plain = "gamma" if name == "gamma_as_ratio" else re.sub(r"_(ratio|i64)$", "", name)
+        # The number forms of this language come with their own task.
+        # Input types distinguish the plain gamma_ratio quotient from a ratio form.
+        if plain != name and plain in names and any(
+            a.startswith(("rm_ratio ", "int64_t ")) for a in args
+        ):
+            continue
         if any("*" in a for a in args):
             continue  # array arguments: COBOL has no pointer and length call here
         funcs.append((name, [a.split()[0] for a in args]))

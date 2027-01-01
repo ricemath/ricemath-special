@@ -206,6 +206,11 @@ internal static class Program
         foreach (Match match in Regex.Matches(header, @"(?:int32_t|const char \*)\s*rm_special_(\w+)\(([^;]*)\);"))
         {
             string name = match.Groups[1].Value;
+            // The forms of this language come with its own task.
+            if (Regex.IsMatch(match.Groups[2].Value, @"\b(rm_ratio|int64_t)\b"))
+            {
+                continue;
+            }
             // The C bulk entry points are for C and Python only; C# has no binding for them.
             if (name.StartsWith("function_", StringComparison.Ordinal) || name.StartsWith("call_batch", StringComparison.Ordinal)
                 || name.StartsWith("summary_", StringComparison.Ordinal)
