@@ -3,13 +3,19 @@
 #[test]
 fn final_grade_matches_open_findings() {
     let report = include_str!("../../docs/sverif/report.md");
-    let current = report.split("## Independent final recheck").nth(1).expect("current recheck");
+    let current = report
+        .split("## Independent final recheck")
+        .nth(1)
+        .expect("current recheck");
     let mut lowest = 'A';
     let mut count = 0;
     for row in current.lines().filter(|line| line.starts_with("| F")) {
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
         assert!(cells.len() >= 6, "finding row: {row}");
-        assert!(cells[4].contains('`'), "missing reproducible evidence: {row}");
+        assert!(
+            cells[4].contains('`'),
+            "missing reproducible evidence: {row}"
+        );
         match cells[2] {
             "closed" => assert_eq!(cells[3], "A"),
             "open" => {

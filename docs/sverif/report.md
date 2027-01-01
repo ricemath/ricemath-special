@@ -409,3 +409,56 @@ The generator now treats one smallest subnormal as an explicit absolute rounding
 budget, and computes a positive logarithmic CDF via log1p of its opposite tail.
 The Rust and Go implementations were corrected only after tighter oracle replay
 failed at x=6. The output change is recorded in CHANGELOG.d/sverif-open-findings.md.
+
+## Independent final recheck
+
+Date: 2027-01-01. Declared base: `99d43128bea571bf4e224d9bfd8876d50e1ef081`.
+Verification started on checkout commit `70a8b814347e827bf472888f19dcebb3b0cacecd`,
+which already contains the repair work. No implementation, fixture, generated
+reference or task-plan change is made by this recheck. The final grade applies
+to the frozen B21/A23 checklist, not later library expansions.
+
+The statement table above is current; all earlier recheck sections are history.
+The word repaired in the prior follow-up document was not treated as evidence.
+The following commands were rerun, with locked offline Rust dependencies and two
+build jobs:
+
+- `mw-test --full tests/sverif.rs tests/plain_api_unchanged.rs tests/erfi_normal.rs tests/normal_quantile.rs`: exit 0 before the new report regression; 49 verifier tests, six compatibility tests and four standalone normal/quantile tests pass, with no ignores. The final verifier rerun includes the new grade regression.
+- `mw-test --full -p ricemath-special-capi capi/tests/sverif_fresh.rs`: exit 0; one test calls all 44 scoped C functions in both precisions, checking the 1391 independent O rows and asserting 88 function/type pairs. Selecting the C package is required; the initial invocation without `-p` selected the root package and could not find this target.
+- `nice -n 10 cargo test --offline --locked -j 2 --doc VERSION` and the same command with filter `float::Float`: exit 0, one executable example each. These prove the repaired support examples, not every binding support item.
+- `python3 -I tools/sverif/upstream_inventory.py --check`: exit 0; 730 public callables. The pinned imports report mpmath 1.3.0, scipy 1.16.3 and numpy 2.3.5. The fallback interpreter was unnecessary.
+- `python3 -I tools/sverif/recheck_references.py`: exit 0; ten references agree at 34 significant digits. At 100 digits it evaluates negative erfcx directly, rather than through the generator's reflection expression, and independently differentiates the defining Dawson expression. It never calls the crate.
+- `python3 -I tools/check_fixtures.py`: exit 0; all six manifest entries match. `python3 -I tools/check_specs.py`: exit 0 (48 specs, 266 functions, 367 implemented); these counts include later work outside this checklist. `python3 -I tools/lint/check_fn_docs.py`: exit 0.
+
+| Finding | Status | Grade | Rechecked evidence and remaining extent |
+|---|---|---|---|
+| F1 | closed | A | `report_has_no_unexplained_numerical_skips`, `report_has_no_unexplained_api_or_binding_skips` and `documentation_and_validation_have_no_unexplained_skips` pass; every statement has evidence or an explicit remaining limit. Residual gaps are F3/F6/F8. |
+| F2 | closed | A | `binomial_invalid_n_names_n` and `domain_errors` pass without ignores. The finite invalid first argument is n; nonfinite and argument-order checks also pass. |
+| F3 | open | B | `adjacent_sweeps_are_fresh`, both `fresh_points` tests, `fresh_negative_reflection_and_dawson_derivative` and the C `all_44_c_symbols_replay_independent_fresh_rows` pass. The previously missing reflection, derivative and C symbol cases are closed. Finite samples still do not prove D3.4–7, D3.9–10, D3.13, D3.16–18 and D3.20 for every float position/regime; D5.17 lacks the complete per-binding endpoint-pair matrix. Fresh route X is not supplied. |
+| F4 | open | B | `tools/gate.sh` is reserved for factory merge tests by this session's explicit prohibition. The old Wine permission finding has historical closing evidence in Recheck 3, but that result cannot certify this changed head. No current full-gate pass is claimed. |
+| F5 | closed | A | `closure::scoped_item_docs_state_units_precision_and_spec` checks all 44 items, and `generic_computation_uses_the_callers_type` passes. The exact spec family supplies each item's citation record; unread source text is still declared unread. `check_fn_docs.py` confirms required sections. |
+| F6 | open | B | `closure::support_items_have_executable_examples` and the two filtered doctest commands pass for Float and VERSION. They do not enumerate every Error/binding support item or map each one to an executed documented example; the broader D6.3 claim remains unproved. |
+| F7 | closed | A | `closure::binding_documents_explain_infinite_log_erfc` and `readme_states_scope_and_f32_rule` pass; direct comparison of the five named binding pages confirms the ln_erfc(+infinity) NoValue exception. Historical release scope is distinguished from later specs. |
+| F8 | open | B | `replay_rejects_subtle_factor_mutations_in_both_types` passes for 21 original fixture replays, and `all_fresh_replays_reject_subtle_factors` passes for 44 fresh replays, each in both types. Tests assert rejection per function, not per assertion/property. D7.2's full tolerance audit and D7.4's assertion-level completeness remain limits. |
+| F9 | closed | A | `python3 -I tools/sverif/upstream_inventory.py --check` and `closure::upstream_inventory_maps_only_existing_scoped_functions` pass. All 730 public callables have deterministic scoped/excluded/neither classifications; neither means undecided, not excluded. This closes D1.14's missing inventory without claiming equivalent upstream signatures. |
+
+Historical SKIPPED/no statements were rechecked as follows. The missing pinned
+package inventory and route-X import are now available, as the import and
+inventory commands above prove. Previously generated fresh rows still have `-`
+for X: availability alone does not add independent X comparisons. The original
+handbook/DLMF text remains unread for these probes. DLMF terms in the provenance
+record are not checked, and no permitted local handbook text was supplied; this
+is a source limit, not evidence of a formula citation. No unavailable locator or
+quotation is invented, and no prohibited source is needed to retain grade B.
+`cargo public-api` remains an optional missing tool; the compiled generic API,
+sealed-trait structural check and explicit signature dispatch run successfully.
+They supply bounded evidence, not a newly claimed public-api tool run.
+
+Grade B is the lowest grade of the open findings F3, F4, F6 and F8. No grade A
+is inferred from passing samples. The new Rust regression fails on the old
+report, checks all nine current dispositions and requires the final line to
+match the lowest open grade, date and declared base. Follow-up work is listed in
+[followups.md](followups.md). The factory must run the complete gate and obtain
+exit 0 with final line `GATE GREEN` before acceptance criterion 3 is closed.
+
+SVERIF: B 2027-01-01 99d43128bea571bf4e224d9bfd8876d50e1ef081
