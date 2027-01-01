@@ -11,6 +11,9 @@ becomes shorter.
 | ada | dirichlet_character_info | the name is Ricemath_Special.Zeta_Complex.Make_Character with Is_Principal, Is_Even, Order and Conductor |
 | ada | dirichlet_character_value | the name is Ricemath_Special.Zeta_Complex.Value after Make_Character |
 | ada | fermi_dirac_u | the name is Ricemath_Special.Uncertain.Fermi_Dirac (Measured overload) |
+| ada | summary_init | the name is Ricemath_Special.Bulk.Initialize_Summary |
+| ada | summary_merge | the name is Ricemath_Special.Bulk.Bulk_Stats_Merge; with summary-only objects it joins their summaries |
+| ada | summary_values_get | the name is Ricemath_Special.Bulk.Read_Summary |
 | csharp | summary_merge | the name is BulkStatistics.Merge; with summary-only objects it joins their summaries |
 | perl | cos_integral_propagate | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
 | perl | cos_integral_u | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
