@@ -55,11 +55,8 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     _equal(vars(special)["_BACKEND_NAME"], "pyo3")
     _equal(Path(native.__file__ or "").suffix in {".so", ".pyd"}, expected=True)  # compiled
     for name in _functions.NAMES:
-        if name.removesuffix("_f32") in _functions.PLAIN_ONLY or name.startswith("ln_hyp1f1"):
-            _equal(getattr(special, name), getattr(native, name))  # no measured form: not wrapped
-            continue
-        # The uncertain wrapper keeps the compiled function as __wrapped__ and calls it first.
-        _equal(getattr(special, name).__wrapped__, getattr(native, name))
+        # The typed and measured wrappers retain the compiled function as their target.
+        _equal(inspect.unwrap(getattr(special, name)), getattr(native, name))
     for name in _ERROR_NAMES:
         _equal(getattr(special, name), getattr(native, name))
 
@@ -81,7 +78,9 @@ def test_fallback_to_the_ctypes_layer() -> None:
                 "missing = [n for n in pyrmathspecial.__all__ if not hasattr(pyrmathspecial, n)]\n"
                 "assert not missing, missing\n"
                 "names = _functions.NAMES\n"
-                "assert all(getattr(pyrmathspecial, n) is getattr(_functions, n) for n in names)\n"
+                "import inspect\n"
+                "assert all(inspect.unwrap(getattr(pyrmathspecial, n)) is "
+                "getattr(_functions, n) for n in names)\n"
                 "assert pyrmathspecial.SpecialError is _errors.SpecialError\n"
                 "assert pyrmathspecial.gamma(5.0) == 24.0\n"
             ),
@@ -108,7 +107,7 @@ def test_public_api_and_stubs_match() -> None:
     stubbed = {node.name for node in stub.body if isinstance(node, ast.FunctionDef)}
     _equal(stubbed, set(_functions.NAMES) | set(_stable.NAMES) | set(_bessel.NAMES))
     for name in _bessel.NAMES:
-        _equal(getattr(special, name), getattr(_bessel, name))
+        _equal(inspect.unwrap(getattr(special, name)), getattr(_bessel, name))
         _equal(_parameters(getattr(special, name)), _parameters(getattr(_bessel, name)))
     # Stable and Bessel helpers use ctypes in both backends.
     ctypes_names = set(_stable.NAMES) | set(_bessel.NAMES)

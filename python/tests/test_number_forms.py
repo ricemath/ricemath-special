@@ -2,6 +2,7 @@
 """Given typed scalar inputs, verify dispatch without changing the public names."""
 
 import csv
+import ctypes
 import inspect
 import struct
 import subprocess
@@ -12,7 +13,8 @@ from pathlib import Path
 
 import pyrmathspecial as special
 import pytest
-from pyrmathspecial._number_forms import _Ratio
+from pyrmathspecial._native import LIB, ErrorDetail
+from pyrmathspecial._number_forms import _call_ratio, _Ratio
 from pyrmathspecial._number_forms_data import ENTRIES, EXCLUDED
 
 
@@ -111,11 +113,8 @@ def test_zero_denominator_and_f32_overflow() -> None:
     """Given invalid number ranges, when forms run, then they refuse the inputs."""
     with pytest.raises(ZeroDivisionError):
         special.gamma(Fraction(1, 0))
-    import ctypes
 
     # Exercise the raw C boundary as Fraction rejects zero denominators before dispatch.
-    from pyrmathspecial._native import LIB, ErrorDetail
-    from pyrmathspecial._number_forms import _call_ratio
 
     _call_ratio("gamma", [5])  # declare its ABI
     output, detail = ctypes.c_double(), ErrorDetail()
