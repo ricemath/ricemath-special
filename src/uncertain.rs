@@ -344,13 +344,41 @@ pub(crate) fn nary<T: Float, const N: usize>(
     for i in 0..N {
         for j in 0..N {
             let (si, sj) = (get(&s64, i).unwrap_or(0.0), get(&s64, j).unwrap_or(0.0));
-            if si > 0.0 && sj > 0.0 {
+            let rij = at(&r, i, j);
+            if si > 0.0 && sj > 0.0 && rij != 0.0 {
                 var +=
-                    get(&g, i).unwrap_or(0.0) * get(&g, j).unwrap_or(0.0) * si * sj * at(&r, i, j);
+                    get(&g, i).unwrap_or(0.0) * get(&g, j).unwrap_or(0.0) * si * sj * rij;
             }
         }
     }
-    let sd = T::from_f64(var.max(0.0)).sqrt();
+    let sd64 = if var.is_finite() {
+        var.max(0.0).sqrt()
+    } else {
+        let mut m = 0.0_f64;
+        for i in 0..N {
+            let product = get(&g, i).unwrap_or(0.0) * get(&s64, i).unwrap_or(0.0);
+            if product.abs() > m {
+                m = product.abs();
+            }
+        }
+        if !m.is_finite() {
+            return Err(UncertainError::Unavailable(NO_SLOPE_N));
+        }
+        let mut scaled = 0.0_f64;
+        for i in 0..N {
+            for j in 0..N {
+                let (si, sj) = (get(&s64, i).unwrap_or(0.0), get(&s64, j).unwrap_or(0.0));
+                let rij = at(&r, i, j);
+                if si > 0.0 && sj > 0.0 && rij != 0.0 {
+                    scaled += (get(&g, i).unwrap_or(0.0) * si / m)
+                        * (get(&g, j).unwrap_or(0.0) * sj / m)
+                        * rij;
+                }
+            }
+        }
+        m * scaled.max(0.0).sqrt()
+    };
+    let sd = T::from_f64(sd64);
     if !sd.is_finite() {
         return Err(UncertainError::Unavailable(NO_SLOPE_N));
     }
