@@ -3,3 +3,5 @@ I will preserve the C ABI and core results, and make generated changes through t
 I will run focused Fortran, coverage, page, and generator checks; the full gate is reserved for factory validation.
 The existing generators append C bindings and measured overloads; coverage currently excludes all requested nominal families. I will remove those exceptions first and verify failure, then extend the generators and replay tests.
 The strengthened coverage test failed for all 26 nominal functions as expected. Added generator entries for their C ABI shapes and direct measured wrappers; compiling the generated module now before replay tests.
+The generated module compiles and nominal/propagation coverage now passes. Added a Fortran replay program for all requested families, registry boundaries, invalid inputs and measured outputs; building the C library for execution.
+Recognizing public subroutines also exposed a stale exception for the already implemented bulk_stats_merge; removed that exception to strengthen coverage. Next run replays and update the Fortran usage page.

@@ -6,7 +6,7 @@
 ! memory and expects the check to name it.
 program coverage
   implicit none
-  integer, parameter :: nexc = 28
+  integer, parameter :: nexc = 27
   ! Remaining families and C-only bulk helpers keep their existing exceptions.
   ! Requested Fresnel, Lambert W, hypergeometric, fixed Fermi-Dirac, complex
   ! Hurwitz zeta, Hardy Z, Gram points and registry calls must be present.
@@ -21,7 +21,7 @@ program coverage
     'zeta_zero', 'stieltjes_gamma', &
     'function_id', 'function_arity', &
     'call_batch', 'call_batch_stats', 'summary_init', 'summary_values_get', &
-    'summary_merge', 'bulk_stats_merge']
+    'summary_merge']
   character(len=:), allocatable :: header, source, broken, uheader
   character(len=1024) :: hpath, spath, upath
   integer :: failures, nfound, p, nmiss
