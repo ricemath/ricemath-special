@@ -4,6 +4,7 @@
 //! bits, reference table, bad `std_dev`, `near_limit` and jump unavailable. The tests are skipped
 //! when `cobc` is not installed.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -206,9 +207,11 @@ fn cobol_dispatch_defers_only_forms_with_a_plain_export() {
         ("orphan_i64", "int64_t"),
         ("gamma_other", "double"),
     ] {
-        declarations.push_str(&format!(
-            "int32_t rm_special_{name}({input} x, double *out, rm_special_error_detail *detail);\n"
-        ));
+        writeln!(
+            declarations,
+            "int32_t rm_special_{name}({input} x, double *out, rm_special_error_detail *detail);"
+        )
+        .expect("write declaration");
     }
     std::fs::write(&header, declarations).expect("synthetic header");
     run(
