@@ -61,7 +61,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### dilog
 
-**In plain words:** Gives the accumulated area of a curve built from a logarithm divided by its distance from the origin. Use it when a calculation calls for this total rather than the height of the curve at a point.
+**In plain words:** Gives the area accumulated under a particular logarithmic curve, measured from the origin. Use it when a calculation needs the total along the curve rather than the value at its endpoint.
 
 ### dirichlet_eta
 
