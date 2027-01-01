@@ -4085,3 +4085,22 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `student_t_ppf_u`: `ricemath_special::uncertain_rest::student_t_ppf_u`.
 - `student_t_two_sided_quantile_u`: `ricemath_special::uncertain_rest::student_t_two_sided_quantile_u`.
 - `f_quantile_u`: `ricemath_special::uncertain_rest::f_quantile_u`.
+
+## Additional Perl bindings
+
+The optional exports of `Math::RiceMath::Special` include `bessel_in`, `bessel_ine`,
+`bessel_jn`, `bessel_kn`, `bessel_kne`, `bessel_yn`, `cos_integral`,
+`cos_integral_cin`, `cosh_integral`, `expint_ei`, `expint_ei_scaled`, and `expint_ein`.
+Each has an `_f32` form. The five integrals other than Cin also take measured
+records, exposing the C `_u` and `_propagate` forms through the plain name.
+
+`Math::RiceMath::Special::Complex` exports `erf_complex`, `erfc_complex`,
+`erfi_complex`, `dirichlet_l`, `dirichlet_character_value`, and
+`dirichlet_character_info`. Complex outputs are lists of real and imaginary
+parts. Character info returns principal, even, order, conductor. Each complex
+output function has an `_f32` form.
+
+`Math::RiceMath::Special::Bulk` exports `call_batch`, `call_batch_stats`, and
+`bulk_stats_merge`. Statistics, including limits, histogram bins and groups,
+are calculated by C. See [the package README](../../perl/README.md),
+the module POD, and `perl/t/13-language-gaps.t` for signatures and replay tests.
