@@ -1,0 +1,1 @@
+- JavaScript adds generated F32, I64 and Ratio forms with checked signed 64-bit inputs, TypeScript declarations and indexed example coverage. The gamma ratio-input form is gammaAsRatio.

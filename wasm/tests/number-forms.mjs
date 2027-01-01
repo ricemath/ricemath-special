@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { load, SpecialError } from '../js/special.js';
-import cases from './number-form-cases.mjs';
+import cases, { fallbackCases } from './number-form-cases.mjs';
 
 const special = await load(await readFile(process.argv[2]));
 const { exports: abi } = special;
@@ -51,15 +51,13 @@ function outcome(fn, args) {
 }
 const headerText = await readFile(new URL('../../capi/include/ricemath_special.h', import.meta.url), 'utf8');
 let calls = 0;
-for (const [name, example, kinds] of cases) {
+for (const [name, example, kinds, count] of cases) {
   const ratioName = formName(name, 'Ratio');
   const integerName = formName(name, 'I64');
   const singleName = formName(name, 'F32');
   const plain = example.map(([num, den]) => Number(num) / Number(den));
   const ratios = example.map(([num, den], i) => kinds[i] === 'real' ? { num: BigInt(num), den: BigInt(den) } : plain[i]);
   const integers = example.map(([num, den], i) => kinds[i] === 'real' ? BigInt(num) / BigInt(den) : plain[i]);
-  const count = name.startsWith('airy') && ['airy', 'airy_scaled'].includes(name) ? 4
-    : /^(bessel_[ij][ky]_nu|faddeeva_w|erf[ci]?_complex|fresnel|ln_hyp1f1|sin_cos_integral|zeta_complex|hurwitz_zeta_complex)$/.test(name) ? 2 : 1;
   assert.deepEqual(outcome(special.f64[ratioName], ratios), reference(name, plain, count, false), ratioName);
   assert.deepEqual(outcome(special.f64[integerName], integers), reference(name, integers.map(Number), count, false), integerName);
   if (special.f64[singleName]) {
@@ -86,7 +84,11 @@ for (const [name, example, kinds] of cases) {
     args[i] = 9007199254740993n;
     assert.deepEqual(outcome(special.f64[integerName], args), { code: expectedCode }, integerName);
   }
-  calls += 3;
+  calls += special.f64[singleName] ? 3 : 2;
+}
+for (const [member, plain, args] of fallbackCases) {
+  assert.deepEqual(outcome(special.f64[member], args), outcome(special.f32[plain], args), member);
+  calls++;
 }
 assert.equal(special.f64.gammaAsRatio(5n), special.f64.gamma(5));
 assert.equal(special.f64.betaRatio(2n, { num: 3n, den: 1n }), special.f64.beta(2, 3));

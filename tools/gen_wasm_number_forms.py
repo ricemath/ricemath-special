@@ -64,7 +64,9 @@ def outputs() -> dict[str, str]:
             )
             result = "number" if result_count == 1 else "Float64Array"
             declarations.append(f"  {name}({args}): {result};")
-        cases.append([f.name, [[str(x.numerator), str(x.denominator)] for x in values], kinds])
+        cases.append(
+            [f.name, [[str(x.numerator), str(x.denominator)] for x in values], kinds, result_count]
+        )
         supported.add(f.name)
     fallback, omitted, extra = omissions(rows, supported)
     declarations.extend(extra)
@@ -84,7 +86,12 @@ def outputs() -> dict[str, str]:
             "export type RatioInput = bigint | Ratio;\n"
             "export interface NumberForms {\n" + "\n".join(declarations) + "\n}\n"
         ),
-        "wasm/tests/number-form-cases.mjs": BANNER + "export default " + json.dumps(cases) + ";\n",
+        "wasm/tests/number-form-cases.mjs": BANNER
+        + "export default "
+        + json.dumps(cases)
+        + ";\nexport const fallbackCases = "
+        + json.dumps(fallback_examples(rows, fallback))
+        + ";\n",
         "wasm/js/README.md": page,
     }
 
@@ -124,6 +131,26 @@ def omissions(rows: list[dict[str, str]], supported: set[str]) -> tuple[list, li
             )
             omitted.append(f"| `{name}` | {', '.join(missing)} | {why} |")
     return fallback, omitted, declarations
+
+
+def fallback_examples(rows: list[dict[str, str]], fallback: list[list[str]]) -> list:
+    """Use indexed examples, or unit orders/counts where the index has no real input."""
+    result = []
+    for member, plain in fallback:
+        row = next(r for r in rows if camel(r["function"]) == plain)
+        f = next(f for f in forms.read_module(row["module"]) if f.name == row["function"])
+        example = forms.example_of(f, row["example"])
+        args = []
+        for p, arg in zip(f.params, example or ["1"] * len(f.params), strict=True):
+            if p.kind == "out":
+                count = re.search(r"; (\d+)\]", arg)
+                args.append(int(count[1]) if count else 1)
+            elif p.kind == "list":
+                args.append([float(forms.number(x)) for x in forms.items_of(arg)])
+            else:
+                args.append(float(forms.number(arg)))
+        result.append([member, plain, args])
+    return result
 
 
 RUNTIME = """/** @typedef {import('./number-forms.d.ts').RatioInput} RatioInput */
