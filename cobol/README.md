@@ -2067,3 +2067,180 @@ Each function of this package has a section below. The order is the order of the
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-special/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Character information, function lookup and bulk summaries
+
+These calls use the C ABI directly. `BINARY-LONG` is a signed 32-bit
+integer; add `UNSIGNED` for character arguments and properties. On a
+64-bit C ABI, use `BINARY-DOUBLE UNSIGNED` for lengths, row numbers and
+counts (`size_t` and `uint64_t`). Values are `COMP-2`. Pointers are
+`USAGE POINTER`. Each example returns its status in `WS-RC` (`BINARY-LONG`),
+except `function_count` and `function_arity`, whose return values are data.
+The bulk and lookup functions have no detail argument.
+
+### `dirichlet_character_value`
+
+Gives the real and imaginary parts of the character with Conrey label
+`q, n`, evaluated at the whole number `m`. Declare `WS-Q`, `WS-N` and
+`WS-M` as `BINARY-LONG UNSIGNED` and `WS-COMPLEX` as a group of two
+`COMP-2` fields, real part first.
+
+```cobol
+           CALL "rm_special_dirichlet_character_value" USING
+               BY VALUE WS-Q WS-N WS-M
+               BY REFERENCE WS-COMPLEX RM-DETAIL RETURNING WS-RC
+```
+
+A bad modulus or label returns invalid input; `RM-DETAIL` names the input.
+
+### `dirichlet_character_info`
+
+Gives four `BINARY-LONG UNSIGNED` fields in `WS-PROPS`: principal (1 or 0),
+even (1 or 0), order and conductor, in that order. `q, n` label the character.
+
+```cobol
+           CALL "rm_special_dirichlet_character_info" USING
+               BY VALUE WS-Q WS-N BY REFERENCE WS-PROPS RM-DETAIL
+               RETURNING WS-RC
+```
+
+A bad modulus or label returns invalid input with the detail record.
+
+### `function_count`
+
+Gives the number of table functions. Their ids run from zero to this count
+minus one. `WS-COUNT` is `BINARY-LONG`.
+
+```cobol
+           CALL "rm_special_function_count" RETURNING WS-COUNT
+```
+
+### `function_id`
+
+Finds a table function by its NUL-terminated name. `WS-NAME` is a `PIC X`
+buffer and `WS-ID` is `BINARY-LONG`. An unknown name returns 1 and leaves
+`WS-ID` unchanged; a null pointer returns 4.
+
+```cobol
+           MOVE Z"log1pexp" TO WS-NAME
+           CALL "rm_special_function_id" USING
+               BY REFERENCE WS-NAME WS-ID RETURNING WS-RC
+```
+
+### `function_name`
+
+Copies the NUL-terminated name for `WS-ID` to a `PIC X` buffer.
+`WS-CAPACITY` is its byte capacity, as `BINARY-DOUBLE UNSIGNED` on a 64-bit
+C ABI. An unknown id or capacity too small for the name and NUL returns 1
+and writes nothing. A null buffer returns 4.
+
+```cobol
+           CALL "rm_special_function_name" USING BY VALUE WS-ID
+               BY REFERENCE WS-NAME BY VALUE WS-CAPACITY
+               RETURNING WS-RC
+```
+
+### `function_arity`
+
+Gives the number of input columns for `WS-ID`, or -1 for an unknown id.
+`WS-ARITY` is `BINARY-LONG`.
+
+```cobol
+           CALL "rm_special_function_arity" USING BY VALUE WS-ID
+               RETURNING WS-ARITY
+```
+
+### `call_batch`
+
+Evaluates a table function over `WS-ROWS` rows. `WS-INPUTS` is a group of
+`USAGE POINTER` fields, each pointing at a contiguous input column of
+`COMP-2` values. `WS-OUTPUTS` holds one pointer to the result column.
+`WS-STATUS` is a table of `BINARY-LONG`, one per row. Set the pointers with
+`SET ... TO ADDRESS OF ...`. Row and column counts are
+`BINARY-DOUBLE UNSIGNED` on a 64-bit C ABI.
+
+```cobol
+           CALL "rm_special_call_batch" USING BY VALUE WS-ID
+               WS-ROWS WS-N-INPUTS BY REFERENCE WS-INPUTS
+               BY VALUE WS-N-OUTPUTS BY REFERENCE WS-OUTPUTS WS-STATUS
+               RETURNING WS-RC
+```
+
+A bad row gets NaN and a nonzero row status. An unknown id or wrong column
+count returns 1; null required pointers return 4. These call errors write
+nothing. The successful call status is 0 even when individual rows fail.
+
+### `summary_init`
+
+`COPY RMSUMMARY.` declares an opaque `RM-SUMMARY` record. Do not inspect or
+change its state fields. Initialize each record before it is used, including
+each record of a contiguous table. `WS-N` here is a count, declared
+`BINARY-DOUBLE UNSIGNED` on a 64-bit C ABI.
+
+```cobol
+           CALL "rm_special_summary_init" USING BY REFERENCE RM-SUMMARY
+               BY VALUE WS-N RETURNING WS-RC
+```
+
+Returns 0, or 4 for a null summary pointer.
+
+### `summary_values_get`
+
+`COPY RMVALUES.` declares `RM-VALUES`: count of finite results, failed
+count, mean, sample standard deviation, minimum row and value, maximum row
+and value. The counts and row numbers are unsigned 64-bit integers; the
+other fields are `COMP-2`. Row numbers refer to the whole input file.
+The mean and extremes are NaN for no finite results; the deviation is NaN
+for fewer than two finite results.
+
+```cobol
+           CALL "rm_special_summary_values_get" USING
+               BY REFERENCE RM-SUMMARY RM-VALUES RETURNING WS-RC
+```
+
+Returns 0, or 4 for a null pointer.
+
+### `summary_merge`
+
+Combines two initialized summaries into the first. Make a second record
+with `COPY RMSUMMARY REPLACING ==RM-SUMMARY== BY ==WS-OTHER==.`.
+
+```cobol
+           CALL "rm_special_summary_merge" USING
+               BY REFERENCE RM-SUMMARY WS-OTHER RETURNING WS-RC
+```
+
+Returns 0, 4 for a null pointer, or 1 if both records are the same.
+
+### `bulk_stats_merge`
+
+`COPY RMBULK.` declares the C statistics record for a 64-bit C ABI.
+Initialize the record, set all unused pointer fields to NULL and set
+`RM-SIZE` to `FUNCTION LENGTH(RM-BULK)`. Set `RM-SUMMARY-PTR` to an
+initialized summary, or NULL to omit it. The remaining fields describe
+optional limit counters, histogram bins and group summaries, in C header
+order. Pointer fields address caller-owned contiguous tables that must
+remain valid throughout a call. A limit record has a `COMP-2` limit then
+two unsigned 64-bit counters. Bins hold unsigned 64-bit counters; group
+ids hold unsigned 32-bit integers. Initialize counters to zero and each
+group summary with `summary_init`.
+
+Declare the second statistics record with
+`COPY RMBULK REPLACING ==RM-BULK== BY ==WS-OTHER==.`. Both records must
+have matching optional parts, limit values, bin count and edges, and
+group count. They must not share summary or counter storage.
+
+```cobol
+           CALL "rm_special_bulk_stats_merge" USING
+               BY REFERENCE RM-BULK WS-OTHER RETURNING WS-RC
+```
+
+Returns 0, 4 for a null pointer, or 1 for incompatible records (no change).
+The record is for the 64-bit ABI; do not pass it to a 32-bit C library.
+
+`cobol/tests/metadata_bulk.cob` replays
+`tests/data/zeta_complex/dirichlet_characters.tsv` and the `log1pexp` rows
+of `tests/data/stable.dat`. It round trips every table function name,
+checks invalid calls, and compares whole-input statistics with merged
+summaries through both merge calls. All statistics are calculated by the
+C library.

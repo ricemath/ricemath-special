@@ -108,7 +108,7 @@
                "/zeta_complex/dirichlet_characters.tsv"
                into ws-path end-string
            perform open-reference
-           perform until 1 = 0
+           perform forever
                read ref-file at end exit perform end-read
                if ref-line(1:10) = "dirichlet_"
                    move spaces to ws-field
@@ -174,7 +174,7 @@
            string function trim(ws-dir) "/stable.dat"
                into ws-path end-string
            perform open-reference
-           perform until 1 = 0
+           perform forever
                read ref-file at end exit perform end-read
                if ref-line(1:9) = "log1pexp" & x"09"
                    move spaces to ws-field
