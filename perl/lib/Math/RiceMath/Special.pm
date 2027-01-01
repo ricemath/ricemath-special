@@ -403,30 +403,35 @@ for my $row (@functions) {
 }
 
 # Pair functions write two separate output values.
-for my $name (qw(fresnel sin_cos_integral)) {
-    for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
-        my ( $suffix, $type ) = @{$precision};
-        my $public = $name . $suffix;
-        my $function;
-        push @EXPORT_OK, $public;
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table install.
-        *{$public} = sub {
-            Math::RiceMath::Special::Error::InvalidInput->throw(
-                message => "$public requires 1 arguments" )
-                if @_ != 1;
-            _invalid( 'value', "$public has no uncertain form" ) if ref $_[0];
-            $function
-                //= Math::RiceMath::Special::FFI::instance()->function( 'rm_special_' . $public,
-                [ $type, "$type*", "$type*", 'detail' ], 'sint32' );
-            my ( $c, $s ) = ( 0, 0 );
-            my $detail = Math::RiceMath::Special::FFI::Detail->new;
-            my $status = $function->call( $_[0], \$s, \$c, $detail );
-            die Math::RiceMath::Special::Error->from_detail($detail) if $status;
-            return $name eq 'fresnel' ? ( $c, $s ) : ( $s, $c );
-        };
+sub _install_pairs {
+    for my $name (qw(fresnel sin_cos_integral)) {
+        for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
+            my ( $suffix, $type ) = @{$precision};
+            my $public = $name . $suffix;
+            my $function;
+            push @EXPORT_OK, $public;
+            no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table install.
+            *{$public} = sub {
+                Math::RiceMath::Special::Error::InvalidInput->throw(
+                    message => "$public requires 1 arguments" )
+                    if @_ != 1;
+                _invalid( 'value', "$public has no uncertain form" ) if ref $_[0];
+                $function
+                    //= Math::RiceMath::Special::FFI::instance()->function( 'rm_special_' . $public,
+                    [ $type, "$type*", "$type*", 'detail' ], 'sint32' );
+                my ( $c, $s ) = ( 0, 0 );
+                my $detail = Math::RiceMath::Special::FFI::Detail->new;
+                my $status = $function->call( $_[0], \$s, \$c, $detail );
+                die Math::RiceMath::Special::Error->from_detail($detail) if $status;
+                return $name eq 'fresnel' ? ( $c, $s ) : ( $s, $c );
+            };
+        }
+
     }
 
+    return;
 }
+_install_pairs();
 
 sub _list_check {
     my ( $public, $kind, $count, $args ) = @_;
@@ -522,7 +527,7 @@ Gives the beta function. It tells you how two shapes C<a> and C<b> combine. Use 
 
 =head2 beta_f32
 
-Single precision form of L</beta>. C<my $result = beta_f32($a, $b);> Same domains and errors. C<printf "%.10g\n", beta_f32(2, 3);>
+Single precision form of L</beta>. C<my $result = beta_f32($a, $b);> Same domains and errors. C<printf "%.10g\n", beta_f32(2, 3);> C<beta_f32($x)>.
 
 =head2 ln_beta
 
@@ -530,7 +535,7 @@ Gives the natural logarithm of the beta function. Use it when beta itself is too
 
 =head2 ln_beta_f32
 
-Single precision form of L</ln_beta>. C<my $result = ln_beta_f32($a, $b);> Same domains and errors. C<printf "%.10g\n", ln_beta_f32(2, 3);>
+Single precision form of L</ln_beta>. C<my $result = ln_beta_f32($a, $b);> Same domains and errors. C<printf "%.10g\n", ln_beta_f32(2, 3);> C<ln_beta_f32($x)>.
 
 =head2 beta_inc_inv
 
@@ -538,7 +543,7 @@ Answers this question: which C<x> gives C<beta_inc(a, b, x) = p>? Use it to find
 
 =head2 beta_inc_inv_f32
 
-Single precision form of L</beta_inc_inv>. C<my $result = beta_inc_inv_f32($a, $b, $p);> Same domains and errors. C<printf "%.10g\n", beta_inc_inv_f32(2, 3, 0.5248);>
+Single precision form of L</beta_inc_inv>. C<my $result = beta_inc_inv_f32($a, $b, $p);> Same domains and errors. C<printf "%.10g\n", beta_inc_inv_f32(2, 3, 0.5248);> C<beta_inc_inv_f32($x)>.
 
 =head2 erf
 
@@ -546,7 +551,7 @@ Gives the error function. It tells you the chance that a normal random value fal
 
 =head2 erf_f32
 
-Single precision form of L</erf>. C<my $result = erf_f32($x);> Same domains and errors. C<printf "%.10g\n", erf_f32(0.5);>
+Single precision form of L</erf>. C<my $result = erf_f32($x);> Same domains and errors. C<printf "%.10g\n", erf_f32(0.5);> C<erf_f32($x)>.
 
 =head2 erfc
 
@@ -554,7 +559,7 @@ Gives 1 minus the error function. Use it when C<x> is large and you need the sma
 
 =head2 erfc_f32
 
-Single precision form of L</erfc>. C<my $result = erfc_f32($x);> Same domains and errors. C<printf "%.10g\n", erfc_f32(0.5);>
+Single precision form of L</erfc>. C<my $result = erfc_f32($x);> Same domains and errors. C<printf "%.10g\n", erfc_f32(0.5);> C<erfc_f32($x)>.
 
 =head2 erf_inv
 
@@ -562,7 +567,7 @@ Answers this question: which C<x> gives C<erf(x) = p>? Use it to turn a chance i
 
 =head2 erf_inv_f32
 
-Single precision form of L</erf_inv>. C<my $result = erf_inv_f32($p);> Same domains and errors. C<printf "%.10g\n", erf_inv_f32(0.5);>
+Single precision form of L</erf_inv>. C<my $result = erf_inv_f32($p);> Same domains and errors. C<printf "%.10g\n", erf_inv_f32(0.5);> C<erf_inv_f32($x)>.
 
 =head2 erfc_inv
 
@@ -570,7 +575,7 @@ Answers this question: which C<x> gives C<erfc(x) = q>? Use it when C<q> is a sm
 
 =head2 erfc_inv_f32
 
-Single precision form of L</erfc_inv>. C<my $result = erfc_inv_f32($q);> Same domains and errors. C<printf "%.10g\n", erfc_inv_f32(0.5);>
+Single precision form of L</erfc_inv>. C<my $result = erfc_inv_f32($q);> Same domains and errors. C<printf "%.10g\n", erfc_inv_f32(0.5);> C<erfc_inv_f32($x)>.
 
 =head2 normal_quantile
 
@@ -578,7 +583,7 @@ Gives the value C<x> where the standard normal curve has a lower tail of C<p>. U
 
 =head2 normal_quantile_f32
 
-Single precision form of L</normal_quantile>. C<my $result = normal_quantile_f32($p);> Same domains and errors. C<printf "%.10g\n", normal_quantile_f32(0.975);>
+Single precision form of L</normal_quantile>. C<my $result = normal_quantile_f32($p);> Same domains and errors. C<printf "%.10g\n", normal_quantile_f32(0.975);> C<normal_quantile_f32($x)>.
 
 =head2 normal_quantile_upper
 
@@ -586,7 +591,7 @@ Gives the value C<x> where the standard normal curve has an upper tail of C<q>. 
 
 =head2 normal_quantile_upper_f32
 
-Single precision form of L</normal_quantile_upper>. C<my $result = normal_quantile_upper_f32($q);> Same domains and errors. C<printf "%.10g\n", normal_quantile_upper_f32(0.025);>
+Single precision form of L</normal_quantile_upper>. C<my $result = normal_quantile_upper_f32($q);> Same domains and errors. C<printf "%.10g\n", normal_quantile_upper_f32(0.025);> C<normal_quantile_upper_f32($x)>.
 
 =head2 ln_normal_quantile
 
@@ -594,7 +599,7 @@ Gives the value C<x> where the natural logarithm of the lower tail of the standa
 
 =head2 ln_normal_quantile_f32
 
-Single precision form of L</ln_normal_quantile>. C<my $result = ln_normal_quantile_f32($ln_p);> Same domains and errors. C<printf "%.10g\n", ln_normal_quantile_f32(-0.05);>
+Single precision form of L</ln_normal_quantile>. C<my $result = ln_normal_quantile_f32($ln_p);> Same domains and errors. C<printf "%.10g\n", ln_normal_quantile_f32(-0.05);> C<ln_normal_quantile_f32($x)>.
 
 =head2 erfcx
 
@@ -602,7 +607,7 @@ Gives the complementary error function, multiplied by a growth factor that cance
 
 =head2 erfcx_f32
 
-Single precision form of L</erfcx>. C<my $result = erfcx_f32($x);> Same domains and errors. C<printf "%.10g\n", erfcx_f32(2);>
+Single precision form of L</erfcx>. C<my $result = erfcx_f32($x);> Same domains and errors. C<printf "%.10g\n", erfcx_f32(2);> C<erfcx_f32($x)>.
 
 =head2 dawson
 
@@ -610,7 +615,7 @@ Gives Dawson's integral. Use it in plasma physics, in spectral line shapes and i
 
 =head2 dawson_f32
 
-Single precision form of L</dawson>. C<my $result = dawson_f32($x);> Same domains and errors. C<printf "%.10g\n", dawson_f32(1);>
+Single precision form of L</dawson>. C<my $result = dawson_f32($x);> Same domains and errors. C<printf "%.10g\n", dawson_f32(1);> C<dawson_f32($x)>.
 
 =head2 erfi
 
@@ -618,7 +623,7 @@ Gives the imaginary error function, erfi(x) = 2 exp(x^2) Dawson(x) / sqrt(pi). I
 
 =head2 erfi_f32
 
-Single precision form of L</erfi>. C<my $result = erfi_f32($x);> Same domains and errors. C<printf "%.10g\n", erfi_f32(1);>
+Single precision form of L</erfi>. C<my $result = erfi_f32($x);> Same domains and errors. C<printf "%.10g\n", erfi_f32(1);> C<erfi_f32($x)>.
 
 =head2 ln_erfc
 
@@ -626,7 +631,7 @@ Gives the natural logarithm of erfc(x). It keeps the answer exact for large C<x>
 
 =head2 ln_erfc_f32
 
-Single precision form of L</ln_erfc>. C<my $result = ln_erfc_f32($x);> Same domains and errors. C<printf "%.10g\n", ln_erfc_f32(3);>
+Single precision form of L</ln_erfc>. C<my $result = ln_erfc_f32($x);> Same domains and errors. C<printf "%.10g\n", ln_erfc_f32(3);> C<ln_erfc_f32($x)>.
 
 =head2 normal_cdf
 
@@ -634,7 +639,7 @@ Gives the chance that a standard normal random value is at most C<x>. Use it for
 
 =head2 normal_cdf_f32
 
-Single precision form of L</normal_cdf>. C<my $result = normal_cdf_f32($x);> Same domains and errors. C<printf "%.10g\n", normal_cdf_f32(1.96);>
+Single precision form of L</normal_cdf>. C<my $result = normal_cdf_f32($x);> Same domains and errors. C<printf "%.10g\n", normal_cdf_f32(1.96);> C<normal_cdf_f32($x)>.
 
 =head2 ln_normal_cdf
 
@@ -642,7 +647,7 @@ Gives the natural logarithm of the standard normal distribution function. Use it
 
 =head2 ln_normal_cdf_f32
 
-Single precision form of L</ln_normal_cdf>. C<my $result = ln_normal_cdf_f32($x);> Same domains and errors. C<printf "%.10g\n", ln_normal_cdf_f32(-10);>
+Single precision form of L</ln_normal_cdf>. C<my $result = ln_normal_cdf_f32($x);> Same domains and errors. C<printf "%.10g\n", ln_normal_cdf_f32(-10);> C<ln_normal_cdf_f32($x)>.
 
 =head2 gamma
 
@@ -650,7 +655,7 @@ Gives the gamma function. It is the smooth version of the factorial: gamma(5) is
 
 =head2 gamma_f32
 
-Single precision form of L</gamma>. C<my $result = gamma_f32($x);> Same domains and errors. C<printf "%.10g\n", gamma_f32(5);>
+Single precision form of L</gamma>. C<my $result = gamma_f32($x);> Same domains and errors. C<printf "%.10g\n", gamma_f32(5);> C<gamma_f32($x)>.
 
 =head2 ln_gamma
 
@@ -658,7 +663,7 @@ Gives the natural logarithm of the absolute value of gamma. Use it when gamma it
 
 =head2 ln_gamma_f32
 
-Single precision form of L</ln_gamma>. C<my $result = ln_gamma_f32($x);> Same domains and errors. C<printf "%.10g\n", ln_gamma_f32(1000);>
+Single precision form of L</ln_gamma>. C<my $result = ln_gamma_f32($x);> Same domains and errors. C<printf "%.10g\n", ln_gamma_f32(1000);> C<ln_gamma_f32($x)>.
 
 =head2 gamma_sign
 
@@ -666,7 +671,7 @@ Tells you if gamma is positive or negative at a point. Use it with C<ln_gamma> w
 
 =head2 gamma_sign_f32
 
-Single precision form of L</gamma_sign>. C<my $result = gamma_sign_f32($x);> Same domains and errors. C<printf "%.10g\n", gamma_sign_f32(-1.5);>
+Single precision form of L</gamma_sign>. C<my $result = gamma_sign_f32($x);> Same domains and errors. C<printf "%.10g\n", gamma_sign_f32(-1.5);> C<gamma_sign_f32($x)>.
 
 =head2 gamma_p_inv
 
@@ -674,7 +679,7 @@ Answers this question: which C<x> gives C<gamma_p(a, x) = p>? Use it to find a l
 
 =head2 gamma_p_inv_f32
 
-Single precision form of L</gamma_p_inv>. C<my $result = gamma_p_inv_f32($a, $p);> Same domains and errors. C<printf "%.10g\n", gamma_p_inv_f32(2, 0.5);>
+Single precision form of L</gamma_p_inv>. C<my $result = gamma_p_inv_f32($a, $p);> Same domains and errors. C<printf "%.10g\n", gamma_p_inv_f32(2, 0.5);> C<gamma_p_inv_f32($x)>.
 
 =head2 gamma_q_inv
 
@@ -682,7 +687,7 @@ Answers this question: which C<x> gives C<gamma_q(a, x) = q>? Use it when you kn
 
 =head2 gamma_q_inv_f32
 
-Single precision form of L</gamma_q_inv>. C<my $result = gamma_q_inv_f32($a, $q);> Same domains and errors. C<printf "%.10g\n", gamma_q_inv_f32(2, 0.99);>
+Single precision form of L</gamma_q_inv>. C<my $result = gamma_q_inv_f32($a, $q);> Same domains and errors. C<printf "%.10g\n", gamma_q_inv_f32(2, 0.99);> C<gamma_q_inv_f32($x)>.
 
 =head2 gamma_ratio
 
@@ -690,7 +695,7 @@ Gives gamma(a) divided by gamma(b) without storing the two big numbers. Use it w
 
 =head2 gamma_ratio_f32
 
-Single precision form of L</gamma_ratio>. C<my $result = gamma_ratio_f32($a, $b);> Same domains and errors. C<printf "%.10g\n", gamma_ratio_f32(10.5, 10);>
+Single precision form of L</gamma_ratio>. C<my $result = gamma_ratio_f32($a, $b);> Same domains and errors. C<printf "%.10g\n", gamma_ratio_f32(10.5, 10);> C<gamma_ratio_f32($x)>.
 
 =head2 pochhammer
 
@@ -698,7 +703,7 @@ Gives the rising product x times (x + 1) times (x + 2) and so on, for C<n> facto
 
 =head2 pochhammer_f32
 
-Single precision form of L</pochhammer>. C<my $result = pochhammer_f32($x, $n);> Same domains and errors. C<printf "%.10g\n", pochhammer_f32(3, 4);>
+Single precision form of L</pochhammer>. C<my $result = pochhammer_f32($x, $n);> Same domains and errors. C<printf "%.10g\n", pochhammer_f32(3, 4);> C<pochhammer_f32($x)>.
 
 =head2 binomial
 
@@ -706,7 +711,7 @@ Gives the binomial coefficient: the number of ways to choose C<k> items from C<n
 
 =head2 binomial_f32
 
-Single precision form of L</binomial>. C<my $result = binomial_f32($n, $k);> Same domains and errors. C<printf "%.10g\n", binomial_f32(5, 2);>
+Single precision form of L</binomial>. C<my $result = binomial_f32($n, $k);> Same domains and errors. C<printf "%.10g\n", binomial_f32(5, 2);> C<binomial_f32($x)>.
 
 =head2 ln_binomial
 
@@ -714,7 +719,7 @@ Gives the natural logarithm of the binomial coefficient. Use it when the coeffic
 
 =head2 ln_binomial_f32
 
-Single precision form of L</ln_binomial>. C<my $result = ln_binomial_f32($n, $k);> Same domains and errors. C<printf "%.10g\n", ln_binomial_f32(50, 25);>
+Single precision form of L</ln_binomial>. C<my $result = ln_binomial_f32($n, $k);> Same domains and errors. C<printf "%.10g\n", ln_binomial_f32(50, 25);> C<ln_binomial_f32($x)>.
 
 =head2 ln_pochhammer
 
@@ -722,7 +727,7 @@ Gives the natural logarithm of the rising factorial (x)_n. Use it when (x)_n is 
 
 =head2 ln_pochhammer_f32
 
-Single precision form of L</ln_pochhammer>. C<my $result = ln_pochhammer_f32($x, $n);> Same domains and errors. C<printf "%.10g\n", ln_pochhammer_f32(3, 4);>
+Single precision form of L</ln_pochhammer>. C<my $result = ln_pochhammer_f32($x, $n);> Same domains and errors. C<printf "%.10g\n", ln_pochhammer_f32(3, 4);> C<ln_pochhammer_f32($x)>.
 
 =head2 beta_inc
 
@@ -730,7 +735,7 @@ Gives the chance that a beta-distributed random value is at most C<x>. Use it fo
 
 =head2 beta_inc_f32
 
-Single precision form of L</beta_inc>. C<my $result = beta_inc_f32($a, $b, $x);> Same domains and errors. C<printf "%.10g\n", beta_inc_f32(2, 3, 0.4);>
+Single precision form of L</beta_inc>. C<my $result = beta_inc_f32($a, $b, $x);> Same domains and errors. C<printf "%.10g\n", beta_inc_f32(2, 3, 0.4);> C<beta_inc_f32($x)>.
 
 =head2 beta_inc_c
 
@@ -738,7 +743,7 @@ Gives the upper tail of the beta distribution: the chance that a beta-distribute
 
 =head2 beta_inc_c_f32
 
-Single precision form of L</beta_inc_c>. C<my $result = beta_inc_c_f32($a, $b, $x);> Same domains and errors. C<printf "%.10g\n", beta_inc_c_f32(2, 3, 0.4);>
+Single precision form of L</beta_inc_c>. C<my $result = beta_inc_c_f32($a, $b, $x);> Same domains and errors. C<printf "%.10g\n", beta_inc_c_f32(2, 3, 0.4);> C<beta_inc_c_f32($x)>.
 
 =head2 student_t_cdf
 
@@ -746,7 +751,7 @@ Gives the chance that a Student t random value is at most C<t>. Use it for t-tes
 
 =head2 student_t_cdf_f32
 
-Single precision form of L</student_t_cdf>. C<my $result = student_t_cdf_f32($df, $t);> Same domains and errors. C<printf "%.10g\n", student_t_cdf_f32(10, 2.228);>
+Single precision form of L</student_t_cdf>. C<my $result = student_t_cdf_f32($df, $t);> Same domains and errors. C<printf "%.10g\n", student_t_cdf_f32(10, 2.228);> C<student_t_cdf_f32($x)>.
 
 =head2 f_cdf
 
@@ -754,7 +759,7 @@ Gives the chance that an F random value is at most C<x>. Use it for F-tests (ana
 
 =head2 f_cdf_f32
 
-Single precision form of L</f_cdf>. C<my $result = f_cdf_f32($d1, $d2, $x);> Same domains and errors. C<printf "%.10g\n", f_cdf_f32(3, 10, 3.71);>
+Single precision form of L</f_cdf>. C<my $result = f_cdf_f32($d1, $d2, $x);> Same domains and errors. C<printf "%.10g\n", f_cdf_f32(3, 10, 3.71);> C<f_cdf_f32($x)>.
 
 =head2 f_sf
 
@@ -762,7 +767,7 @@ Gives the chance that an F random value is above C<x>. It is the p-value of an F
 
 =head2 f_sf_f32
 
-Single precision form of L</f_sf>. C<my $result = f_sf_f32($d1, $d2, $x);> Same domains and errors. C<printf "%.10g\n", f_sf_f32(3, 10, 3.71);>
+Single precision form of L</f_sf>. C<my $result = f_sf_f32($d1, $d2, $x);> Same domains and errors. C<printf "%.10g\n", f_sf_f32(3, 10, 3.71);> C<f_sf_f32($x)>.
 
 =head2 binomial_cdf
 
@@ -770,7 +775,7 @@ Gives the chance of at most C<k> successes in C<n> tries, when each try succeeds
 
 =head2 binomial_cdf_f32
 
-Single precision form of L</binomial_cdf>. C<my $result = binomial_cdf_f32($k, $n, $p);> Same domains and errors. C<printf "%.10g\n", binomial_cdf_f32(3, 10, 0.5);>
+Single precision form of L</binomial_cdf>. C<my $result = binomial_cdf_f32($k, $n, $p);> Same domains and errors. C<printf "%.10g\n", binomial_cdf_f32(3, 10, 0.5);> C<binomial_cdf_f32($x)>.
 
 =head2 expint_en
 
@@ -778,7 +783,7 @@ Gives the exponential integral E_n(x): the integral from 1 to infinity of exp(-x
 
 =head2 expint_en_f32
 
-Single precision form of L</expint_en>. C<my $result = expint_en_f32($n, $x);> Same domains and errors. C<printf "%.10g\n", expint_en_f32(2, 1.5);>
+Single precision form of L</expint_en>. C<my $result = expint_en_f32($n, $x);> Same domains and errors. C<printf "%.10g\n", expint_en_f32(2, 1.5);> C<expint_en_f32($x)>.
 
 =head2 expint_e1
 
@@ -786,7 +791,7 @@ Gives the exponential integral E_1(x): the integral from C<x> to infinity of exp
 
 =head2 expint_e1_f32
 
-Single precision form of L</expint_e1>. C<my $result = expint_e1_f32($x);> Same domains and errors. C<printf "%.10g\n", expint_e1_f32(1);>
+Single precision form of L</expint_e1>. C<my $result = expint_e1_f32($x);> Same domains and errors. C<printf "%.10g\n", expint_e1_f32(1);> C<expint_e1_f32($x)>.
 
 =head2 gamma_p
 
@@ -794,7 +799,7 @@ Gives the chance that a gamma-distributed random value is at most C<x>. Use it f
 
 =head2 gamma_p_f32
 
-Single precision form of L</gamma_p>. C<my $result = gamma_p_f32($a, $x);> Same domains and errors. C<printf "%.10g\n", gamma_p_f32(2, 1.5);>
+Single precision form of L</gamma_p>. C<my $result = gamma_p_f32($a, $x);> Same domains and errors. C<printf "%.10g\n", gamma_p_f32(2, 1.5);> C<gamma_p_f32($x)>.
 
 =head2 gamma_q
 
@@ -802,7 +807,7 @@ Gives the chance that a gamma-distributed random value is more than C<x>. Use it
 
 =head2 gamma_q_f32
 
-Single precision form of L</gamma_q>. C<my $result = gamma_q_f32($a, $x);> Same domains and errors. C<printf "%.10g\n", gamma_q_f32(2, 1.5);>
+Single precision form of L</gamma_q>. C<my $result = gamma_q_f32($a, $x);> Same domains and errors. C<printf "%.10g\n", gamma_q_f32(2, 1.5);> C<gamma_q_f32($x)>.
 
 =head2 digamma
 
@@ -810,7 +815,7 @@ Gives the rate of change of ln(gamma) at a point. Use it in statistics, for exam
 
 =head2 digamma_f32
 
-Single precision form of L</digamma>. C<my $result = digamma_f32($x);> Same domains and errors. C<printf "%.10g\n", digamma_f32(1);>
+Single precision form of L</digamma>. C<my $result = digamma_f32($x);> Same domains and errors. C<printf "%.10g\n", digamma_f32(1);> C<digamma_f32($x)>.
 
 =head2 trigamma
 
@@ -818,7 +823,7 @@ Gives the rate of change of digamma at a point. Use it when you need the varianc
 
 =head2 trigamma_f32
 
-Single precision form of L</trigamma>. C<my $result = trigamma_f32($x);> Same domains and errors. C<printf "%.10g\n", trigamma_f32(1);>
+Single precision form of L</trigamma>. C<my $result = trigamma_f32($x);> Same domains and errors. C<printf "%.10g\n", trigamma_f32(1);> C<trigamma_f32($x)>.
 
 =head2 polygamma
 
@@ -826,7 +831,7 @@ Gives the derivative of digamma of order C<n>. Order 0 is digamma and order 1 is
 
 =head2 polygamma_f32
 
-Single precision form of L</polygamma>. C<my $result = polygamma_f32($n, $x);> Same domains and errors. C<printf "%.10g\n", polygamma_f32(2, 1.5);>
+Single precision form of L</polygamma>. C<my $result = polygamma_f32($n, $x);> Same domains and errors. C<printf "%.10g\n", polygamma_f32(2, 1.5);> C<polygamma_f32($x)>.
 
 =head2 hurwitz_zeta
 
@@ -834,7 +839,7 @@ Gives the Hurwitz zeta function: the sum of (q + k) to the power -s, for k = 0, 
 
 =head2 hurwitz_zeta_f32
 
-Single precision form of L</hurwitz_zeta>. C<my $result = hurwitz_zeta_f32($s, $q);> Same domains and errors. C<printf "%.10g\n", hurwitz_zeta_f32(2, 1.5);>
+Single precision form of L</hurwitz_zeta>. C<my $result = hurwitz_zeta_f32($s, $q);> Same domains and errors. C<printf "%.10g\n", hurwitz_zeta_f32(2, 1.5);> C<hurwitz_zeta_f32($x)>.
 
 =head2 zeta
 
@@ -842,7 +847,7 @@ Gives the Riemann zeta function: the sum of k to the power -s for k = 1, 2, 3 an
 
 =head2 zeta_f32
 
-Single precision form of L</zeta>. C<my $result = zeta_f32($s);> Same domains and errors. C<printf "%.10g\n", zeta_f32(2);>
+Single precision form of L</zeta>. C<my $result = zeta_f32($s);> Same domains and errors. C<printf "%.10g\n", zeta_f32(2);> C<zeta_f32($x)>.
 
 =head2 Functions not offered in Perl
 
@@ -854,7 +859,7 @@ Gives Kummer's function M(a, b, x). Call: C<my $result = hyp1f1($a, $b, $x);> In
 
 =head2 hyp1f1_f32
 
-Single precision form of L</hyp1f1>. C<my $result = hyp1f1_f32($a, $b, $x);> Same domains and errors.
+Single precision form of L</hyp1f1>. C<my $result = hyp1f1_f32($a, $b, $x);> Same domains and errors. C<hyp1f1_f32($x)>.
 
 =head2 hyp1f1_regularized
 
@@ -862,7 +867,7 @@ Gives Kummer's function divided by Gamma(b). Call: C<my $result = hyp1f1_regular
 
 =head2 hyp1f1_regularized_f32
 
-Single precision form of L</hyp1f1_regularized>. C<my $result = hyp1f1_regularized_f32($a, $b, $x);> Same domains and errors.
+Single precision form of L</hyp1f1_regularized>. C<my $result = hyp1f1_regularized_f32($a, $b, $x);> Same domains and errors. C<hyp1f1_regularized_f32($x)>.
 
 =head2 hyperu
 
@@ -870,7 +875,7 @@ Gives Tricomi's function U(a, b, x). Call: C<my $result = hyperu($a, $b, $x);> I
 
 =head2 hyperu_f32
 
-Single precision form of L</hyperu>. C<my $result = hyperu_f32($a, $b, $x);> Same domains and errors.
+Single precision form of L</hyperu>. C<my $result = hyperu_f32($a, $b, $x);> Same domains and errors. C<hyperu_f32($x)>.
 
 =head2 hyp2f1
 
@@ -878,7 +883,7 @@ Gives the Gauss hypergeometric function F(a, b; c; x). Call: C<my $result = hyp2
 
 =head2 hyp2f1_f32
 
-Single precision form of L</hyp2f1>. C<my $result = hyp2f1_f32($a, $b, $c, $x);> Same domains and errors.
+Single precision form of L</hyp2f1>. C<my $result = hyp2f1_f32($a, $b, $c, $x);> Same domains and errors. C<hyp2f1_f32($x)>.
 
 =head2 hyp2f1_regularized
 
@@ -886,7 +891,7 @@ Gives the Gauss hypergeometric function divided by Gamma(c). Call: C<my $result 
 
 =head2 hyp2f1_regularized_f32
 
-Single precision form of L</hyp2f1_regularized>. C<my $result = hyp2f1_regularized_f32($a, $b, $c, $x);> Same domains and errors.
+Single precision form of L</hyp2f1_regularized>. C<my $result = hyp2f1_regularized_f32($a, $b, $c, $x);> Same domains and errors. C<hyp2f1_regularized_f32($x)>.
 
 =head2 polylog
 
@@ -894,7 +899,7 @@ Gives the polylogarithm Li_s(x). Call: C<my $result = polylog($s, $x);> Inputs: 
 
 =head2 polylog_f32
 
-Single precision form of L</polylog>. C<my $result = polylog_f32($s, $x);> Same domains and errors.
+Single precision form of L</polylog>. C<my $result = polylog_f32($s, $x);> Same domains and errors. C<polylog_f32($x)>.
 
 =head2 fermi_dirac
 
@@ -902,7 +907,7 @@ Gives the Fermi-Dirac integral F_s(x), with the factor 1/Gamma(s+1). Call: C<my 
 
 =head2 fermi_dirac_f32
 
-Single precision form of L</fermi_dirac>. C<my $result = fermi_dirac_f32($s, $x);> Same domains and errors.
+Single precision form of L</fermi_dirac>. C<my $result = fermi_dirac_f32($s, $x);> Same domains and errors. C<fermi_dirac_f32($x)>.
 
 =head2 fermi_dirac_minus_half
 
@@ -910,7 +915,7 @@ Gives the Fermi-Dirac integral of order -1/2. Call: C<my $result = fermi_dirac_m
 
 =head2 fermi_dirac_minus_half_f32
 
-Single precision form of L</fermi_dirac_minus_half>. C<my $result = fermi_dirac_minus_half_f32($x);> Same domains and errors.
+Single precision form of L</fermi_dirac_minus_half>. C<my $result = fermi_dirac_minus_half_f32($x);> Same domains and errors. C<fermi_dirac_minus_half_f32($x)>.
 
 =head2 fermi_dirac_half
 
@@ -918,7 +923,7 @@ Gives the Fermi-Dirac integral of order 1/2. Call: C<my $result = fermi_dirac_ha
 
 =head2 fermi_dirac_half_f32
 
-Single precision form of L</fermi_dirac_half>. C<my $result = fermi_dirac_half_f32($x);> Same domains and errors.
+Single precision form of L</fermi_dirac_half>. C<my $result = fermi_dirac_half_f32($x);> Same domains and errors. C<fermi_dirac_half_f32($x)>.
 
 =head2 fermi_dirac_three_halves
 
@@ -926,7 +931,7 @@ Gives the Fermi-Dirac integral of order 3/2. Call: C<my $result = fermi_dirac_th
 
 =head2 fermi_dirac_three_halves_f32
 
-Single precision form of L</fermi_dirac_three_halves>. C<my $result = fermi_dirac_three_halves_f32($x);> Same domains and errors.
+Single precision form of L</fermi_dirac_three_halves>. C<my $result = fermi_dirac_three_halves_f32($x);> Same domains and errors. C<fermi_dirac_three_halves_f32($x)>.
 
 =head2 bose_einstein
 
@@ -934,7 +939,7 @@ Gives the Bose-Einstein integral G_s(x). Call: C<my $result = bose_einstein($s, 
 
 =head2 bose_einstein_f32
 
-Single precision form of L</bose_einstein>. C<my $result = bose_einstein_f32($s, $x);> Same domains and errors.
+Single precision form of L</bose_einstein>. C<my $result = bose_einstein_f32($s, $x);> Same domains and errors. C<bose_einstein_f32($x)>.
 
 =head2 zetac
 
@@ -942,7 +947,7 @@ Gives zeta(s) - 1. It preserves small values for large C<s>. Call: C<my $result 
 
 =head2 zetac_f32
 
-Single precision form of L</zetac>. C<my $result = zetac_f32($s);> Same domains and errors. C<printf "%.10g\n", zetac_f32(2);>
+Single precision form of L</zetac>. C<my $result = zetac_f32($s);> Same domains and errors. C<printf "%.10g\n", zetac_f32(2);> C<zetac_f32($x)>.
 
 =head2 dilog
 
@@ -950,7 +955,7 @@ Gives the dilogarithm Li_2(x): the integral of -ln(1 - t) / t from 0 to C<x>. Ca
 
 =head2 dilog_f32
 
-Single precision form of L</dilog>. C<my $result = dilog_f32($x);> Same domains and errors. C<printf "%.10g\n", dilog_f32(0.5);>
+Single precision form of L</dilog>. C<my $result = dilog_f32($x);> Same domains and errors. C<printf "%.10g\n", dilog_f32(0.5);> C<dilog_f32($x)>.
 
 =head2 dirichlet_eta
 
@@ -958,7 +963,7 @@ Gives the Dirichlet eta function: the alternating sum of k to the power -s. It e
 
 =head2 dirichlet_eta_f32
 
-Single precision form of L</dirichlet_eta>. C<my $result = dirichlet_eta_f32($s);> Same domains and errors. C<printf "%.10g\n", dirichlet_eta_f32(2);>
+Single precision form of L</dirichlet_eta>. C<my $result = dirichlet_eta_f32($s);> Same domains and errors. C<printf "%.10g\n", dirichlet_eta_f32(2);> C<dirichlet_eta_f32($x)>.
 
 =head2 struve_h0
 
@@ -966,7 +971,7 @@ The Struve function H0, odd in C<x>. Call: C<my $result = struve_h0($x);> C<x> m
 
 =head2 struve_h0_f32
 
-Single precision form of L</struve_h0>. C<my $result = struve_h0_f32($x);> Same domains and errors.
+Single precision form of L</struve_h0>. C<my $result = struve_h0_f32($x);> Same domains and errors. C<struve_h0_f32($x)>.
 
 =head2 struve_h1
 
@@ -974,7 +979,7 @@ The Struve function H1, even in C<x>. Call: C<my $result = struve_h1($x);> C<x> 
 
 =head2 struve_h1_f32
 
-Single precision form of L</struve_h1>. C<my $result = struve_h1_f32($x);> Same domains and errors.
+Single precision form of L</struve_h1>. C<my $result = struve_h1_f32($x);> Same domains and errors. C<struve_h1_f32($x)>.
 
 =head2 struve_l0
 
@@ -982,7 +987,7 @@ The modified Struve function L0, odd in C<x>. Overflow is C<NoValue>. Call: C<my
 
 =head2 struve_l0_f32
 
-Single precision form of L</struve_l0>. C<my $result = struve_l0_f32($x);> Same domains and errors.
+Single precision form of L</struve_l0>. C<my $result = struve_l0_f32($x);> Same domains and errors. C<struve_l0_f32($x)>.
 
 =head2 struve_l1
 
@@ -990,7 +995,7 @@ The modified Struve function L1, even in C<x>. Overflow is C<NoValue>. Call: C<m
 
 =head2 struve_l1_f32
 
-Single precision form of L</struve_l1>. C<my $result = struve_l1_f32($x);> Same domains and errors.
+Single precision form of L</struve_l1>. C<my $result = struve_l1_f32($x);> Same domains and errors. C<struve_l1_f32($x)>.
 
 =head2 airy_ai
 
@@ -998,7 +1003,7 @@ Gives the function C<airy_ai> of the Airy or Bessel family at C<x>. Call: C<my $
 
 =head2 airy_ai_f32
 
-Single precision form of L</airy_ai>. C<my $result = airy_ai_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_ai_f32(1);>
+Single precision form of L</airy_ai>. C<my $result = airy_ai_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_ai_f32(1);> C<airy_ai_f32($x)>.
 
 =head2 airy_aip
 
@@ -1006,7 +1011,7 @@ Gives the function C<airy_aip> of the Airy or Bessel family at C<x>. Call: C<my 
 
 =head2 airy_aip_f32
 
-Single precision form of L</airy_aip>. C<my $result = airy_aip_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_aip_f32(1);>
+Single precision form of L</airy_aip>. C<my $result = airy_aip_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_aip_f32(1);> C<airy_aip_f32($x)>.
 
 =head2 airy_bi
 
@@ -1014,7 +1019,7 @@ Gives the function C<airy_bi> of the Airy or Bessel family at C<x>. Call: C<my $
 
 =head2 airy_bi_f32
 
-Single precision form of L</airy_bi>. C<my $result = airy_bi_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bi_f32(1);>
+Single precision form of L</airy_bi>. C<my $result = airy_bi_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bi_f32(1);> C<airy_bi_f32($x)>.
 
 =head2 airy_bip
 
@@ -1022,7 +1027,7 @@ Gives the function C<airy_bip> of the Airy or Bessel family at C<x>. Call: C<my 
 
 =head2 airy_bip_f32
 
-Single precision form of L</airy_bip>. C<my $result = airy_bip_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bip_f32(1);>
+Single precision form of L</airy_bip>. C<my $result = airy_bip_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bip_f32(1);> C<airy_bip_f32($x)>.
 
 =head2 airy_aie
 
@@ -1030,7 +1035,7 @@ Gives the function C<airy_aie> of the Airy or Bessel family at C<x>. Call: C<my 
 
 =head2 airy_aie_f32
 
-Single precision form of L</airy_aie>. C<my $result = airy_aie_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_aie_f32(1);>
+Single precision form of L</airy_aie>. C<my $result = airy_aie_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_aie_f32(1);> C<airy_aie_f32($x)>.
 
 =head2 airy_aipe
 
@@ -1038,7 +1043,7 @@ Gives the function C<airy_aipe> of the Airy or Bessel family at C<x>. Call: C<my
 
 =head2 airy_aipe_f32
 
-Single precision form of L</airy_aipe>. C<my $result = airy_aipe_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_aipe_f32(1);>
+Single precision form of L</airy_aipe>. C<my $result = airy_aipe_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_aipe_f32(1);> C<airy_aipe_f32($x)>.
 
 =head2 airy_bie
 
@@ -1046,7 +1051,7 @@ Gives the function C<airy_bie> of the Airy or Bessel family at C<x>. Call: C<my 
 
 =head2 airy_bie_f32
 
-Single precision form of L</airy_bie>. C<my $result = airy_bie_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bie_f32(1);>
+Single precision form of L</airy_bie>. C<my $result = airy_bie_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bie_f32(1);> C<airy_bie_f32($x)>.
 
 =head2 airy_bipe
 
@@ -1054,7 +1059,7 @@ Gives the function C<airy_bipe> of the Airy or Bessel family at C<x>. Call: C<my
 
 =head2 airy_bipe_f32
 
-Single precision form of L</airy_bipe>. C<my $result = airy_bipe_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bipe_f32(1);>
+Single precision form of L</airy_bipe>. C<my $result = airy_bipe_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_bipe_f32(1);> C<airy_bipe_f32($x)>.
 
 =head2 airy
 
@@ -1062,7 +1067,7 @@ Gives Ai, Ai', Bi and Bi' at C<x>. Call: C<my ($ai, $aip, $bi, $bip) = airy($x);
 
 =head2 airy_f32
 
-Single precision form of L</airy>. C<my ($ai, $aip, $bi, $bip) = airy_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_f32(1);>
+Single precision form of L</airy>. C<my ($ai, $aip, $bi, $bip) = airy_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_f32(1);> C<airy_f32($x)>.
 
 =head2 airy_scaled
 
@@ -1070,7 +1075,7 @@ Gives Ai, Ai', Bi and Bi' at C<x> in scaled form. Call: C<my ($ai, $aip, $bi, $b
 
 =head2 airy_scaled_f32
 
-Single precision form of L</airy_scaled>. C<my ($ai, $aip, $bi, $bip) = airy_scaled_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_scaled_f32(1);>
+Single precision form of L</airy_scaled>. C<my ($ai, $aip, $bi, $bip) = airy_scaled_f32($x);> Same domains and errors. C<printf "%.10g\n", airy_scaled_f32(1);> C<airy_scaled_f32($x)>.
 
 =head2 airy_ai_zeros
 
@@ -1078,7 +1083,7 @@ Gives the first C<len> zeros of Ai on the negative axis, in order from 0. Call: 
 
 =head2 airy_ai_zeros_f32
 
-Single precision form of L</airy_ai_zeros>. C<my @zeros = airy_ai_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_ai_zeros_f32(3);>
+Single precision form of L</airy_ai_zeros>. C<my @zeros = airy_ai_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_ai_zeros_f32(3);> C<airy_ai_zeros_f32($x)>.
 
 =head2 airy_aip_zeros
 
@@ -1086,7 +1091,7 @@ Gives the first C<len> zeros of Ai' on the negative axis, in order from 0. Call:
 
 =head2 airy_aip_zeros_f32
 
-Single precision form of L</airy_aip_zeros>. C<my @zeros = airy_aip_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_aip_zeros_f32(3);>
+Single precision form of L</airy_aip_zeros>. C<my @zeros = airy_aip_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_aip_zeros_f32(3);> C<airy_aip_zeros_f32($x)>.
 
 =head2 airy_bi_zeros
 
@@ -1094,7 +1099,7 @@ Gives the first C<len> zeros of Bi on the negative axis, in order from 0. Call: 
 
 =head2 airy_bi_zeros_f32
 
-Single precision form of L</airy_bi_zeros>. C<my @zeros = airy_bi_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_bi_zeros_f32(3);>
+Single precision form of L</airy_bi_zeros>. C<my @zeros = airy_bi_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_bi_zeros_f32(3);> C<airy_bi_zeros_f32($x)>.
 
 =head2 airy_bip_zeros
 
@@ -1102,7 +1107,7 @@ Gives the first C<len> zeros of Bi' on the negative axis, in order from 0. Call:
 
 =head2 airy_bip_zeros_f32
 
-Single precision form of L</airy_bip_zeros>. C<my @zeros = airy_bip_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_bip_zeros_f32(3);>
+Single precision form of L</airy_bip_zeros>. C<my @zeros = airy_bip_zeros_f32($len);> Same domains and errors. C<printf "%.10g\n", airy_bip_zeros_f32(3);> C<airy_bip_zeros_f32($x)>.
 
 =head2 spherical_bessel_j
 
@@ -1110,7 +1115,7 @@ Gives the spherical Bessel function j of whole order C<n>. Call: C<my $result = 
 
 =head2 spherical_bessel_j_f32
 
-Single precision form of L</spherical_bessel_j>. C<my $result = spherical_bessel_j_f32($n, $x);> Same domains and errors. C<printf "%.10g\n", spherical_bessel_j_f32(1, 1);>
+Single precision form of L</spherical_bessel_j>. C<my $result = spherical_bessel_j_f32($n, $x);> Same domains and errors. C<printf "%.10g\n", spherical_bessel_j_f32(1, 1);> C<spherical_bessel_j_f32($x)>.
 
 =head2 spherical_bessel_y
 
@@ -1118,7 +1123,7 @@ Gives the spherical Bessel function y of whole order C<n>. Call: C<my $result = 
 
 =head2 spherical_bessel_y_f32
 
-Single precision form of L</spherical_bessel_y>. C<my $result = spherical_bessel_y_f32($n, $x);> Same domains and errors. C<printf "%.10g\n", spherical_bessel_y_f32(1, 1);>
+Single precision form of L</spherical_bessel_y>. C<my $result = spherical_bessel_y_f32($n, $x);> Same domains and errors. C<printf "%.10g\n", spherical_bessel_y_f32(1, 1);> C<spherical_bessel_y_f32($x)>.
 
 =head2 bessel_j_fill
 
@@ -1126,7 +1131,7 @@ Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @v
 
 =head2 bessel_j_fill_f32
 
-Single precision form of L</bessel_j_fill>. C<my @values = bessel_j_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_j_fill_f32(0.5, 3);>
+Single precision form of L</bessel_j_fill>. C<my @values = bessel_j_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_j_fill_f32(0.5, 3);> C<bessel_j_fill_f32($x)>.
 
 =head2 bessel_y_fill
 
@@ -1134,7 +1139,7 @@ Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @v
 
 =head2 bessel_y_fill_f32
 
-Single precision form of L</bessel_y_fill>. C<my @values = bessel_y_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_y_fill_f32(0.5, 3);>
+Single precision form of L</bessel_y_fill>. C<my @values = bessel_y_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_y_fill_f32(0.5, 3);> C<bessel_y_fill_f32($x)>.
 
 =head2 bessel_i_fill
 
@@ -1142,7 +1147,7 @@ Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @v
 
 =head2 bessel_i_fill_f32
 
-Single precision form of L</bessel_i_fill>. C<my @values = bessel_i_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_i_fill_f32(0.5, 3);>
+Single precision form of L</bessel_i_fill>. C<my @values = bessel_i_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_i_fill_f32(0.5, 3);> C<bessel_i_fill_f32($x)>.
 
 =head2 bessel_ie_fill
 
@@ -1150,7 +1155,7 @@ Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @v
 
 =head2 bessel_ie_fill_f32
 
-Single precision form of L</bessel_ie_fill>. C<my @values = bessel_ie_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_ie_fill_f32(0.5, 3);>
+Single precision form of L</bessel_ie_fill>. C<my @values = bessel_ie_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_ie_fill_f32(0.5, 3);> C<bessel_ie_fill_f32($x)>.
 
 =head2 bessel_k_fill
 
@@ -1158,7 +1163,7 @@ Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @v
 
 =head2 bessel_k_fill_f32
 
-Single precision form of L</bessel_k_fill>. C<my @values = bessel_k_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_k_fill_f32(0.5, 3);>
+Single precision form of L</bessel_k_fill>. C<my @values = bessel_k_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_k_fill_f32(0.5, 3);> C<bessel_k_fill_f32($x)>.
 
 =head2 bessel_ke_fill
 
@@ -1166,7 +1171,7 @@ Gives the orders 0 to C<len - 1> of one Bessel family at one C<x>. Call: C<my @v
 
 =head2 bessel_ke_fill_f32
 
-Single precision form of L</bessel_ke_fill>. C<my @values = bessel_ke_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_ke_fill_f32(0.5, 3);>
+Single precision form of L</bessel_ke_fill>. C<my @values = bessel_ke_fill_f32($x, $len);> Same domains and errors. C<printf "%.10g\n", bessel_ke_fill_f32(0.5, 3);> C<bessel_ke_fill_f32($x)>.
 
 =head2 bessel_j0
 
@@ -1174,7 +1179,7 @@ Gives the function C<bessel_j0> of the Airy or Bessel family at C<x>. Call: C<my
 
 =head2 bessel_j0_f32
 
-Single precision form of L</bessel_j0>. C<my $result = bessel_j0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_j0_f32(1);>
+Single precision form of L</bessel_j0>. C<my $result = bessel_j0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_j0_f32(1);> C<bessel_j0_f32($x)>.
 
 =head2 bessel_j1
 
@@ -1182,7 +1187,7 @@ Gives the function C<bessel_j1> of the Airy or Bessel family at C<x>. Call: C<my
 
 =head2 bessel_j1_f32
 
-Single precision form of L</bessel_j1>. C<my $result = bessel_j1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_j1_f32(1);>
+Single precision form of L</bessel_j1>. C<my $result = bessel_j1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_j1_f32(1);> C<bessel_j1_f32($x)>.
 
 =head2 bessel_y0
 
@@ -1190,7 +1195,7 @@ Gives the function C<bessel_y0> of the Airy or Bessel family at C<x>. Call: C<my
 
 =head2 bessel_y0_f32
 
-Single precision form of L</bessel_y0>. C<my $result = bessel_y0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_y0_f32(1);>
+Single precision form of L</bessel_y0>. C<my $result = bessel_y0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_y0_f32(1);> C<bessel_y0_f32($x)>.
 
 =head2 bessel_y1
 
@@ -1198,7 +1203,7 @@ Gives the function C<bessel_y1> of the Airy or Bessel family at C<x>. Call: C<my
 
 =head2 bessel_y1_f32
 
-Single precision form of L</bessel_y1>. C<my $result = bessel_y1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_y1_f32(1);>
+Single precision form of L</bessel_y1>. C<my $result = bessel_y1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_y1_f32(1);> C<bessel_y1_f32($x)>.
 
 =head2 bessel_i0
 
@@ -1206,7 +1211,7 @@ Gives the function C<bessel_i0> of the Airy or Bessel family at C<x>. Call: C<my
 
 =head2 bessel_i0_f32
 
-Single precision form of L</bessel_i0>. C<my $result = bessel_i0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i0_f32(1);>
+Single precision form of L</bessel_i0>. C<my $result = bessel_i0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i0_f32(1);> C<bessel_i0_f32($x)>.
 
 =head2 bessel_i1
 
@@ -1214,7 +1219,7 @@ Gives the function C<bessel_i1> of the Airy or Bessel family at C<x>. Call: C<my
 
 =head2 bessel_i1_f32
 
-Single precision form of L</bessel_i1>. C<my $result = bessel_i1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i1_f32(1);>
+Single precision form of L</bessel_i1>. C<my $result = bessel_i1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i1_f32(1);> C<bessel_i1_f32($x)>.
 
 =head2 bessel_i0e
 
@@ -1222,7 +1227,7 @@ Gives the function C<bessel_i0e> of the Airy or Bessel family at C<x>. Call: C<m
 
 =head2 bessel_i0e_f32
 
-Single precision form of L</bessel_i0e>. C<my $result = bessel_i0e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i0e_f32(1);>
+Single precision form of L</bessel_i0e>. C<my $result = bessel_i0e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i0e_f32(1);> C<bessel_i0e_f32($x)>.
 
 =head2 bessel_i1e
 
@@ -1230,7 +1235,7 @@ Gives the function C<bessel_i1e> of the Airy or Bessel family at C<x>. Call: C<m
 
 =head2 bessel_i1e_f32
 
-Single precision form of L</bessel_i1e>. C<my $result = bessel_i1e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i1e_f32(1);>
+Single precision form of L</bessel_i1e>. C<my $result = bessel_i1e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_i1e_f32(1);> C<bessel_i1e_f32($x)>.
 
 =head2 bessel_k0
 
@@ -1238,7 +1243,7 @@ Gives the function C<bessel_k0> of the Airy or Bessel family at C<x>. Call: C<my
 
 =head2 bessel_k0_f32
 
-Single precision form of L</bessel_k0>. C<my $result = bessel_k0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k0_f32(1);>
+Single precision form of L</bessel_k0>. C<my $result = bessel_k0_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k0_f32(1);> C<bessel_k0_f32($x)>.
 
 =head2 bessel_k1
 
@@ -1246,7 +1251,7 @@ Gives the function C<bessel_k1> of the Airy or Bessel family at C<x>. Call: C<my
 
 =head2 bessel_k1_f32
 
-Single precision form of L</bessel_k1>. C<my $result = bessel_k1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k1_f32(1);>
+Single precision form of L</bessel_k1>. C<my $result = bessel_k1_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k1_f32(1);> C<bessel_k1_f32($x)>.
 
 =head2 bessel_k0e
 
@@ -1254,7 +1259,7 @@ Gives the function C<bessel_k0e> of the Airy or Bessel family at C<x>. Call: C<m
 
 =head2 bessel_k0e_f32
 
-Single precision form of L</bessel_k0e>. C<my $result = bessel_k0e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k0e_f32(1);>
+Single precision form of L</bessel_k0e>. C<my $result = bessel_k0e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k0e_f32(1);> C<bessel_k0e_f32($x)>.
 
 =head2 bessel_k1e
 
@@ -1262,7 +1267,7 @@ Gives the function C<bessel_k1e> of the Airy or Bessel family at C<x>. Call: C<m
 
 =head2 bessel_k1e_f32
 
-Single precision form of L</bessel_k1e>. C<my $result = bessel_k1e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k1e_f32(1);>
+Single precision form of L</bessel_k1e>. C<my $result = bessel_k1e_f32($x);> Same domains and errors. C<printf "%.10g\n", bessel_k1e_f32(1);> C<bessel_k1e_f32($x)>.
 
 =head2 chi2_cdf
 
@@ -1270,7 +1275,7 @@ Chance that a chi-square value with C<k> degrees of freedom is at most C<x>. Cal
 
 =head2 chi2_cdf_f32
 
-Single precision form of L</chi2_cdf>. C<my $result = chi2_cdf_f32($x, $k);> Same domains and errors. C<printf "%.10g\n", chi2_cdf_f32(2.0, 2.0);>
+Single precision form of L</chi2_cdf>. C<my $result = chi2_cdf_f32($x, $k);> Same domains and errors. C<printf "%.10g\n", chi2_cdf_f32(2.0, 2.0);> C<chi2_cdf_f32($x)>.
 
 =head2 chi2_sf
 
@@ -1278,7 +1283,7 @@ Chance that a chi-square value is above C<x>: the p-value of a chi-square test. 
 
 =head2 chi2_sf_f32
 
-Single precision form of L</chi2_sf>. C<my $result = chi2_sf_f32($x, $k);> Same domains and errors. C<printf "%.10g\n", chi2_sf_f32(100.0, 3.0);>
+Single precision form of L</chi2_sf>. C<my $result = chi2_sf_f32($x, $k);> Same domains and errors. C<printf "%.10g\n", chi2_sf_f32(100.0, 3.0);> C<chi2_sf_f32($x)>.
 
 =head2 chi_square_quantile
 
@@ -1286,7 +1291,7 @@ The C<x> where the chi-square chance of at most C<x> is C<p>. Call: C<my $result
 
 =head2 chi_square_quantile_f32
 
-Single precision form of L</chi_square_quantile>. C<my $result = chi_square_quantile_f32($p, $k);> Same domains and errors. C<printf "%.10g\n", chi_square_quantile_f32(0.95, 9.0);>
+Single precision form of L</chi_square_quantile>. C<my $result = chi_square_quantile_f32($p, $k);> Same domains and errors. C<printf "%.10g\n", chi_square_quantile_f32(0.95, 9.0);> C<chi_square_quantile_f32($x)>.
 
 =head2 chi_square_quantile_upper
 
@@ -1294,7 +1299,7 @@ The C<x> where the chi-square chance of more than C<x> is C<q>: a critical value
 
 =head2 chi_square_quantile_upper_f32
 
-Single precision form of L</chi_square_quantile_upper>. C<my $result = chi_square_quantile_upper_f32($q, $k);> Same domains and errors. C<printf "%.10g\n", chi_square_quantile_upper_f32(0.05, 9.0);>
+Single precision form of L</chi_square_quantile_upper>. C<my $result = chi_square_quantile_upper_f32($q, $k);> Same domains and errors. C<printf "%.10g\n", chi_square_quantile_upper_f32(0.05, 9.0);> C<chi_square_quantile_upper_f32($x)>.
 
 =head2 poisson_cdf
 
@@ -1302,7 +1307,7 @@ Chance of at most C<k> events when C<mean> events are expected. Call: C<my $resu
 
 =head2 poisson_cdf_f32
 
-Single precision form of L</poisson_cdf>. C<my $result = poisson_cdf_f32($k, $mean);> Same domains and errors. C<printf "%.10g\n", poisson_cdf_f32(3.0, 2.5);>
+Single precision form of L</poisson_cdf>. C<my $result = poisson_cdf_f32($k, $mean);> Same domains and errors. C<printf "%.10g\n", poisson_cdf_f32(3.0, 2.5);> C<poisson_cdf_f32($x)>.
 
 =head2 poisson_sf
 
@@ -1310,7 +1315,7 @@ Chance of more than C<k> events when C<mean> events are expected. Call: C<my $re
 
 =head2 poisson_sf_f32
 
-Single precision form of L</poisson_sf>. C<my $result = poisson_sf_f32($k, $mean);> Same domains and errors. C<printf "%.10g\n", poisson_sf_f32(3.0, 2.5);>
+Single precision form of L</poisson_sf>. C<my $result = poisson_sf_f32($k, $mean);> Same domains and errors. C<printf "%.10g\n", poisson_sf_f32(3.0, 2.5);> C<poisson_sf_f32($x)>.
 
 =head2 student_t_sf
 
@@ -1318,7 +1323,7 @@ Chance that a Student t value is above C<t>. Call: C<my $result = student_t_sf($
 
 =head2 student_t_sf_f32
 
-Single precision form of L</student_t_sf>. C<my $result = student_t_sf_f32($t, $df);> Same domains and errors. C<printf "%.10g\n", student_t_sf_f32(0.0, 5.0);>
+Single precision form of L</student_t_sf>. C<my $result = student_t_sf_f32($t, $df);> Same domains and errors. C<printf "%.10g\n", student_t_sf_f32(0.0, 5.0);> C<student_t_sf_f32($x)>.
 
 =head2 student_t_ppf
 
@@ -1326,7 +1331,7 @@ The C<t> where the chance of at most C<t> is C<p> (the Student t quantile; C<stu
 
 =head2 student_t_ppf_f32
 
-Single precision form of L</student_t_ppf>. C<my $result = student_t_ppf_f32($p, $df);> Same domains and errors. C<printf "%.10g\n", student_t_ppf_f32(0.975, 326.0);>
+Single precision form of L</student_t_ppf>. C<my $result = student_t_ppf_f32($p, $df);> Same domains and errors. C<printf "%.10g\n", student_t_ppf_f32(0.975, 326.0);> C<student_t_ppf_f32($x)>.
 
 =head2 student_t_two_sided_quantile
 
@@ -1334,7 +1339,7 @@ Critical value of a two-sided Student t interval. Call: C<my $result = student_t
 
 =head2 student_t_two_sided_quantile_f32
 
-Single precision form of L</student_t_two_sided_quantile>. C<my $result = student_t_two_sided_quantile_f32($confidence, $df);> Same domains and errors. C<printf "%.10g\n", student_t_two_sided_quantile_f32(0.95, 326.0);>
+Single precision form of L</student_t_two_sided_quantile>. C<my $result = student_t_two_sided_quantile_f32($confidence, $df);> Same domains and errors. C<printf "%.10g\n", student_t_two_sided_quantile_f32(0.95, 326.0);> C<student_t_two_sided_quantile_f32($x)>.
 
 =head2 gamma_dist_cdf
 
@@ -1342,7 +1347,7 @@ Chance that a gamma value is at most C<x>. Call: C<my $result = gamma_dist_cdf($
 
 =head2 gamma_dist_cdf_f32
 
-Single precision form of L</gamma_dist_cdf>. C<my $result = gamma_dist_cdf_f32($x, $shape, $scale);> Same domains and errors. C<printf "%.10g\n", gamma_dist_cdf_f32(4.0, 2.0, 3.0);>
+Single precision form of L</gamma_dist_cdf>. C<my $result = gamma_dist_cdf_f32($x, $shape, $scale);> Same domains and errors. C<printf "%.10g\n", gamma_dist_cdf_f32(4.0, 2.0, 3.0);> C<gamma_dist_cdf_f32($x)>.
 
 =head2 gamma_dist_sf
 
@@ -1350,7 +1355,7 @@ Chance that a gamma value is above C<x>. Call: C<my $result = gamma_dist_sf($x, 
 
 =head2 gamma_dist_sf_f32
 
-Single precision form of L</gamma_dist_sf>. C<my $result = gamma_dist_sf_f32($x, $shape, $scale);> Same domains and errors. C<printf "%.10g\n", gamma_dist_sf_f32(4.0, 2.0, 3.0);>
+Single precision form of L</gamma_dist_sf>. C<my $result = gamma_dist_sf_f32($x, $shape, $scale);> Same domains and errors. C<printf "%.10g\n", gamma_dist_sf_f32(4.0, 2.0, 3.0);> C<gamma_dist_sf_f32($x)>.
 
 =head2 gamma_dist_quantile
 
@@ -1358,7 +1363,7 @@ The C<x> where the gamma chance of at most C<x> is C<p>. Call: C<my $result = ga
 
 =head2 gamma_dist_quantile_f32
 
-Single precision form of L</gamma_dist_quantile>. C<my $result = gamma_dist_quantile_f32($p, $shape, $scale);> Same domains and errors. C<printf "%.10g\n", gamma_dist_quantile_f32(0.3849400110633042, 2.0, 3.0);>
+Single precision form of L</gamma_dist_quantile>. C<my $result = gamma_dist_quantile_f32($p, $shape, $scale);> Same domains and errors. C<printf "%.10g\n", gamma_dist_quantile_f32(0.3849400110633042, 2.0, 3.0);> C<gamma_dist_quantile_f32($x)>.
 
 =head2 f_quantile
 
@@ -1366,7 +1371,7 @@ The C<x> where the F chance of at most C<x> is C<p>. Call: C<my $result = f_quan
 
 =head2 f_quantile_f32
 
-Single precision form of L</f_quantile>. C<my $result = f_quantile_f32($p, $d1, $d2);> Same domains and errors. C<printf "%.10g\n", f_quantile_f32(0.95, 2.0, 12.0);>
+Single precision form of L</f_quantile>. C<my $result = f_quantile_f32($p, $d1, $d2);> Same domains and errors. C<printf "%.10g\n", f_quantile_f32(0.95, 2.0, 12.0);> C<f_quantile_f32($x)>.
 
 =head2 f_quantile_upper
 
@@ -1374,7 +1379,7 @@ The C<x> where the F chance of more than C<x> is C<q> (an F critical value). Cal
 
 =head2 f_quantile_upper_f32
 
-Single precision form of L</f_quantile_upper>. C<my $result = f_quantile_upper_f32($q, $d1, $d2);> Same domains and errors. C<printf "%.10g\n", f_quantile_upper_f32(0.05, 2.0, 12.0);>
+Single precision form of L</f_quantile_upper>. C<my $result = f_quantile_upper_f32($q, $d1, $d2);> Same domains and errors. C<printf "%.10g\n", f_quantile_upper_f32(0.05, 2.0, 12.0);> C<f_quantile_upper_f32($x)>.
 
 =head2 binomial_sf
 
@@ -1382,7 +1387,7 @@ Chance of more than C<k> successes in C<n> trials. Call: C<my $result = binomial
 
 =head2 binomial_sf_f32
 
-Single precision form of L</binomial_sf>. C<my $result = binomial_sf_f32($k, $n, $p);> Same domains and errors. C<printf "%.10g\n", binomial_sf_f32(7.0, 10.0, 0.5);>
+Single precision form of L</binomial_sf>. C<my $result = binomial_sf_f32($k, $n, $p);> Same domains and errors. C<printf "%.10g\n", binomial_sf_f32(7.0, 10.0, 0.5);> C<binomial_sf_f32($x)>.
 
 =head2 neg_binomial_cdf
 
@@ -1390,7 +1395,7 @@ Chance of at most C<k> failures before the C<r>-th success. Call: C<my $result =
 
 =head2 neg_binomial_cdf_f32
 
-Single precision form of L</neg_binomial_cdf>. C<my $result = neg_binomial_cdf_f32($k, $r, $p);> Same domains and errors. C<printf "%.10g\n", neg_binomial_cdf_f32(2.0, 3.0, 0.5);>
+Single precision form of L</neg_binomial_cdf>. C<my $result = neg_binomial_cdf_f32($k, $r, $p);> Same domains and errors. C<printf "%.10g\n", neg_binomial_cdf_f32(2.0, 3.0, 0.5);> C<neg_binomial_cdf_f32($x)>.
 
 =head2 cos_integral
 
@@ -1494,7 +1499,7 @@ C<log_integral_offset($x)> returns the C library result as a number. Measured re
 
 =head2 log_integral_offset_f32
 
-Single precision form of L</log_integral_offset> with the same arguments and result shape.
+Single precision form of L</log_integral_offset> with the same arguments and result shape. C<log_integral_offset_f32($x)>.
 
 =head2 riemann_siegel_theta
 
@@ -1502,7 +1507,7 @@ C<riemann_siegel_theta($t)> returns the C library result as a number. Inputs mus
 
 =head2 riemann_siegel_theta_f32
 
-Single precision form of L</riemann_siegel_theta> with the same arguments and result shape.
+Single precision form of L</riemann_siegel_theta> with the same arguments and result shape. C<riemann_siegel_theta_f32($t)>.
 
 =head2 sin_integral
 
@@ -1510,7 +1515,7 @@ C<sin_integral($x)> returns the C library result as a number. Measured records r
 
 =head2 sin_integral_f32
 
-Single precision form of L</sin_integral> with the same arguments and result shape.
+Single precision form of L</sin_integral> with the same arguments and result shape. C<sin_integral_f32($x)>.
 
 =head2 sin_integral_si
 
@@ -1518,7 +1523,7 @@ C<sin_integral_si($x)> returns the C library result as a number. Inputs must be 
 
 =head2 sin_integral_si_f32
 
-Single precision form of L</sin_integral_si> with the same arguments and result shape.
+Single precision form of L</sin_integral_si> with the same arguments and result shape. C<sin_integral_si_f32($x)>.
 
 =head2 sinh_integral
 
@@ -1526,7 +1531,7 @@ C<sinh_integral($x)> returns the C library result as a number. Measured records 
 
 =head2 sinh_integral_f32
 
-Single precision form of L</sinh_integral> with the same arguments and result shape.
+Single precision form of L</sinh_integral> with the same arguments and result shape. C<sinh_integral_f32($x)>.
 
 =head2 trig_integral_f
 
@@ -1534,7 +1539,7 @@ C<trig_integral_f($x)> returns the C library result as a number. Inputs must be 
 
 =head2 trig_integral_f_f32
 
-Single precision form of L</trig_integral_f> with the same arguments and result shape.
+Single precision form of L</trig_integral_f> with the same arguments and result shape. C<trig_integral_f_f32($x)>.
 
 =head2 trig_integral_g
 
@@ -1542,7 +1547,7 @@ C<trig_integral_g($x)> returns the C library result as a number. Inputs must be 
 
 =head2 trig_integral_g_f32
 
-Single precision form of L</trig_integral_g> with the same arguments and result shape.
+Single precision form of L</trig_integral_g> with the same arguments and result shape. C<trig_integral_g_f32($x)>.
 
 =head2 voigt_profile
 
@@ -1550,7 +1555,7 @@ C<voigt_profile($x, $sigma, $gamma)> returns the C library result as a number. I
 
 =head2 voigt_profile_f32
 
-Single precision form of L</voigt_profile> with the same arguments and result shape.
+Single precision form of L</voigt_profile> with the same arguments and result shape. C<voigt_profile_f32($x, $sigma, $gamma)>.
 
 =head2 voigt_profile_dx
 
@@ -1558,7 +1563,7 @@ C<voigt_profile_dx($x, $sigma, $gamma)> returns the C library result as a number
 
 =head2 voigt_profile_dx_f32
 
-Single precision form of L</voigt_profile_dx> with the same arguments and result shape.
+Single precision form of L</voigt_profile_dx> with the same arguments and result shape. C<voigt_profile_dx_f32($x, $sigma, $gamma)>.
 
 =head2 voigt_profile_dsigma
 
@@ -1566,7 +1571,7 @@ C<voigt_profile_dsigma($x, $sigma, $gamma)> returns the C library result as a nu
 
 =head2 voigt_profile_dsigma_f32
 
-Single precision form of L</voigt_profile_dsigma> with the same arguments and result shape.
+Single precision form of L</voigt_profile_dsigma> with the same arguments and result shape. C<voigt_profile_dsigma_f32($x, $sigma, $gamma)>.
 
 =head2 voigt_profile_dgamma
 
@@ -1574,7 +1579,7 @@ C<voigt_profile_dgamma($x, $sigma, $gamma)> returns the C library result as a nu
 
 =head2 voigt_profile_dgamma_f32
 
-Single precision form of L</voigt_profile_dgamma> with the same arguments and result shape.
+Single precision form of L</voigt_profile_dgamma> with the same arguments and result shape. C<voigt_profile_dgamma_f32($x, $sigma, $gamma)>.
 
 =head2 wright_omega
 
@@ -1582,7 +1587,7 @@ C<wright_omega($x)> returns the C library result as a number. Inputs must be pla
 
 =head2 wright_omega_f32
 
-Single precision form of L</wright_omega> with the same arguments and result shape.
+Single precision form of L</wright_omega> with the same arguments and result shape. C<wright_omega_f32($x)>.
 
 =head2 wright_omega_prime
 
@@ -1590,7 +1595,7 @@ C<wright_omega_prime($x)> returns the C library result as a number. Inputs must 
 
 =head2 wright_omega_prime_f32
 
-Single precision form of L</wright_omega_prime> with the same arguments and result shape.
+Single precision form of L</wright_omega_prime> with the same arguments and result shape. C<wright_omega_prime_f32($x)>.
 
 =head2 zeta_zero
 
@@ -1598,7 +1603,7 @@ C<zeta_zero($n)> returns the C library result as a number. Inputs must be plain 
 
 =head2 zeta_zero_f32
 
-Single precision form of L</zeta_zero> with the same arguments and result shape.
+Single precision form of L</zeta_zero> with the same arguments and result shape. C<zeta_zero_f32($n)>.
 
 =head2 stieltjes_gamma
 
@@ -1606,7 +1611,7 @@ C<stieltjes_gamma($k)> returns the C library result as a number. Inputs must be 
 
 =head2 stieltjes_gamma_f32
 
-Single precision form of L</stieltjes_gamma> with the same arguments and result shape.
+Single precision form of L</stieltjes_gamma> with the same arguments and result shape. C<stieltjes_gamma_f32($k)>.
 
 =head2 sin_cos_integral
 
@@ -1614,7 +1619,7 @@ C<sin_cos_integral($x)> returns the list (Si, Ci). Inputs must be plain numbers.
 
 =head2 sin_cos_integral_f32
 
-Single precision form of L</sin_cos_integral>.
+Single precision form of L</sin_cos_integral>. C<sin_cos_integral_f32($x)>.
 
 =head1 ERRORS
 

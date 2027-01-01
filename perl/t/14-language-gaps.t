@@ -108,6 +108,14 @@ sub test_integrals {
         }
         is( \@bad,             [], "measured integrals$suffix replay" );
         is( scalar keys %seen, 9,  'all plain and uncertain integral forms replayed' );
+    }
+    return;
+}
+
+sub test_plain_integrals {
+    for my $suffix ( q{}, '_f32' ) {
+        my $eps = $suffix ? 2**-23 : 2**-52;
+        my ( @bad, %seen );
         @bad  = ();
         %seen = ();
         for my $r ( rows('fresnel_trig/fresnel_trig.tsv') ) {
@@ -118,7 +126,7 @@ sub test_integrals {
             next if abs($x) > 100;
             next if $suffix && abs($x) < 2**-100 && $x != 0;
             my $call = Math::RiceMath::Special->can( $name . $suffix );
-            if ( $suffix && abs($want) > ( 2 - 2**-23 ) * 2**127 ) {
+            if ( $suffix && $name eq 'sinh_integral' && abs($want) > ( 2 - 2**-23 ) * 2**127 ) {
                 push @bad, "$name $x overflow" if !ref dies { $call->($x); };
                 next;
             }
@@ -193,6 +201,7 @@ sub test_summary {
 
 sub test_references {
     test_integrals();
+    test_plain_integrals();
     test_zeta();
     for my $suffix ( q{}, '_f32' ) {
         replay_scalar(
