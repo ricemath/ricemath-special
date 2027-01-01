@@ -4,7 +4,7 @@ import * as airyBessel from "./airy_bessel.ts";
 import * as functions from "./functions.ts";
 import * as uncertain from "./uncertain.ts";
 import * as extended from "./extended.ts";
-import * as zetaComplex from "./zeta.ts";
+import * as zetaFunctions from "./zeta.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
@@ -169,12 +169,12 @@ export const registrations: Record<string, (...args: never[]) => unknown> = {
   F_QUANTILE_UPPER: functions.f_quantile_upper,
   BINOMIAL_SF: functions.binomial_sf,
   NEG_BINOMIAL_CDF: functions.neg_binomial_cdf,
-  HURWITZ_ZETA_COMPLEX: zetaComplex.hurwitz_zeta_complex,
-  HARDY_Z: zetaComplex.hardy_z,
-  GRAM_POINT: zetaComplex.gram_point,
-  DIRICHLET_CHARACTER_VALUE: zetaComplex.dirichlet_character_value,
-  DIRICHLET_L: zetaComplex.dirichlet_l,
-  DIRICHLET_CHARACTER_INFO: zetaComplex.dirichlet_character_info,
+  HURWITZ_ZETA_COMPLEX: zetaFunctions.hurwitz_zeta_complex,
+  HARDY_Z: zetaFunctions.hardy_z,
+  GRAM_POINT: zetaFunctions.gram_point,
+  DIRICHLET_CHARACTER_VALUE: zetaFunctions.dirichlet_character_value,
+  DIRICHLET_L: zetaFunctions.dirichlet_l,
+  DIRICHLET_CHARACTER_INFO: zetaFunctions.dirichlet_character_info,
   BOSE_EINSTEIN: extended.bose_einstein,
   FERMI_DIRAC: extended.fermi_dirac,
   FERMI_DIRAC_HALF: extended.fermi_dirac_half,

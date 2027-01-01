@@ -119,8 +119,7 @@ def names(root: Path, language: str) -> set[str]:
             pieces = word.split("_")
             candidates = [plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))]
             # A complete function name does not also implement its shorter suffix.
-            match = next((name for name in candidates if name in known), None)
-            found.update([match] if match is not None else candidates)
+            found.update(candidates[:1] if candidates[0] in known else candidates)
     return found
 
 

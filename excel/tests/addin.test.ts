@@ -28,7 +28,7 @@ await test("Given JSDoc, when checked, then 182 plain and 50 _U functions agree 
   const register = readFileSync(join(path, "excel/src/register.ts"), "utf8");
   const ids = [
     ...register.matchAll(
-      /^  ([A-Z_0-9]+): (?:functions|airyBessel|zetaComplex|extended)\.(\w+),$/gm,
+      /^  ([A-Z_0-9]+): (?:functions|airyBessel|zetaFunctions|extended)\.(\w+),$/gm,
     ),
   ];
   const plain = metadata.functions.filter((f) => !f.id.endsWith("_U"));
