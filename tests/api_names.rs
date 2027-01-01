@@ -40,10 +40,12 @@ fn plain_functions() -> BTreeSet<String> {
         .flatten()
         .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
         .collect();
+    let generated = read("capi/src/number_forms_generated.rs");
     let exports = header
         .split(PREFIX)
         .skip(1)
-        .filter_map(|rest| rest.split_once('(').map(|(name, _)| name));
+        .filter_map(|rest| rest.split_once('(').map(|(name, _)| name))
+        .filter(|name| !generated.contains(&format!("fn {PREFIX}{name}(")));
     let entries = register
         .lines()
         .filter_map(|line| line.strip_prefix("[\"")?.strip_suffix("\"]"));

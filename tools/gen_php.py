@@ -252,7 +252,8 @@ def is_generated(func: Func) -> bool:
     """Tell whether the generator wraps this function."""
     return not any(p.ctype.startswith(("rm_special_bulk", "rm_special_summary", "const char",
                                        "char", "rm_special_limit")) for p in func.params) \
-        and func.name.removeprefix(PREFIX) not in TSV_NAMES
+        and func.name.removeprefix(PREFIX) not in TSV_NAMES \
+        and not any(p.ctype in ("rm_ratio", "int64_t") for p in func.params)
 
 
 TSV_NAMES = {"call_batch_stats", "summary_init", "summary_values_get", "summary_merge",

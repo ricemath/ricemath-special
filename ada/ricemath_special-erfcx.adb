@@ -1,5 +1,6 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Numerics.Long_Elementary_Functions;
+with Ricemath_Special.Gamma;
 
 package body Ricemath_Special.Erfcx
   with SPARK_Mode => Off
@@ -7,6 +8,7 @@ is
    --  Float arithmetic and elementary functions use the generic real type.
 
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   package G is new Ricemath_Special.Gamma (Real);
 
    Sqrt_Pi : constant Long_Float :=
      Ada.Numerics.Long_Elementary_Functions.Sqrt (Ada.Numerics.Pi);
@@ -156,6 +158,10 @@ is
    begin
       if not Finite (X) then
          return Bad_X;
+      end if;
+      if X > 0.0 then
+         F := Normal_Cdf (-X);
+         return (if F.Ok then R.Success (G.Ln_1p (-F.Value)) else F);
       end if;
       F := Ln_Erfc (-X / Math.Sqrt (2.0));
       return (if F.Ok then Value (F.Value - Math.Log (2.0)) else F);

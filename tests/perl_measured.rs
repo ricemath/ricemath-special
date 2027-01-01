@@ -32,6 +32,18 @@ fn has_no_uncertain_form(name: &str) -> bool {
     matches!(
         name,
         "cos_integral_cin"
+            | "riemann_siegel_theta"
+            | "sin_integral_si"
+            | "stieltjes_gamma"
+            | "trig_integral_f"
+            | "trig_integral_g"
+            | "voigt_profile"
+            | "voigt_profile_dx"
+            | "voigt_profile_dsigma"
+            | "voigt_profile_dgamma"
+            | "wright_omega"
+            | "wright_omega_prime"
+            | "zeta_zero"
             | "fresnel_f"
             | "fresnel_g"
             | "hardy_z"

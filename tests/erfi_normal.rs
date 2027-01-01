@@ -18,7 +18,9 @@ fn replay<T: Float>(data: &str) {
             ("InvalidInput:x", Err(Error::InvalidInput { name: "x", .. }))
             | ("NoValue", Err(Error::NoValue { .. })) => (),
             ("-", Ok(y)) => {
-                let bound = n(6) * T::EPSILON.to_f64() * n(5);
+                // Absolute rounding dominates relative error below the normal range.
+                let subnormal = T::MIN_POSITIVE.to_f64() * T::EPSILON.to_f64();
+                let bound = n(6) * T::EPSILON.to_f64() * n(5) + subnormal;
                 assert!((y.to_f64() - n(3)).abs() <= bound, "O: {line}: {y}");
                 assert!((y.to_f64() - n(4)).abs() <= bound, "X: {line}: {y}");
             }

@@ -46,6 +46,11 @@ use crate::gamma::ln_gamma_core;
 use crate::uncertain::{Measured, NRule, Propagated, Uncertain, UncertainError, nary, nary_u};
 
 /// The regularized incomplete beta function
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/incomplete_beta.yaml`.
+///
 /// `I_x(a, b) = integral_0^x t^(a-1) (1-t)^(b-1) dt / B(a, b)`.
 /// It gives the chance that a beta-distributed random value is at most `x`: use it for rates and
 /// fractions, and for t, F and binomial tests.
@@ -106,6 +111,11 @@ pub fn beta_inc<T: Float>(a: T, b: T, x: T) -> Result<T, Error> {
 }
 
 /// The complement `1 - I_x(a, b)` of the regularized incomplete beta function.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_inc_c.yaml`.
+///
 ///
 /// # Usage
 ///
@@ -210,6 +220,11 @@ fn beta_inc_parts<T: Float>(a: T, b: T, x: T) -> Result<(T, bool), Error> {
 }
 
 /// Student t cumulative probability with finite `df > 0` and finite `t`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_distributions.yaml`.
+///
 /// # Usage
 /// Returns `P(T <= t)` using the smaller beta coordinate.
 /// # Errors
@@ -252,6 +267,11 @@ pub fn student_t_cdf<T: Float>(df: T, t: T) -> Result<T, Error> {
 }
 
 /// F distribution cumulative probability for finite positive degrees and finite `x >= 0`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_distributions.yaml`.
+///
 /// # Usage
 /// Returns `P(F <= x)` using the beta coordinate away from one.
 /// # Errors
@@ -287,6 +307,11 @@ pub fn f_cdf<T: Float>(d1: T, d2: T, x: T) -> Result<T, Error> {
 }
 
 /// F distribution survival probability for finite positive degrees and finite `x >= 0`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_distributions.yaml`.
+///
 /// # Usage
 /// Returns `P(F > x)` directly, preserving a small upper tail.
 /// # Errors
@@ -341,6 +366,11 @@ fn f_coordinate<T: Float>(d1: T, d2: T, x: T) -> Result<(T, T, T, bool), Error> 
 }
 
 /// Binomial cumulative probability for whole finite `k`, whole finite `n >= 0`, and `p` in `[0,1]`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/beta_distributions.yaml`.
+///
 /// # Usage
 /// Returns `P(X <= k)`, including zero below the support and one at or above `n`.
 /// # Errors

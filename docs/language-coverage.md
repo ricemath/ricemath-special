@@ -7,6 +7,30 @@ becomes shorter.
 
 | language | function | reason |
 | --- | --- | --- |
+| wasm | *_i64 | The forms of this language come with its own task. |
+| wasm | *_ratio | The forms of this language come with its own task. |
+| go | *_i64 | The forms of this language come with its own task. |
+| go | *_ratio | The forms of this language come with its own task. |
+| ada | *_i64 | The forms of this language come with its own task. |
+| ada | *_ratio | The forms of this language come with its own task. |
+| r | *_i64 | The forms of this language come with its own task. |
+| r | *_ratio | The forms of this language come with its own task. |
+| java | *_i64 | The forms of this language come with its own task. |
+| java | *_ratio | The forms of this language come with its own task. |
+| csharp | *_i64 | The forms of this language come with its own task. |
+| csharp | *_ratio | The forms of this language come with its own task. |
+| fortran | *_i64 | The forms of this language come with its own task. |
+| fortran | *_ratio | The forms of this language come with its own task. |
+| cobol | *_i64 | The forms of this language come with its own task. |
+| cobol | *_ratio | The forms of this language come with its own task. |
+| perl | *_i64 | The forms of this language come with its own task. |
+| perl | *_ratio | The forms of this language come with its own task. |
+| matlab | *_i64 | The forms of this language come with its own task. |
+| matlab | *_ratio | The forms of this language come with its own task. |
+| excel | *_i64 | The forms of this language come with its own task. |
+| excel | *_ratio | The forms of this language come with its own task. |
+| excel-xll | *_i64 | The forms of this language come with its own task. |
+| excel-xll | *_ratio | The forms of this language come with its own task. |
 | ada | bose_einstein_u | the name is Ricemath_Special.Uncertain.Bose_Einstein (Measured overload) |
 | ada | dirichlet_character_info | the name is Ricemath_Special.Zeta_Complex.Make_Character with Is_Principal, Is_Even, Order and Conductor |
 | ada | dirichlet_character_value | the name is Ricemath_Special.Zeta_Complex.Value after Make_Character |

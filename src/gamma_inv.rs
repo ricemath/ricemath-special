@@ -194,6 +194,11 @@ fn inverse<T: Float>(a: T, probability: T, lower: bool) -> Result<T, Error> {
 }
 
 /// The inverse in `x` of `P(a, x)`: `P(a, gamma_p_inv(a, p)) = p`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/gamma_inv.yaml`.
+///
 /// It answers: which `x` gives `gamma_p(a, x) = p`? Use it to find a limit for a given chance.
 ///
 /// # Usage
@@ -245,6 +250,11 @@ pub fn gamma_p_inv<T: Float>(a: T, p: T) -> Result<T, Error> {
 }
 
 /// The inverse in `x` of `Q(a, x)`: `Q(a, gamma_q_inv(a, q)) = q`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/gamma_inv.yaml`.
+///
 /// It answers: which `x` gives `gamma_q(a, x) = q`? Use it when you know a small upper tail, for
 /// example a p-value, and need the limit.
 ///

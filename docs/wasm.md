@@ -233,7 +233,7 @@ or minus two standard deviations leaves the range of an input, the result is com
   with zero-based position, or just the kind without a named argument. The wrapper throws `SpecialError`.
 - Raw error detail describes the last module call and is cleared on success. Copy it before the next call;
   the wrapper copies the detail into the thrown error.
-- All input and output values are dimensionless. Every numeric argument must be finite.
+- All input and output values are dimensionless. Every numeric argument must be finite. The exception is `ln_erfc(+infinity)`: it reports `NoValue` (an infinite logarithmic limit), as specified in `spec/erfi_normal.yaml`.
 - A Rust panic traps as a `WebAssembly.RuntimeError`.
 - `@ricemath/special` is the public npm package of `wasm/js/package.json`.
 - A browser example page is not made yet.

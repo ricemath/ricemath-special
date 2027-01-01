@@ -14,7 +14,7 @@ const noWasmWrapper = new Set(['bessel_j_nu', 'bessel_y_nu', 'bessel_i_nu', 'bes
   'bessel_k_nu_scaled', 'bessel_jy_nu', 'bessel_ik_nu', 'bessel_j_zero', 'bessel_y_zero', 'bessel_j_prime_zero',
   'bessel_j_zeros']);
 const headerNames = (header) => [...new Set([...header.matchAll(/^\s*int32_t rm_special_(\w+)\(/gm)]
-  .map((m) => m[1]).filter((n) => /^(airy|bessel|spherical_bessel)/.test(n) && !n.endsWith('_f32')
+  .map((m) => m[1]).filter((n) => /^(airy|bessel|spherical_bessel)/.test(n) && !/_(f32|ratio|i64)$/.test(n)
     && !noWasmWrapper.has(n)))];
 const withOrder = /^(spherical_bessel_[jy]|bessel_(jn|yn|in|ine|kn|kne))$/;
 

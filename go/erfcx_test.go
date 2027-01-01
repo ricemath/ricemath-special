@@ -73,7 +73,8 @@ func replayExtra[T Float](t *testing.T, name string, rows int, functions map[str
 		}
 		require(t, err == nil, row, err)
 		unit, kx := eps[T]()*num(row[5]), num(row[len(row)-1])
-		require(t, math.Abs(float64(y)-num(row[3])) <= num(row[6])*unit && math.Abs(float64(y)-num(row[4])) <= kx*unit, "O/X", row, y)
+		subnormal := choose(is32[T](), math.SmallestNonzeroFloat32, math.SmallestNonzeroFloat64)
+		require(t, math.Abs(float64(y)-num(row[3])) <= num(row[6])*unit+subnormal && math.Abs(float64(y)-num(row[4])) <= kx*unit+subnormal, "O/X", row, y)
 		r.xRows++
 	}
 	t.Logf("%s: %+v", file, r)

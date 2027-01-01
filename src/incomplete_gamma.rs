@@ -86,6 +86,11 @@ fn expint_series<T: Float>(n: u32, x: T) -> Result<T, Error> {
 
 /// The exponential integral `E_n(x) = integral from 1 to infinity of exp(-x t) / t^n dt`.
 ///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/expint.yaml`.
+///
+///
 /// # Usage
 ///
 /// Use this function for the exponential integral of integer order `n`.
@@ -151,6 +156,11 @@ pub fn expint_en<T: Float>(n: u32, x: T) -> Result<T, Error> {
 }
 
 /// The exponential integral `E_1(x) = integral from x to infinity of exp(-t) / t dt`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/expint.yaml`.
+///
 ///
 /// # Usage
 ///
@@ -265,6 +275,11 @@ pub(crate) fn gamma_pq<T: Float>(a: T, x: T) -> Result<(T, T), Error> {
 }
 
 /// The regularized lower incomplete gamma function `P(a, x)`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/incomplete_gamma.yaml`.
+///
 /// It gives the chance that a gamma-distributed random value is at most `x`: use it for waiting
 /// times and the chi-squared test.
 ///
@@ -322,6 +337,11 @@ pub fn gamma_p<T: Float>(a: T, x: T) -> Result<T, Error> {
 }
 
 /// The regularized upper incomplete gamma function `Q(a, x) = 1 - P(a, x)`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/incomplete_gamma.yaml`.
+///
 /// It gives the chance that a gamma-distributed random value is above `x`: use it for a small upper
 /// tail such as a p-value.
 ///

@@ -956,6 +956,8 @@ def read_functions() -> list[tuple[str, list[str], list[str]]]:
     )
     found = []
     for match in re.finditer(pattern, HEADER.read_text(encoding="utf-8"), re.MULTILINE):
+        if re.search(r"\b(rm_ratio|int64_t)\b", match.group(2)):
+            continue  # the forms of this language come with its own task
         if match.group(1).endswith("_f32") or match.group(1) in NOT_OFFERED:
             continue
         if match.group(1) in R_NOT_OFFERED:

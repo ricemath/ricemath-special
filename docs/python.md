@@ -81,7 +81,7 @@ An explicit library path replaces the default; a missing library raises `Library
 
 The unsuffixed functions take f64 arguments. Their `_f32` twins round arguments to f32 and compute
 in f32. Both return a Python `float` (`fresnel` and `sin_cos_integral` return a tuple of two floats); a successful f32 result is widened exactly to f64.
-Every argument must be finite. Domains and endpoint errors follow the
+Every argument must be finite. Domains and endpoint errors follow the The exception is `ln_erfc(+infinity)`: it reports `NoValue` (an infinite logarithmic limit), as specified in `spec/erfi_normal.yaml`.
 [C API table](c-api.md#functions) and the Rust API. Invalid arguments are checked in signature order.
 
 | Python f64 function | C f64 function | Python f32 twin | C f32 twin |

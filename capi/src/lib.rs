@@ -5,6 +5,9 @@
 use core::ffi::c_char;
 use ricemath_special::Error;
 
+mod number_forms;
+pub use number_forms::*;
+
 mod bulk;
 pub use bulk::*;
 mod uncertain;
