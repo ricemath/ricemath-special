@@ -57,7 +57,12 @@ def render() -> str:
             real,
             ratio,
             row["f32"] != "-" and name + "_f32" in names,
-            f.result.count("f64"),
+            (
+                f.result.count("f64"),
+                len(re.findall(r"double \*", re.search(r"\b" + ratio + r"\(([^;]+)\);", header)[1]))
+                if ratio
+                else f.result.count("f64"),
+            ),
             values,
         )
     lines = [

@@ -38,6 +38,7 @@ def _checked_float(value: int | Fraction) -> float:
 
 def _ratio(value: int | Fraction) -> _Ratio:
     """Convert a ratio only after checking the range of both C fields."""
+    _checked_float(value)
     fraction = Fraction(value)
     if not -(2**63) <= fraction.numerator < 2**63 or fraction.denominator >= 2**63:
         message = "the fraction does not fit the signed 64-bit C ratio fields"
@@ -47,20 +48,23 @@ def _ratio(value: int | Fraction) -> _Ratio:
 
 def _call_ratio(name: str, values: list[Any]) -> float | tuple[float, ...]:
     """Use the C ratio form with its existing output shape and active error classes."""
-    arguments, real, symbol, _, count, _ = ENTRIES[name]
+    arguments, real, symbol, _, shape, _ = ENTRIES[name]
+    count, pointers = shape if isinstance(shape, tuple) else (shape, shape)
     native = getattr(LIB, symbol)
     native.argtypes = (
         [_Ratio if i in real else ctypes.c_uint32 for i in range(len(arguments))]
-        + [ctypes.POINTER(ctypes.c_double)] * count
+        + [ctypes.POINTER(ctypes.c_double)] * pointers
         + [ctypes.POINTER(ErrorDetail)]
     )
     native.restype = ctypes.c_int32
     converted = [_ratio(value) if i in real else value for i, value in enumerate(values)]
-    outputs = [ctypes.c_double() for _ in range(count)]
+    outputs = (ctypes.c_double * count)()
+    targets = [ctypes.byref(outputs, i * ctypes.sizeof(ctypes.c_double)) for i in range(pointers)]
+    targets = [ctypes.cast(pointer, ctypes.POINTER(ctypes.c_double)) for pointer in targets]
     detail = ErrorDetail()
-    code = native(*converted, *(ctypes.byref(out) for out in outputs), ctypes.byref(detail))
+    code = native(*converted, *targets, ctypes.byref(detail))
     check(code, detail)
-    result = tuple(out.value for out in outputs)
+    result = tuple(outputs)
     return result[0] if count == 1 else result
 
 

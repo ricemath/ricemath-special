@@ -8,7 +8,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_bessel_i_nu_ratio",
         True,
-        1,
+        (1, 1),
         (0.5, 1.0),
     ),
     "bessel_i_nu_scaled": (
@@ -16,7 +16,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_bessel_i_nu_scaled_ratio",
         True,
-        1,
+        (1, 1),
         (0.5, 1.0),
     ),
     "bessel_k_nu": (
@@ -24,7 +24,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_bessel_k_nu_ratio",
         True,
-        1,
+        (1, 1),
         (0.3333333333333333, 2.0),
     ),
     "bessel_k_nu_scaled": (
@@ -32,7 +32,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_bessel_k_nu_scaled_ratio",
         True,
-        1,
+        (1, 1),
         (0.5, 1.0),
     ),
     "bessel_ik_nu": (
@@ -40,7 +40,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_bessel_ik_nu_ratio",
         True,
-        2,
+        (2, 2),
         (0.5, 1.0),
     ),
     "bessel_j_nu": (
@@ -48,7 +48,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_bessel_j_nu_ratio",
         True,
-        1,
+        (1, 1),
         (0.5, 1.0),
     ),
     "bessel_y_nu": (
@@ -56,7 +56,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_bessel_y_nu_ratio",
         True,
-        1,
+        (1, 1),
         (0.5, 1.0),
     ),
     "bessel_jy_nu": (
@@ -64,7 +64,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_bessel_jy_nu_ratio",
         True,
-        2,
+        (2, 2),
         (0.5, 1.0),
     ),
     "beta": (
@@ -72,7 +72,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_beta_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 3.0),
     ),
     "ln_beta": (
@@ -80,7 +80,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_ln_beta_ratio",
         True,
-        1,
+        (1, 1),
         (1.0, 10000000000.0),
     ),
     "beta_inc_inv": (
@@ -88,7 +88,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_beta_inc_inv_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 3.0, 0.0),
     ),
     "chi2_cdf": (
@@ -96,7 +96,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_chi2_cdf_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 2.0),
     ),
     "chi2_sf": (
@@ -104,7 +104,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_chi2_sf_ratio",
         True,
-        1,
+        (1, 1),
         (100.0, 3.0),
     ),
     "chi_square_quantile": (
@@ -112,7 +112,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_chi_square_quantile_ratio",
         True,
-        1,
+        (1, 1),
         (0.95, 9.0),
     ),
     "chi_square_quantile_upper": (
@@ -120,7 +120,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_chi_square_quantile_upper_ratio",
         True,
-        1,
+        (1, 1),
         (0.05, 9.0),
     ),
     "gamma_dist_cdf": (
@@ -128,7 +128,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_gamma_dist_cdf_ratio",
         True,
-        1,
+        (1, 1),
         (4.0, 2.0, 3.0),
     ),
     "gamma_dist_sf": (
@@ -136,7 +136,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_gamma_dist_sf_ratio",
         True,
-        1,
+        (1, 1),
         (4.0, 2.0, 3.0),
     ),
     "gamma_dist_quantile": (
@@ -144,7 +144,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_gamma_dist_quantile_ratio",
         True,
-        1,
+        (1, 1),
         (0.3849400110633042, 2.0, 3.0),
     ),
     "poisson_cdf": (
@@ -152,7 +152,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_poisson_cdf_ratio",
         True,
-        1,
+        (1, 1),
         (3.0, 2.5),
     ),
     "poisson_sf": (
@@ -160,7 +160,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_poisson_sf_ratio",
         True,
-        1,
+        (1, 1),
         (3.0, 2.5),
     ),
     "student_t_sf": (
@@ -168,7 +168,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_student_t_sf_ratio",
         True,
-        1,
+        (1, 1),
         (0.0, 5.0),
     ),
     "student_t_ppf": (
@@ -176,7 +176,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_student_t_ppf_ratio",
         True,
-        1,
+        (1, 1),
         (0.975, 326.0),
     ),
     "student_t_two_sided_quantile": (
@@ -184,7 +184,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_student_t_two_sided_quantile_ratio",
         True,
-        1,
+        (1, 1),
         (0.95, 326.0),
     ),
     "f_quantile": (
@@ -192,7 +192,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_f_quantile_ratio",
         True,
-        1,
+        (1, 1),
         (0.95, 2.0, 12.0),
     ),
     "f_quantile_upper": (
@@ -200,7 +200,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_f_quantile_upper_ratio",
         True,
-        1,
+        (1, 1),
         (0.05, 2.0, 12.0),
     ),
     "binomial_sf": (
@@ -208,7 +208,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_binomial_sf_ratio",
         True,
-        1,
+        (1, 1),
         (7.0, 10.0, 0.5),
     ),
     "neg_binomial_cdf": (
@@ -216,7 +216,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_neg_binomial_cdf_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 3.0, 0.5),
     ),
     "erf": (
@@ -224,7 +224,7 @@ ENTRIES = {
         (0,),
         "rm_special_erf_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "erfc": (
@@ -232,7 +232,7 @@ ENTRIES = {
         (0,),
         "rm_special_erfc_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "erf_inv": (
@@ -240,7 +240,7 @@ ENTRIES = {
         (0,),
         "rm_special_erf_inv_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "erfc_inv": (
@@ -248,7 +248,7 @@ ENTRIES = {
         (0,),
         "rm_special_erfc_inv_ratio",
         True,
-        1,
+        (1, 1),
         (1.0,),
     ),
     "normal_quantile": (
@@ -256,7 +256,7 @@ ENTRIES = {
         (0,),
         "rm_special_normal_quantile_ratio",
         True,
-        1,
+        (1, 1),
         (0.5,),
     ),
     "normal_quantile_upper": (
@@ -264,7 +264,7 @@ ENTRIES = {
         (0,),
         "rm_special_normal_quantile_upper_ratio",
         True,
-        1,
+        (1, 1),
         (0.1,),
     ),
     "ln_normal_quantile": (
@@ -272,7 +272,7 @@ ENTRIES = {
         (0,),
         "rm_special_ln_normal_quantile_ratio",
         True,
-        1,
+        (1, 1),
         (-1000.0,),
     ),
     "erfcx": (
@@ -280,7 +280,7 @@ ENTRIES = {
         (0,),
         "rm_special_erfcx_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "dawson": (
@@ -288,7 +288,7 @@ ENTRIES = {
         (0,),
         "rm_special_dawson_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "ln_erfc": (
@@ -296,7 +296,7 @@ ENTRIES = {
         (0,),
         "rm_special_ln_erfc_ratio",
         True,
-        1,
+        (1, 1),
         (40.0,),
     ),
     "normal_cdf": (
@@ -304,7 +304,7 @@ ENTRIES = {
         (0,),
         "rm_special_normal_cdf_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "ln_normal_cdf": (
@@ -312,7 +312,7 @@ ENTRIES = {
         (0,),
         "rm_special_ln_normal_cdf_ratio",
         True,
-        1,
+        (1, 1),
         (-40.0,),
     ),
     "expint_ein": (
@@ -320,7 +320,7 @@ ENTRIES = {
         (0,),
         "rm_special_expint_ein_ratio",
         True,
-        1,
+        (1, 1),
         (1.0,),
     ),
     "expint_ei": (
@@ -328,7 +328,7 @@ ENTRIES = {
         (0,),
         "rm_special_expint_ei_ratio",
         True,
-        1,
+        (1, 1),
         (1.0,),
     ),
     "expint_ei_scaled": (
@@ -336,7 +336,7 @@ ENTRIES = {
         (0,),
         "rm_special_expint_ei_scaled_ratio",
         True,
-        1,
+        (1, 1),
         (1000.0,),
     ),
     "log_integral": (
@@ -344,7 +344,7 @@ ENTRIES = {
         (0,),
         "rm_special_log_integral_ratio",
         True,
-        1,
+        (1, 1),
         (2.0,),
     ),
     "log_integral_offset": (
@@ -352,7 +352,7 @@ ENTRIES = {
         (0,),
         "rm_special_log_integral_offset_ratio",
         True,
-        1,
+        (1, 1),
         (1000000.0,),
     ),
     "fresnel_c": (
@@ -360,7 +360,7 @@ ENTRIES = {
         (0,),
         "rm_special_fresnel_c_ratio",
         True,
-        1,
+        (1, 1),
         (1.0,),
     ),
     "fresnel_s": (
@@ -368,7 +368,7 @@ ENTRIES = {
         (0,),
         "rm_special_fresnel_s_ratio",
         True,
-        1,
+        (1, 1),
         (1.0,),
     ),
     "fresnel": (
@@ -376,7 +376,7 @@ ENTRIES = {
         (0,),
         "rm_special_fresnel_ratio",
         True,
-        2,
+        (2, 2),
         (2.5,),
     ),
     "fresnel_f": (
@@ -384,7 +384,7 @@ ENTRIES = {
         (0,),
         "rm_special_fresnel_f_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "fresnel_g": (
@@ -392,7 +392,7 @@ ENTRIES = {
         (0,),
         "rm_special_fresnel_g_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "gamma": (
@@ -400,7 +400,7 @@ ENTRIES = {
         (0,),
         "rm_special_gamma_as_ratio",
         True,
-        1,
+        (1, 1),
         (5.0,),
     ),
     "ln_gamma": (
@@ -408,7 +408,7 @@ ENTRIES = {
         (0,),
         "rm_special_ln_gamma_ratio",
         True,
-        1,
+        (1, 1),
         (1.0,),
     ),
     "gamma_sign": (
@@ -416,7 +416,7 @@ ENTRIES = {
         (0,),
         "rm_special_gamma_sign_ratio",
         True,
-        1,
+        (1, 1),
         (-0.5,),
     ),
     "gamma_p_inv": (
@@ -424,7 +424,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_gamma_p_inv_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 0.0),
     ),
     "gamma_q_inv": (
@@ -432,7 +432,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_gamma_q_inv_ratio",
         True,
-        1,
+        (1, 1),
         (1.0, 0.5),
     ),
     "pochhammer": (
@@ -440,7 +440,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_pochhammer_ratio",
         True,
-        1,
+        (1, 1),
         (2.5, 0.0),
     ),
     "binomial": (
@@ -448,7 +448,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_binomial_ratio",
         True,
-        1,
+        (1, 1),
         (5.0, 2.0),
     ),
     "ln_binomial": (
@@ -456,7 +456,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_ln_binomial_ratio",
         True,
-        1,
+        (1, 1),
         (1000000.0, 0.0),
     ),
     "ln_pochhammer": (
@@ -464,7 +464,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_ln_pochhammer_ratio",
         True,
-        1,
+        (1, 1),
         (0.5, 0.0),
     ),
     "hyp1f1": (
@@ -472,7 +472,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_hyp1f1_ratio",
         False,
-        1,
+        (1, 1),
         (0.5, 1.5, -1.0),
     ),
     "hyp1f1_regularized": (
@@ -480,7 +480,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_hyp1f1_regularized_ratio",
         False,
-        1,
+        (1, 1),
         (1.0, 0.0, 1.0),
     ),
     "ln_hyp1f1": (
@@ -488,7 +488,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_ln_hyp1f1_ratio",
         False,
-        2,
+        (2, 1),
         (1.0, 2.0, 1.0),
     ),
     "hyperu": (
@@ -496,7 +496,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_hyperu_ratio",
         False,
-        1,
+        (1, 1),
         (0.5, 0.5, 1.0),
     ),
     "hyp2f1": (
@@ -504,7 +504,7 @@ ENTRIES = {
         (0, 1, 2, 3),
         "rm_special_hyp2f1_ratio",
         True,
-        1,
+        (1, 1),
         (1.0, 1.0, 2.0, 0.5),
     ),
     "hyp2f1_regularized": (
@@ -512,7 +512,7 @@ ENTRIES = {
         (0, 1, 2, 3),
         "rm_special_hyp2f1_regularized_ratio",
         True,
-        1,
+        (1, 1),
         (1.0, 1.0, 2.0, 0.5),
     ),
     "beta_inc": (
@@ -520,7 +520,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_beta_inc_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 3.0, 0.0),
     ),
     "beta_inc_c": (
@@ -528,7 +528,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_beta_inc_c_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 3.0, 0.0),
     ),
     "student_t_cdf": (
@@ -536,7 +536,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_student_t_cdf_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 0.0),
     ),
     "f_cdf": (
@@ -544,7 +544,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_f_cdf_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 3.0, 0.0),
     ),
     "f_sf": (
@@ -552,7 +552,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_f_sf_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 3.0, 0.0),
     ),
     "binomial_cdf": (
@@ -560,7 +560,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_binomial_cdf_ratio",
         True,
-        1,
+        (1, 1),
         (10.0, 10.0, 0.5),
     ),
     "expint_en": (
@@ -568,7 +568,7 @@ ENTRIES = {
         (1,),
         "rm_special_expint_en_ratio",
         True,
-        1,
+        (1, 1),
         (3, 0.0),
     ),
     "expint_e1": (
@@ -576,7 +576,7 @@ ENTRIES = {
         (0,),
         "rm_special_expint_e1_ratio",
         True,
-        1,
+        (1, 1),
         (2.0,),
     ),
     "gamma_p": (
@@ -584,7 +584,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_gamma_p_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 0.0),
     ),
     "gamma_q": (
@@ -592,7 +592,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_gamma_q_ratio",
         True,
-        1,
+        (1, 1),
         (1.0, 1.0),
     ),
     "digamma": (
@@ -600,7 +600,7 @@ ENTRIES = {
         (0,),
         "rm_special_digamma_ratio",
         True,
-        1,
+        (1, 1),
         (1.0,),
     ),
     "trigamma": (
@@ -608,7 +608,7 @@ ENTRIES = {
         (0,),
         "rm_special_trigamma_ratio",
         True,
-        1,
+        (1, 1),
         (1.0,),
     ),
     "polygamma": (
@@ -616,7 +616,7 @@ ENTRIES = {
         (1,),
         "rm_special_polygamma_ratio",
         True,
-        1,
+        (1, 1),
         (2, 1.0),
     ),
     "hurwitz_zeta": (
@@ -624,7 +624,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_hurwitz_zeta_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 1.0),
     ),
     "zeta": (
@@ -632,7 +632,7 @@ ENTRIES = {
         (0,),
         "rm_special_zeta_ratio",
         True,
-        1,
+        (1, 1),
         (-2.0,),
     ),
     "zetac": (
@@ -640,7 +640,7 @@ ENTRIES = {
         (0,),
         "rm_special_zetac_ratio",
         True,
-        1,
+        (1, 1),
         (2.5,),
     ),
     "dilog": (
@@ -648,7 +648,7 @@ ENTRIES = {
         (0,),
         "rm_special_dilog_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "dirichlet_eta": (
@@ -656,7 +656,7 @@ ENTRIES = {
         (0,),
         "rm_special_dirichlet_eta_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "polylog": (
@@ -664,7 +664,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_polylog_ratio",
         True,
-        1,
+        (1, 1),
         (3.0, 0.5),
     ),
     "fermi_dirac": (
@@ -672,7 +672,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_fermi_dirac_ratio",
         True,
-        1,
+        (1, 1),
         (0.5, 0.0),
     ),
     "fermi_dirac_minus_half": (
@@ -680,7 +680,7 @@ ENTRIES = {
         (0,),
         "rm_special_fermi_dirac_minus_half_ratio",
         True,
-        1,
+        (1, 1),
         (-50.0,),
     ),
     "fermi_dirac_half": (
@@ -688,7 +688,7 @@ ENTRIES = {
         (0,),
         "rm_special_fermi_dirac_half_ratio",
         True,
-        1,
+        (1, 1),
         (5.0,),
     ),
     "fermi_dirac_three_halves": (
@@ -696,7 +696,7 @@ ENTRIES = {
         (0,),
         "rm_special_fermi_dirac_three_halves_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "bose_einstein": (
@@ -704,7 +704,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_bose_einstein_ratio",
         True,
-        1,
+        (1, 1),
         (0.5, -1.0),
     ),
     "log1pexp": (
@@ -712,7 +712,7 @@ ENTRIES = {
         (0,),
         "rm_special_log1pexp_ratio",
         True,
-        1,
+        (1, 1),
         (-40.0,),
     ),
     "log1mexp": (
@@ -720,7 +720,7 @@ ENTRIES = {
         (0,),
         "rm_special_log1mexp_ratio",
         True,
-        1,
+        (1, 1),
         (-1e-10,),
     ),
     "logaddexp": (
@@ -728,7 +728,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_logaddexp_ratio",
         True,
-        1,
+        (1, 1),
         (1000.0, 1000.0),
     ),
     "logsubexp": (
@@ -736,7 +736,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_logsubexp_ratio",
         True,
-        1,
+        (1, 1),
         (0.0, 1.0),
     ),
     "logit": (
@@ -744,7 +744,7 @@ ENTRIES = {
         (0,),
         "rm_special_logit_ratio",
         True,
-        1,
+        (1, 1),
         (0.5,),
     ),
     "expit": (
@@ -752,7 +752,7 @@ ENTRIES = {
         (0,),
         "rm_special_expit_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "log_expit": (
@@ -760,7 +760,7 @@ ENTRIES = {
         (0,),
         "rm_special_log_expit_ratio",
         True,
-        1,
+        (1, 1),
         (-1000.0,),
     ),
     "xlogy": (
@@ -768,7 +768,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_xlogy_ratio",
         True,
-        1,
+        (1, 1),
         (0.0, 0.0),
     ),
     "xlog1py": (
@@ -776,7 +776,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_xlog1py_ratio",
         True,
-        1,
+        (1, 1),
         (0.0, -1.0),
     ),
     "entr": (
@@ -784,7 +784,7 @@ ENTRIES = {
         (0,),
         "rm_special_entr_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "rel_entr": (
@@ -792,7 +792,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_rel_entr_ratio",
         True,
-        1,
+        (1, 1),
         (0.0, 0.0),
     ),
     "sinc": (
@@ -800,7 +800,7 @@ ENTRIES = {
         (0,),
         "rm_special_sinc_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "sinc_pi": (
@@ -808,7 +808,7 @@ ENTRIES = {
         (0,),
         "rm_special_sinc_pi_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "cosm1": (
@@ -816,7 +816,7 @@ ENTRIES = {
         (0,),
         "rm_special_cosm1_ratio",
         True,
-        1,
+        (1, 1),
         (1e-05,),
     ),
     "exprel": (
@@ -824,7 +824,7 @@ ENTRIES = {
         (0,),
         "rm_special_exprel_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "powm1": (
@@ -832,7 +832,7 @@ ENTRIES = {
         (0, 1),
         "rm_special_powm1_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 0.5),
     ),
     "sqrt1pm1": (
@@ -840,7 +840,7 @@ ENTRIES = {
         (0,),
         "rm_special_sqrt1pm1_ratio",
         True,
-        1,
+        (1, 1),
         (1e-10,),
     ),
     "log1pmx": (
@@ -848,7 +848,7 @@ ENTRIES = {
         (0,),
         "rm_special_log1pmx_ratio",
         True,
-        1,
+        (1, 1),
         (0.0001,),
     ),
     "hypot3": (
@@ -856,7 +856,7 @@ ENTRIES = {
         (0, 1, 2),
         "rm_special_hypot3_ratio",
         True,
-        1,
+        (1, 1),
         (2.0, 3.0, 6.0),
     ),
     "struve_h0": (
@@ -864,7 +864,7 @@ ENTRIES = {
         (0,),
         "rm_special_struve_h0_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "struve_h1": (
@@ -872,7 +872,7 @@ ENTRIES = {
         (0,),
         "rm_special_struve_h1_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "struve_l0": (
@@ -880,7 +880,7 @@ ENTRIES = {
         (0,),
         "rm_special_struve_l0_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "struve_l1": (
@@ -888,7 +888,7 @@ ENTRIES = {
         (0,),
         "rm_special_struve_l1_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "sin_integral": (
@@ -896,7 +896,7 @@ ENTRIES = {
         (0,),
         "rm_special_sin_integral_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "sin_integral_si": (
@@ -904,7 +904,7 @@ ENTRIES = {
         (0,),
         "rm_special_sin_integral_si_ratio",
         True,
-        1,
+        (1, 1),
         (10.0,),
     ),
     "cos_integral": (
@@ -912,7 +912,7 @@ ENTRIES = {
         (0,),
         "rm_special_cos_integral_ratio",
         True,
-        1,
+        (1, 1),
         (1.0,),
     ),
     "cos_integral_cin": (
@@ -920,7 +920,7 @@ ENTRIES = {
         (0,),
         "rm_special_cos_integral_cin_ratio",
         True,
-        1,
+        (1, 1),
         (0.0,),
     ),
     "sinh_integral": (
@@ -928,7 +928,7 @@ ENTRIES = {
         (0,),
         "rm_special_sinh_integral_ratio",
         True,
-        1,
+        (1, 1),
         (1.0,),
     ),
     "cosh_integral": (
@@ -936,7 +936,7 @@ ENTRIES = {
         (0,),
         "rm_special_cosh_integral_ratio",
         True,
-        1,
+        (1, 1),
         (1.0,),
     ),
     "sin_cos_integral": (
@@ -944,7 +944,7 @@ ENTRIES = {
         (0,),
         "rm_special_sin_cos_integral_ratio",
         True,
-        2,
+        (2, 2),
         (1.0,),
     ),
     "trig_integral_f": (
@@ -952,7 +952,7 @@ ENTRIES = {
         (0,),
         "rm_special_trig_integral_f_ratio",
         True,
-        1,
+        (1, 1),
         (100.0,),
     ),
     "trig_integral_g": (
@@ -960,7 +960,7 @@ ENTRIES = {
         (0,),
         "rm_special_trig_integral_g_ratio",
         True,
-        1,
+        (1, 1),
         (100.0,),
     ),
 }
