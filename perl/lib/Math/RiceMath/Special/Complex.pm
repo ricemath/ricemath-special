@@ -31,7 +31,7 @@ sub _call {
     my @out = (0) x $count;
     my $detail = Math::RiceMath::Special::FFI::Detail->new;
     my $status = $function->call( @{$given}, \@out, $detail );
-    Math::RiceMath::Special::Error->from_detail($detail)->throw if $status;
+    croak Math::RiceMath::Special::Error->from_detail($detail) if $status;
     return @out;
 }
 
