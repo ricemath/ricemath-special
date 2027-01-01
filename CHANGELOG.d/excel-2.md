@@ -1,0 +1,1 @@
+- Add 28 Excel worksheet calls for Lambert W, Wright omega, hypergeometric, polylogarithm, Voigt and complex zeta functions, with replay tests; document three opaque summary-state exclusions.

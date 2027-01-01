@@ -28,6 +28,25 @@ final class Native {
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private Native() {}
 
+    static int functionCount() {
+        return (int) invoke(handle("rm_special_function_count", FunctionDescriptor.of(ValueLayout.JAVA_INT)));
+    }
+
+    static String functionName(int function) {
+        if (function < 0 || function >= functionCount()) {
+            throw SpecialException.invalidArray("function", "unknown function id");
+        }
+        MethodHandle name = handle("rm_special_function_name", FunctionDescriptor.of(
+                ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG));
+        try (Arena arena = Arena.ofConfined()) {
+            for (long capacity = 64; ; capacity = Math.multiplyExact(capacity, 2)) {
+                MemorySegment buffer = arena.allocate(capacity);
+                if ((int) invoke(name, function, buffer, capacity) == 0) return buffer.getString(0);
+            }
+        }
+    }
+
+
     static String platform() {
         String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
         os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos"

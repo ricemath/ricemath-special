@@ -18,3 +18,45 @@ by index. See [the exact coverage reasons](../docs/language-coverage.md).
 The C harness replays `tests/data/ei/ei.tsv`, `tests/data/fresnel_trig/fresnel_trig.tsv`
 and `tests/data/polylog/polylog.tsv` through these scalar exports, and
 `tests/data/uncertain_reference_newer.tsv` through their measured forms.
+
+## Fermi, Fresnel, hypergeometric and Lambert calls
+
+All arguments and results are dimensionless. C domain errors become `#NUM!`;
+convergence errors become `#VALUE!`. Inputs must be finite.
+
+| Worksheet call | Arguments and result |
+| --- | --- |
+| `SPECIAL.FERMI_DIRAC(s,x)` | Order s and real x; normalized Fermi-Dirac integral. |
+| `SPECIAL.FERMI_DIRAC_HALF(x)` | Order one half. |
+| `SPECIAL.FERMI_DIRAC_MINUS_HALF(x)` | Order minus one half. |
+| `SPECIAL.FERMI_DIRAC_THREE_HALVES(x)` | Order three halves. |
+| `SPECIAL.FRESNEL_C(x)` | Cosine integral with quadratic phase. |
+| `SPECIAL.FRESNEL_S(x)` | Sine integral with quadratic phase. |
+| `SPECIAL.FRESNEL_F(x)` | Auxiliary F integral. |
+| `SPECIAL.FRESNEL_G(x)` | Auxiliary G integral. |
+| `SPECIAL.HARDY_Z(t)` | Real Hardy Z on the critical line. |
+| `SPECIAL.GRAM_POINT(n)` | Gram point; whole signed index from -1 to 10001. |
+| `SPECIAL.HYP1F1(a,b,x)` | Kummer M. |
+| `SPECIAL.HYP1F1_REGULARIZED(a,b,x)` | Kummer M divided by Gamma(b). |
+| `SPECIAL.HYPERU(a,b,x)` | Tricomi U; x must be positive. |
+| `SPECIAL.HYP2F1(a,b,c,x)` | Gauss hypergeometric function. |
+| `SPECIAL.HYP2F1_REGULARIZED(a,b,c,x)` | Gauss function divided by Gamma(c). |
+| `SPECIAL.LAMBERT_W0(x)` | Principal real W branch. |
+| `SPECIAL.LAMBERT_WM1(x)` | Lower real W branch. |
+| `SPECIAL.LAMBERT_W0_PRIME(x)` | Derivative of the principal branch. |
+| `SPECIAL.LAMBERT_WM1_PRIME(x)` | Derivative of the lower branch. |
+| `SPECIAL.LAMBERT_W0_BRANCH(p)` | Principal branch at distance p from -1/e. |
+| `SPECIAL.LAMBERT_WM1_BRANCH(p)` | Lower branch at distance p from -1/e. |
+| `SPECIAL.LAMBERT_W0_PRIME_BRANCH(p)` | Principal derivative at distance p. |
+| `SPECIAL.LAMBERT_WM1_PRIME_BRANCH(p)` | Lower derivative at distance p. |
+
+`FERMI_DIRAC`, `FRESNEL_C`, `FRESNEL_S`, `HYP1F1`, `HYPERU`, `LAMBERT_W0`
+and `LAMBERT_WM1` have `_U` forms. Supply the plain arguments followed by one
+standard deviation for each argument, in the same order. Exact hypergeometric
+parameters and the Fermi order require zero deviation. The result spills value,
+standard deviation and note. See the coverage table for the correlation-buffer,
+complex, paired-output and registry call exclusions.
+
+The C harness also replays `tests/data/lambert_w/lambert_w.tsv`,
+`tests/data/hyp1f1/hyp1f1.tsv`, `tests/data/hyperu/hyperu.tsv`,
+`tests/data/hyp2f1/hyp2f1_core.tsv` and `tests/data/zeta_complex/zeta_complex.tsv`.

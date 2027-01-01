@@ -6,38 +6,22 @@
 ! memory and expects the check to name it.
 program coverage
   implicit none
-  integer, parameter :: nexc = 54
-  ! Exceptions, with the reason of each group. A group is not written yet only when a later
-  ! task row owns it; the reason names that family:
-  ! - Remaining sine, sinh, logarithmic and auxiliary integrals, Voigt, Fresnel,
-  !   Lambert W and Wright omega:
-  !   these families return complex values, pairs or branch choices that the one-value module
-  !   interface does not carry yet; each family has its own row.
-  ! - Bulk statistics (call_batch_stats, summary_init, summary_values_get, summary_merge,
-  !   bulk_stats_merge): the summary handle is reached through the C interface only; the
-  !   Fortran module has no generic for it.
-  ! - Hypergeometric, polylogarithm, fixed-order Fermi-Dirac, complex zeta, Riemann-Siegel,
-  !   Hardy Z, Gram points, zeta zeros and Stieltjes constants: these families
-  !   are not in the module yet.
-  ! - function_id, function_count, function_arity, function_name and call_batch: the registry and
-  !   the bulk call are reached through rm_call_array (see the test bulk), not through a generic.
-  ! Remove a name from this list when the module gets the function: the test fails on a name
-  ! that is in the list and also in the module.
+  integer, parameter :: nexc = 27
+  ! Remaining families and C-only bulk helpers keep their existing exceptions.
+  ! Requested Fresnel, Lambert W, hypergeometric, fixed Fermi-Dirac, complex
+  ! Hurwitz zeta, Hardy Z, Gram points and registry calls must be present.
   character(len=32), parameter :: exceptions(nexc) = [character(len=32) :: &
     'sin_integral', 'sin_integral_si', 'sin_cos_integral', 'sinh_integral', &
     'log_integral', 'log_integral_offset', 'trig_integral_f', 'trig_integral_g', &
     'voigt_profile', 'voigt_profile_dgamma', 'voigt_profile_dsigma', 'voigt_profile_dx', &
-    'fresnel', 'fresnel_c', 'fresnel_f', 'fresnel_g', &
-    'fresnel_s', 'lambert_w0', 'lambert_w0_branch', 'lambert_w0_prime', &
-    'lambert_w0_prime_branch', 'lambert_wm1', 'lambert_wm1_branch', 'lambert_wm1_prime', &
-    'lambert_wm1_prime_branch', 'wright_omega', 'wright_omega_prime', 'hyp1f1', &
-    'hyp1f1_regularized', 'hyperu', 'ln_hyp1f1', 'hyp2f1', &
-    'hyp2f1_regularized', 'polylog', 'fermi_dirac_minus_half', 'fermi_dirac_half', &
-    'fermi_dirac_three_halves', 'zeta_complex', 'hurwitz_zeta_complex', 'riemann_siegel_theta', &
-    'hardy_z', 'gram_point', 'zeta_zero', 'stieltjes_gamma', &
-    'function_id', 'function_count', 'function_arity', 'function_name', &
+    'wright_omega', 'wright_omega_prime', &
+    'ln_hyp1f1', &
+    'polylog', &
+    'zeta_complex', 'riemann_siegel_theta', &
+    'zeta_zero', 'stieltjes_gamma', &
+    'function_id', 'function_arity', &
     'call_batch', 'call_batch_stats', 'summary_init', 'summary_values_get', &
-    'summary_merge', 'bulk_stats_merge']
+    'summary_merge']
   character(len=:), allocatable :: header, source, broken, uheader
   character(len=1024) :: hpath, spath, upath
   integer :: failures, nfound, p, nmiss
@@ -122,7 +106,8 @@ contains
   logical function in_module(name, text)
     character(len=*), intent(in) :: name, text
     in_module = index(text, new_line('a')//'  interface rm_'//name//new_line('a')) > 0 .or. &
-                index(text, 'function rm_'//name//'(') > 0
+                index(text, 'function rm_'//name//'(') > 0 .or. &
+                index(text, 'subroutine rm_'//name//'(') > 0
   end function in_module
 
   ! Walk the header: each token rm_special_<name>( without the suffix _f32 is one function.

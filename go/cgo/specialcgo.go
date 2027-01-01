@@ -266,3 +266,20 @@ func CallArray(name string, columns ...[]float64) (value []float64, status []int
 	}
 	return value, status, nil
 }
+
+// FunctionCount returns the number of functions in the C bulk catalogue.
+func FunctionCount() int { return int(C.rm_special_function_count()) }
+
+// FunctionName returns the C name for an id from zero through FunctionCount()-1.
+// An invalid id returns ErrBulkCall.
+func FunctionName(function int) (string, error) {
+	if function < 0 || function >= FunctionCount() {
+		return "", errors.Join(special.ErrBulkCall, errors.New("unknown function id"))
+	}
+	for capacity := 64; ; capacity *= 2 {
+		buffer := make([]C.char, capacity)
+		if C.rm_special_function_name(C.int32_t(function), &buffer[0], C.size_t(capacity)) == C.RM_SPECIAL_OK {
+			return C.GoString(&buffer[0]), nil
+		}
+	}
+}
