@@ -9,6 +9,20 @@ static int integral_name(const char *name) {
     }
     return 0;
 }
+static double integral_bound(char **fields, unsigned format, double expected) {
+    double bound = 0.0;
+    if (format == 0) {
+        const double scale = strtod(fields[5], NULL);
+        bound = strtod(fields[6], NULL) * 2.220446049250313e-16 * scale;
+    } else if (format == 1) {
+        /* The trigonometric reference tests use a relative bound plus an absolute floor at zeros. */
+        bound = 1e-15 * fabs(expected) + (strcmp(fields[3], "z") == 0 ? 2e-16 : 0.0);
+        if (fabs(expected) < DBL_MIN) { bound += DBL_TRUE_MIN; }
+    } else {
+        bound = strtod(fields[5], NULL) * fabs(expected);
+    }
+    return bound;
+}
 static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     const unsigned at = format == 2 ? 2U : 1U;
     const double args[3] = {strtod(fields[1], NULL), format == 2 ? strtod(fields[2], NULL) : 0.0, 0.0};
@@ -28,19 +42,9 @@ static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     }
     if (actual->xltype != xltypeNum) { return 0; }
     const double expected = strtod(fields[at + (format == 1 ? 1U : 2U)], NULL);
-    double bound = 0.0;
-    if (format == 0) {
-        const double scale = strtod(fields[5], NULL);
-        bound = strtod(fields[6], NULL) * 2.220446049250313e-16 * scale;
-    } else if (format == 1) {
-        /* The trigonometric reference tests use a relative bound plus an absolute floor at zeros. */
-        bound = 1e-15 * fabs(expected) + (strcmp(fields[3], "z") == 0 ? 2e-16 : 0.0);
-        if (fabs(expected) < DBL_MIN) { bound += DBL_TRUE_MIN; }
-    } else {
-        bound = strtod(fields[5], NULL) * fabs(expected);
-    }
-    return fabs(actual->val.num - expected) <= bound;
+    return fabs(actual->val.num - expected) <= integral_bound(fields, format, expected);
 }
+
 static unsigned integral_fields(char *line, char **fields) {
     unsigned count = 0;
     char *context = NULL;
