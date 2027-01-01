@@ -287,6 +287,11 @@ sub test_bulk {
         'fractional character index rejected' );
     isa_ok( dies { Math::RiceMath::Special::Complex::dirichlet_character_info( 0, 0 ); },
         ['Math::RiceMath::Special::Error::InvalidInput'] );
+    ok( dies { bulk_stats_merge( $whole, $whole ); },
+        'self merge rejected before native aliasing' );
+    ok( dies { call_batch_stats( 'erf', [ [1] ], { groups => [4_294_967_296], n_groups => 1 } ); },
+        'wide group id rejected'
+    );
     return;
 }
 

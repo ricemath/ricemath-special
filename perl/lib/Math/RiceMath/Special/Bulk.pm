@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Carp                  qw(croak);
 use Exporter              qw(import);
-use Scalar::Util          qw(looks_like_number);
+use Scalar::Util          qw(looks_like_number refaddr);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Special;
 use Math::RiceMath::Special::FFI;
@@ -87,13 +87,16 @@ sub _new_stats {
         || grep { ref $_ || !looks_like_number( $_ // q{} ) } @{$limits};
     my $hist = $options->{histogram} // [ 0, 0, 0 ];
     croak 'histogram must be [bins, low, high]' if ref $hist ne 'ARRAY' || @{$hist} != 3;
+    croak 'histogram edges must be plain numbers'
+        if grep { ref $_ || !looks_like_number( $_ // q{} ) } @{$hist}[ 1, 2 ];
     my $bins = _whole( $hist->[0] );
     croak 'at most 256 histogram bins' if $bins > 256;
     my $ids = $options->{groups} // [];
     croak 'groups must be an array' if ref $ids ne 'ARRAY';
     my $groups = _whole( $options->{n_groups} // 0 );
     _whole($_) for @{$ids};
-    croak 'group id outside range' if grep { $_ >= $groups } @{$ids};
+    croak 'group ids must fit unsigned 32-bit integers' if grep { $_ > 4_294_967_295 } @{$ids};
+    croak 'group id outside range'                      if grep { $_ >= $groups } @{$ids};
     my $layout = Math::RiceMath::Special::BulkRecord->new;
     $layout->size( $layout->_ffi_record_size );
     my $state = {
@@ -181,6 +184,8 @@ sub bulk_stats_merge {
             if ref $state ne 'HASH'
             || ref $state->{record} ne 'Math::RiceMath::Special::BulkRecord';
     }
+    croak 'cannot merge statistics with themselves'
+        if refaddr( $into->{record} ) == refaddr( $other->{record} );
     my $type = 'record(Math::RiceMath::Special::BulkRecord)*';
     _check(
         _function( 'bulk_stats_merge', [ $type, $type ] )->call( $into->{record}, $other->{record} )
