@@ -7,12 +7,12 @@ Forms omitted from the present C binding:
 | `airy_aip_zeros` | ratio and i64: no real number |
 | `airy_bi_zeros` | ratio and i64: no real number |
 | `airy_bip_zeros` | ratio and i64: no real number |
-| `bessel_j_fill` | ratio and i64: uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile |
-| `bessel_y_fill` | ratio and i64: uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile |
-| `bessel_i_fill` | ratio and i64: uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile |
-| `bessel_ie_fill` | ratio and i64: uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile |
-| `bessel_k_fill` | ratio and i64: uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile |
-| `bessel_ke_fill` | ratio and i64: uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile |
+| `bessel_j_fill` | ratio and i64: uncertain: bulk form of bessel_jn; use uncertain_rest::bessel_jn_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile |
+| `bessel_y_fill` | ratio and i64: uncertain: bulk form of bessel_yn; use uncertain_rest::bessel_yn_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile |
+| `bessel_i_fill` | ratio and i64: uncertain: bulk form of bessel_in; use uncertain_rest::bessel_in_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile |
+| `bessel_ie_fill` | ratio and i64: uncertain: bulk form of bessel_ine; use uncertain_rest::bessel_ine_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile |
+| `bessel_k_fill` | ratio and i64: uncertain: bulk form of bessel_kn; use uncertain_rest::bessel_kn_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile |
+| `bessel_ke_fill` | ratio and i64: uncertain: bulk form of bessel_kne; use uncertain_rest::bessel_kne_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile |
 | `bessel_j_zero` | ratio and i64: no real parameter |
 | `bessel_y_zero` | ratio and i64: no real parameter |
 | `bessel_j_prime_zero` | ratio and i64: no real parameter |
@@ -27,4 +27,4 @@ Forms omitted from the present C binding:
 | `gram_point` | ratio and i64: no real parameter |
 | `zeta_zero` | ratio and i64: no real parameter |
 | `stieltjes_gamma` | ratio and i64: no real parameter |
-| `dirichlet_l` | ratio and i64: generated form cannot name the DirichletCharacter parameter |
+| `dirichlet_l` | ratio and i64: generated form cannot name the DirichletCharacter parameter; uncertain: the form is dirichlet_l_u |

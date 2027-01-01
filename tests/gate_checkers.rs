@@ -13,9 +13,16 @@ assert set(exceptions) == {
     'airy', 'airy_scaled', 'bessel_ik_nu', 'bessel_jy_nu',
     'erf_complex', 'erfc_complex', 'erfi_complex', 'faddeeva_w', 'fresnel',
     'hyp1f1_regularized', 'sin_cos_integral',
+    'logsumexp', 'logsumexp_weighted',
 }
 assert not tool['bad_exceptions'](exceptions)
 for name, reason in exceptions.items():
+    if name in {'logsumexp', 'logsumexp_weighted'}:
+        assert 'Variable-length measured inputs' in reason and 'caller-owned scratch' in reason
+        assert 'fixed number of scalar measured parameters' in reason
+        if name == 'logsumexp_weighted':
+            assert 'weights' in reason and 'exact sign output' in reason
+        continue
     if name == 'hyp1f1_regularized':
         assert 'only x with exact a and b' in reason and 'every real parameter' in reason
         continue
@@ -35,6 +42,7 @@ names = {
     'airy', 'airy_scaled', 'bessel_ik_nu', 'bessel_jy_nu', 'bessel_i_nu',
     'erf_complex', 'erfc_complex', 'erfi_complex', 'faddeeva_w', 'fresnel',
     'hyp1f1_regularized', 'sin_cos_integral',
+    'logsumexp', 'logsumexp_weighted',
 }
 plain = ''.join(f'int32_t rm_special_{name}(void);\n' for name in names)
 header = 'int32_t rm_special_bessel_i_nu_u(rm_measured x);\n'

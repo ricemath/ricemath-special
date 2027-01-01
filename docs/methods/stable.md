@@ -89,3 +89,38 @@ Calculates sqrt(x^2 + y^2 + z^2). Steps the code does: any infinite input gives 
 ## Uncertainty forms
 
 The _u and _propagate functions of this module use the exact first derivative of the plain function (see the rules in src/stable.rs).
+
+## logsumexp_u
+
+The derivative of `ln(sum exp(x_j))` in `x_i` is the softmax weight
+`exp(x_i-m) / sum exp(x_j-m)`, with `m = max(x_j)`. For independent inputs,
+combine the derivative times each input standard deviation with `hypot`.
+Caller-owned scratch stores the nominal inputs; the plain call supplies the value.
+No external source was read; this is differentiation of the defining sum.
+
+Precision: nominal values match the plain f32 or f64 call bit for bit. Derivatives
+and accumulation use f64, then the standard deviation is rounded to the result type.
+Inputs must be finite; an empty list has no finite logarithm or slope. First-order
+propagation assumes small independent perturbations and does not include curvature.
+Validation: `tests/uncertain_rest4.rs::logsum_analytic_slopes_and_plain_bits`
+and `exact_inputs_and_f32_values` compare analytic spreads to relative tolerance 1e-6.
+
+## logsumexp_weighted_u
+
+For `S = sum w_i exp(x_i)`, differentiate `ln|S|`: the slopes are
+`w_i exp(x_i)/S` in `x_i` and `exp(x_i)/S` in `w_i`. Both sets of measured
+inputs are independent. Scale by the largest input with a nonzero nominal weight.
+Compute nonzero uncertainty contributions through logarithms to avoid overflow
+of an intermediate derivative when the final contribution is finite. Exact zero
+weights do not contribute an x slope. The plain call supplies logarithm and sign;
+the sign is an exact class, outside continuous uncertainty propagation.
+No external source was read; this is differentiation of the defining sum.
+
+Precision: nominal values match the plain call bit for bit for both float types;
+slopes and accumulation use f64. Return unavailable for a zero sum or an
+unrepresentable standard deviation. Warn with `NearLimit` when the linearized
+spread of S reaches half its magnitude. This local model does not model a sign
+change or the nonlinear distribution close to cancellation.
+Validation: `tests/uncertain_rest4.rs::weighted_analytic_slopes_both_signs_and_plain_bits`,
+`zero_weights_tiny_weights_and_cancellation_warning`, `exact_inputs_and_f32_values`
+and `domain_and_workspace_errors` test derivatives, values, limits and errors.

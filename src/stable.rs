@@ -1326,6 +1326,182 @@ pub fn xlogy_propagate<T: Float>(
     )
 }
 
+fn measured_work<'a, T: Float>(
+    xs: &[Measured<T>],
+    work: &'a mut [T],
+    name: &'static str,
+) -> Result<&'a [T], UncertainError> {
+    let work = work
+        .get_mut(..xs.len())
+        .ok_or_else(|| bad(name, "work slice is shorter than the input"))?;
+    for (x, slot) in xs.iter().zip(work.iter_mut()) {
+        if !x.value().is_finite() {
+            return Err(bad(name, "measured values must be finite").into());
+        }
+        *slot = x.value();
+    }
+    Ok(work)
+}
+
+fn sum_uncertain<T: Float>(value: T, sd: f64) -> Result<Uncertain<T>, UncertainError> {
+    let std_dev = T::from_f64(sd);
+    if !std_dev.is_finite() {
+        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+            reason: "the log-sum has no finite representable standard deviation",
+        }));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: None,
+    })
+}
+
+/// [`logsumexp`] for independent measured, finite, dimensionless inputs.
+///
+/// # Usage
+/// Supply a work slice with at least `xs.len()` elements; its prefix holds the
+/// nominal inputs on return. No allocation is performed. The derivative for
+/// input `i` is `exp(x_i) / sum exp(x_j)`.
+///
+/// Precision: the value has the bits of the plain call, for both float types;
+/// slopes and the sum of squares are evaluated in f64. Propagation is first order.
+///
+/// # Errors
+/// A short work slice or a nonfinite input gives a plain input error. An empty
+/// list or a nonrepresentable standard deviation gives `Unavailable`.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::{stable::logsumexp_u, uncertain::Measured};
+/// let xs = [Measured::new(1000.0_f64, 0.02).unwrap(); 2];
+/// let r = logsumexp_u(&xs, &mut [0.0; 2]).unwrap();
+/// assert!((r.std_dev - 0.02 / 2.0_f64.sqrt()).abs() < 1e-15);
+/// ```
+///
+/// # See also
+/// [`logsumexp_weighted_u`].
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#logsumexp_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
+pub fn logsumexp_u<T: Float>(
+    xs: &[Measured<T>],
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
+    let values = measured_work(xs, work, "xs")?;
+    let value = logsumexp(values);
+    if xs.is_empty() {
+        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+            reason: "an empty log-sum has no finite value or slope",
+        }));
+    }
+    let max = xs
+        .iter()
+        .fold(f64::NEG_INFINITY, |m, x| m.max(x.value().to_f64()));
+    let sum = xs
+        .iter()
+        .fold(0.0, |s, x| s + libm::exp(x.value().to_f64() - max));
+    let log_sum = libm::log(sum);
+    let sd = xs
+        .iter()
+        .filter(|x| x.std_dev() != T::ZERO)
+        .fold(0.0, |s, x| {
+            let part =
+                libm::exp((x.value().to_f64() - max) - log_sum + libm::log(x.std_dev().to_f64()));
+            libm::hypot(s, part)
+        });
+    sum_uncertain(value, sd)
+}
+
+/// [`logsumexp_weighted`] for independent measured inputs and weights.
+///
+/// # Usage
+/// Each work slice needs at least as many elements as its input and receives
+/// that input's nominal values in its prefix. Returns `(log_magnitude, sign)`;
+/// sign is an exact class, and only the logarithm has a standard deviation.
+/// The derivatives are `w_i exp(x_i)/S` and `exp(x_i)/S`, where `S = sum w_i exp(x_i)`.
+/// All inputs are finite and dimensionless. No allocation is performed.
+///
+/// Precision: nominal logarithm and sign keep the plain call's bits. Slopes are
+/// calculated in f64. This first-order local model does not describe sign changes;
+/// `NearLimit` warns when the linearized spread of S reaches half its magnitude.
+///
+/// # Errors
+/// Plain input errors for unequal lengths, short work slices or nonfinite inputs;
+/// `Unavailable` at cancellation or when a standard deviation cannot be represented.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::{stable::logsumexp_weighted_u, uncertain::Measured};
+/// let xs = [Measured::exact(0.0_f64); 2];
+/// let ws = [Measured::new(1.0_f64, 0.01).unwrap(); 2];
+/// let (r, sign) = logsumexp_weighted_u(&xs, &ws, &mut [0.0; 2], &mut [0.0; 2]).unwrap();
+/// assert_eq!(sign, 1.0);
+/// assert!((r.std_dev - 0.01 / 2.0_f64.sqrt()).abs() < 1e-15);
+/// ```
+///
+/// # See also
+/// [`logsumexp_u`].
+///
+/// # References
+///
+/// Method: `docs/methods/stable.md#logsumexp_weighted_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
+pub fn logsumexp_weighted_u<T: Float>(
+    xs: &[Measured<T>],
+    weights: &[Measured<T>],
+    work: &mut [T],
+    weight_work: &mut [T],
+) -> Result<(Uncertain<T>, T), UncertainError> {
+    let values = measured_work(xs, work, "xs")?;
+    let ws = measured_work(weights, weight_work, "weights")?;
+    let (value, sign) = logsumexp_weighted(values, ws)?;
+    if !value.is_finite() {
+        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+            reason: "the plain weighted log-sum has no finite logarithm or slope",
+        }));
+    }
+    let max = xs
+        .iter()
+        .zip(weights)
+        .filter(|(_, w)| w.value() != T::ZERO)
+        .fold(f64::NEG_INFINITY, |m, (x, _)| m.max(x.value().to_f64()));
+    let sum = xs
+        .iter()
+        .zip(weights)
+        .filter(|(_, w)| w.value() != T::ZERO)
+        .fold(0.0, |s, (x, w)| {
+            s + w.value().to_f64() * libm::exp(x.value().to_f64() - max)
+        });
+    let log_sum = libm::log(sum.abs());
+    let mut sd = 0.0;
+    for (x, w) in xs.iter().zip(weights) {
+        let exponent = (x.value().to_f64() - max) - log_sum;
+        if x.std_dev() != T::ZERO && w.value() != T::ZERO {
+            let part = libm::exp(
+                exponent + libm::log(w.value().to_f64().abs()) + libm::log(x.std_dev().to_f64()),
+            );
+            sd = libm::hypot(sd, part);
+        }
+        if w.std_dev() != T::ZERO {
+            let part = libm::exp(exponent + libm::log(w.std_dev().to_f64()));
+            sd = libm::hypot(sd, part);
+        }
+    }
+    let mut result = sum_uncertain(value, sd)?;
+    if sd >= 1.0 / 2.0 {
+        result.warning = Some(crate::uncertain::Warning {
+            kind: crate::uncertain::WarningKind::NearLimit,
+            input: "weights",
+        });
+    }
+    Ok((result, sign))
+}
+
 #[rustfmt::skip]
 #[path = "generated/stable.rs"]
 mod forms;

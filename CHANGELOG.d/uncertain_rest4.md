@@ -1,0 +1,4 @@
+- Added `stable::logsumexp_u` and `stable::logsumexp_weighted_u` for independent measured list inputs with caller-owned scratch and analytic derivatives. Resolved the six Bessel bulk uncertainty marks and recorded the existing three complex measured forms.
+- Registered both measured log-sum forms in the uncertainty scope survey and added checks for stale scope rows without recomputing the historical numeric survey.
+- Documented the measured-list and exact-sign limits of the C uncertainty ABI for the log-sum forms, with coverage regression checks that still reject missing scalar calls.
+- Keep the uncertainty scope generator regression in repository tests and skip it in the unpacked crate, where the generator and Python are absent.

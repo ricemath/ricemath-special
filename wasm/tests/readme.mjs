@@ -56,7 +56,7 @@ async function runInPackage(code, file) {
   try {
     const pkg = join(tmp, 'node_modules/@ricemath/special');
     await mkdir(pkg, { recursive: true });
-    for (const f of ['special.js', 'special.d.ts', 'package.json']) await copyFile(join(root, 'wasm/js', f), join(pkg, f));
+    for (const f of ['special.js', 'special.d.ts', 'number-forms.js', 'number-forms.d.ts', 'package.json']) await copyFile(join(root, 'wasm/js', f), join(pkg, f));
     await copyFile(wasmPath(), join(pkg, 'ricemath_special_wasm.wasm'));
     await writeFile(join(tmp, file), `${code.join('\n')}\n`);
     return execFileSync('node', [join(tmp, file)], { cwd: tmp, encoding: 'utf8' }).trimEnd().split('\n');

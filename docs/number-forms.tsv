@@ -33,12 +33,12 @@ bessel	bessel_k0e	yes	native	yes	rounded	yes		1.0_f64	First-order propagation; s
 bessel	bessel_k1e	yes	native	yes	rounded	yes		1.0_f64	First-order propagation; see docs/methods/uncertain_rest.md
 bessel	spherical_bessel_j	yes	native	yes	rounded	yes		2, 1.0_f64	First-order propagation; see docs/methods/uncertain_rest.md
 bessel	spherical_bessel_y	yes	native	yes	rounded	yes		2, 1.0_f64	First-order propagation; see docs/methods/uncertain_rest.md
-bessel	bessel_j_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
-bessel	bessel_y_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
-bessel	bessel_i_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
-bessel	bessel_ie_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
-bessel	bessel_k_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
-bessel	bessel_ke_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel	bessel_j_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: bulk form of bessel_jn; use uncertain_rest::bessel_jn_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel	bessel_y_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: bulk form of bessel_yn; use uncertain_rest::bessel_yn_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel	bessel_i_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: bulk form of bessel_in; use uncertain_rest::bessel_in_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel	bessel_ie_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: bulk form of bessel_ine; use uncertain_rest::bessel_ine_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel	bessel_k_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: bulk form of bessel_kn; use uncertain_rest::bessel_kn_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel	bessel_ke_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: bulk form of bessel_kne; use uncertain_rest::bessel_kne_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
 bessel_real	bessel_i_nu	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
 bessel_real	bessel_i_nu_scaled	yes	native	yes	rounded	yes		0.5_f64, 1.0_f64	
 bessel_real	bessel_k_nu	yes	native	yes	rounded	yes		1.0_f64 / 3.0, 2.0_f64	
@@ -159,8 +159,8 @@ stable	log1pexp	yes	native	yes	rounded	yes		-40.0_f64
 stable	log1mexp	yes	native	yes	rounded	yes		-1e-10_f64	
 stable	logaddexp	yes	native	yes	rounded	yes		1000.0_f64, 1000.0	
 stable	logsubexp	yes	native	yes	rounded	yes		0.0_f64, 1.0	
-stable	logsumexp	yes	native	-	rounded	yes		&[1000.0_f64, 1000.0, 1000.0]	uncertain: to do
-stable	logsumexp_weighted	yes	native	-	rounded	yes		&[0.0_f64, 0.0], &[1.0, -3.0]	uncertain: to do
+stable	logsumexp	yes	native	yes	rounded	yes		&[1000.0_f64, 1000.0, 1000.0]	Analytic first-order propagation; see docs/methods/stable.md
+stable	logsumexp_weighted	yes	native	yes	rounded	yes		&[0.0_f64, 0.0], &[1.0, -3.0]	Analytic first-order propagation; see docs/methods/stable.md
 stable	logit	yes	native	yes	rounded	yes		0.5_f64	
 stable	expit	yes	native	yes	rounded	yes		0.0_f64	
 stable	log_expit	yes	native	yes	rounded	yes		-1000.0_f64	
@@ -189,11 +189,11 @@ trig_integrals	cosh_integral	yes	native	yes	rounded	yes		1.0_f64
 trig_integrals	sin_cos_integral	yes	native	yes	rounded	yes		1.0_f64	
 trig_integrals	trig_integral_f	yes	native	yes	rounded	yes		100.0_f64	
 trig_integrals	trig_integral_g	yes	native	yes	rounded	yes		100.0_f64	
-zeta_complex/mod	zeta_complex	yes	native	yes	rounded	yes		2.0_f64, 0.0	
-zeta_complex/mod	hurwitz_zeta_complex	yes	native	yes	rounded	yes		2.0_f64, 0.0, 0.5	
+zeta_complex/mod	zeta_complex	yes	native	yes	rounded	yes		2.0_f64, 0.0	uncertain: the form is zeta_complex_u
+zeta_complex/mod	hurwitz_zeta_complex	yes	native	yes	rounded	yes		2.0_f64, 0.0, 0.5	uncertain: the form is hurwitz_zeta_complex_u
 zeta_complex/mod	riemann_siegel_theta	yes	native	yes	rounded	yes		0.0_f64	
 zeta_complex/mod	hardy_z	yes	native	yes	rounded	yes		14.134_725_141_734_694_f64	
 zeta_complex/mod	gram_point	yes	native	-	-	-			no real parameter
 zeta_complex/mod	zeta_zero	yes	native	-	-	-			no real parameter
 zeta_complex/mod	stieltjes_gamma	yes	native	-	-	-			no real parameter
-zeta_complex/mod	dirichlet_l	yes	-	yes	-	-			generated form cannot name the DirichletCharacter parameter
+zeta_complex/mod	dirichlet_l	yes	-	yes	-	-			generated form cannot name the DirichletCharacter parameter; uncertain: the form is dirichlet_l_u
