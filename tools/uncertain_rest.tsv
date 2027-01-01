@@ -45,3 +45,45 @@ distributions::student_t_sf	1.2; 8.0	0.0024; 0.016
 distributions::student_t_ppf	0.8; 8.0	0.0016; 0.016
 distributions::student_t_two_sided_quantile	0.8; 8.0	0.0016; 0.016
 distributions::f_quantile	0.3; 5.0; 8.0	0.0006; 0.01; 0.016
+distributions::f_quantile_upper	0.3; 5.0; 8.0	0.0006; 0.01; 0.016
+distributions::binomial_sf	3.0; 10.0; 0.4	0.0; 0.0; 0.001
+distributions::neg_binomial_cdf	3.0; 4.0; 0.5	0.0; 0.0; 0.001
+faddeeva::voigt_profile_dx	0.8; 1.2; 0.7	0.0016; 0.0024; 0.0014
+faddeeva::voigt_profile_dsigma	0.8; 1.2; 0.7	0.0016; 0.0024; 0.0014
+faddeeva::voigt_profile_dgamma	0.8; 1.2; 0.7	0.0016; 0.0024; 0.0014
+fresnel::fresnel_f	1.2	0.0024
+fresnel::fresnel_g	1.2	0.0024
+hyp2f1::hyp2f1	0.5; 1.5; 2.5; 0.3	0.001; 0.003; 0.005; 0.0006
+hyp2f1::hyp2f1_regularized	0.5; 1.5; 2.5; 0.3	0.001; 0.003; 0.005; 0.0006
+lambert_w::lambert_w0_branch	0.3	0.0006
+lambert_w::lambert_wm1_branch	0.2	0.0004
+lambert_w::lambert_w0_prime	1.2	0.0024
+lambert_w::lambert_wm1_prime	-0.2	0.0004
+lambert_w::lambert_w0_prime_branch	0.3	0.0006
+lambert_w::lambert_wm1_prime_branch	0.2	0.0004
+lambert_w::wright_omega_prime	1.2	0.0024
+polylog::fermi_dirac_minus_half	1.2	0.0024
+polylog::fermi_dirac_half	1.2	0.0024
+polylog::fermi_dirac_three_halves	1.2	0.0024
+stable::log1mexp	-1.5	0.003
+stable::logaddexp	1.2; 0.7	0.0024; 0.0014
+stable::logsubexp	1.2; 0.5	0.0024; 0.001
+stable::log_expit	0.8	0.0016
+stable::xlog1py	1.5; 0.4	0.003; 0.0008
+stable::entr	0.3	0.0006
+stable::rel_entr	0.3; 0.6	0.0006; 0.0012
+stable::sinc_pi	1.2	0.0024
+stable::cosm1	0.8	0.0016
+stable::powm1	1.5; 0.7	0.003; 0.0014
+stable::sqrt1pm1	0.4	0.0008
+stable::log1pmx	0.5	0.001
+stable::hypot3	1.0; 2.0; 3.0	0.002; 0.004; 0.006
+trig_integrals::sin_integral_si	1.2	0.0024
+trig_integrals::cos_integral_cin	1.2	0.0024
+trig_integrals::trig_integral_f	1.2	0.0024
+faddeeva::faddeeva_w	0.8; 0.6	0.0016; 0.0012
+faddeeva::erf_complex	0.8; 0.6	0.0016; 0.0012
+faddeeva::erfc_complex	0.8; 0.6	0.0016; 0.0012
+faddeeva::erfi_complex	0.8; 0.6	0.0016; 0.0012
+fresnel::fresnel	1.2	0.0024
+trig_integrals::sin_cos_integral	1.2	0.0024

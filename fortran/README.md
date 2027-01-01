@@ -69,6 +69,50 @@ The module also has the stable and spherical Bessel functions `rm_logsubexp`, `r
 
 The tests `airy_bessel` and `stable` compare the results with the reference data of `tests/data`. The test `coverage` reads the C header and fails when a function is not in the module and not in its list of exceptions.
 
+## Additional special functions
+
+These calls use the same `result, status, detail` convention as the other subroutines.
+`detail` is optional. Plain real calls accept `real(c_double)` or `real(c_float)` inputs
+under one generic name; the result uses the same kind.
+
+| Call (before result and status) | Result |
+|---|---|
+| `rm_bessel_in(n, x)` | Integer-order modified Bessel I. |
+| `rm_bessel_ine(n, x)` | Scaled integer-order modified Bessel I. |
+| `rm_bessel_jn(n, x)` | Integer-order Bessel J. |
+| `rm_bessel_kn(n, x)` | Integer-order modified Bessel K. |
+| `rm_bessel_kne(n, x)` | Scaled integer-order modified Bessel K. |
+| `rm_bessel_yn(n, x)` | Integer-order Bessel Y. |
+| `rm_cos_integral(x)` | Cosine integral Ci, for positive `x`. |
+| `rm_cos_integral_cin(x)` | Entire cosine integral Cin. |
+| `rm_cosh_integral(x)` | Hyperbolic cosine integral Chi. |
+| `rm_expint_ei(x)` | Exponential integral Ei. |
+| `rm_expint_ei_scaled(x)` | Scaled exponential integral Ei. |
+| `rm_expint_ein(x)` | Entire exponential integral Ein. |
+| `rm_fermi_dirac(s, x)` | Fermi-Dirac integral of order `s`. |
+| `rm_bose_einstein(s, x)` | Bose-Einstein integral of order `s`. |
+| `rm_erf_complex(re, im)` | Complex error function. |
+| `rm_erfc_complex(re, im)` | Complex complementary error function. |
+| `rm_erfi_complex(re, im)` | Complex imaginary error function. |
+| `rm_faddeeva_w(re, im)` | Faddeeva function. |
+| `rm_dirichlet_l(re, im, q, n)` | Dirichlet L-function for the Conrey character `(q, n)`. |
+| `rm_dirichlet_character_value(q, n, m)` | Character value at `m`. |
+| `rm_dirichlet_character_info(q, n)` | Four integer properties: principal flag, even flag, order, conductor. |
+
+Complex results use a two-element real array, with the real part first and the imaginary
+part second. Character properties use `integer(c_int32_t) :: result(4)`. Bessel orders and
+character labels use `integer(c_int32_t)`. Character labels and properties carry the C
+unsigned 32-bit bit patterns in this storage; the wrappers perform no integer arithmetic.
+The character-info call has one form because it has only integer inputs and outputs.
+
+The measured overloads of `rm_cos_integral`, `rm_cosh_integral`, `rm_expint_ei`,
+`rm_expint_ei_scaled`, `rm_expint_ein`, `rm_fermi_dirac` and `rm_bose_einstein` accept
+`measured` inputs and return `measured_result`. They reach the C `_u` and `_propagate`
+operations through the `_propagate` binding, as the other measured calls do. They accept
+optional `correlation` and `detail`. For Fermi-Dirac and Bose-Einstein, the order `s` must
+have standard deviation zero: its derivative is unavailable. The output gradient has
+an unavailable entry for that exact order and a derivative with respect to `x`.
+
 ## Bulk call
 
 `call rm_call_array(name, value, status, call_status, x1, x2)` calculates a whole column with one call into

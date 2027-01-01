@@ -3,7 +3,7 @@
 static int reference_scalar(HMODULE library, const char *name, double n, double x, XLOPER12 *copy) {
     for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (strcmp(entries[i].procedure + 4, name) != 0) { continue; }
-        const double args[3] = {entries[i].arity == 2 ? n : x, x, 0.0};
+        const double args[4] = {entries[i].arity == 2 ? n : x, x, 0.0};
         const XLOPER12 *actual = invoke(library, i, args);
         if (actual == NULL) { return 0; }
         *copy = *actual;

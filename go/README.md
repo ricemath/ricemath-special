@@ -13,6 +13,15 @@ A scientist can use it to scale a very large factorial, for example `ln_gamma(10
 Each function checks its inputs. When an input is not valid, the function returns an error and not a wrong number.
 The library needs no other package. It allocates no memory and it works without the standard library.
 
+## Bulk catalogue
+
+With the `ricemath_capi` build tag, `specialcgo.FunctionCount()` returns the number of bulk functions.
+`specialcgo.FunctionName(id)` returns the C name for an id from zero through count minus one;
+an invalid id returns an error wrapping `special.ErrBulkCall`.
+`specialcgo.Statistics.Merge` joins summaries when both objects request only a summary.
+The pure Go character API uses `NewDirichletCharacter`, its `IsPrincipal`, `IsEven`, `Order` and
+`Conductor` methods, and `DirichletValue` to evaluate the character.
+
 ## Install
 
 Install the Go module with `go get ricemath.com/special@v0.1.2`. To build it from a checkout of the repository instead:

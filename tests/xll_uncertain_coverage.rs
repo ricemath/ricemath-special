@@ -18,21 +18,8 @@ const NOT_POSSIBLE: &[(&str, &str)] = &[
     ("bessel_k_nu", NO_GENERATED_XLL_FORM),
     ("bessel_k_nu_scaled", NO_GENERATED_XLL_FORM),
     ("bessel_y_nu", NO_GENERATED_XLL_FORM),
-    ("bose_einstein", NO_GENERATED_XLL_FORM),
-    ("cosh_integral", NO_GENERATED_XLL_FORM),
-    ("cos_integral", NO_GENERATED_XLL_FORM),
-    ("expint_ei", NO_GENERATED_XLL_FORM),
-    ("expint_ein", NO_GENERATED_XLL_FORM),
-    ("expint_ei_scaled", NO_GENERATED_XLL_FORM),
     ("expit", NO_GENERATED_XLL_FORM),
     ("exprel", NO_GENERATED_XLL_FORM),
-    ("fermi_dirac", NO_GENERATED_XLL_FORM),
-    ("fresnel_c", NO_GENERATED_XLL_FORM),
-    ("fresnel_s", NO_GENERATED_XLL_FORM),
-    ("hyp1f1", NO_GENERATED_XLL_FORM),
-    ("hyperu", NO_GENERATED_XLL_FORM),
-    ("lambert_w0", NO_GENERATED_XLL_FORM),
-    ("lambert_wm1", NO_GENERATED_XLL_FORM),
     ("log1pexp", NO_GENERATED_XLL_FORM),
     ("log_integral", NO_GENERATED_XLL_FORM),
     ("log_integral_offset", NO_GENERATED_XLL_FORM),
@@ -114,6 +101,10 @@ fn load() -> (BTreeSet<String>, BTreeSet<String>) {
 
 #[test]
 fn every_uncertainty_function_has_an_xll_form() {
+    if !root().join("excel-xll").is_dir() {
+        println!("XLL coverage skipped in packaged crate");
+        return;
+    }
     let (header, xll) = load();
     assert!(
         header.len() >= 40,
@@ -126,6 +117,10 @@ fn every_uncertainty_function_has_an_xll_form() {
 
 #[test]
 fn a_removed_xll_form_fails_and_is_named() {
+    if !root().join("excel-xll").is_dir() {
+        println!("XLL coverage skipped in packaged crate");
+        return;
+    }
     let (header, mut xll) = load();
     assert!(xll.remove("erfi"), "erfi has an XLL form");
     let found = problems(&header, &xll, NOT_POSSIBLE);
@@ -134,6 +129,10 @@ fn a_removed_xll_form_fails_and_is_named() {
 
 #[test]
 fn every_list_entry_has_a_real_reason() {
+    if !root().join("excel-xll").is_dir() {
+        println!("XLL coverage skipped in packaged crate");
+        return;
+    }
     for (name, reason) in NOT_POSSIBLE {
         assert!(!reason.trim().is_empty(), "{name}: empty reason");
         assert!(
@@ -149,4 +148,60 @@ fn every_list_entry_has_a_real_reason() {
     };
     assert_eq!(with(("x", "Not written yet")), 1);
     assert_eq!(with(("x", " ")), 1);
+}
+
+#[test]
+fn assigned_special_functions_have_scalar_and_measured_exports() {
+    // Given the source checkout, every supported special call has exactly one export.
+    let path = root().join("excel-xll/src/udf_list.h");
+    if !path.exists() {
+        println!("XLL source inventory skipped in packaged crate");
+        return;
+    }
+    let text = fs::read_to_string(path).expect("XLL scalar list");
+    let names = [
+        "fermi_dirac",
+        "fermi_dirac_half",
+        "fermi_dirac_minus_half",
+        "fermi_dirac_three_halves",
+        "fresnel_c",
+        "fresnel_s",
+        "fresnel_f",
+        "fresnel_g",
+        "gram_point",
+        "hardy_z",
+        "hyp1f1",
+        "hyp1f1_regularized",
+        "hyp2f1",
+        "hyp2f1_regularized",
+        "hyperu",
+        "lambert_w0",
+        "lambert_w0_branch",
+        "lambert_w0_prime",
+        "lambert_w0_prime_branch",
+        "lambert_wm1",
+        "lambert_wm1_branch",
+        "lambert_wm1_prime",
+        "lambert_wm1_prime_branch",
+    ];
+    for name in names {
+        assert_eq!(text.matches(&format!("UDF({name},")).count(), 1, "{name}");
+    }
+    let text =
+        fs::read_to_string(root().join("excel-xll/src/udf_list_u.h")).expect("XLL measured list");
+    for name in [
+        "fermi_dirac",
+        "fresnel_c",
+        "fresnel_s",
+        "hyp1f1",
+        "hyperu",
+        "lambert_w0",
+        "lambert_wm1",
+    ] {
+        assert_eq!(
+            text.matches(&format!("UDFU({name},")).count(),
+            1,
+            "{name}_u"
+        );
+    }
 }
