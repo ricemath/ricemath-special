@@ -166,33 +166,33 @@ my @functions = (
     [ 'binomial_sf',         'rm_special_binomial_sf',         [qw(k n p)] ],
     [ 'neg_binomial_cdf',    'rm_special_neg_binomial_cdf',    [qw(k r p)] ],
 
-    [ 'cos_integral',     'rm_special_cos_integral',     [qw(x)] ],
-    [ 'cos_integral_cin', 'rm_special_cos_integral_cin', [qw(x)] ],
-    [ 'cosh_integral',    'rm_special_cosh_integral',    [qw(x)] ],
-    [ 'expint_ei',        'rm_special_expint_ei',        [qw(x)] ],
-    [ 'expint_ei_scaled', 'rm_special_expint_ei_scaled', [qw(x)] ],
-    [ 'expint_ein',       'rm_special_expint_ein',       [qw(x)] ],
-    [ 'log_integral',     'rm_special_log_integral',     [qw(x)] ],
-    [ 'fresnel_c',        'rm_special_fresnel_c',        [qw(x)] ],
-    [ 'fresnel_s',        'rm_special_fresnel_s',        [qw(x)] ],
-    [ 'fresnel_f',        'rm_special_fresnel_f',        [qw(x)] ],
-    [ 'fresnel_g',        'rm_special_fresnel_g',        [qw(x)] ],
-    [ 'lambert_w0',       'rm_special_lambert_w0',       [qw(x)] ],
-    [ 'lambert_wm1',      'rm_special_lambert_wm1',      [qw(x)] ],
-    [ 'lambert_w0_prime',  'rm_special_lambert_w0_prime',  [qw(x)] ],
-    [ 'lambert_wm1_prime', 'rm_special_lambert_wm1_prime', [qw(x)] ],
-    [ 'lambert_w0_branch',  'rm_special_lambert_w0_branch',  [qw(p)] ],
-    [ 'lambert_wm1_branch', 'rm_special_lambert_wm1_branch', [qw(p)] ],
+    [ 'cos_integral',             'rm_special_cos_integral',             [qw(x)] ],
+    [ 'cos_integral_cin',         'rm_special_cos_integral_cin',         [qw(x)] ],
+    [ 'cosh_integral',            'rm_special_cosh_integral',            [qw(x)] ],
+    [ 'expint_ei',                'rm_special_expint_ei',                [qw(x)] ],
+    [ 'expint_ei_scaled',         'rm_special_expint_ei_scaled',         [qw(x)] ],
+    [ 'expint_ein',               'rm_special_expint_ein',               [qw(x)] ],
+    [ 'log_integral',             'rm_special_log_integral',             [qw(x)] ],
+    [ 'fresnel_c',                'rm_special_fresnel_c',                [qw(x)] ],
+    [ 'fresnel_s',                'rm_special_fresnel_s',                [qw(x)] ],
+    [ 'fresnel_f',                'rm_special_fresnel_f',                [qw(x)] ],
+    [ 'fresnel_g',                'rm_special_fresnel_g',                [qw(x)] ],
+    [ 'lambert_w0',               'rm_special_lambert_w0',               [qw(x)] ],
+    [ 'lambert_wm1',              'rm_special_lambert_wm1',              [qw(x)] ],
+    [ 'lambert_w0_prime',         'rm_special_lambert_w0_prime',         [qw(x)] ],
+    [ 'lambert_wm1_prime',        'rm_special_lambert_wm1_prime',        [qw(x)] ],
+    [ 'lambert_w0_branch',        'rm_special_lambert_w0_branch',        [qw(p)] ],
+    [ 'lambert_wm1_branch',       'rm_special_lambert_wm1_branch',       [qw(p)] ],
     [ 'lambert_w0_prime_branch',  'rm_special_lambert_w0_prime_branch',  [qw(p)] ],
     [ 'lambert_wm1_prime_branch', 'rm_special_lambert_wm1_prime_branch', [qw(p)] ],
-    [ 'hardy_z',          'rm_special_hardy_z',          [qw(t)] ],
-    [ 'gram_point',       'rm_special_gram_point',       [qw(n)], [ 'sint32' ] ],
-    [ 'bessel_in',        'rm_special_bessel_in',        [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_ine',       'rm_special_bessel_ine',       [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_jn',        'rm_special_bessel_jn',        [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_kn',        'rm_special_bessel_kn',        [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_kne',       'rm_special_bessel_kne',       [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_yn',        'rm_special_bessel_yn',        [qw(n x)], [ 'sint32', undef ] ],
+    [ 'hardy_z',                  'rm_special_hardy_z',                  [qw(t)] ],
+    [ 'gram_point',               'rm_special_gram_point',               [qw(n)], ['sint32'] ],
+    [ 'bessel_in',                'rm_special_bessel_in',  [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_ine',               'rm_special_bessel_ine', [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_jn',                'rm_special_bessel_jn',  [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_kn',                'rm_special_bessel_kn',  [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_kne',               'rm_special_bessel_kne', [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_yn',                'rm_special_bessel_yn',  [qw(n x)], [ 'sint32', undef ] ],
 
     # Airy and Bessel functions: the C library has no uncertain form for them.
     [ 'airy_ai',            'rm_special_airy_ai',            [qw(x)] ],
@@ -238,11 +238,13 @@ my @list_functions = (
 my %no_propagate
     = map { $_->[0] => 1 } grep { $_->[0] =~ /\A(?:airy|bessel|spherical_bessel)/xms } @functions;
 
-$no_propagate{$_} = 1 for (
+$no_propagate{$_} = 1
+    for (
     qw(cos_integral_cin fresnel_f fresnel_g hardy_z gram_point),
-    map { ( "lambert_$_", "lambert_${_}_prime", "lambert_${_}_branch", "lambert_${_}_prime_branch" ) }
-        qw(w0 wm1)
-);
+    map {
+        ( "lambert_$_", "lambert_${_}_prime", "lambert_${_}_branch", "lambert_${_}_prime_branch" )
+    } qw(w0 wm1)
+    );
 
 # Measured calls: reached only after the plain path found a reference argument.
 my %exact_count = ( binomial_cdf => 2, expint_en => 1, polygamma => 1 );
@@ -390,11 +392,14 @@ for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
     push @EXPORT_OK, $public;
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table install.
     *{$public} = sub {
-        Math::RiceMath::Special::Error::InvalidInput->throw( message => "$public requires 1 arguments" )
+        Math::RiceMath::Special::Error::InvalidInput->throw(
+            message => "$public requires 1 arguments" )
             if @_ != 1;
         _invalid( 'value', "$public has no uncertain form" ) if ref $_[0];
-        $function //= Math::RiceMath::Special::FFI::instance()
-            ->function( 'rm_special_' . $public, [ $type, "$type*", "$type*", 'detail' ], 'sint32' );
+        $function
+            //= Math::RiceMath::Special::FFI::instance()
+            ->function( 'rm_special_' . $public, [ $type, "$type*", "$type*", 'detail' ],
+            'sint32' );
         my ( $c, $s ) = ( 0, 0 );
         my $detail = Math::RiceMath::Special::FFI::Detail->new;
         my $status = $function->call( $_[0], \$s, \$c, $detail );
