@@ -91,9 +91,9 @@ def test_underflow_reference_rounding() -> None:
     )
     _, _, _, expected, bound = row
     tolerance = bound * _EPS["_f32"]
-    _equal(_reference_close(-0.0, expected, tolerance, "_f32"), True)
-    _equal(_reference_close(-(2.0**-149), expected, tolerance, "_f32"), False)
-    _equal(_reference_close(0.0, expected, tolerance, ""), False)
+    _equal(_reference_close(-0.0, expected, tolerance, "_f32"), expected=True)
+    _equal(_reference_close(-(2.0**-149), expected, tolerance, "_f32"), expected=False)
+    _equal(_reference_close(0.0, expected, tolerance, ""), expected=False)
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
