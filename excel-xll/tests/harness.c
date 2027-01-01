@@ -16,11 +16,14 @@
 typedef XLOPER12 * (WINAPI *unary_udf)(double);
 typedef XLOPER12 * (WINAPI *binary_udf)(double, double);
 typedef XLOPER12 * (WINAPI *ternary_udf)(double, double, double);
+typedef XLOPER12 * (WINAPI *quaternary_udf)(double, double, double, double);
 /* A zero index must be a whole number of 32 bits, as the UDF requires. */
 static int whole_number(double value) { return value >= 0.0 && value <= (double)UINT32_MAX && value == (double)(uint32_t)value; }
 #define CALL_unary(name, a, out) rm_special_##name((a)[0], (out), NULL)
 #define CALL_binary(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
 #define CALL_ternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (out), NULL)
+#define CALL_quaternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (a)[3], (out), NULL)
+#define CALL_signed_index(name, a, out) (!((a)[0] >= (double)INT32_MIN && (a)[0] <= (double)INT32_MAX) || (a)[0] != (double)(int32_t)(a)[0] ? RM_SPECIAL_INVALID_INPUT : rm_special_##name((int32_t)(a)[0], (out), NULL))
 #define CALL_order(name, a, out) rm_special_##name((uint32_t)(a)[0], (a)[1], (out), NULL)
 #define CALL_nu_x(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
 #define CALL_zero(name, a, out) (whole_number((a)[0]) == 0 || whole_number((a)[1]) == 0 ? RM_SPECIAL_INVALID_INPUT : rm_special_##name((uint32_t)(a)[0], (uint32_t)(a)[1], (out), NULL))
@@ -31,6 +34,8 @@ static int whole_number(double value) { return value >= 0.0 && value <= (double)
 #define ARITY_unary 1
 #define ARITY_binary 2
 #define ARITY_ternary 3
+#define ARITY_quaternary 4
+#define ARITY_signed_index 1
 #define ARITY_order 2
 #define ARITY_zero 2
 #define ARITY_nu_x 2
@@ -171,6 +176,7 @@ static const XLOPER12 *invoke(HMODULE library, unsigned index, const double *arg
     switch (entries[index].arity) {
         case 1: return ((unary_udf)(void (*)(void))address)(args[0]);
         case 2: return ((binary_udf)(void (*)(void))address)(args[0], args[1]);
+        case 4: return ((quaternary_udf)(void (*)(void))address)(args[0], args[1], args[2], args[3]);
         default: return ((ternary_udf)(void (*)(void))address)(args[0], args[1], args[2]);
     }
 }
@@ -198,7 +204,7 @@ static void exercise_family(HMODULE library, unsigned index) {
     for (unsigned i = 0; i < sizeof(points) / sizeof(points[0]); ++i) {
         /* The zero functions take two whole numbers n and k. */
         const double second = strstr(entries[index].procedure, "_zero") != NULL ? 2.0 : 0.75;
-        const double args[] = {points[i], second, 0.25};
+        const double args[] = {points[i], second, 0.25, 0.25};
         double expected = 0.0;
         const int32_t code = entries[index].core(args, &expected);
         const XLOPER12 *actual = invoke(library, index, args);
@@ -217,10 +223,12 @@ static void exercise_family(HMODULE library, unsigned index) {
 }
 /* Given an input outside the domain, the UDF gives #NUM! like the other functions. */
 static void check_family_domain(HMODULE library) {
-    static const struct { const char *procedure; double args[3]; } invalid[] = {
+    static const struct { const char *procedure; double args[4]; } invalid[] = {
         {"xll_log1mexp", {0.5, 0.0, 0.0}}, {"xll_logit", {2.0, 0.0, 0.0}}, {"xll_log1pmx", {-2.0, 0.0, 0.0}},
         {"xll_logsubexp", {0.0, 1.0, 0.0}}, {"xll_sqrt1pm1", {-2.0, 0.0, 0.0}}, {"xll_powm1", {-2.0, 0.5, 0.0}},
-        {"xll_bessel_y0", {-1.0, 0.0, 0.0}}, {"xll_bessel_k0", {-1.0, 0.0, 0.0}}
+        {"xll_bessel_y0", {-1.0, 0.0, 0.0}}, {"xll_bessel_k0", {-1.0, 0.0, 0.0}},
+        {"xll_gram_point", {0.5, 0.0, 0.0}}, {"xll_gram_point", {-2.0, 0.0, 0.0}},
+        {"xll_gram_point", {-2147483649.0, 0.0, 0.0}}, {"xll_gram_point", {2147483648.0, 0.0, 0.0}}
     };
     for (unsigned i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         for (unsigned j = 0; j < sizeof(entries) / sizeof(entries[0]); ++j) {
@@ -288,7 +296,7 @@ static void exercise_list(HMODULE library, unsigned index) {
     check_list_bad(library, index, kind);
 }
 static void exercise(HMODULE library, unsigned index) {
-    double args[] = {0.5, 0.5, 0.5};
+    double args[] = {0.5, 0.5, 0.5, 0.25};
     const char *name = entries[index].procedure + 4;
     if (is_family(name) != 0) { exercise_family(library, index); return; }
     if (strcmp(name, "binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
@@ -296,6 +304,9 @@ static void exercise(HMODULE library, unsigned index) {
     if (strcmp(name, "poisson_cdf") == 0 || strcmp(name, "poisson_sf") == 0) { args[0] = 1.0; args[1] = 2.0; }
     if (strcmp(name, "ln_normal_quantile") == 0) { args[0] = -1.0; }
     if (strcmp(name, "bose_einstein") == 0) { args[0] = 1.5; args[1] = -1.0; }
+    if (strncmp(name, "lambert_w", 9) == 0 && strstr(name, "branch") != NULL) { args[0] = 0.1; }
+    if (strcmp(name, "gram_point") == 0) { args[0] = 0.0; }
+    if (strncmp(name, "lambert_wm1", 11) == 0 && strstr(name, "branch") == NULL) { args[0] = -0.1; }
     if (strcmp(name, "hurwitz_zeta") == 0) { args[0] = 2.0; }
     if (strcmp(name, "polygamma") == 0 || strcmp(name, "expint_en") == 0 || strncmp(name, "spherical_bessel_", 17) == 0) { args[0] = 1.0; }
     if (strstr(name, "bessel_") == name && strstr(name, "_zero") != NULL) { args[0] = 1.0; args[1] = 2.0; }
@@ -321,7 +332,7 @@ static void check_struve(HMODULE library) {
     for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (strncmp(entries[i].procedure, "xll_struve_", 11) != 0) { continue; }
         for (unsigned j = 0; j < sizeof(points) / sizeof(points[0]); ++j) {
-            const double args[] = {points[j], 0.0, 0.0};
+            const double args[] = {points[j], 0.0, 0.0, 0.0};
             double expected = 0.0;
             const int32_t code = entries[i].core(args, &expected);
             const XLOPER12 *actual = invoke(library, i, args);
@@ -344,10 +355,10 @@ static void check_orders(HMODULE library) {
     for (unsigned i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
         if (strcmp(entries[i].names, "n,x") != 0) { continue; }
         for (unsigned j = 0; j < sizeof(invalid) / sizeof(invalid[0]); ++j) {
-            const double args[] = {invalid[j], 0.5, 0.0};
+            const double args[] = {invalid[j], 0.5, 0.0, 0.0};
             check_error(invoke(library, i, args));
         }
-        double args[] = {0.0, 0.5, 0.0};
+        double args[] = {0.0, 0.5, 0.0, 0.0};
         const XLOPER12 *zero = invoke(library, i, args);
         check(zero != NULL && zero->xltype == xltypeNum);
         args[0] = 4294967295.0;
@@ -402,11 +413,11 @@ static int replay_row(HMODULE library, char **fields, unsigned *skipped) {
     while (index < sizeof(entries) / sizeof(entries[0]) &&
            strcmp(entries[index].procedure + 4, fields[2]) != 0) { ++index; }
     if (index == sizeof(entries) / sizeof(entries[0])) { ++*skipped; return 1; }
-    double args[3] = {0};
+    double args[4] = {0};
     char *context = NULL;
     const char *arg = strtok_s(fields[4], ",", &context);
     unsigned count = 0;
-    while (arg != NULL && count < 3) {
+    while (arg != NULL && count < 4) {
         if (decode_bits(arg, &args[count]) == 0) { return 0; }
         ++count;
         arg = strtok_s(NULL, ",", &context);
@@ -487,6 +498,7 @@ static unsigned replay(HMODULE library, const char *path) {
 #include "uncertain.inc"
 #include "integrals.inc"
 #include "reference.inc"
+#include "special.inc"
 static void check_replay_format(void) {
     char valid[] = "R\tf64\terf\tformat\t-\t0\t-\t-\r\n";
     char extra[] = "R\tf64\terf\tformat\t-\t0\t-\t-\t\n";
@@ -539,6 +551,7 @@ int main(int argc, char **argv) {
     failures += check_uncertain(library, "tests/data/uncertain_reference.tsv");
     failures += check_reference(library);
     failures += check_integrals(library);
+    failures += check_special(library);
     if (strcmp(argv[2], "--docs-only") != 0) { failures += replay(library, argv[2]); }
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};

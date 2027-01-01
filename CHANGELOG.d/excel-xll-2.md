@@ -1,0 +1,1 @@
+- Add Excel XLL exports and generated-reference replay for real Fermi-Dirac, Fresnel, hypergeometric, Hardy Z, Gram point and Lambert W functions, including seven measured forms; document unsupported pair, complex, registry and correlation-buffer calls.

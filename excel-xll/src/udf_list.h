@@ -4,24 +4,32 @@
 #define PARAMS_unary double a
 #define PARAMS_binary double a, double b
 #define PARAMS_ternary double a, double b, double c
+#define PARAMS_quaternary double a, double b, double c, double d
+#define PARAMS_signed_index double a
 #define PARAMS_order PARAMS_binary
 #define PARAMS_zero PARAMS_binary
 #define PARAMS_nu_x PARAMS_binary
 #define PASS_unary a
 #define PASS_binary a, b
 #define PASS_ternary a, b, c
+#define PASS_quaternary a, b, c, d
+#define PASS_signed_index a
 #define PASS_order PASS_binary
 #define PASS_zero PASS_binary
 #define PASS_nu_x PASS_binary
 #define TYPE_unary "QB$"
 #define TYPE_binary "QBB$"
 #define TYPE_ternary "QBBB$"
+#define TYPE_quaternary "QBBBB$"
+#define TYPE_signed_index TYPE_unary
 #define TYPE_order TYPE_binary
 #define TYPE_zero TYPE_binary
 #define TYPE_nu_x TYPE_binary
 #define NAMES_unary "x"
 #define NAMES_binary "a,b"
 #define NAMES_ternary "a,b,c"
+#define NAMES_quaternary "a,b,c,x"
+#define NAMES_signed_index "n"
 #define NAMES_order "n,x"
 #define NAMES_zero "n,k"
 #define NAMES_nu_x "nu,x"
@@ -150,3 +158,26 @@ UDF(cosh_integral, COSH_INTEGRAL, unary, "Hyperbolic cosine integral Chi. Dimens
 UDF(expint_ei, EXPINT_EI, unary, "Exponential integral Ei. Dimensionless arguments and result.")
 UDF(expint_ei_scaled, EXPINT_EI_SCALED, unary, "Exponentially scaled exponential integral Ei. Dimensionless arguments and result.")
 UDF(expint_ein, EXPINT_EIN, unary, "Entire exponential integral Ein. Dimensionless arguments and result.")
+UDF(fermi_dirac_half, FERMI_DIRAC_HALF, unary, "fermi dirac half. Dimensionless finite inputs and result.")
+UDF(fermi_dirac_minus_half, FERMI_DIRAC_MINUS_HALF, unary, "fermi dirac minus half. Dimensionless finite inputs and result.")
+UDF(fermi_dirac_three_halves, FERMI_DIRAC_THREE_HALVES, unary, "fermi dirac three halves. Dimensionless finite inputs and result.")
+UDF(fresnel_c, FRESNEL_C, unary, "Cosine integral with quadratic phase. Dimensionless finite inputs and result.")
+UDF(fresnel_s, FRESNEL_S, unary, "Sine integral with quadratic phase. Dimensionless finite inputs and result.")
+UDF(fresnel_f, FRESNEL_F, unary, "Auxiliary F integral with quadratic phase. Dimensionless finite inputs and result.")
+UDF(fresnel_g, FRESNEL_G, unary, "Auxiliary G integral with quadratic phase. Dimensionless finite inputs and result.")
+UDF(hardy_z, HARDY_Z, unary, "hardy z. Dimensionless finite inputs and result.")
+UDF(lambert_w0, LAMBERT_W0, unary, "lambert w0. Dimensionless finite inputs and result.")
+UDF(lambert_w0_branch, LAMBERT_W0_BRANCH, unary, "lambert w0 branch. Dimensionless finite inputs and result.")
+UDF(lambert_w0_prime, LAMBERT_W0_PRIME, unary, "lambert w0 prime. Dimensionless finite inputs and result.")
+UDF(lambert_w0_prime_branch, LAMBERT_W0_PRIME_BRANCH, unary, "lambert w0 prime branch. Dimensionless finite inputs and result.")
+UDF(lambert_wm1, LAMBERT_WM1, unary, "lambert wm1. Dimensionless finite inputs and result.")
+UDF(lambert_wm1_branch, LAMBERT_WM1_BRANCH, unary, "lambert wm1 branch. Dimensionless finite inputs and result.")
+UDF(lambert_wm1_prime, LAMBERT_WM1_PRIME, unary, "lambert wm1 prime. Dimensionless finite inputs and result.")
+UDF(lambert_wm1_prime_branch, LAMBERT_WM1_PRIME_BRANCH, unary, "lambert wm1 prime branch. Dimensionless finite inputs and result.")
+UDF(fermi_dirac, FERMI_DIRAC, binary, "fermi dirac. Dimensionless finite inputs and result.")
+UDF(gram_point, GRAM_POINT, signed_index, "gram point. Dimensionless finite inputs and result.")
+UDF(hyp1f1, HYP1F1, ternary, "hyp1f1. Dimensionless finite inputs and result.")
+UDF(hyp1f1_regularized, HYP1F1_REGULARIZED, ternary, "hyp1f1 regularized. Dimensionless finite inputs and result.")
+UDF(hyperu, HYPERU, ternary, "hyperu. Dimensionless finite inputs and result.")
+UDF(hyp2f1, HYP2F1, quaternary, "hyp2f1. Dimensionless finite inputs and result.")
+UDF(hyp2f1_regularized, HYP2F1_REGULARIZED, quaternary, "hyp2f1 regularized. Dimensionless finite inputs and result.")

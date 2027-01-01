@@ -113,6 +113,48 @@ optional `correlation` and `detail`. For Fermi-Dirac and Bose-Einstein, the orde
 have standard deviation zero: its derivative is unavailable. The output gradient has
 an unavailable entry for that exact order and a derivative with respect to `x`.
 
+## Fresnel, hypergeometric, Lambert W and zeta calls
+
+These subroutines accept both `real(c_double)` and `real(c_float)` under the
+same generic name, with `result, status` and optional `detail` after the inputs.
+
+| Call before result and status | Result |
+| --- | --- |
+| `rm_fermi_dirac_half(x)`, `rm_fermi_dirac_minus_half(x)`, `rm_fermi_dirac_three_halves(x)` | Fixed-order Fermi-Dirac integrals. |
+| `rm_fresnel_c(x)`, `rm_fresnel_s(x)` | Fresnel cosine and sine integrals. |
+| `rm_fresnel_f(x)`, `rm_fresnel_g(x)` | Fresnel auxiliary functions. |
+| `rm_fresnel(x)` | Two-element array: S first, C second, as in the C header. |
+| `rm_hyp1f1(a, b, x)`, `rm_hyp1f1_regularized(a, b, x)` | Confluent hypergeometric M and its regularized form. |
+| `rm_hyperu(a, b, x)` | Confluent hypergeometric U. |
+| `rm_hyp2f1(a, b, c, x)`, `rm_hyp2f1_regularized(a, b, c, x)` | Gauss hypergeometric function and its regularized form. |
+| `rm_lambert_w0(x)`, `rm_lambert_wm1(x)` | Principal and negative real Lambert W branches. |
+| `rm_lambert_w0_prime(x)`, `rm_lambert_wm1_prime(x)` | Derivatives with respect to x. |
+| `rm_lambert_w0_branch(p)`, `rm_lambert_wm1_branch(p)` | W at the distance p from the branch point, where x = p - 1/e. |
+| `rm_lambert_w0_prime_branch(p)`, `rm_lambert_wm1_prime_branch(p)` | Derivatives at that distance. |
+| `rm_hurwitz_zeta_complex(re, im, a)` | Two-element real array: real and imaginary parts. |
+| `rm_hardy_z(t)` | Hardy Z on the critical line. |
+| `rm_gram_point(n)` | Gram point with `integer(c_int32_t)` index. |
+
+`rm_fresnel_c` and `rm_fresnel_s` also accept `measured` and return
+`measured_result`, including the propagation gradient. Their optional
+`correlation` and `detail` arguments follow the other measured overloads.
+These calls cover the C `_u` and `_propagate` operations.
+
+The measured overloads of `rm_hyp1f1`, `rm_hyperu`, `rm_lambert_w0` and
+`rm_lambert_wm1` call the C `_u` operation directly. All inputs are `measured`;
+`a` and `b` must have zero deviation. They return `measured_result` with value,
+standard deviation and note, and accept optional `detail`. The C calls expose
+no gradient array or correlation argument: `n_inputs` is zero for these results.
+
+`rm_function_count()` returns the registry count as `integer(c_int32_t)`.
+`call rm_function_name(id, name, status)` copies the name for a zero-based
+`integer(c_int32_t)` ID to a caller-sized character string. Invalid IDs and a
+string too short for the name give a nonzero status and a blank string.
+
+`test/special_gaps_2.f90` replays the oracle tables under `tests/data/`, checks
+measured deviations and Fresnel gradients, and tests registry boundaries and
+invalid inputs. `test/coverage.f90` requires all these nominal bindings.
+
 ## Bulk call
 
 `call rm_call_array(name, value, status, call_status, x1, x2)` calculates a whole column with one call into
