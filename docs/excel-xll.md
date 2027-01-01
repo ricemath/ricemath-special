@@ -493,6 +493,7 @@ Arguments are finite real numbers without units. The argument order is listed in
 `SINH_INTEGRAL`, `VOIGT_PROFILE` and `WRIGHT_OMEGA` also have `_U` forms.
 Supply the plain arguments followed by their standard deviations in the same order.
 The result spills value, standard deviation and note; inputs are independent.
-`POLYLOG_U` requires zero deviation for the order. Whole indices are unsigned
+`POLYLOG_U` requires zero deviation for the order. `LOG_INTEGRAL_OFFSET`
+requires x >= 2. Whole indices are unsigned
 32-bit integers; `ZETA_ZERO` starts at 1 and `STIELTJES_GAMMA` starts at 0.
 See [language coverage](language-coverage.md) for array, record, paired, complex and string exclusions.
