@@ -1,0 +1,1 @@
+- Add 29 Office.js worksheet functions covering Bose and Fermi integrals, hypergeometric and complex error functions, zeta and Dirichlet calls, uncertainty propagation, and C bulk registry and batch calls. Replay generated references and document the two mutable statistics-record exclusions.

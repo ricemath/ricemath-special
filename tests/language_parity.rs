@@ -187,3 +187,22 @@ fn two_branches_in_two_languages_merge_without_conflict() {
     assert!(!read(&root, "java").contains("foo_bar"));
     let _ = fs::remove_dir_all(&root);
 }
+
+#[test]
+fn full_function_name_does_not_implement_its_suffix() {
+    if !script_present() {
+        println!("Skipping language-name check: tools/ is absent from the packaged crate");
+        return;
+    }
+    let root = tree("suffix");
+    let header = root.join("capi/include/ricemath_special.h");
+    let mut text = fs::read_to_string(&header).unwrap();
+    text.push_str("double rm_special_bar(double x);\n");
+    fs::write(header, text).unwrap();
+    fs::write(root.join("go/a.go"), "func qux() {}\nfunc foo_bar() {}\n").unwrap();
+    assert!(run(&root, "--write").status.success());
+    let text = read(&root, "go");
+    assert!(text.lines().any(|line| line == "bar"), "{text}");
+    assert!(!text.split_whitespace().any(|word| word == "foo_bar"));
+    let _ = fs::remove_dir_all(root);
+}
