@@ -19,7 +19,8 @@ fn perl_functions(module: &str) -> Vec<String> {
 fn has_no_uncertain_form(name: &str) -> bool {
     name == "cos_integral_cin"
         || name.starts_with("airy")
-        || name.starts_with("bessel") || name.starts_with("spherical_bessel")
+        || name.starts_with("bessel")
+        || name.starts_with("spherical_bessel")
 }
 
 // Given the Perl function table, when the C header is read, then every in-scope function has f64 and f32 propagate exports.
