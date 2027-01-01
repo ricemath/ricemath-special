@@ -86,7 +86,7 @@ await test("Given generated Kummer forms, when logarithmic M and Tricomi U repla
     if (name !== "hyperu_u") continue;
     for (const point of data.split(";")) {
       const [a = 0, b = 0, x = 0, , value = 0] = point.split(",").map(Number);
-      if (a <= 0 || a > 5 || b <= 0 || b > 5 || x < 0.75) continue;
+      if (b <= 0 || x < 0.75) continue;
       close(extended.hyperu(a, b, x), value, 1e-12 * Math.max(1, Math.abs(value)), point);
       tricomi++;
     }
