@@ -60,3 +60,34 @@ complex, paired-output and registry call exclusions.
 The C harness also replays `tests/data/lambert_w/lambert_w.tsv`,
 `tests/data/hyp1f1/hyp1f1.tsv`, `tests/data/hyperu/hyperu.tsv`,
 `tests/data/hyp2f1/hyp2f1_core.tsv` and `tests/data/zeta_complex/zeta_complex.tsv`.
+
+## Logarithmic, trigonometric, Voigt and zeta calls
+
+| Worksheet call | Arguments and result |
+| --- | --- |
+| `SPECIAL.LN_HYP1F1` | Logarithm of absolute Kummer M. |
+| `SPECIAL.LOG_INTEGRAL` | Logarithmic integral. |
+| `SPECIAL.LOG_INTEGRAL_OFFSET` | Offset logarithmic integral. |
+| `SPECIAL.POLYLOG` | Real polylogarithm; order s and x. |
+| `SPECIAL.RIEMANN_SIEGEL_THETA` | Riemann Siegel theta. |
+| `SPECIAL.SIN_INTEGRAL` | Sine integral Si. |
+| `SPECIAL.SIN_INTEGRAL_SI` | Shifted sine integral si. |
+| `SPECIAL.SINH_INTEGRAL` | Hyperbolic sine integral. |
+| `SPECIAL.STIELTJES_GAMMA` | Stieltjes constant at whole index n. |
+| `SPECIAL.TRIG_INTEGRAL_F` | Auxiliary trigonometric integral f. |
+| `SPECIAL.TRIG_INTEGRAL_G` | Auxiliary trigonometric integral g. |
+| `SPECIAL.VOIGT_PROFILE` | Voigt profile; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DGAMMA` | Voigt derivative in gamma; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DSIGMA` | Voigt derivative in sigma; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DX` | Voigt derivative in x; x, sigma, gamma. |
+| `SPECIAL.WRIGHT_OMEGA` | Wright omega. |
+| `SPECIAL.WRIGHT_OMEGA_PRIME` | Derivative of Wright omega. |
+| `SPECIAL.ZETA_ZERO` | Positive zeta zero at whole index n. |
+
+`LOG_INTEGRAL`, `LOG_INTEGRAL_OFFSET`, `POLYLOG`, `SIN_INTEGRAL`,
+`SINH_INTEGRAL`, `VOIGT_PROFILE` and `WRIGHT_OMEGA` also have `_U` forms.
+Supply the plain arguments followed by their standard deviations in the same order.
+The result spills value, standard deviation and note; inputs are independent.
+`POLYLOG_U` requires zero deviation for the order. Whole indices are unsigned
+32-bit integers; `ZETA_ZERO` starts at 1 and `STIELTJES_GAMMA` starts at 0.
+See [language coverage](../docs/language-coverage.md) for array, record, paired, complex and string exclusions.

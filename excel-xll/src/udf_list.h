@@ -5,6 +5,7 @@
 #define PARAMS_binary double a, double b
 #define PARAMS_ternary double a, double b, double c
 #define PARAMS_quaternary double a, double b, double c, double d
+#define PARAMS_unsigned_index double a
 #define PARAMS_signed_index double a
 #define PARAMS_order PARAMS_binary
 #define PARAMS_zero PARAMS_binary
@@ -13,6 +14,7 @@
 #define PASS_binary a, b
 #define PASS_ternary a, b, c
 #define PASS_quaternary a, b, c, d
+#define PASS_unsigned_index a
 #define PASS_signed_index a
 #define PASS_order PASS_binary
 #define PASS_zero PASS_binary
@@ -21,6 +23,7 @@
 #define TYPE_binary "QBB$"
 #define TYPE_ternary "QBBB$"
 #define TYPE_quaternary "QBBBB$"
+#define TYPE_unsigned_index TYPE_unary
 #define TYPE_signed_index TYPE_unary
 #define TYPE_order TYPE_binary
 #define TYPE_zero TYPE_binary
@@ -29,6 +32,7 @@
 #define NAMES_binary "a,b"
 #define NAMES_ternary "a,b,c"
 #define NAMES_quaternary "a,b,c,x"
+#define NAMES_unsigned_index "n"
 #define NAMES_signed_index "n"
 #define NAMES_order "n,x"
 #define NAMES_zero "n,k"
@@ -181,3 +185,21 @@ UDF(hyp1f1_regularized, HYP1F1_REGULARIZED, ternary, "hyp1f1 regularized. Dimens
 UDF(hyperu, HYPERU, ternary, "hyperu. Dimensionless finite inputs and result.")
 UDF(hyp2f1, HYP2F1, quaternary, "hyp2f1. Dimensionless finite inputs and result.")
 UDF(hyp2f1_regularized, HYP2F1_REGULARIZED, quaternary, "hyp2f1 regularized. Dimensionless finite inputs and result.")
+UDF(ln_hyp1f1, LN_HYP1F1, ternary, "Logarithm of absolute Kummer M. Dimensionless arguments and result.")
+UDF(log_integral, LOG_INTEGRAL, unary, "Logarithmic integral. Dimensionless arguments and result.")
+UDF(log_integral_offset, LOG_INTEGRAL_OFFSET, unary, "Offset logarithmic integral. Dimensionless arguments and result.")
+UDF(polylog, POLYLOG, binary, "Real polylogarithm; order s and x. Dimensionless arguments and result.")
+UDF(riemann_siegel_theta, RIEMANN_SIEGEL_THETA, unary, "Riemann Siegel theta. Dimensionless arguments and result.")
+UDF(sin_integral, SIN_INTEGRAL, unary, "Sine integral Si. Dimensionless arguments and result.")
+UDF(sin_integral_si, SIN_INTEGRAL_SI, unary, "Shifted sine integral si. Dimensionless arguments and result.")
+UDF(sinh_integral, SINH_INTEGRAL, unary, "Hyperbolic sine integral. Dimensionless arguments and result.")
+UDF(stieltjes_gamma, STIELTJES_GAMMA, unsigned_index, "Stieltjes constant at whole index n. Dimensionless arguments and result.")
+UDF(trig_integral_f, TRIG_INTEGRAL_F, unary, "Auxiliary trigonometric integral f. Dimensionless arguments and result.")
+UDF(trig_integral_g, TRIG_INTEGRAL_G, unary, "Auxiliary trigonometric integral g. Dimensionless arguments and result.")
+UDF(voigt_profile, VOIGT_PROFILE, ternary, "Voigt profile; x, sigma, gamma. Dimensionless arguments and result.")
+UDF(voigt_profile_dgamma, VOIGT_PROFILE_DGAMMA, ternary, "Voigt derivative in gamma; x, sigma, gamma. Dimensionless arguments and result.")
+UDF(voigt_profile_dsigma, VOIGT_PROFILE_DSIGMA, ternary, "Voigt derivative in sigma; x, sigma, gamma. Dimensionless arguments and result.")
+UDF(voigt_profile_dx, VOIGT_PROFILE_DX, ternary, "Voigt derivative in x; x, sigma, gamma. Dimensionless arguments and result.")
+UDF(wright_omega, WRIGHT_OMEGA, unary, "Wright omega. Dimensionless arguments and result.")
+UDF(wright_omega_prime, WRIGHT_OMEGA_PRIME, unary, "Derivative of Wright omega. Dimensionless arguments and result.")
+UDF(zeta_zero, ZETA_ZERO, unsigned_index, "Positive zeta zero at whole index n. Dimensionless arguments and result.")

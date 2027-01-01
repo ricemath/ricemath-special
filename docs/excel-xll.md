@@ -466,3 +466,34 @@ Arguments are finite real numbers without units. The argument order is listed in
 | `SPECIAL.HYPERU` | hyperu. Dimensionless finite inputs and result. |
 | `SPECIAL.HYP2F1` | hyp2f1. Dimensionless finite inputs and result. |
 | `SPECIAL.HYP2F1_REGULARIZED` | hyp2f1 regularized. Dimensionless finite inputs and result. |
+
+## Logarithmic, trigonometric, Voigt and zeta calls
+
+| Worksheet call | Arguments and result |
+| --- | --- |
+| `SPECIAL.LN_HYP1F1` | Logarithm of absolute Kummer M. |
+| `SPECIAL.LOG_INTEGRAL` | Logarithmic integral. |
+| `SPECIAL.LOG_INTEGRAL_OFFSET` | Offset logarithmic integral. |
+| `SPECIAL.POLYLOG` | Real polylogarithm; order s and x. |
+| `SPECIAL.RIEMANN_SIEGEL_THETA` | Riemann Siegel theta. |
+| `SPECIAL.SIN_INTEGRAL` | Sine integral Si. |
+| `SPECIAL.SIN_INTEGRAL_SI` | Shifted sine integral si. |
+| `SPECIAL.SINH_INTEGRAL` | Hyperbolic sine integral. |
+| `SPECIAL.STIELTJES_GAMMA` | Stieltjes constant at whole index n. |
+| `SPECIAL.TRIG_INTEGRAL_F` | Auxiliary trigonometric integral f. |
+| `SPECIAL.TRIG_INTEGRAL_G` | Auxiliary trigonometric integral g. |
+| `SPECIAL.VOIGT_PROFILE` | Voigt profile; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DGAMMA` | Voigt derivative in gamma; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DSIGMA` | Voigt derivative in sigma; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DX` | Voigt derivative in x; x, sigma, gamma. |
+| `SPECIAL.WRIGHT_OMEGA` | Wright omega. |
+| `SPECIAL.WRIGHT_OMEGA_PRIME` | Derivative of Wright omega. |
+| `SPECIAL.ZETA_ZERO` | Positive zeta zero at whole index n. |
+
+`LOG_INTEGRAL`, `LOG_INTEGRAL_OFFSET`, `POLYLOG`, `SIN_INTEGRAL`,
+`SINH_INTEGRAL`, `VOIGT_PROFILE` and `WRIGHT_OMEGA` also have `_U` forms.
+Supply the plain arguments followed by their standard deviations in the same order.
+The result spills value, standard deviation and note; inputs are independent.
+`POLYLOG_U` requires zero deviation for the order. Whole indices are unsigned
+32-bit integers; `ZETA_ZERO` starts at 1 and `STIELTJES_GAMMA` starts at 0.
+See [language coverage](language-coverage.md) for array, record, paired, complex and string exclusions.

@@ -23,6 +23,7 @@ static int whole_number(double value) { return value >= 0.0 && value <= (double)
 #define CALL_binary(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
 #define CALL_ternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (out), NULL)
 #define CALL_quaternary(name, a, out) rm_special_##name((a)[0], (a)[1], (a)[2], (a)[3], (out), NULL)
+#define CALL_unsigned_index(name, a, out) (whole_number((a)[0]) == 0 ? RM_SPECIAL_INVALID_INPUT : rm_special_##name((uint32_t)(a)[0], (out), NULL))
 #define CALL_signed_index(name, a, out) (!((a)[0] >= (double)INT32_MIN && (a)[0] <= (double)INT32_MAX) || (a)[0] != (double)(int32_t)(a)[0] ? RM_SPECIAL_INVALID_INPUT : rm_special_##name((int32_t)(a)[0], (out), NULL))
 #define CALL_order(name, a, out) rm_special_##name((uint32_t)(a)[0], (a)[1], (out), NULL)
 #define CALL_nu_x(name, a, out) rm_special_##name((a)[0], (a)[1], (out), NULL)
@@ -35,6 +36,7 @@ static int whole_number(double value) { return value >= 0.0 && value <= (double)
 #define ARITY_binary 2
 #define ARITY_ternary 3
 #define ARITY_quaternary 4
+#define ARITY_unsigned_index 1
 #define ARITY_signed_index 1
 #define ARITY_order 2
 #define ARITY_zero 2
@@ -305,6 +307,7 @@ static void exercise(HMODULE library, unsigned index) {
     if (strcmp(name, "ln_normal_quantile") == 0) { args[0] = -1.0; }
     if (strcmp(name, "bose_einstein") == 0) { args[0] = 1.5; args[1] = -1.0; }
     if (strncmp(name, "lambert_w", 9) == 0 && strstr(name, "branch") != NULL) { args[0] = 0.1; }
+    if (strcmp(name, "stieltjes_gamma") == 0 || strcmp(name, "zeta_zero") == 0) { args[0] = 1.0; }
     if (strcmp(name, "gram_point") == 0) { args[0] = 0.0; }
     if (strncmp(name, "lambert_wm1", 11) == 0 && strstr(name, "branch") == NULL) { args[0] = -0.1; }
     if (strcmp(name, "hurwitz_zeta") == 0) { args[0] = 2.0; }
