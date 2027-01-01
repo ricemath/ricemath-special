@@ -205,3 +205,26 @@ fn assigned_special_functions_have_scalar_and_measured_exports() {
         );
     }
 }
+
+#[test]
+fn final_special_functions_have_scalar_and_measured_exports() {
+    // Given the checkout, when the final scalar and measured lists are read, each supported name occurs once.
+    let path = root().join("excel-xll/src/udf_list.h");
+    if !path.exists() {
+        println!("XLL source inventory skipped in packaged crate");
+        return;
+    }
+    let text = fs::read_to_string(path).expect("XLL scalar list");
+    for name in ["ln_hyp1f1", "log_integral", "log_integral_offset", "polylog",
+        "riemann_siegel_theta", "sin_integral", "sin_integral_si", "sinh_integral",
+        "stieltjes_gamma", "trig_integral_f", "trig_integral_g", "voigt_profile",
+        "voigt_profile_dgamma", "voigt_profile_dsigma", "voigt_profile_dx",
+        "wright_omega", "wright_omega_prime", "zeta_zero"] {
+        assert_eq!(text.matches(&format!("UDF({name},")).count(), 1, "{name}");
+    }
+    let text = fs::read_to_string(root().join("excel-xll/src/udf_list_u.h")).expect("XLL measured list");
+    for name in ["log_integral", "log_integral_offset", "polylog", "sin_integral",
+        "sinh_integral", "voigt_profile", "wright_omega"] {
+        assert_eq!(text.matches(&format!("UDFU({name},")).count(), 1, "{name}_u");
+    }
+}
