@@ -20,7 +20,7 @@ END = "<!-- END generated number form exceptions -->"
 def camel(name: str) -> str:
     """Keep the camelCase spelling of the existing wrapper."""
     first, *rest = name.split("_")
-    return first + "".join(x.title() for x in rest)
+    return first + "".join(x[0].upper() + x[1:] for x in rest)
 
 
 def outputs() -> dict[str, str]:
@@ -144,7 +144,8 @@ export function installNumberForms(target, single, abi, failure) {
       const input = args.map((x, i) => {
         const bad = (reason) => { throw failure(1 + 256 * (i + 1), fields[i], reason); };
         if (kinds[i] !== "real") {
-          if (typeof x !== "number" || !Number.isInteger(x) || x < (kinds[i] === "i32" ? -2147483648 : 0)
+          if (typeof x !== "number" || !Number.isInteger(x)
+              || x < (kinds[i] === "i32" ? -2147483648 : 0)
               || x > (kinds[i] === "i32" ? 2147483647 : 4294967295)) {
             bad("must be a whole order in range");
           }
