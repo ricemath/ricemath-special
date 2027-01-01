@@ -15,7 +15,7 @@ const pkgDir = join(root, 'wasm/js');
 const wasmFile = 'ricemath_special_wasm.wasm';
 const expectedFiles = [
   'LICENSE-APACHE', 'LICENSE-MIT', 'NOTICE', 'README.md', 'package.json',
-  'special.d.ts', 'special.js', wasmFile,
+  'special.d.ts', 'special.js', 'number-forms.js', 'number-forms.d.ts', wasmFile,
 ];
 let tmp;
 let packed;

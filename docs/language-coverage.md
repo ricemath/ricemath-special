@@ -7,8 +7,6 @@ becomes shorter.
 
 | language | function | reason |
 | --- | --- | --- |
-| wasm | *_i64 | The forms of this language come with its own task. |
-| wasm | *_ratio | The forms of this language come with its own task. |
 | go | *_i64 | The forms of this language come with its own task. |
 | go | *_ratio | The forms of this language come with its own task. |
 | ada | *_i64 | The forms of this language come with its own task. |

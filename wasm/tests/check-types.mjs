@@ -16,11 +16,12 @@ try {
   same(values, declarations.filter(d => !['interface', 'type'].includes(d[1])).map(d => d[2]),
     'TypeScript value declarations');
   function members(name) {
-    const body = ts.match(new RegExp(`^export interface ${name} \\{\\n([\\s\\S]*?)^\\}`, 'm'));
+    const body = ts.match(new RegExp(`^export interface ${name}(?: extends \\w+)? \\{\\n([\\s\\S]*?)^\\}`, 'm'));
     assert.ok(body, `missing interface ${name}`);
     return [...new Set([...body[1].matchAll(/^  ([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(match => match[1]))];
   }
-  const functions = members('Functions');
+  const forms = await readFile(new URL('../js/number-forms.d.ts', import.meta.url), 'utf8');
+  const functions = [...members('Functions'), ...forms.matchAll(/^  ([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(x => typeof x === 'string' ? x : x[1]);
   same(functions, Object.keys(m.f64), 'Functions members (f64)');
   same(functions, Object.keys(m.f32), 'Functions members (f32)');
   const special = members('Special');
