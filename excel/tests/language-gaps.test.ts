@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { load } from "../../wasm/js/special.js";
 import { setEngine } from "../src/engine.ts";
-import * as worksheet from "../src/zeta_complex.ts";
+import * as zeta from "../src/zeta_complex.ts";
+import * as extended from "../src/extended.ts";
 
 const path = process.env.RICEMATH_SPECIAL_WASM;
 assert.ok(path, "RICEMATH_SPECIAL_WASM must name the built module");
@@ -11,7 +12,7 @@ const special = await load(readFileSync(path));
 setEngine(special);
 
 type Run = (...values: number[]) => number | number[][];
-const functions = worksheet as unknown as Record<string, Run>;
+const functions = { ...zeta, ...extended } as unknown as Record<string, Run>;
 const cases: [string, string, number][] = [
   ["hurwitz_zeta_complex", "hurwitzZetaComplex", 3],
   ["hardy_z", "hardyZ", 1],
@@ -139,11 +140,9 @@ await test("Given the assigned C functions, when coverage is checked, then each 
       assert.ok(!reasons.has(name), `Unnecessary exception: ${name}`);
       continue;
     }
-    assert.match(reasons.get(name) ?? "", /wasm|C addresses/u, name);
-    assert.ok(!(`rm_special_${name}` in special.exports), `${name} has a native wasm export`);
-    assert.throws((): Float64Array => special.f64.call(name, []), /unknown function name/u, name);
+    assert.match(reasons.get(name) ?? "", /wasm-memory/u, name);
     excluded++;
   }
   assert.equal(assigned.length, 31);
-  assert.equal(excluded, 25);
+  assert.equal(excluded, 2);
 });

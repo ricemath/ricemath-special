@@ -3,6 +3,7 @@ import { setEngine, setErrorFactory } from "./engine.ts";
 import * as airyBessel from "./airy_bessel.ts";
 import * as functions from "./functions.ts";
 import * as uncertain from "./uncertain.ts";
+import * as extended from "./extended.ts";
 import * as zetaComplex from "./zeta_complex.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
@@ -174,6 +175,29 @@ export const registrations: Record<string, (...args: never[]) => unknown> = {
   DIRICHLET_CHARACTER_VALUE: zetaComplex.dirichlet_character_value,
   DIRICHLET_L: zetaComplex.dirichlet_l,
   DIRICHLET_CHARACTER_INFO: zetaComplex.dirichlet_character_info,
+  BOSE_EINSTEIN: extended.bose_einstein,
+  FERMI_DIRAC: extended.fermi_dirac,
+  FERMI_DIRAC_HALF: extended.fermi_dirac_half,
+  FERMI_DIRAC_MINUS_HALF: extended.fermi_dirac_minus_half,
+  FERMI_DIRAC_THREE_HALVES: extended.fermi_dirac_three_halves,
+  HYP1F1: extended.hyp1f1,
+  HYP1F1_REGULARIZED: extended.hyp1f1_regularized,
+  HYP2F1: extended.hyp2f1,
+  HYP2F1_REGULARIZED: extended.hyp2f1_regularized,
+  ERF_COMPLEX: extended.erf_complex,
+  ERFC_COMPLEX: extended.erfc_complex,
+  ERFI_COMPLEX: extended.erfi_complex,
+  FADDEEVA_W: extended.faddeeva_w,
+  BOSE_EINSTEIN_U: extended.bose_einstein_u,
+  BOSE_EINSTEIN_PROPAGATE: extended.bose_einstein_propagate,
+  FERMI_DIRAC_U: extended.fermi_dirac_u,
+  FERMI_DIRAC_PROPAGATE: extended.fermi_dirac_propagate,
+  HYP1F1_U: extended.hyp1f1_u,
+  FUNCTION_COUNT: extended.function_count,
+  FUNCTION_ID: extended.function_id,
+  FUNCTION_ARITY: extended.function_arity,
+  FUNCTION_NAME: extended.function_name,
+  CALL_BATCH: extended.call_batch,
   // Each _U function is named after its plain function: ERF_U beside ERF.
   ...Object.fromEntries(Object.entries(uncertain).map(([name, fn]) => [name.toUpperCase(), fn])),
 };

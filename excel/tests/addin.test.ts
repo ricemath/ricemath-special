@@ -17,7 +17,7 @@ function run(path: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 10000,
   });
 }
-await test("Given JSDoc, when checked, then 162 plain and 47 _U functions agree with the registration map", (): void => {
+await test("Given JSDoc, when checked, then 182 plain and 50 _U functions agree with the registration map", (): void => {
   const path = fixture();
   assert.equal(run(path, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(
@@ -27,12 +27,14 @@ await test("Given JSDoc, when checked, then 162 plain and 47 _U functions agree 
   };
   const register = readFileSync(join(path, "excel/src/register.ts"), "utf8");
   const ids = [
-    ...register.matchAll(/^  ([A-Z_0-9]+): (?:functions|airyBessel|zetaComplex)\.(\w+),$/gm),
+    ...register.matchAll(
+      /^  ([A-Z_0-9]+): (?:functions|airyBessel|zetaComplex|extended)\.(\w+),$/gm,
+    ),
   ];
   const plain = metadata.functions.filter((f) => !f.id.endsWith("_U"));
   const measured = metadata.functions.filter((f) => f.id.endsWith("_U"));
-  assert.equal(plain.length, 162);
-  assert.equal(measured.length, 47);
+  assert.equal(plain.length, 182);
+  assert.equal(measured.length, 50);
   assert.deepEqual(ids.map((m) => m[1]).sort(), plain.map((f) => f.id).sort());
   // Each _U function sits beside a plain function and takes its inputs, then one deviation each.
   for (const f of measured) {
