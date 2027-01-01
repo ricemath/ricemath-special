@@ -374,3 +374,60 @@ pub(crate) fn nary_u<T: Float, const N: usize>(
     let std_dev = x.map(|m| m.std_dev());
     Ok(nary(value, std_dev, None, plain, rule)?.output)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn plain2(_: [f64; 2]) -> Result<f64, Error> {
+        Ok(1.0)
+    }
+
+    fn gradient_large_small(_: &[f64; 2], _: f64) -> [f64; 2] {
+        [1.0e200, 1.0]
+    }
+
+    fn gradient_large_large(_: &[f64; 2], _: f64) -> [f64; 2] {
+        [1.0e200, 1.0e200]
+    }
+
+    #[test]
+    fn nary_variance_handles_overflow_and_zero_deviation() {
+        let rule = NRule {
+            names: ["a", "b"],
+            lo: [f64::NEG_INFINITY; 2],
+            hi: [f64::INFINITY; 2],
+            plain64: plain2,
+            grad: gradient_large_small,
+        };
+        let p = nary([1.0, 1.0], [0.0, 1.0], None, plain2, &rule).unwrap();
+        assert_eq!(p.output.std_dev, 1.0);
+    }
+
+    #[test]
+    fn nary_variance_scales_overflowing_correlated_terms() {
+        let rule = NRule {
+            names: ["a", "b"],
+            lo: [f64::NEG_INFINITY; 2],
+            hi: [f64::INFINITY; 2],
+            plain64: plain2,
+            grad: gradient_large_large,
+        };
+        let corr = Some([[1.0, -0.5], [-0.5, 1.0]]);
+        let p = nary([1.0, 1.0], [1.0, 1.0], corr, plain2, &rule).unwrap();
+        assert_eq!(p.output.std_dev, 1.0e200);
+    }
+
+    #[test]
+    fn nary_variance_keeps_ordinary_result() {
+        let rule = NRule {
+            names: ["a", "b"],
+            lo: [f64::NEG_INFINITY; 2],
+            hi: [f64::INFINITY; 2],
+            plain64: plain2,
+            grad: gradient_large_small,
+        };
+        let p = nary([1.0, 1.0], [0.0, 2.0], None, plain2, &rule).unwrap();
+        assert_eq!(p.output.std_dev, 2.0);
+    }
+}
