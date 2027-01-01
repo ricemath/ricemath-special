@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gate of the PHP package: generated files, build of the C library, syntax, tests, page example.
 set -euo pipefail
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 here="${BASH_SOURCE[0]}"
 case "$here" in */*) cd "${here%/*}/.." ;; *) cd .. ;; esac
 fail() { echo "error: $*" >&2; exit 1; }
