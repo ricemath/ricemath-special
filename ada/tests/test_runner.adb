@@ -24,6 +24,7 @@ with Distributions_Tests;
 with Erf_Inv_Tests;
 with Polygamma_Tests;
 with Uncertain_Tests;
+with Language_Gaps_Tests;
 with Fixture_Reader;
 with Ada.Strings.Unbounded;
 
@@ -447,11 +448,21 @@ is
       Uncertain_Tests;
    end Check_Uncertain;
 
+   procedure Check_Language_Gaps
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+   begin
+      Language_Gaps_Tests;
+   end Check_Language_Gaps;
+
    overriding procedure Register_Tests (T : in out Test) is
    begin
       Register_Routine
         (T, Check_Distributions'Unrestricted_Access,
          "distribution functions");
+      Register_Routine
+        (T, Check_Language_Gaps'Unrestricted_Access, "language gap replays");
       Register_Routine
         (T, Check_Uncertain'Unrestricted_Access, "uncertain calls");
       Register_Routine

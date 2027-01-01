@@ -20,6 +20,7 @@ static int special_value(HMODULE library, const char *name, const double *args, 
 static double special_bound(const char *name, unsigned format, double x, double expected) {
     if (format == 0) { return 1e-13 * fabs(expected); }
     if (strcmp(name, "gram_point") == 0) { return 1e-8; }
+    if (strcmp(name, "stieltjes_gamma") == 0) { return 1e-15; }
     return x < 1e4 ? 1e-9 : 5e-8;
 }
 static unsigned special_table(HMODULE library, const char *path, unsigned format) {
@@ -89,7 +90,8 @@ static unsigned check_special(HMODULE library) {
         special_packed(library, "tests/data/hyp1f1/hyp1f1.tsv") +
         special_packed(library, "tests/data/hyperu/hyperu.tsv");
     static const char *const names[] = {"hyp1f1", "hyp1f1_regularized", "hyperu", "hyp2f1",
-                                       "hyp2f1_regularized", "hardy_z", "gram_point"};
+                                       "hyp2f1_regularized", "hardy_z", "gram_point",
+                                       "riemann_siegel_theta", "stieltjes_gamma", "zeta_zero"};
     for (unsigned i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         const unsigned index = find_plain(names[i]);
         if (index == sizeof(entries) / sizeof(entries[0]) || special_seen[index] == 0) {
