@@ -52,3 +52,13 @@ temporary directory and copying the checked number crate as in the gate,
 passed with only cargo, rustc and the C tool chain on PATH, including all 413
 doctests. This closes the retained missing-input package failure; the complete
 project gate remains a factory check.
+
+Retained review repair: `python3 -I tools/oracle/gen_plain_api.py --results-only`
+refreshes the existing compatibility result pins without expanding their signature
+scope. Only the f64 `ln_normal_cdf` pins at x=0.25 and x=0.75 change, each by one
+bit in the last place, following the intentional positive-tail log1p correction
+recorded above. All f32 pins and other function results remain identical.
+The two plain-result tests failed before regeneration: the baseline named
+`erfcx::ln_normal_cdf`, which also masked the deliberate gamma mutation.
+The compatibility baseline and the gamma mutation/missing-row proof now pass;
+independent normal-tail oracle replay remains the accuracy check.
