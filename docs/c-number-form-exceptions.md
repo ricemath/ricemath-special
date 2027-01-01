@@ -27,4 +27,4 @@ Forms omitted from the present C binding:
 | `gram_point` | ratio and i64: no real parameter |
 | `zeta_zero` | ratio and i64: no real parameter |
 | `stieltjes_gamma` | ratio and i64: no real parameter |
-| `dirichlet_l` | ratio and i64: generated form cannot name the DirichletCharacter parameter; uncertain: to do |
+| `dirichlet_l` | ratio and i64: generated form cannot name the DirichletCharacter parameter |

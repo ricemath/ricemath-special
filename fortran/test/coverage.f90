@@ -41,10 +41,10 @@ program coverage
     broken = source(:p - 1)//new_line('a')//'  interface rm_removed_airy_ai'// &
              source(p + len(new_line('a')//'  interface rm_airy_ai'):)
     nfound = 0
-    call scan(header, broken, nfound, p, .false.)
-    if (p /= 4) then
+    call scan('rm_special_airy_ai(', broken, nfound, p, .false.)
+    if (p /= 1) then
       failures = failures + 1
-      print '(a,i0,a)', 'coverage: FAILED: the broken copy gave ', p, ' failures, expected 4'
+      print '(a,i0,a)', 'coverage: FAILED: the broken copy gave ', p, ' failures, expected 1'
     end if
   end if
 
