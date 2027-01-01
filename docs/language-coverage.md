@@ -15,25 +15,11 @@ becomes shorter.
 | ada | summary_merge | the name is Ricemath_Special.Bulk.Bulk_Stats_Merge; with summary-only objects it joins their summaries |
 | ada | summary_values_get | the name is Ricemath_Special.Bulk.Read_Summary |
 | csharp | summary_merge | the name is BulkStatistics.Merge; with summary-only objects it joins their summaries |
-| perl | cos_integral_propagate | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
-| perl | cos_integral_u | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
-| perl | cosh_integral_propagate | the name is cosh_integral with a { value, std_dev } input; the returned record includes the gradient |
-| perl | cosh_integral_u | the name is cosh_integral with a { value, std_dev } input; the returned record includes the gradient |
-| perl | expint_ei_propagate | the name is expint_ei with a { value, std_dev } input; the returned record includes the gradient |
-| perl | expint_ei_u | the name is expint_ei with a { value, std_dev } input; the returned record includes the gradient |
-| perl | expint_ei_scaled_propagate | the name is expint_ei_scaled with a { value, std_dev } input; the returned record includes the gradient |
-| perl | expint_ei_scaled_u | the name is expint_ei_scaled with a { value, std_dev } input; the returned record includes the gradient |
-| perl | expint_ein_propagate | the name is expint_ein with a { value, std_dev } input; the returned record includes the gradient |
-| perl | expint_ein_u | the name is expint_ein with a { value, std_dev } input; the returned record includes the gradient |
 | excel | bulk_stats_merge | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
 | excel | call_batch_stats | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
 | excel | summary_init | The C API operates on caller-owned opaque mutable summary accumulator state, initialized and updated in wasm memory. Office.js worksheet cells cannot retain this state or persistent wasm-memory handles between calls. |
 | excel | summary_merge | The C API operates on caller-owned opaque mutable summary accumulator state, initialized and updated in wasm memory. Office.js worksheet cells cannot retain this state or persistent wasm-memory handles between calls. |
 | excel | summary_values_get | The C API operates on caller-owned opaque mutable summary accumulator state, initialized and updated in wasm memory. Office.js worksheet cells cannot retain this state or persistent wasm-memory handles between calls. |
-| go | dirichlet_character_info | the name is NewDirichletCharacter with DirichletCharacter.IsPrincipal, IsEven, Order and Conductor |
-| go | dirichlet_character_value | the name is DirichletValue |
-| go | summary_merge | the name is specialcgo.Statistics.Merge; with summary-only objects it joins their summaries |
-| java | summary_merge | the name is BulkStatistics.merge; with summary-only objects it joins their summaries |
 | excel-xll | bessel_ik_nu | The C function writes two output pointers; the real-order XLL shape returns one scalar. Use SPECIAL.BESSEL_I_NU and SPECIAL.BESSEL_K_NU. |
 | excel-xll | bessel_in | The C function takes a signed 32-bit order; the XLL order shape is unsigned. Use the corresponding BESSEL_*_FILL function for nonnegative orders. |
 | excel-xll | bessel_ine | The C function takes a signed 32-bit order; the XLL order shape is unsigned. Use the corresponding BESSEL_*_FILL function for nonnegative orders. |
@@ -102,6 +88,10 @@ becomes shorter.
 | excel-xll | voigt_profile_u | the name is SPECIAL.VOIGT_PROFILE_U |
 | excel-xll | wright_omega_u | the name is SPECIAL.WRIGHT_OMEGA_U |
 | excel-xll | zeta_complex | The C result is a complex pair, which the scalar XLL shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |
+| go | dirichlet_character_info | the name is NewDirichletCharacter with DirichletCharacter.IsPrincipal, IsEven, Order and Conductor |
+| go | dirichlet_character_value | the name is DirichletValue |
+| go | summary_merge | the name is specialcgo.Statistics.Merge; with summary-only objects it joins their summaries |
+| java | summary_merge | the name is BulkStatistics.merge; with summary-only objects it joins their summaries |
 | matlab | bessel_ik_nu | The one-value scalar gateway cannot return the I and K pair; use ricemath.special.bessel_i_nu and ricemath.special.bessel_k_nu separately. |
 | matlab | bessel_j_zeros | The C export takes an integer order and an output length together, which the existing fill/zero gateway cannot pass; use ricemath.special.bessel_j_zero for individual zeros. |
 | matlab | bessel_jy_nu | The one-value scalar gateway cannot return the J and Y pair; use ricemath.special.bessel_j_nu and ricemath.special.bessel_y_nu separately. |
@@ -119,6 +109,24 @@ becomes shorter.
 | matlab | sin_cos_integral | The one-value scalar gateway cannot return the Si and Ci pair; use ricemath.special.sin_integral and ricemath.special.cos_integral separately. |
 | matlab | summary_merge | The C export merges opaque C summary handles, which the package does not expose; ricemath.special.bulk_stats_merge merges the package statistics instead. |
 | matlab | zeta_complex | The C export returns real and imaginary parts; the scalar gateway accepts real arrays and returns one real value per input. |
+| perl | cos_integral_propagate | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | cos_integral_u | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | cosh_integral_propagate | the name is cosh_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | cosh_integral_u | the name is cosh_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ei_propagate | the name is expint_ei with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ei_scaled_propagate | the name is expint_ei_scaled with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ei_scaled_u | the name is expint_ei_scaled with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ei_u | the name is expint_ei with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ein_propagate | the name is expint_ein with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ein_u | the name is expint_ein with a { value, std_dev } input; the returned record includes the gradient |
+| perl | fresnel_c_propagate | the name is fresnel_c with a { value, std_dev } input; the returned record includes the gradient |
+| perl | fresnel_c_u | the name is fresnel_c with a { value, std_dev } input; the returned record includes the gradient |
+| perl | fresnel_s_propagate | the name is fresnel_s with a { value, std_dev } input; the returned record includes the gradient |
+| perl | fresnel_s_u | the name is fresnel_s with a { value, std_dev } input; the returned record includes the gradient |
+| perl | lambert_w0_u | the C form takes its measured input record by value and the Perl loader passes such records only through the pointer form of the propagate functions; this function has no propagate symbol in the C library |
+| perl | lambert_wm1_u | the C form takes its measured input record by value and the Perl loader passes such records only through the pointer form of the propagate functions; this function has no propagate symbol in the C library |
+| perl | log_integral_propagate | the name is log_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | log_integral_u | the name is log_integral with a { value, std_dev } input; the returned record includes the gradient |
 | r | bessel_ik_nu | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
 | r | bessel_j_prime_zero | the call has two whole-number arguments, and R has no call shape for two whole numbers and one result |
 | r | bessel_j_zero | the call has two whole-number arguments, and R has no call shape for two whole numbers and one result |

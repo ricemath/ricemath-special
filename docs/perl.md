@@ -2,7 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-special/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-special/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-special/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-special/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-special/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-special/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-special/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-special/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-special/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-special/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-special/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-special/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-special/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-special/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-special/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-special/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-special/blob/main/cobol/README.md)
 
-`Math::RiceMath::Special` is the Perl module of `ricemath-special`. It has 82 functions. Each has a `f64` form and a `f32` form.
+`Math::RiceMath::Special` is the Perl module of `ricemath-special`. It has 137 functions. Each has a `f64` form and a `f32` form.
 
 This library calculates special functions. A special function is a named formula that many sciences need and that has no simple form. The library works on real numbers, for `f32` and `f64`.
 Many tests in statistics use these functions. For example, a p-value of a chi-squared test is one call to `gamma_q`.
@@ -2579,6 +2579,44 @@ printf "%.10g\n", neg_binomial_cdf(2.0, 3.0, 0.5);
 ```
 
 - **Method:** I_p(r, k + 1) with `beta_inc`.
+
+### Additional integrals and helpers
+
+| Function | f32 form |
+| --- | --- |
+| `log_integral` | `log_integral_f32` |
+| `fresnel_c` | `fresnel_c_f32` |
+| `fresnel_s` | `fresnel_s_f32` |
+| `fresnel_f` | `fresnel_f_f32` |
+| `fresnel_g` | `fresnel_g_f32` |
+| `fresnel` | `fresnel_f32` |
+| `lambert_w0` | `lambert_w0_f32` |
+| `lambert_wm1` | `lambert_wm1_f32` |
+| `lambert_w0_prime` | `lambert_w0_prime_f32` |
+| `lambert_wm1_prime` | `lambert_wm1_prime_f32` |
+| `lambert_w0_branch` | `lambert_w0_branch_f32` |
+| `lambert_wm1_branch` | `lambert_wm1_branch_f32` |
+| `lambert_w0_prime_branch` | `lambert_w0_prime_branch_f32` |
+| `lambert_wm1_prime_branch` | `lambert_wm1_prime_branch_f32` |
+| `hardy_z` | `hardy_z_f32` |
+| `gram_point` | `gram_point_f32` |
+
+`fresnel(x)` returns the list `(C, S)`. The other functions in this table return one
+number. `gram_point(n)` requires a signed 32-bit integer index. `fresnel_f`,
+`fresnel_g`, the Lambert W helpers, `hardy_z` and `gram_point` accept plain inputs.
+Measured calls to `log_integral`, `fresnel_c` and `fresnel_s` use the records
+described below and return a value, standard deviation and gradient.
+
+`Math::RiceMath::Special::Complex` exports `faddeeva_w`, `faddeeva_w_f32`,
+`hurwitz_zeta_complex` and `hurwitz_zeta_complex_f32`. Each returns real and
+imaginary parts as a list. The Faddeeva call takes two components; the complex
+Hurwitz zeta call takes those two components and a real shift.
+
+`Math::RiceMath::Special::Bulk` exports `function_count`, `function_name`,
+`function_id` and `function_arity`. Use them to count registry entries, get a
+name from an id, get an id from a name, and find an entry's input arity.
+Unknown names or ids throw an error. `perl/t/13-language-gaps.t` replays the
+generated reference data for these additions.
 
 ## Measured inputs
 

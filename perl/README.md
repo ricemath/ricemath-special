@@ -24,6 +24,11 @@ function also has an `_f32` form. Measured inputs use `{ value => ..., std_dev =
 | `Math::RiceMath::Special` | `cos_integral`, `cosh_integral`, `expint_ei`, `expint_ei_scaled`, `expint_ein` | One number or a measured result with gradient |
 | `Math::RiceMath::Special` | `cos_integral_cin` | One number |
 | `Math::RiceMath::Special::Complex` | `erf_complex`, `erfc_complex`, `erfi_complex`, `dirichlet_l`, `dirichlet_character_value` | List: real part, imaginary part |
+| `Math::RiceMath::Special` | `log_integral`, `fresnel_c`, `fresnel_s` | One number or a measured result with gradient |
+| `Math::RiceMath::Special` | `fresnel_f`, `fresnel_g`, `lambert_w0`, `lambert_wm1`, `lambert_w0_prime`, `lambert_wm1_prime`, `lambert_w0_branch`, `lambert_wm1_branch`, `lambert_w0_prime_branch`, `lambert_wm1_prime_branch`, `hardy_z`, `gram_point` | One number |
+| `Math::RiceMath::Special` | `fresnel` | List: C, S |
+| `Math::RiceMath::Special::Complex` | `faddeeva_w`, `hurwitz_zeta_complex` | List: real part, imaginary part |
+| `Math::RiceMath::Special::Bulk` | `function_count`, `function_name`, `function_id`, `function_arity` | Number of bulk functions; function names, ids and input arities |
 | `Math::RiceMath::Special::Complex` | `dirichlet_character_info` | List: principal, even, order, conductor |
 | `Math::RiceMath::Special::Bulk` | `call_batch`, `call_batch_stats`, `bulk_stats_merge` | Column results with row statuses and optional native statistics |
 
