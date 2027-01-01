@@ -1,0 +1,1 @@
+- Update the statistics coverage regression to check the Ada C binding and its documentation, and replace the obsolete Ada missing-function entry with bulk API instructions.

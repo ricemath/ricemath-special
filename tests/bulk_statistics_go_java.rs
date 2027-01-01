@@ -116,10 +116,12 @@ fn docs_name_the_call_and_the_missing_languages() {
     }
     let facts = read("docs/bulk-facts.json");
     assert!(facts.contains("specialcgo.CallArrayStats") && facts.contains("\"missing\""));
-    let ada = read("ada/ricemath_special-bulk.ads") + &read("ada/ricemath_special-bulk.adb");
+    let ada = (read("ada/ricemath_special-bulk.ads") + &read("ada/ricemath_special-bulk.adb"))
+        .replace("\" & \"", "");
     for entry in [
         "rm_special_call_batch_stats",
         "rm_special_bulk_stats_merge",
+        "rm_special_summary_init",
         "rm_special_summary_values_get",
     ] {
         assert!(ada.contains(entry), "ada: {entry}");
@@ -129,8 +131,10 @@ fn docs_name_the_call_and_the_missing_languages() {
         assert!(page.contains("Call_Batch_Stats"), "{rel}");
         assert!(page.contains("Bulk_Stats_Merge"), "{rel}");
         assert!(
-            !page.lines().any(|line| line.starts_with("Not in this language:")
-                && line.contains("call_array_stats")),
+            !page
+                .lines()
+                .any(|line| line.starts_with("Not in this language:")
+                    && line.contains("call_array_stats")),
             "{rel}: Ada has a statistics binding"
         );
     }
