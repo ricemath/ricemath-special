@@ -40,3 +40,19 @@ becomes shorter.
 | excel-xll | expint_ein_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
 | excel-xll | expint_ein_u | the name is SPECIAL.EXPINT_EIN_U |
 | excel-xll | faddeeva_w | The C result is a complex pair, which the scalar XLL return shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |
+| excel-xll | fermi_dirac_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | fermi_dirac_u | the name is SPECIAL.FERMI_DIRAC_U |
+| excel-xll | fresnel | The C function writes two output pointers; the scalar XLL shape returns one value. Use SPECIAL.FRESNEL_C and SPECIAL.FRESNEL_S. |
+| excel-xll | fresnel_c_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | fresnel_c_u | the name is SPECIAL.FRESNEL_C_U |
+| excel-xll | fresnel_s_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | fresnel_s_u | the name is SPECIAL.FRESNEL_S_U |
+| excel-xll | function_arity | The C registry query returns an integer directly and uses a negative sentinel for an unknown ID; XLL scalar shapes wrap status-returning calls with a separate double output. |
+| excel-xll | function_count | The C registry query has no input arguments; XLL numeric shapes require at least one scalar input and wrap fallible real-valued calls. |
+| excel-xll | function_id | The C registry lookup requires a character string input and an integer output pointer; XLL numeric shapes accept scalar doubles only. |
+| excel-xll | function_name | The C registry lookup writes a caller-owned character buffer; XLL scalar shapes return real numbers and list shapes return real sequences. |
+| excel-xll | hurwitz_zeta_complex | The C result is a complex pair, which the scalar XLL shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |
+| excel-xll | hyp1f1_u | the name is SPECIAL.HYP1F1_U |
+| excel-xll | hyperu_u | the name is SPECIAL.HYPERU_U |
+| excel-xll | lambert_w0_u | the name is SPECIAL.LAMBERT_W0_U |
+| excel-xll | lambert_wm1_u | the name is SPECIAL.LAMBERT_WM1_U |

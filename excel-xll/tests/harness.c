@@ -204,7 +204,7 @@ static void exercise_family(HMODULE library, unsigned index) {
     for (unsigned i = 0; i < sizeof(points) / sizeof(points[0]); ++i) {
         /* The zero functions take two whole numbers n and k. */
         const double second = strstr(entries[index].procedure, "_zero") != NULL ? 2.0 : 0.75;
-        const double args[] = {points[i], second, 0.25};
+        const double args[] = {points[i], second, 0.25, 0.25};
         double expected = 0.0;
         const int32_t code = entries[index].core(args, &expected);
         const XLOPER12 *actual = invoke(library, index, args);
@@ -294,7 +294,7 @@ static void exercise_list(HMODULE library, unsigned index) {
     check_list_bad(library, index, kind);
 }
 static void exercise(HMODULE library, unsigned index) {
-    double args[] = {0.5, 0.5, 0.5};
+    double args[] = {0.5, 0.5, 0.5, 0.25};
     const char *name = entries[index].procedure + 4;
     if (is_family(name) != 0) { exercise_family(library, index); return; }
     if (strcmp(name, "binomial_cdf") == 0) { args[0] = 1.0; args[1] = 4.0; }
