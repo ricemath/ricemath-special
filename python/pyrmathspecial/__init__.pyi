@@ -4,7 +4,7 @@
 # when it is present,
 # else from the ctypes layer (_errors, _functions); both have these names and signatures.
 import typing
-from fractions import Fraction
+from fractions import Fraction as _Fraction
 
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NoConvergenceError as NoConvergenceError
@@ -25,7 +25,7 @@ class _Float32(typing.Protocol):
     def item(self) -> float: ...
     def __float__(self) -> float: ...
 
-_Real: typing.TypeAlias = float | int | Fraction | _Float32
+_Real: typing.TypeAlias = float | int | _Fraction | _Float32
 _Number: typing.TypeAlias = _Real | _Measured
 # The measured result is built with the caller's operators, so its type is the caller's.
 _Result: typing.TypeAlias = typing.Any
