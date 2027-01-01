@@ -308,7 +308,7 @@ contains
           a(j) = num(f(j+1))
         end do
         err = f(5); want(1) = num(f(6))
-        bound = num(f(10)) * eps * num(f(8))
+        bound = num(f(9)) * eps * num(f(8))
       case (7)
         call measured_row(name, f, line)
         cycle
@@ -320,8 +320,12 @@ contains
       end if
       seen(id) = seen(id) + 1; checked = checked + 1
       if (err == 'NS-OK' .and. st /= 0) cycle
+      if (err == '-inf') then
+        call check(st == 0 .and. got(1) < -huge(1.0_c_double), trim(line)//' minus infinity')
+        cycle
+      end if
       if (err /= '-' .and. err /= 'NS-OK') then
-        call check(st /= 0, trim(name)//' expected error')
+        call check(st /= 0, trim(line)//' expected error')
       else
         call check(st == 0, trim(line)//' status')
         call check(maxval(abs(got-want)) <= bound, trim(line)//' value')
