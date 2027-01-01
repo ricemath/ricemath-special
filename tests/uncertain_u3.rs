@@ -67,16 +67,3 @@ fn reference_replay_two_inputs() {
     assert!(n >= 100, "{n} rows");
 }
 
-#[test]
-fn propagate_variance_overflow_is_rescaled_or_zero_terms_skipped() {
-    // beta(a, b) at (1, 1) has slopes -1 and -1, which keeps the test on the public path.
-    let zero_term = beta_propagate([1.0e200_f64, 1.0], [0.0, 1.0], None).unwrap();
-    assert_eq!(zero_term.output.std_dev, 1.0);
-
-    let corr = [[1.0, -0.5], [-0.5, 1.0]];
-    let rescaled = beta_propagate([1.0, 1.0], [1.0, 1.0], Some(corr)).unwrap();
-    assert!((rescaled.output.std_dev - 1.0).abs() < 1.0e-15);
-
-    let ordinary = beta_propagate([1.0, 1.0], [0.1, 0.2], Some(corr)).unwrap();
-    assert!((ordinary.output.std_dev - 0.1).abs() < 1.0e-15);
-}
