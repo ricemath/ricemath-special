@@ -122,10 +122,10 @@
                    unstring ref-line delimited by ws-tab into
                        ws-f(1) ws-f(2) ws-f(3) ws-f(4) ws-f(5)
                        ws-f(6) ws-f(7) end-unstring
-                   compute ws-q = function numval(ws-f(2))
-                   compute ws-n = function numval(ws-f(3))
+                   compute ws-q = function numval-f(ws-f(2))
+                   compute ws-n = function numval-f(ws-f(3))
                    if ws-f(1) = "dirichlet_value"
-                       compute ws-m = function numval(ws-f(4))
+                       compute ws-m = function numval-f(ws-f(4))
                        call "rm_special_dirichlet_character_value"
                            using by value ws-q ws-n ws-m
                            by reference ws-complex RM-DETAIL
@@ -133,7 +133,7 @@
                        perform check-ok
                        perform varying ws-j from 1 by 1 until ws-j > 2
                            compute ws-want =
-                               function numval(ws-f(ws-j + 5))
+                               function numval-f(ws-f(ws-j + 5))
                            if function abs(ws-part(ws-j) - ws-want)
                                > 1.0e-12
                                add 1 to ws-fails
@@ -147,18 +147,18 @@
                        perform check-ok
                        perform varying ws-j from 1 by 1 until ws-j > 4
                            compute ws-want =
-                               function numval(ws-f(ws-j + 3))
+                               function numval-f(ws-f(ws-j + 3))
                            if ws-j = 1
                                compute ws-want =
-                                   function numval(ws-f(7))
+                                   function numval-f(ws-f(7))
                            end-if
                            if ws-j = 2
                                compute ws-want =
-                                   function numval(ws-f(6))
+                                   function numval-f(ws-f(6))
                            end-if
                            if ws-j > 2
                                compute ws-want =
-                                   function numval(ws-f(ws-j + 1))
+                                   function numval-f(ws-f(ws-j + 1))
                            end-if
                            if ws-prop(ws-j) not = ws-want
                                add 1 to ws-fails
@@ -201,8 +201,8 @@
                        ws-f(1) ws-f(2) ws-f(3) ws-f(4)
                        ws-f(5) ws-f(6) ws-f(7) end-unstring
                    if ws-f(3) = "-"
-                   compute ws-x = function numval(ws-f(2))
-                   compute ws-want = function numval(ws-f(4))
+                   compute ws-x = function numval-f(ws-f(2))
+                   compute ws-want = function numval-f(ws-f(4))
                    call "rm_special_call_batch" using by value ws-id
                        ws-one ws-one by reference ws-inputs
                        by value ws-one by reference ws-outputs ws-status
@@ -210,8 +210,8 @@
                    perform check-ok
                    if ws-status not = 0 or
                        function abs(ws-y - ws-want) >
-                       function numval(ws-f(7)) * 2.220446049250313e-16
-                       * function numval(ws-f(6))
+                       function numval-f(ws-f(7)) * 2.220446049250313e-16
+                       * function numval-f(ws-f(6))
                        display "batch mismatch " ws-x " got " ws-y
                            " expected " ws-want
                        add 1 to ws-fails
@@ -263,14 +263,6 @@
            perform check-ok
            perform compare-values.
        compare-values.
-           display "counts " RM-COUNT of ws-merged " / " ws-rows
-               " mean " RM-MEAN of ws-merged " / "
-               RM-MEAN of ws-values " minrow " RM-MIN-ROW of ws-merged
-               " / " RM-MIN-ROW of ws-values
-               " maxrow " RM-MAX-ROW of ws-merged " / "
-               RM-MAX-ROW of ws-values " failed " RM-FAILED of ws-merged
-               " deviation " RM-STD-DEV of ws-merged " / "
-               RM-STD-DEV of ws-values
            if RM-COUNT of ws-merged not = ws-rows or
                RM-FAILED of ws-merged not = 0 or
                RM-MIN-ROW of ws-merged not = RM-MIN-ROW of ws-values or
