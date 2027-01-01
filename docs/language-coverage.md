@@ -7,6 +7,8 @@ becomes shorter.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | bulk_stats_merge | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
+| excel | call_batch_stats | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
 | r | bessel_ik_nu | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
 | r | bessel_j_prime_zero | the call has two whole-number arguments, and R has no call shape for two whole numbers and one result |
 | r | bessel_j_zero | the call has two whole-number arguments, and R has no call shape for two whole numbers and one result |
