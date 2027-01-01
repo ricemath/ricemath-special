@@ -276,6 +276,54 @@ fn get<T: Copy, const N: usize>(a: &[T; N], i: usize) -> Option<T> {
     a.get(i).copied()
 }
 
+fn nary_variance<const N: usize>(g: &[f64; N], s: &[f64; N], r: &[[f64; N]; N]) -> f64 {
+    let mut variance = 0.0_f64;
+    for i in 0..N {
+        for j in 0..N {
+            let (si, sj) = (get(s, i).unwrap_or(0.0), get(s, j).unwrap_or(0.0));
+            let rij = at(r, i, j);
+            if si > 0.0 && sj > 0.0 && rij != 0.0 {
+                variance += get(g, i).unwrap_or(0.0)
+                    * get(g, j).unwrap_or(0.0)
+                    * si
+                    * sj
+                    * rij;
+            }
+        }
+    }
+    variance
+}
+
+fn nary_std_dev<const N: usize>(g: &[f64; N], s: &[f64; N], r: &[[f64; N]; N]) -> Option<f64> {
+    let variance = nary_variance(g, s, r);
+    if variance.is_finite() {
+        return Some(variance.max(0.0).sqrt());
+    }
+    let mut scale = 0.0_f64;
+    for i in 0..N {
+        let product = get(g, i).unwrap_or(0.0) * get(s, i).unwrap_or(0.0);
+        if product.abs() > scale {
+            scale = product.abs();
+        }
+    }
+    if !scale.is_finite() {
+        return None;
+    }
+    let mut scaled_variance = 0.0_f64;
+    for i in 0..N {
+        for j in 0..N {
+            let (si, sj) = (get(s, i).unwrap_or(0.0), get(s, j).unwrap_or(0.0));
+            let rij = at(r, i, j);
+            if si > 0.0 && sj > 0.0 && rij != 0.0 {
+                scaled_variance += (get(g, i).unwrap_or(0.0) * si / scale)
+                    * (get(g, j).unwrap_or(0.0) * sj / scale)
+                    * rij;
+            }
+        }
+    }
+    Some(scale * scaled_variance.max(0.0).sqrt())
+}
+
 /// Run an N-input `_propagate` function. `_u` calls it with `corr = None` and drops the gradient.
 pub(crate) fn nary<T: Float, const N: usize>(
     value: [T; N],
@@ -319,7 +367,6 @@ pub(crate) fn nary<T: Float, const N: usize>(
     };
     let g = (rule.grad)(&v64, y64);
     let mut gradient = [T::ZERO; N];
-    let mut var = 0.0_f64;
     let mut warning = None;
     for i in 0..N {
         let (gi, si) = (get(&g, i).unwrap_or(f64::NAN), get(&s64, i).unwrap_or(0.0));
@@ -341,50 +388,17 @@ pub(crate) fn nary<T: Float, const N: usize>(
             }
         }
     }
-    for i in 0..N {
-        for j in 0..N {
-            let (si, sj) = (get(&s64, i).unwrap_or(0.0), get(&s64, j).unwrap_or(0.0));
-            let rij = at(&r, i, j);
-            if si > 0.0 && sj > 0.0 && rij != 0.0 {
-                var += get(&g, i).unwrap_or(0.0) * get(&g, j).unwrap_or(0.0) * si * sj * rij;
-            }
-        }
-    }
-    let sd64 = if var.is_finite() {
-        var.max(0.0).sqrt()
-    } else {
-        let mut m = 0.0_f64;
-        for i in 0..N {
-            let product = get(&g, i).unwrap_or(0.0) * get(&s64, i).unwrap_or(0.0);
-            if product.abs() > m {
-                m = product.abs();
-            }
-        }
-        if !m.is_finite() {
-            return Err(UncertainError::Unavailable(NO_SLOPE_N));
-        }
-        let mut scaled = 0.0_f64;
-        for i in 0..N {
-            for j in 0..N {
-                let (si, sj) = (get(&s64, i).unwrap_or(0.0), get(&s64, j).unwrap_or(0.0));
-                let rij = at(&r, i, j);
-                if si > 0.0 && sj > 0.0 && rij != 0.0 {
-                    scaled += (get(&g, i).unwrap_or(0.0) * si / m)
-                        * (get(&g, j).unwrap_or(0.0) * sj / m)
-                        * rij;
-                }
-            }
-        }
-        m * scaled.max(0.0).sqrt()
+    let Some(sd64) = nary_std_dev(&g, &s64, &r) else {
+        return Err(UncertainError::Unavailable(NO_SLOPE_N));
     };
-    let sd = T::from_f64(sd64);
-    if !sd.is_finite() {
+    let standard_deviation = T::from_f64(sd64);
+    if !standard_deviation.is_finite() {
         return Err(UncertainError::Unavailable(NO_SLOPE_N));
     }
     Ok(Propagated {
         output: Uncertain {
             value: y,
-            std_dev: sd,
+            std_dev: standard_deviation,
             warning,
         },
         gradient,
