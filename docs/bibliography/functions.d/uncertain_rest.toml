@@ -222,3 +222,218 @@ note = "First-order propagation derived from the plain function; no external sou
 kind = "derived"
 method = "docs/methods/uncertain_rest.md#f_quantile_u"
 note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::f_quantile_upper_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#f_quantile_upper_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::binomial_sf_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#binomial_sf_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::neg_binomial_cdf_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#neg_binomial_cdf_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::voigt_profile_dx_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#voigt_profile_dx_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::voigt_profile_dsigma_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#voigt_profile_dsigma_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::voigt_profile_dgamma_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#voigt_profile_dgamma_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::fresnel_f_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#fresnel_f_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::fresnel_g_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#fresnel_g_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::hyp2f1_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#hyp2f1_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::hyp2f1_regularized_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#hyp2f1_regularized_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::lambert_w0_branch_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#lambert_w0_branch_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::lambert_wm1_branch_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#lambert_wm1_branch_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::lambert_w0_prime_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#lambert_w0_prime_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::lambert_wm1_prime_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#lambert_wm1_prime_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::lambert_w0_prime_branch_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#lambert_w0_prime_branch_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::lambert_wm1_prime_branch_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#lambert_wm1_prime_branch_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::wright_omega_prime_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#wright_omega_prime_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::fermi_dirac_minus_half_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#fermi_dirac_minus_half_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::fermi_dirac_half_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#fermi_dirac_half_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::fermi_dirac_three_halves_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#fermi_dirac_three_halves_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::log1mexp_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#log1mexp_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::logaddexp_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#logaddexp_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::logsubexp_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#logsubexp_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::log_expit_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#log_expit_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::xlog1py_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#xlog1py_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::entr_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#entr_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::rel_entr_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#rel_entr_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::sinc_pi_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#sinc_pi_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::cosm1_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#cosm1_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::powm1_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#powm1_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::sqrt1pm1_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#sqrt1pm1_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::log1pmx_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#log1pmx_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::hypot3_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#hypot3_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::sin_integral_si_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#sin_integral_si_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::cos_integral_cin_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#cos_integral_cin_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["uncertain_rest::trig_integral_f_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#trig_integral_f_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["faddeeva_w_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#faddeeva_w_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["erf_complex_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#erf_complex_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["erfc_complex_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#erfc_complex_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["erfi_complex_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#erfi_complex_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["fresnel_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#fresnel_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["sin_cos_integral_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#sin_cos_integral_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["hyp1f1_regularized_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#hyp1f1_regularized_u"
+note = "First-order propagation derived from the plain function; no external source read."
