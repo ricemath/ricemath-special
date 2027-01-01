@@ -6,9 +6,9 @@ use autodie;
 use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
-use Math::RiceMath::Special ();
+use Math::RiceMath::Special          ();
 use Math::RiceMath::Special::Complex ();
-use Math::RiceMath::Special::Bulk qw(call_batch call_batch_stats bulk_stats_merge);
+use Math::RiceMath::Special::Bulk    qw(call_batch call_batch_stats bulk_stats_merge);
 
 my $data = File::Spec->catdir( $Bin, '..', '..', 'tests', 'data' );
 skip_all('reference data requires the repository checkout') if !-d $data;
@@ -27,8 +27,8 @@ sub near {
     return abs( $got - $want ) <= $bound;
 }
 
-my @orders = qw(bessel_in bessel_ine bessel_jn bessel_kn bessel_kne bessel_yn);
-my @real = qw(cos_integral cos_integral_cin cosh_integral expint_ei expint_ei_scaled expint_ein);
+my @orders  = qw(bessel_in bessel_ine bessel_jn bessel_kn bessel_kne bessel_yn);
+my @real    = qw(cos_integral cos_integral_cin cosh_integral expint_ei expint_ei_scaled expint_ein);
 my @complex = qw(erf_complex erfc_complex erfi_complex dirichlet_l dirichlet_character_value);
 
 # Given assigned functions, when exported, then every scalar and complex precision exists.
@@ -66,7 +66,8 @@ for my $r ( rows('ei/ei.tsv') ) {
     next if $name !~ /\Aexpint_(?:ei|ein|ei_scaled)\z/xms;
     my $call = Math::RiceMath::Special->can($name);
     if ( $error ne q{-} ) {
-        push @bad, "$name error" if !ref dies { $call->($x); };
+        my $failure = dies { $call->($x); };
+        push @bad, "$name error" if !ref $failure;
     }
     else {
         push @bad, "$name $x" if !near( $call->($x), $want, $k * 2**-52 * $scale );
@@ -82,20 +83,26 @@ for my $suffix ( q{}, '_f32' ) {
     @bad = ();
     for my $r ( rows('uncertain_reference_newer.tsv') ) {
         my ( $name, $x, $want, $slope ) = @{$r};
-        next if $name !~ /\A(?:cos_integral|cosh_integral|expint_ei|expint_ei_scaled|expint_ein)(?:_u|_propagate)?\z/xms;
+        next
+            if $name
+            !~ /\A(?:cos_integral|cosh_integral|expint_ei|expint_ei_scaled|expint_ein)(?:_u|_propagate)?\z/xms;
         my $base = $name;
         $base =~ s/_(?:u|propagate)\z//xms;
         my $call = Math::RiceMath::Special->can( $base . $suffix );
-        my $got = $name eq $base ? { value => $call->($x) }
+        my $got
+            = $name eq $base
+            ? { value => $call->($x) }
             : $call->( { value => $x, std_dev => 0.01 } );
         push @bad, "$name value" if !near( $got->{value}, $want, 128 * $eps * ( 1 + abs $want ) );
         if ( $name ne $base ) {
-            push @bad, "$name gradient" if !near( $got->{gradient}[0], $slope, 128 * $eps * ( 1 + abs $slope ) );
-            push @bad, "$name deviation" if !near( $got->{std_dev}, abs($slope) * 0.01, 128 * $eps * ( 1 + abs $slope ) );
+            push @bad, "$name gradient"
+                if !near( $got->{gradient}[0], $slope, 128 * $eps * ( 1 + abs $slope ) );
+            push @bad, "$name deviation"
+                if !near( $got->{std_dev}, abs($slope) * 0.01, 128 * $eps * ( 1 + abs $slope ) );
         }
         $have{$name}++;
     }
-    is( \@bad, [], "measured and plain$suffix replay" );
+    is( \@bad,             [], "measured and plain$suffix replay" );
     is( scalar keys %have, 15, 'all plain and uncertain forms replayed' );
     @bad = ();
     for my $r ( rows('fresnel_trig/fresnel_trig.tsv') ) {
@@ -107,7 +114,8 @@ for my $suffix ( q{}, '_f32' ) {
     }
     is( \@bad, [], "Cin$suffix replay" );
 }
-ok( $seen{$_}, "$_ reference rows replayed" ) for qw(expint_ei expint_ei_scaled expint_ein cos_integral_cin);
+ok( $seen{$_}, "$_ reference rows replayed" )
+    for qw(expint_ei expint_ei_scaled expint_ein cos_integral_cin);
 
 # Given complex reference rows, when replayed, then both returned components meet the bound.
 for my $precision ( [ q{}, 2**-52, 'faddeeva.tsv' ], [ '_f32', 2**-23, 'faddeeva_f32.tsv' ] ) {
@@ -119,11 +127,13 @@ for my $precision ( [ q{}, 2**-52, 'faddeeva.tsv' ], [ '_f32', 2**-23, 'faddeeva
         next if $name !~ /\Aer(?:f|fc|fi)_complex\z/xms;
         my $call = Math::RiceMath::Special::Complex->can( $name . $suffix );
         if ( $error ne q{-} ) {
-            push @bad, "$name error" if !ref dies { $call->( $re, $im ); };
+            my $failure = dies { $call->( $re, $im ); };
+            push @bad, "$name error" if !ref $failure;
         }
         else {
             my @got = $call->( $re, $im );
-            push @bad, "$name $re $im" if !near( $got[0], $want_re, $k * $eps * $scale )
+            push @bad, "$name $re $im"
+                if !near( $got[0], $want_re, $k * $eps * $scale )
                 || !near( $got[1], $want_im, $k * $eps * $scale );
         }
         $have{$name}++;
@@ -137,71 +147,88 @@ for my $suffix ( q{}, '_f32' ) {
     @bad = ();
     my %have;
     my $tolerance = $suffix ? 1e-4 : 1e-11;
-    for my $r ( rows('zeta_complex/dirichlet_characters.tsv'), rows('zeta_complex/zeta_complex.tsv') ) {
+    for my $r ( rows('zeta_complex/dirichlet_characters.tsv'),
+        rows('zeta_complex/zeta_complex.tsv') )
+    {
         my ( $name, $a, $b, $c, $d, $re, $im ) = @{$r};
         if ( $name eq 'dirichlet_props' ) {
             my @got = Math::RiceMath::Special::Complex::dirichlet_character_info( $a, $b );
-            push @bad, "$name $a $b" if join( ',', @got ) ne join( ',', $re, $im, $c, $d );
+            push @bad, "$name $a $b"
+                if join( ',', @got ) ne join( ',', map { 0 + $_ } ( $re, $im, $c, $d ) );
         }
         elsif ( $name eq 'dirichlet_value' || $name eq 'dirichlet_l' ) {
             my $call = Math::RiceMath::Special::Complex->can(
                 ( $name eq 'dirichlet_value' ? 'dirichlet_character_value' : $name ) . $suffix );
-            my @got = $name eq 'dirichlet_value' ? $call->( $a, $b, $c ) : $call->( $c, $d, $a, $b );
-            push @bad, "$name $a $b $c $d" if !near( $got[0], $re, $tolerance * ( 1 + abs $re ) )
+            my @got
+                = $name eq 'dirichlet_value' ? $call->( $a, $b, $c ) : $call->( $c, $d, $a, $b );
+            push @bad, "$name $a $b $c $d"
+                if !near( $got[0], $re, $tolerance * ( 1 + abs $re ) )
                 || !near( $got[1], $im, $tolerance * ( 1 + abs $im ) );
         }
         else { next; }
         $have{$name}++;
     }
-    is( \@bad, [], "Dirichlet$suffix replay" );
-    is( scalar keys %have, 3, 'properties, character values and L replayed' );
+    is( \@bad,             [], "Dirichlet$suffix replay" );
+    is( scalar keys %have, 3,  'properties, character values and L replayed' );
 }
 
 # Given generated erf data, when batched or partitioned and merged, then values and native statistics agree.
-my @erf = grep { $_->[0] eq 'erf' && $_->[2] eq q{-} } rows('erfi_normal.tsv');
-# This table contains other functions; obtain the bulk input from the complex erf rows instead.
 my @source = grep { $_->[0] eq 'erf_complex' && $_->[2] == 0 && $_->[4] eq q{-} }
     rows('faddeeva/faddeeva.tsv');
 my @input = map { $_->[1] } @source;
-my $plain = call_batch( 'erf', [\@input] );
+my $plain = call_batch( 'erf', [ \@input ] );
 @bad = ();
 for my $i ( 0 .. $#input ) {
-    push @bad, $i if !near( $plain->{values}[$i], $source[$i][5], $source[$i][8] * 2**-52 * $source[$i][7] );
+    push @bad, $i
+        if !near( $plain->{values}[$i], $source[$i][5], $source[$i][8] * 2**-52 * $source[$i][7] );
 }
 is( \@bad, [], 'batch replay' );
-my @ids = map { $_ % 2 } 0 .. $#input;
+my @ids     = map { $_ % 2 } 0 .. $#input;
 my %options = ( limits => [0.5], histogram => [ 4, -1, 1 ], groups => \@ids, n_groups => 2 );
-my $whole = call_batch_stats( 'erf', [\@input], \%options );
+my $whole   = call_batch_stats( 'erf', [ \@input ], \%options );
 is( $whole->{values}, $plain->{values}, 'statistics keep plain value bits' );
-my $mid = int( @input / 2 );
+my $mid  = int( @input / 2 );
 my $left = call_batch_stats( 'erf', [ [ @input[ 0 .. $mid - 1 ] ] ], \%options );
-my $right = call_batch_stats( 'erf', [ [ @input[ $mid .. $#input ] ] ], { %options, first_row => $mid } );
+my $right
+    = call_batch_stats( 'erf', [ [ @input[ $mid .. $#input ] ] ], { %options, first_row => $mid } );
 bulk_stats_merge( $left, $right );
+
 for my $key (qw(count failed min_row min max_row max)) {
     is( $left->{summary_values}{$key}, $whole->{summary_values}{$key}, "merged $key" );
 }
 for my $key (qw(mean std_dev)) {
-    ok( near( $left->{summary_values}{$key}, $whole->{summary_values}{$key}, 1e-14 ), "merged $key" );
+    ok( near( $left->{summary_values}{$key}, $whole->{summary_values}{$key}, 1e-14 ),
+        "merged $key" );
 }
 is( $left->{limit_counts}, $whole->{limit_counts}, 'merged limits' );
-is( $left->{bin_counts}, $whole->{bin_counts}, 'merged bins' );
+is( $left->{bin_counts},   $whole->{bin_counts},   'merged bins' );
 is( [ map { $_->{count} } @{ $left->{group_summaries} } ],
-    [ map { $_->{count} } @{ $whole->{group_summaries} } ], 'merged group counts' );
+    [ map { $_->{count} } @{ $whole->{group_summaries} } ],
+    'merged group counts'
+);
 
 # Given empty, invalid and mixed rows, when called, then empty calls work and errors remain observable.
-is( call_batch( 'erf', [[]] ), { values => [], status => [] }, 'empty batch' );
-is( call_batch_stats( 'erf', [[]] )->{summary_values}{count}, 0, 'empty summary' );
-my $mixed = call_batch_stats( 'ln_gamma', [[ 1, 0, 2 ]] );
+is( call_batch( 'erf', [ [] ] ), { values => [], status => [] },   'empty batch' );
+is( call_batch_stats( 'erf', [ [] ] )->{summary_values}{count}, 0, 'empty summary' );
+my $mixed = call_batch_stats( 'ln_gamma', [ [ 1, 0, 2 ] ] );
 is( $mixed->{summary_values}{failed}, 1, 'bad row counted' );
 ok( $mixed->{status}[1] != 0, 'bad row status retained' );
-ok( dies { call_batch( 'unknown', [[1]] ); }, 'unknown function rejected' );
-ok( dies { call_batch( 'beta', [ [1], [] ] ); }, 'unequal columns rejected' );
-ok( dies { call_batch_stats( 'erf', [[1]], { histogram => [ 257, 0, 1 ] } ); }, 'oversized histogram rejected' );
-ok( dies { bulk_stats_merge( $whole, call_batch_stats( 'erf', [[1]] ) ); }, 'incompatible merge rejected' );
+ok( dies { call_batch( 'unknown', [ [1] ] ); },     'unknown function rejected' );
+ok( dies { call_batch( 'beta',    [ [1], [] ] ); }, 'unequal columns rejected' );
+ok( dies { call_batch_stats( 'erf', [ [1] ], { histogram => [ 257, 0, 1 ] } ); },
+    'oversized histogram rejected' );
+ok( dies { bulk_stats_merge( $whole, call_batch_stats( 'erf', [ [1] ] ) ); },
+    'incompatible merge rejected' );
+
 for my $order ( -2_147_483_649, 2_147_483_648, 0.5 ) {
-    isa_ok( dies { Math::RiceMath::Special::bessel_jn( $order, 1 ); }, ['Math::RiceMath::Special::Error::InvalidInput'] );
+    isa_ok(
+        dies { Math::RiceMath::Special::bessel_jn( $order, 1 ); },
+        ['Math::RiceMath::Special::Error::InvalidInput']
+    );
 }
-ok( dies { Math::RiceMath::Special::Complex::dirichlet_character_value( 3, 2, 0.5 ); }, 'fractional character index rejected' );
-isa_ok( dies { Math::RiceMath::Special::Complex::dirichlet_character_info( 0, 0 ); }, ['Math::RiceMath::Special::Error::InvalidInput'] );
+ok( dies { Math::RiceMath::Special::Complex::dirichlet_character_value( 3, 2, 0.5 ); },
+    'fractional character index rejected' );
+isa_ok( dies { Math::RiceMath::Special::Complex::dirichlet_character_info( 0, 0 ); },
+    ['Math::RiceMath::Special::Error::InvalidInput'] );
 done_testing;
 1;

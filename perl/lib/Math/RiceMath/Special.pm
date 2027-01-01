@@ -166,18 +166,18 @@ my @functions = (
     [ 'binomial_sf',         'rm_special_binomial_sf',         [qw(k n p)] ],
     [ 'neg_binomial_cdf',    'rm_special_neg_binomial_cdf',    [qw(k r p)] ],
 
-    [ 'cos_integral', 'rm_special_cos_integral', [qw(x)] ],
+    [ 'cos_integral',     'rm_special_cos_integral',     [qw(x)] ],
     [ 'cos_integral_cin', 'rm_special_cos_integral_cin', [qw(x)] ],
-    [ 'cosh_integral', 'rm_special_cosh_integral', [qw(x)] ],
-    [ 'expint_ei', 'rm_special_expint_ei', [qw(x)] ],
+    [ 'cosh_integral',    'rm_special_cosh_integral',    [qw(x)] ],
+    [ 'expint_ei',        'rm_special_expint_ei',        [qw(x)] ],
     [ 'expint_ei_scaled', 'rm_special_expint_ei_scaled', [qw(x)] ],
-    [ 'expint_ein', 'rm_special_expint_ein', [qw(x)] ],
-    [ 'bessel_in', 'rm_special_bessel_in', [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_ine', 'rm_special_bessel_ine', [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_jn', 'rm_special_bessel_jn', [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_kn', 'rm_special_bessel_kn', [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_kne', 'rm_special_bessel_kne', [qw(n x)], [ 'sint32', undef ] ],
-    [ 'bessel_yn', 'rm_special_bessel_yn', [qw(n x)], [ 'sint32', undef ] ],
+    [ 'expint_ein',       'rm_special_expint_ein',       [qw(x)] ],
+    [ 'bessel_in',        'rm_special_bessel_in',        [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_ine',       'rm_special_bessel_ine',       [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_jn',        'rm_special_bessel_jn',        [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_kn',        'rm_special_bessel_kn',        [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_kne',       'rm_special_bessel_kne',       [qw(n x)], [ 'sint32', undef ] ],
+    [ 'bessel_yn',        'rm_special_bessel_yn',        [qw(n x)], [ 'sint32', undef ] ],
 
     # Airy and Bessel functions: the C library has no uncertain form for them.
     [ 'airy_ai',            'rm_special_airy_ai',            [qw(x)] ],
@@ -342,8 +342,10 @@ for my $row (@functions) {
             }
             if ( $types && $types->[0] eq 'sint32' ) {
                 _invalid( 'n', 'must be a signed 32-bit integer' )
-                    if !looks_like_number( $_[0] // q{} ) || $_[0] != int $_[0]
-                    || $_[0] < -2_147_483_648 || $_[0] > 2_147_483_647;
+                    if !looks_like_number( $_[0] // q{} )
+                    || $_[0] != int $_[0]
+                    || $_[0] < -2_147_483_648
+                    || $_[0] > 2_147_483_647;
             }
             $function //= Math::RiceMath::Special::FFI::instance()->function(
                 $symbol . $suffix,

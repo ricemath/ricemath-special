@@ -2,19 +2,20 @@ package Math::RiceMath::Special::Bulk;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
-use Exporter qw(import);
-use Scalar::Util qw(looks_like_number);
+use Carp                  qw(croak);
+use Exporter              qw(import);
+use Scalar::Util          qw(looks_like_number);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Special;
 use Math::RiceMath::Special::FFI;
 use Math::RiceMath::Special::BulkRecord;
-our $VERSION = 'v0.1.2';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(call_batch call_batch_stats bulk_stats_merge);
 
 sub _function {
     my ( $name, $types ) = @_;
-    return Math::RiceMath::Special::FFI::instance()->function( "rm_special_$name", $types, 'sint32' );
+    return Math::RiceMath::Special::FFI::instance()
+        ->function( "rm_special_$name", $types, 'sint32' );
 }
 
 sub _check {
@@ -26,8 +27,12 @@ sub _check {
 sub _whole {
     my ($value) = @_;
     croak 'expected a nonnegative integer'
-        if !defined $value || ref $value || !looks_like_number($value)
-        || $value != int $value || $value < 0 || $value >= 2**64;
+        if !defined $value
+        || ref $value
+        || !looks_like_number($value)
+        || $value != int $value
+        || $value < 0
+        || $value >= 2**64;
     return $value;
 }
 
@@ -56,12 +61,18 @@ sub call_batch {
     my ( $id, $rows, $buffers, $pointers ) = _columns( $name, $columns );
     my $output = pack( 'd*', (0) x ( $rows + 1 ) );
     my $status = pack( 'l*', (0) x ( $rows + 1 ) );
-    my @out = ( ( scalar_to_buffer($output) )[0] );
-    _check( _function( 'call_batch', [qw(sint32 size_t size_t opaque[] size_t opaque[] opaque)] )
-        ->call( $id, $rows, scalar @{$columns}, $pointers, 1, \@out,
-            ( scalar_to_buffer($status) )[0] ) );
-    return { values => [ ( unpack 'd*', $output )[ 0 .. $rows - 1 ] ],
-        status => [ ( unpack 'l*', $status )[ 0 .. $rows - 1 ] ] };
+    my @out    = ( ( scalar_to_buffer($output) )[0] );
+    _check(
+        _function( 'call_batch', [qw(sint32 size_t size_t opaque[] size_t opaque[] opaque)] )
+            ->call(
+            $id,       $rows, scalar @{$columns},
+            $pointers, 1,     \@out, ( scalar_to_buffer($status) )[0]
+            )
+    );
+    return {
+        values => [ ( unpack 'd*', $output )[ 0 .. $rows - 1 ] ],
+        status => [ ( unpack 'l*', $status )[ 0 .. $rows - 1 ] ]
+    };
 }
 
 sub _new_stats {
@@ -71,7 +82,8 @@ sub _new_stats {
     croak 'unknown statistics option' if grep { !$known{$_} } keys %{$options};
     my $limits = $options->{limits} // [];
     croak 'limits must contain at most 16 plain numbers'
-        if ref $limits ne 'ARRAY' || @{$limits} > 16
+        if ref $limits ne 'ARRAY'
+        || @{$limits} > 16
         || grep { ref $_ || !looks_like_number( $_ // q{} ) } @{$limits};
     my $hist = $options->{histogram} // [ 0, 0, 0 ];
     croak 'histogram must be [bins, low, high]' if ref $hist ne 'ARRAY' || @{$hist} != 3;
@@ -85,12 +97,12 @@ sub _new_stats {
     my $layout = Math::RiceMath::Special::BulkRecord->new;
     $layout->size( $layout->_ffi_record_size );
     my $state = {
-        record => $layout,
+        record  => $layout,
         summary => pack( 'Q*', (0) x 10 ),
-        limits => pack( 'dQQ' x ( @{$limits} + 1 ), ( map { ( $_, 0, 0 ) } @{$limits} ), 0, 0, 0 ),
-        bins => pack( 'Q*', (0) x ( $bins + 1 ) ),
-        groups => pack( 'Q*', (0) x ( 10 * $groups + 1 ) ),
-        ids => pack( 'L*', @{$ids}, 0 ),
+        limits  => pack( 'dQQ' x ( @{$limits} + 1 ), ( map { ( $_, 0, 0 ) } @{$limits} ), 0, 0, 0 ),
+        bins    => pack( 'Q*', (0) x ( $bins + 1 ) ),
+        groups  => pack( 'Q*', (0) x ( 10 * $groups + 1 ) ),
+        ids     => pack( 'L*', @{$ids}, 0 ),
     };
     $layout->summary( ( scalar_to_buffer( $state->{summary} ) )[0] );
     $layout->n_limits( scalar @{$limits} );
@@ -104,7 +116,8 @@ sub _new_stats {
     $layout->n_group_ids( scalar @{$ids} );
     $layout->group_ids( ( scalar_to_buffer( $state->{ids} ) )[0] );
     _check( _function( 'summary_init', [qw(opaque size_t)] )->call( $layout->summary, 1 ) );
-    _check( _function( 'summary_init', [qw(opaque size_t)] )->call( $layout->groups, $groups ) ) if $groups;
+    _check( _function( 'summary_init', [qw(opaque size_t)] )->call( $layout->groups,  $groups ) )
+        if $groups;
     return $state;
 }
 
@@ -112,7 +125,7 @@ sub _summary {
     my ($pointer) = @_;
     my $values = pack( 'Q*', (0) x 8 );
     _check( _function( 'summary_values_get', [qw(opaque opaque)] )
-        ->call( $pointer, ( scalar_to_buffer($values) )[0] ) );
+            ->call( $pointer, ( scalar_to_buffer($values) )[0] ) );
     my @names = qw(count failed mean std_dev min_row min max_row max);
     my %summary;
     @summary{@names} = unpack 'QQddQdQd', $values;
@@ -123,14 +136,15 @@ sub _refresh {
     my ($state) = @_;
     my $layout = $state->{record};
     $state->{summary_values} = _summary( $layout->summary );
-    $state->{limit_counts} = [];
+    $state->{limit_counts}   = [];
     for my $i ( 0 .. $layout->n_limits - 1 ) {
         push @{ $state->{limit_counts} }, [ unpack 'dQQ', substr $state->{limits}, $i * 24, 24 ];
     }
     $state->{bin_counts} = [ ( unpack 'Q*', $state->{bins} )[ 0 .. $layout->n_bins - 1 ] ];
     $state->{hist_below} = $layout->hist_below;
     $state->{hist_above} = $layout->hist_above;
-    $state->{group_summaries} = [ map { _summary( $layout->groups + 80 * $_ ) } 0 .. $layout->n_groups - 1 ];
+    $state->{group_summaries}
+        = [ map { _summary( $layout->groups + 80 * $_ ) } 0 .. $layout->n_groups - 1 ];
     return $state;
 }
 
@@ -138,13 +152,23 @@ sub call_batch_stats {
     my ( $name, $columns, $options ) = @_;
     $options //= {};
     my ( $id, $rows, $buffers, $pointers ) = _columns( $name, $columns );
-    my $state = _new_stats($options);
-    my $first = _whole( $options->{first_row} // 0 );
+    my $state  = _new_stats($options);
+    my $first  = _whole( $options->{first_row} // 0 );
     my $output = pack( 'd*', (0) x ( $rows + 1 ) );
     my $status = pack( 'l*', (0) x ( $rows + 1 ) );
-    _check( _function( 'call_batch_stats', [qw(sint32 size_t uint64 size_t opaque[] opaque opaque record(Math::RiceMath::Special::BulkRecord)*)] )
-        ->call( $id, $rows, $first, scalar @{$columns}, $pointers,
-            ( scalar_to_buffer($output) )[0], ( scalar_to_buffer($status) )[0], $state->{record} ) );
+    _check(
+        _function(
+            'call_batch_stats',
+            [   qw(sint32 size_t uint64 size_t opaque[] opaque opaque record(Math::RiceMath::Special::BulkRecord)*)
+            ]
+        )->call(
+            $id, $rows, $first, scalar @{$columns},
+            $pointers,
+            ( scalar_to_buffer($output) )[0],
+            ( scalar_to_buffer($status) )[0],
+            $state->{record}
+        )
+    );
     $state->{values} = [ ( unpack 'd*', $output )[ 0 .. $rows - 1 ] ];
     $state->{status} = [ ( unpack 'l*', $status )[ 0 .. $rows - 1 ] ];
     return _refresh($state);
@@ -154,10 +178,13 @@ sub bulk_stats_merge {
     my ( $into, $other ) = @_;
     for my $state ( $into, $other ) {
         croak 'expected statistics returned by call_batch_stats'
-            if ref $state ne 'HASH' || ref $state->{record} ne 'Math::RiceMath::Special::BulkRecord';
+            if ref $state ne 'HASH'
+            || ref $state->{record} ne 'Math::RiceMath::Special::BulkRecord';
     }
     my $type = 'record(Math::RiceMath::Special::BulkRecord)*';
-    _check( _function( 'bulk_stats_merge', [ $type, $type ] )->call( $into->{record}, $other->{record} ) );
+    _check(
+        _function( 'bulk_stats_merge', [ $type, $type ] )->call( $into->{record}, $other->{record} )
+    );
     return _refresh($into);
 }
 

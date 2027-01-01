@@ -2,13 +2,13 @@ package Math::RiceMath::Special::Complex;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
-use Exporter qw(import);
+use Carp         qw(croak);
+use Exporter     qw(import);
 use Scalar::Util qw(looks_like_number);
 use Math::RiceMath::Special;
 use Math::RiceMath::Special::FFI;
 use Math::RiceMath::Special::Error;
-our $VERSION = 'v0.1.2';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(erf_complex erfc_complex erfi_complex dirichlet_l
     dirichlet_character_value dirichlet_character_info erf_complex_f32 erfc_complex_f32
     erfi_complex_f32 dirichlet_l_f32 dirichlet_character_value_f32);
@@ -24,28 +24,71 @@ sub _call {
             if $types->[$i] eq 'uint32'
             && ( $value != int $value || $value < 0 || $value > 4_294_967_295 );
     }
-    my $ffi = Math::RiceMath::Special::FFI::instance();
-    my $count = $output eq 'uint32' ? 4 : 2;
+    my $ffi      = Math::RiceMath::Special::FFI::instance();
+    my $count    = $output eq 'uint32' ? 4 : 2;
     my $function = $ffi->function( "rm_special_$name",
         [ @{$types}, "$output\[$count\]", 'detail' ], 'sint32' );
-    my @out = (0) x $count;
+    my @out    = (0) x $count;
     my $detail = Math::RiceMath::Special::FFI::Detail->new;
     my $status = $function->call( @{$given}, \@out, $detail );
-    croak Math::RiceMath::Special::Error->from_detail($detail) if $status;
+    croak( Math::RiceMath::Special::Error->from_detail($detail) ) if $status;
     return @out;
 }
 
-sub erf_complex { my @given = @_; return _call( 'erf_complex', [qw(double double)], \@given, 'double' ); }
-sub erfc_complex { my @given = @_; return _call( 'erfc_complex', [qw(double double)], \@given, 'double' ); }
-sub erfi_complex { my @given = @_; return _call( 'erfi_complex', [qw(double double)], \@given, 'double' ); }
-sub dirichlet_l { my @given = @_; return _call( 'dirichlet_l', [qw(double double uint32 uint32)], \@given, 'double' ); }
-sub dirichlet_character_value { my @given = @_; return _call( 'dirichlet_character_value', [qw(uint32 uint32 uint32)], \@given, 'double' ); }
-sub dirichlet_character_info { my @given = @_; return _call( 'dirichlet_character_info', [qw(uint32 uint32)], \@given, 'uint32' ); }
-sub erf_complex_f32 { my @given = @_; return _call( 'erf_complex_f32', [qw(float float)], \@given, 'float' ); }
-sub erfc_complex_f32 { my @given = @_; return _call( 'erfc_complex_f32', [qw(float float)], \@given, 'float' ); }
-sub erfi_complex_f32 { my @given = @_; return _call( 'erfi_complex_f32', [qw(float float)], \@given, 'float' ); }
-sub dirichlet_l_f32 { my @given = @_; return _call( 'dirichlet_l_f32', [qw(float float uint32 uint32)], \@given, 'float' ); }
-sub dirichlet_character_value_f32 { my @given = @_; return _call( 'dirichlet_character_value_f32', [qw(uint32 uint32 uint32)], \@given, 'float' ); }
+sub erf_complex {
+    my @given = @_;
+    return _call( 'erf_complex', [qw(double double)], \@given, 'double' );
+}
+
+sub erfc_complex {
+    my @given = @_;
+    return _call( 'erfc_complex', [qw(double double)], \@given, 'double' );
+}
+
+sub erfi_complex {
+    my @given = @_;
+    return _call( 'erfi_complex', [qw(double double)], \@given, 'double' );
+}
+
+sub dirichlet_l {
+    my @given = @_;
+    return _call( 'dirichlet_l', [qw(double double uint32 uint32)], \@given, 'double' );
+}
+
+sub dirichlet_character_value {
+    my @given = @_;
+    return _call( 'dirichlet_character_value', [qw(uint32 uint32 uint32)], \@given, 'double' );
+}
+
+sub dirichlet_character_info {
+    my @given = @_;
+    return _call( 'dirichlet_character_info', [qw(uint32 uint32)], \@given, 'uint32' );
+}
+
+sub erf_complex_f32 {
+    my @given = @_;
+    return _call( 'erf_complex_f32', [qw(float float)], \@given, 'float' );
+}
+
+sub erfc_complex_f32 {
+    my @given = @_;
+    return _call( 'erfc_complex_f32', [qw(float float)], \@given, 'float' );
+}
+
+sub erfi_complex_f32 {
+    my @given = @_;
+    return _call( 'erfi_complex_f32', [qw(float float)], \@given, 'float' );
+}
+
+sub dirichlet_l_f32 {
+    my @given = @_;
+    return _call( 'dirichlet_l_f32', [qw(float float uint32 uint32)], \@given, 'float' );
+}
+
+sub dirichlet_character_value_f32 {
+    my @given = @_;
+    return _call( 'dirichlet_character_value_f32', [qw(uint32 uint32 uint32)], \@given, 'float' );
+}
 
 1;
 __END__
