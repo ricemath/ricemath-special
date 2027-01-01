@@ -6,3 +6,4 @@ Added a failing Node test for missing gamma forms and invalid exact inputs. I wi
 - 2027-01-01T19:54:47Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-3ae8ebec916e407c98cd1e2246ce4b44.md, wasm/tests/number-forms.mjs.
 Confirmed the original wasm exports all C number forms. Generated wrappers now pass gamma smoke/error tests; next I am expanding indexed example coverage and fixing generator lint findings.
 Generator lint and language parity now pass. Comprehensive Node coverage caught a numeric-name casing bug, now fixed; I am checking indexed runtime calls and the unchanged fixture replay next.
+All 173 scalar/tuple functions pass indexed ratio and integer calls plus available F32 calls, coverage deletion checks, and invalid exact-input cases. Focused lint, native fixture generation, and package regressions are running.
