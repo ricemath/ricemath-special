@@ -1,0 +1,1 @@
+- Add `tools/check_exact_numbers.py`, its scope `tools/exact_scope.txt` and gate step 15: new decimal literals in the scope must be exact fractions or carry a mark.

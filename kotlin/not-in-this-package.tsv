@@ -98,8 +98,6 @@ rm_special_fresnel_c_u_f32	The Java package has no call for this C function.
 rm_special_fresnel_s_propagate	The Java package has no call for this C function.
 rm_special_fresnel_s_propagate_f32	The Java package has no call for this C function.
 rm_special_fresnel_s_u_f32	The Java package has no call for this C function.
-rm_special_function_count	The Java package has no call for this C function.
-rm_special_function_name	The Java package has no call for this C function.
 rm_special_gamma_p_inv_propagate_f32	The Java package has no call for this C function.
 rm_special_gamma_p_inv_u	The Java package has no call for this C function.
 rm_special_gamma_p_inv_u_f32	The Java package has no call for this C function.

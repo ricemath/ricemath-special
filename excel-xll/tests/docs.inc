@@ -3,7 +3,7 @@ static int docs_example(HMODULE library, char output[4][160]) {
     static const struct {
         const char *procedure;
         const char *formula;
-        double args[3];
+        double args[4];
     } examples[] = {
         {"xll_gamma", "SPECIAL.GAMMA(4.5)", {4.5, 0.0, 0.0}},
         {"xll_erf", "SPECIAL.ERF(0.5)", {0.5, 0.0, 0.0}},

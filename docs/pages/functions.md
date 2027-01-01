@@ -4179,16 +4179,56 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `fresnel_u`: `ricemath_special::fresnel::fresnel_u`.
 - `sin_cos_integral_u`: `ricemath_special::trig_integrals::sin_cos_integral_u`.
 - `hyp1f1_regularized_u`: `ricemath_special::hyp1f1::hyp1f1_regularized_u`.
+<<<<<<< HEAD
 - `trig_integral_g_u`: `ricemath_special::uncertain_rest::trig_integral_g_u`.
 - `zeta_complex_u`: `ricemath_special::zeta_complex::zeta_complex_u`.
 - `hurwitz_zeta_complex_u`: `ricemath_special::zeta_complex::hurwitz_zeta_complex_u`.
 - `dirichlet_l_u`: `ricemath_special::zeta_complex::dirichlet_l_u`.
+=======
+
+>>>>>>> eb116abc058957e035aedecedf97da1bb7402611
 
 The Excel XLL also offers `SPECIAL.BOSE_EINSTEIN(s,x)` and
 `SPECIAL.BOSE_EINSTEIN_U(s,x,s_sd,x_sd)`. Its measured forms spill value, std_dev
 and note, with independent inputs. Correlation matrices, gradient buffers, complex
 pairs, character records and bulk-statistics records do not fit the supported
 XLL call shapes; see [language coverage](../language-coverage.md).
+
+## Excel XLL: Fermi, Fresnel, hypergeometric and Lambert calls
+
+The XLL offers `SPECIAL.FERMI_DIRAC`, `SPECIAL.FERMI_DIRAC_HALF`,
+`SPECIAL.FERMI_DIRAC_MINUS_HALF`, `SPECIAL.FERMI_DIRAC_THREE_HALVES`,
+`SPECIAL.FRESNEL_C`, `SPECIAL.FRESNEL_S`, `SPECIAL.FRESNEL_F`, `SPECIAL.FRESNEL_G`,
+`SPECIAL.HARDY_Z`, `SPECIAL.GRAM_POINT`, `SPECIAL.HYP1F1`,
+`SPECIAL.HYP1F1_REGULARIZED`, `SPECIAL.HYP2F1`, `SPECIAL.HYP2F1_REGULARIZED`,
+`SPECIAL.HYPERU`, `SPECIAL.LAMBERT_W0`, `SPECIAL.LAMBERT_WM1`,
+`SPECIAL.LAMBERT_W0_BRANCH`, `SPECIAL.LAMBERT_WM1_BRANCH`,
+`SPECIAL.LAMBERT_W0_PRIME`, `SPECIAL.LAMBERT_WM1_PRIME`,
+`SPECIAL.LAMBERT_W0_PRIME_BRANCH` and `SPECIAL.LAMBERT_WM1_PRIME_BRANCH`.
+The Fermi integral, Fresnel C and S, Kummer M, Tricomi U and both Lambert W
+branches also have `_U` forms that spill value, standard deviation and note.
+See [the XLL function list](../../excel-xll/README.md) for argument order and
+[language coverage](../language-coverage.md) for paired, complex, registry and
+correlation-buffer exclusions.
+
+## Additional Perl bindings
+
+The optional exports of `Math::RiceMath::Special` include `bessel_in`, `bessel_ine`,
+`bessel_jn`, `bessel_kn`, `bessel_kne`, `bessel_yn`, `cos_integral`,
+`cos_integral_cin`, `cosh_integral`, `expint_ei`, `expint_ei_scaled`, and `expint_ein`.
+Each has an `_f32` form. The five integrals other than Cin also take measured
+records, exposing the C `_u` and `_propagate` forms through the plain name.
+
+`Math::RiceMath::Special::Complex` exports `erf_complex`, `erfc_complex`,
+`erfi_complex`, `dirichlet_l`, `dirichlet_character_value`, and
+`dirichlet_character_info`. Complex outputs are lists of real and imaginary
+parts. Character info returns principal, even, order, conductor. Each complex
+output function has an `_f32` form.
+
+`Math::RiceMath::Special::Bulk` exports `call_batch`, `call_batch_stats`, and
+`bulk_stats_merge`. Statistics, including limits, histogram bins and groups,
+are calculated by C. See [the package README](../../perl/README.md),
+the module POD, and `perl/t/13-language-gaps.t` for signatures and replay tests.
 
 ## Excel Office.js: complex zeta and Dirichlet calls
 
@@ -4212,5 +4252,8 @@ The Bose and Fermi calls have `_U` and `_PROPAGATE` forms, and Kummer has `_U`.
 `SPECIAL.FUNCTION_ARITY` query the C bulk registry; `SPECIAL.CALL_BATCH` accepts
 a worksheet range and spills value and status columns. See the Office.js README
 for argument order, uncertainty rows, domains and errors.
+<<<<<<< HEAD
 
 **Uncertain form:** `dirichlet_l_u` takes independent measured inputs and returns the plain value bit for bit with a first-order standard deviation. The real and imaginary results have marginal standard deviations and can be correlated; the Dirichlet character is exact. See [methods and validation](../methods/uncertain_rest.md#dirichlet_l_u).
+=======
+>>>>>>> eb116abc058957e035aedecedf97da1bb7402611
