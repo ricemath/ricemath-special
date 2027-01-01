@@ -1,0 +1,1 @@
+- Uncertainty propagation now rescales overflowing finite variance sums instead of returning a zero standard deviation.
