@@ -394,9 +394,14 @@ sub test_part2 {
     is( \@bad, [], 'lambert replay' );
     ok( $count > 0, "lambert replay count $count" );
 
+    return;
+}
+
+sub test_fresnel {
+
     # Given generated Fresnel rows, when replayed, then each value is close to its reference.
-    @bad   = ();
-    $count = 0;
+    my @bad;
+    my $count = 0;
     for my $r ( rows('fresnel_trig/fresnel_trig.tsv') ) {
         my ( $name, $x, $want, $error ) = @{$r};
         next if $name !~ /\Afresnel_[csfg]\z/xms || ( $error // q{-} ) ne q{-};
@@ -424,5 +429,6 @@ test_plain_only_inputs();
 test_registry();
 test_zeta_helpers();
 test_part2();
+test_fresnel();
 done_testing;
 1;

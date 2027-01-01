@@ -9,8 +9,9 @@ use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Special;
 use Math::RiceMath::Special::FFI;
 use Math::RiceMath::Special::BulkRecord;
-our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = qw(call_batch call_batch_stats bulk_stats_merge function_count function_name);
+our $VERSION = 'v0.1.2';
+our @EXPORT_OK
+    = qw(call_batch call_batch_stats bulk_stats_merge function_count function_name function_id function_arity);
 
 sub _function {
     my ( $name, $types ) = @_;
@@ -40,10 +41,8 @@ sub _columns {
     my ( $name, $columns ) = @_;
     croak 'columns must be a nonempty array of arrays'
         if ref $columns ne 'ARRAY' || !@{$columns} || grep { ref $_ ne 'ARRAY' } @{$columns};
-    my $id = 0;
-    _check( _function( 'function_id', [ 'string', 'sint32*' ] )->call( $name, \$id ) );
-    croak 'wrong number of input columns'
-        if _function( 'function_arity', ['sint32'] )->call($id) != @{$columns};
+    my $id = function_id($name);
+    croak 'wrong number of input columns' if function_arity($id) != @{$columns};
     my $rows = scalar @{ $columns->[0] };
     my @buffers;
     for my $column ( @{$columns} ) {
@@ -56,6 +55,23 @@ sub _columns {
     return ( $id, $rows, \@buffers, \@pointers );
 }
 
+sub function_id {
+    my ($name) = @_;
+    croak 'expected a bulk function name' if !defined $name || ref $name || $name =~ /\0/xms;
+    my $id = 0;
+    _check( _function( 'function_id', [ 'string', 'sint32*' ] )->call( $name, \$id ) );
+    return $id;
+}
+
+sub function_arity {
+    my ($id) = @_;
+    $id = _whole($id);
+    croak 'function id must fit a signed 32-bit integer' if $id >= 2**31;
+    my $arity = _function( 'function_arity', ['sint32'] )->call($id);
+    croak "unknown function id $id" if $arity < 0;
+    return $arity;
+}
+
 sub function_count {
     return _function( 'function_count', [] )->call();
 }
@@ -66,7 +82,8 @@ sub function_name {
         if !defined $id || ref $id || !looks_like_number($id) || $id != int $id || $id < 0;
     my $buffer = "\0" x 128;
     my ($pointer) = scalar_to_buffer($buffer);
-    my $status = _function( 'function_name', [qw(sint32 opaque size_t)] )->call( $id, $pointer, 128 );
+    my $status
+        = _function( 'function_name', [qw(sint32 opaque size_t)] )->call( $id, $pointer, 128 );
     croak "unknown function id $id" if $status;
     return unpack 'Z*', $buffer;
 }
@@ -238,6 +255,8 @@ C<hist_below>, C<hist_above>, and C<group_summaries>. All statistics come from C
 
 C<function_count()> returns the number of bulk-table functions. C<function_name(id)> returns
 the bulk-table name of the function with the given id and throws for an unknown id.
+C<function_id(name)> returns the id for a bulk-table name. C<function_arity(id)> returns
+its number of input arguments. Both throw for unknown names or ids.
 
 C<bulk_stats_merge(into, other)> merges compatible native statistics into the first
 result and refreshes its statistics. Value and status arrays are those of the
