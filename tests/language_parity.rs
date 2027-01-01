@@ -208,7 +208,7 @@ fn full_function_name_does_not_implement_its_suffix() {
 }
 
 #[test]
-fn distinct_f_function_does_not_implement_f32_form() {
+fn distinct_xll_f_function_does_not_implement_f32_form() {
     if !script_present() {
         println!("Skipping precision-name check: tools/ is absent from the packaged crate");
         return;
@@ -220,7 +220,7 @@ fn distinct_f_function_does_not_implement_f32_form() {
     fs::write(header, text).unwrap();
     fs::write(root.join("go/a.go"), "func qux() {}\nfunc fresnel_f() {}\n").unwrap();
     assert!(run(&root, "--write").status.success());
-    let text = read(&root, "go");
+    let text = read(&root, "excel-xll");
     assert!(
         text.split_whitespace().any(|word| word == "fresnel_f32"),
         "{text}"

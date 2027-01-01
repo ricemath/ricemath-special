@@ -133,12 +133,12 @@ def exceptions(root: Path) -> list[Row]:
 
 def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, str]]:
     """Return each language with each function that it does not have."""
-    # An exact function ending in _f (for example the auxiliary Fresnel F)
-    # is a distinct function, not the short spelling of another function's f32 form.
+    # XLL numeric exports use doubles. An exact worksheet name ending in _f
+    # (the auxiliary Fresnel F) is not a single-precision spelling.
     distinct_f = {plain(n) for n in all_names if n.endswith("_f")}
     return {
         (x, n) for x, there in have.items() for n in all_names
-        if not (spellings(n) - (distinct_f if n.endswith("_f32") else set())) & there
+        if not (spellings(n) - (distinct_f if x == "excel-xll" and n.endswith("_f32") else set())) & there
     }
 
 
