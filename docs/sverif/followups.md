@@ -95,3 +95,16 @@ all 68 tests in 0.70 seconds. Ruff check with the gate's `--select ALL` and form
 check both pass. The focused Rust command listed above also exits 0 for this
 head, including 49 sverif checks with zero ignored. Fixture manifest and pinned
 upstream inventory checks pass. Full-gate validation remains with the factory.
+
+Retained Perl binding replay finding: repaired by regenerating the two f64
+`ln_normal_cdf` snapshots in `perl/t/02-part2.t`, using
+`python3 -I tools/oracle/gen_plain_api.py --perl-normal-cdf-results-only`.
+The exporter calls Rust directly, independently of the C ABI and Perl binding.
+The positive-tail `log1p` correction changes x=0.25 and x=0.75 by one ULP;
+both f32 snapshots remain identical. These are compatibility snapshots, not
+independent accuracy references: normal-tail oracle replay remains the latter.
+Before regeneration, `prove -I perl/lib perl/t/02-part2.t` failed tests 29 and
+31, exactly the two retained failures. After regeneration all 653 tests pass
+with the release C library and the gate's Perl module search path. Repeating
+the generator produces identical bytes. Ruff, Perl syntax, Perlcritic and
+Perltidy checks cover the changed generator and test; no comparison is weakened.
