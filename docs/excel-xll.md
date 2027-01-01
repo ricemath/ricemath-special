@@ -435,3 +435,34 @@ The integral functions above also have `SPECIAL.BOSE_EINSTEIN_U(s,x,s_sd,x_sd)`,
 They return the same three cells as other measured forms: value, std_dev and note.
 These forms assume independent inputs; they do not accept correlation matrices or return gradients.
 See [language coverage](language-coverage.md) for the C functions whose buffers or records do not fit the supported XLL shapes.
+
+## More special functions
+
+Arguments are finite real numbers without units. The argument order is listed in
+[the XLL function list](../excel-xll/README.md); C domain errors return `#NUM!`.
+
+| Function | Meaning |
+| --- | --- |
+| `SPECIAL.FERMI_DIRAC_HALF` | fermi dirac half. Dimensionless finite inputs and result. |
+| `SPECIAL.FERMI_DIRAC_MINUS_HALF` | fermi dirac minus half. Dimensionless finite inputs and result. |
+| `SPECIAL.FERMI_DIRAC_THREE_HALVES` | fermi dirac three halves. Dimensionless finite inputs and result. |
+| `SPECIAL.FRESNEL_C` | Cosine integral with quadratic phase. Dimensionless finite inputs and result. |
+| `SPECIAL.FRESNEL_S` | Sine integral with quadratic phase. Dimensionless finite inputs and result. |
+| `SPECIAL.FRESNEL_F` | Auxiliary F integral with quadratic phase. Dimensionless finite inputs and result. |
+| `SPECIAL.FRESNEL_G` | Auxiliary G integral with quadratic phase. Dimensionless finite inputs and result. |
+| `SPECIAL.HARDY_Z` | hardy z. Dimensionless finite inputs and result. |
+| `SPECIAL.LAMBERT_W0` | lambert w0. Dimensionless finite inputs and result. |
+| `SPECIAL.LAMBERT_W0_BRANCH` | lambert w0 branch. Dimensionless finite inputs and result. |
+| `SPECIAL.LAMBERT_W0_PRIME` | lambert w0 prime. Dimensionless finite inputs and result. |
+| `SPECIAL.LAMBERT_W0_PRIME_BRANCH` | lambert w0 prime branch. Dimensionless finite inputs and result. |
+| `SPECIAL.LAMBERT_WM1` | lambert wm1. Dimensionless finite inputs and result. |
+| `SPECIAL.LAMBERT_WM1_BRANCH` | lambert wm1 branch. Dimensionless finite inputs and result. |
+| `SPECIAL.LAMBERT_WM1_PRIME` | lambert wm1 prime. Dimensionless finite inputs and result. |
+| `SPECIAL.LAMBERT_WM1_PRIME_BRANCH` | lambert wm1 prime branch. Dimensionless finite inputs and result. |
+| `SPECIAL.FERMI_DIRAC` | fermi dirac. Dimensionless finite inputs and result. |
+| `SPECIAL.GRAM_POINT` | gram point. Dimensionless finite inputs and result. |
+| `SPECIAL.HYP1F1` | hyp1f1. Dimensionless finite inputs and result. |
+| `SPECIAL.HYP1F1_REGULARIZED` | hyp1f1 regularized. Dimensionless finite inputs and result. |
+| `SPECIAL.HYPERU` | hyperu. Dimensionless finite inputs and result. |
+| `SPECIAL.HYP2F1` | hyp2f1. Dimensionless finite inputs and result. |
+| `SPECIAL.HYP2F1_REGULARIZED` | hyp2f1 regularized. Dimensionless finite inputs and result. |

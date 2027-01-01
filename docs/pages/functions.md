@@ -4114,3 +4114,7 @@ The Bose and Fermi calls have `_U` and `_PROPAGATE` forms, and Kummer has `_U`.
 `SPECIAL.FUNCTION_ARITY` query the C bulk registry; `SPECIAL.CALL_BATCH` accepts
 a worksheet range and spills value and status columns. See the Office.js README
 for argument order, uncertainty rows, domains and errors.
+
+The [Excel XLL function list](../../excel-xll/README.md) includes the real Fermi-Dirac,
+Fresnel, Kummer, Tricomi, Gauss, Hardy Z, Gram point and Lambert W calls,
+with independent-input `_U` forms where the C API supplies them.
