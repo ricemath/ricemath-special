@@ -89,7 +89,7 @@ public final class BindingTest {
                 Special.functionName(id);
                 throw new AssertionError("invalid catalogue id accepted");
             } catch (SpecialException error) {
-                require(error.kind() == SpecialException.Kind.INVALID_INPUT, "catalogue invalid id");
+                require(error.kind == SpecialException.Kind.INVALID_INPUT && error.field.equals("function"), "catalogue invalid id");
             }
         }
     }
