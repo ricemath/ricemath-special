@@ -199,6 +199,26 @@ sub test_summary {
     return;
 }
 
+sub test_bad_shapes {
+
+    # Given malformed arguments, when called, then the wrapper rejects them before conversion.
+    for my $suffix ( q{}, '_f32' ) {
+        for my $name (qw(zeta_zero stieltjes_gamma)) {
+            my $call = Math::RiceMath::Special->can( $name . $suffix );
+            ok( dies { $call->($_); }, "$name rejects $_" ) for ( -1, 0.5, 2**32 );
+        }
+        my $pair = Math::RiceMath::Special->can( 'sin_cos_integral' . $suffix );
+        ok( dies { $pair->(); },                               'pair arity rejected' );
+        ok( dies { $pair->( { value => 1, std_dev => 0 } ); }, 'pair measured shape rejected' );
+        my $complex = Math::RiceMath::Special::Complex->can( 'zeta_complex' . $suffix );
+        ok( dies { $complex->(1); }, 'complex arity rejected' );
+        my $voigt = Math::RiceMath::Special->can( 'voigt_profile' . $suffix );
+        ok( dies { $voigt->( { value => 1, std_dev => 0 }, 1, 1 ); },
+            'unsupported measured profile rejected' );
+    }
+    return;
+}
+
 sub test_references {
     test_integrals();
     test_plain_integrals();
@@ -213,6 +233,7 @@ sub test_references {
             [qw(voigt_profile voigt_profile_dx voigt_profile_dsigma voigt_profile_dgamma)], 1 );
     }
     test_summary();
+    test_bad_shapes();
     return;
 }
 test_references();

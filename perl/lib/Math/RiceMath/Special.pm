@@ -379,6 +379,13 @@ for my $row (@functions) {
                     return _measured( $public, $symbol, $suffix, $type, $arguments, $types, \@_ );
                 }
             }
+            if ( $name eq 'zeta_zero' || $name eq 'stieltjes_gamma' ) {
+                _invalid( $arguments->[0], 'must be an unsigned 32-bit integer' )
+                    if !looks_like_number( $_[0] // q{} )
+                    || $_[0] != int $_[0]
+                    || $_[0] < 0
+                    || $_[0] > 4_294_967_295;
+            }
             if ( $types && $types->[0] eq 'sint32' ) {
                 _invalid( 'n', 'must be a signed 32-bit integer' )
                     if !looks_like_number( $_[0] // q{} )
