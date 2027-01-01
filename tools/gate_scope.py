@@ -57,16 +57,45 @@ TOGETHER = re.compile(
     r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
 )
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Pages and text files that no language step reads; the checks that read them still run.
+TEXT = re.compile(r"(AGENTS\.md|README\.md|docs/.+\.(md|txt))")
+# A change in these runs the Rust steps and the repository checks, and no language step.
+RUST = "tests/"
+# Folders whose files belong to a language when the file name holds its name.
+NAMED = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
+def named(name: str) -> str | None:
+    """Return the language in the name of a file of a NAMED folder, or None."""
+    base = re.sub(r"^\d+-", "", name.rsplit("/", 1)[-1])
+    found = set()
+    for lang, (_, _, stems) in LANGUAGES.items():
+        for stem in stems:
+            if re.search(rf"(?<![A-Za-z0-9]){re.escape(stem)}(?![A-Za-z0-9])", base):
+                found.add((len(stem), lang))
+    if not found:
+        return None
+    best = max(size for size, _ in found)
+    top = {lang for size, lang in found if size == best}
+    return top.pop() if len(top) == 1 else None
+
+
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file and None for each other file."""
+    """Return the language of a changed file, "" for a neutral file and None for each other file.
+
+    A file of tests/ gives "tests": the Rust steps run, and no language step. A page or text
+    file that no language step reads is neutral.
+    """
     if name.startswith(NEUTRAL):
         return ""
+    if name.startswith(RUST):
+        return "tests"
+    if name.startswith(NAMED):
+        return named(name)
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -74,19 +103,22 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    return None
+    return "" if TEXT.fullmatch(name) else None
 
 
-def kept(changed: list[str]) -> set[str] | None:
-    """Return the languages whose steps run, or None for the whole gate."""
+def kept(changed: list[str]) -> tuple[set[str], bool] | None:
+    """Return the languages whose steps run and whether the Rust steps run, or None for all."""
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
-    langs = {str(x) for x in owners if x}
+    core = any(x in ("tests", "") for x in owners) and "tests" in owners or not any(
+        x not in ("tests", "") for x in owners
+    )
+    langs = {str(x) for x in owners if x and x != "tests"}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
-    return langs
+    return langs, core
 
 
 def language(title: str) -> str | None:
@@ -156,14 +188,17 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
+def shorten(text: str, langs: set[str], core: bool = False) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (not core and (CORE.match(title) or TOGETHER.search(title)))
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -208,17 +243,38 @@ def valid(text: str) -> bool:
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
-    errors = [
-        f"{files}: wrong languages"
-        for files, want in (
-            (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
-            ([], None),
-            (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
-            (["perl/a.pm", "r/b.R"], {"perl", "r"}),
-        )
-        if kept(files) != want
-    ]
+    cases = (
+        (["perl/a.pm", "src/lib.rs"], None),
+        (["CHANGELOG.md"], None),
+        ([], None),
+        (["unknown/file.bin"], None),
+        (["perl/a.pm", "unknown/file.bin"], None),
+        (["src/lib.rs"], None),
+        (["capi/x.c", "tests/a.rs"], None),
+        (["perl/a.pm", "CHANGELOG.md"], ({"perl"}, False)),
+        (["perl/a.pm", "r/b.R"], ({"perl", "r"}, False)),
+        (["kotlin/a.kt"], ({"kotlin", "java"}, False)),
+        (["tests/a.rs"], (set(), True)),
+        (["tests/a.rs", "php/a.php"], ({"php"}, True)),
+        (["tools/gate.d/14-cobol-metadata-bulk.sh"], ({"cobol"}, False)),
+        (["tools/gate.d/12-number-forms.sh"], None),
+        (["tools/language_gaps/excel-xll.txt"], ({"xll", "excel", "wasm"}, False)),
+        (["tools/language_gaps/go.txt"], ({"go"}, False)),
+        (["tools/lint/clippy.toml"], None),
+        (["tools/lint/baseline.d/_frame.txt"], None),
+        (["AGENTS.md"], (set(), True)),
+        (["README.md", "docs/pages/x.md"], (set(), True)),
+        (["docs/python.md"], ({"python"}, False)),
+        (["docs/image.png"], None),
+    )
+    errors = [f"{files}: wrong scope {kept(files)}" for files, want in cases if kept(files) != want]
+    # A change of tests/ keeps the Rust steps; a change of one language drops them.
+    if not [t for t in shorten(text, {"php"}, False)[1] if CORE.match(t)]:
+        errors.append("a language change keeps the Rust steps")
+    if [t for t in shorten(text, set(), True)[1] if CORE.match(t)]:
+        errors.append("a change of tests/ leaves out a Rust step")
+    if not [t for t in shorten(text, set(), True)[1] if language(t)]:
+        errors.append("a change of tests/ keeps a language step")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
@@ -235,10 +291,10 @@ def main() -> int:
     """Write the shorter gate."""
     if sys.argv[1:] == ["--self-test"]:
         return self_test()
-    langs = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
-    if langs is None or len(sys.argv) != 2:
+    scope = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
+    if scope is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), langs)
+    short, left_out = shorten(GATE.read_text(), *scope)
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
