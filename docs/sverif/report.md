@@ -423,7 +423,7 @@ The word repaired in the prior follow-up document was not treated as evidence.
 The following commands were rerun, with locked offline Rust dependencies and two
 build jobs:
 
-- `mw-test --full tests/sverif.rs tests/plain_api_unchanged.rs tests/erfi_normal.rs tests/normal_quantile.rs`: exit 0 before the new report regression; 49 verifier tests, six compatibility tests and four standalone normal/quantile tests pass, with no ignores. The final verifier rerun includes the new grade regression.
+- `mw-test --full tests/sverif.rs tests/plain_api_unchanged.rs tests/erfi_normal.rs tests/normal_quantile.rs`: exit 0 before the new report regression; 49 verifier tests, six compatibility tests and four standalone normal/quantile tests pass, with no ignores. The final verifier rerun passes 50 tests, including the new grade regression, with zero failures or ignores.
 - `mw-test --full -p ricemath-special-capi capi/tests/sverif_fresh.rs`: exit 0; one test calls all 44 scoped C functions in both precisions, checking the 1391 independent O rows and asserting 88 function/type pairs. Selecting the C package is required; the initial invocation without `-p` selected the root package and could not find this target.
 - `mw-test --full -p ricemath-special-capi capi/tests/replay.rs capi/tests/threads.rs`: exit 0; 7196 fixture rows match core bits/codes/details, 480 input/null-output checks pass, and the four-thread test passes 24037 calls against serial results. These remain bounded named cases for D5.17.
 - `nice -n 10 cargo test --offline --locked -j 2 --doc VERSION` and the same command with filter `float::Float`: exit 0, one executable example each. These prove the repaired support examples, not every binding support item.
@@ -451,7 +451,7 @@ handbook/DLMF text remains unread for these probes. DLMF terms in the provenance
 record are not checked, and no permitted local handbook text was supplied; this
 is a source limit, not evidence of a formula citation. No unavailable locator or
 quotation is invented, and no prohibited source is needed to retain grade B.
-`cargo public-api` remains an optional missing tool; the compiled generic API,
+`cargo public-api --version` confirms the optional tool is missing (no such command); the compiled generic API,
 sealed-trait structural check and explicit signature dispatch run successfully.
 They supply bounded evidence, not a newly claimed public-api tool run.
 

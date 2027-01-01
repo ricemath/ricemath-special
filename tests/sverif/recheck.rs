@@ -8,7 +8,7 @@ fn final_grade_matches_open_findings() {
         .nth(1)
         .expect("current recheck");
     let mut lowest = 'A';
-    let mut count = 0;
+    let mut ids = std::collections::BTreeSet::new();
     for row in current.lines().filter(|line| {
         line.strip_prefix("| F")
             .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
@@ -23,14 +23,19 @@ fn final_grade_matches_open_findings() {
             "closed" => assert_eq!(cells[3], "A"),
             "open" => {
                 let grade = cells[3].chars().next().expect("grade");
-                assert!((('B')..='F').contains(&grade));
+                assert!(('B'..='F').contains(&grade));
                 lowest = lowest.max(grade);
             }
             _ => panic!("unknown finding status: {row}"),
         }
-        count += 1;
+        assert!(ids.insert(cells[1]), "duplicate finding: {row}");
     }
-    assert_eq!(count, 9);
+    assert_eq!(
+        ids,
+        ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"]
+            .into_iter()
+            .collect()
+    );
     let last = report.lines().last().expect("grade line");
     let fields: Vec<_> = last.split_whitespace().collect();
     assert_eq!(fields.len(), 4);
