@@ -53,3 +53,11 @@ fn check_requested(requested: &str) {
         assert!(!gaps.contains(name), "{name}: still in language gaps");
     }
 }
+
+// Given part 3's 38 functions, when coverage is read, then each has an export or a technical reason.
+#[test]
+fn requested_final_functions_have_exports_or_technical_reasons() {
+    let names = "ln_hyp1f1 log_integral log_integral_propagate log_integral_u log_integral_offset log_integral_offset_propagate log_integral_offset_u logsumexp logsumexp_weighted polylog polylog_propagate polylog_u riemann_siegel_theta sin_cos_integral sin_integral sin_integral_propagate sin_integral_u sin_integral_si sinh_integral sinh_integral_propagate sinh_integral_u stieltjes_gamma summary_init summary_merge summary_values_get trig_integral_f trig_integral_g version voigt_profile voigt_profile_u voigt_profile_dgamma voigt_profile_dsigma voigt_profile_dx wright_omega wright_omega_u wright_omega_prime zeta_complex zeta_zero";
+    assert_eq!(names.split_whitespace().count(), 38);
+    check_requested(names);
+}

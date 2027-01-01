@@ -991,6 +991,11 @@ This value is not a bound in ulps (units in the last place). These are results o
 
 Use this section only if your inputs have a standard deviation. The plain call above does not change.
 
+Measured forms `uncertain_rest::trig_integral_g_u`, `zeta_complex::zeta_complex_u`,
+`zeta_complex::hurwitz_zeta_complex_u` and `zeta_complex::dirichlet_l_u` preserve
+the plain values and propagate independent input standard deviations. Complex
+results report marginal standard deviations; the outputs can be correlated.
+
 ```rust
 use ricemath_special::{erf, erf::erf_u, uncertain::Measured};
 let plain = erf(0.5_f64)?;                              // a number

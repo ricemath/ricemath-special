@@ -3359,3 +3359,37 @@ pub fn trig_integral_f_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, Uncer
         warning,
     })
 }
+
+/// [`trig_integral_g`](crate::trig_integrals::trig_integral_g) for independent measured inputs.
+///
+/// # Usage
+/// First-order propagation; value and units are those of the plain function, bit for bit.
+/// Discrete counts must have zero standard deviation. Numerical slopes must agree on both sides.
+///
+/// # Errors
+/// Plain errors, or no finite single slope for an input with positive uncertainty.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = ricemath_special::uncertain_rest::trig_integral_g_u(m(1.2, 0.0024)).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+/// [`trig_integral_g`](crate::trig_integrals::trig_integral_g).
+pub fn trig_integral_g_u<T: Float>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    crate::uncertain::unary(
+        x,
+        crate::trig_integrals::trig_integral_g,
+        &crate::uncertain::Rule {
+            deriv: |x, _y| {
+                crate::trig_integrals::trig_integral_f(x).map_or(f64::NAN, |v| v - 1.0 / x)
+            },
+            plain64: crate::trig_integrals::trig_integral_g,
+            range: Some(("x", 0.0, f64::INFINITY)),
+            poles: false,
+        },
+    )
+}

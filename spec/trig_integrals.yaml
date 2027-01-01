@@ -33,3 +33,6 @@ validation:
     what: "odd and even symmetry, pair equals singles bit for bit, si(-x) = -si(x) - pi, continuity at the change points"
     test: tests/fresnel_trig.rs
 types: [f32, f64]
+
+# trig_integral_g_u is generated in uncertain_rest; analytic derivative f(x) - 1/x.
+# Validated in tests/uncertain_rest.rs by 4000 fixed-seed samples and exact-value bit checks.

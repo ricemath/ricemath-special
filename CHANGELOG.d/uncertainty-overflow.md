@@ -1,0 +1,1 @@
+- Uncertainty propagation now scales variance terms after overflow, preventing a NaN variance from becoming a zero standard deviation.
