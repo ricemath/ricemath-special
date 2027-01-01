@@ -72,9 +72,9 @@ distributions	student_t_sf	yes	native	yes	rounded	yes		0.0_f64, 5.0	First-order 
 distributions	student_t_ppf	yes	native	yes	rounded	yes		0.975_f64, 326.0	First-order propagation; see docs/methods/uncertain_rest.md
 distributions	student_t_two_sided_quantile	yes	native	yes	rounded	yes		0.95_f64, 326.0	First-order propagation; see docs/methods/uncertain_rest.md
 distributions	f_quantile	yes	native	yes	rounded	yes		0.95_f64, 2.0, 12.0	First-order propagation; see docs/methods/uncertain_rest.md
-distributions	f_quantile_upper	yes	native	-	rounded	yes		0.05_f64, 2.0, 12.0	uncertain: to do
-distributions	binomial_sf	yes	native	-	rounded	yes		7.0_f64, 10.0, 0.5	uncertain: to do
-distributions	neg_binomial_cdf	yes	native	-	rounded	yes		2.0_f64, 3.0, 0.5	uncertain: to do
+distributions	f_quantile_upper	yes	native	yes	rounded	yes		0.05_f64, 2.0, 12.0	
+distributions	binomial_sf	yes	native	yes	rounded	yes		7.0_f64, 10.0, 0.5	
+distributions	neg_binomial_cdf	yes	native	yes	rounded	yes		2.0_f64, 3.0, 0.5	
 erf	erf	yes	native	yes	rounded	yes		0.0_f64	
 erf	erfc	yes	native	yes	rounded	yes		0.0_f64	
 erf_inv	erf_inv	yes	native	yes	rounded	yes		0.0_f64	
@@ -93,22 +93,22 @@ expint_ei	expint_ei	yes	native	yes	rounded	yes		1.0_f64
 expint_ei	expint_ei_scaled	yes	native	yes	rounded	yes		1000.0_f64	
 expint_ei	log_integral	yes	native	yes	rounded	yes		2.0_f64	
 expint_ei	log_integral_offset	yes	native	yes	rounded	yes		1.0e6_f64	
-faddeeva	faddeeva_w	yes	native	-	rounded	yes		0.0_f64, 0.0	uncertain: to do
-faddeeva	erf_complex	yes	native	-	rounded	yes		1.0_f64, 0.0	uncertain: to do
-faddeeva	erfc_complex	yes	native	-	rounded	yes		0.0_f64, 0.0	uncertain: to do
-faddeeva	erfi_complex	yes	native	-	rounded	yes		0.0_f64, 0.0	uncertain: to do
+faddeeva	faddeeva_w	yes	native	yes	rounded	yes		0.0_f64, 0.0	
+faddeeva	erf_complex	yes	native	yes	rounded	yes		1.0_f64, 0.0	
+faddeeva	erfc_complex	yes	native	yes	rounded	yes		0.0_f64, 0.0	
+faddeeva	erfi_complex	yes	native	yes	rounded	yes		0.0_f64, 0.0	
 faddeeva	voigt_profile	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0	
-faddeeva	voigt_profile_dx	yes	native	-	rounded	yes		0.0_f64, 1.0, 1.0	uncertain: to do
-faddeeva	voigt_profile_dsigma	yes	native	-	rounded	yes		0.0_f64, 0.0, 1.0	uncertain: to do
-faddeeva	voigt_profile_dgamma	yes	native	-	rounded	yes		0.0_f64, 0.0, 1.0	uncertain: to do
+faddeeva	voigt_profile_dx	yes	native	yes	rounded	yes		0.0_f64, 1.0, 1.0	
+faddeeva	voigt_profile_dsigma	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0	
+faddeeva	voigt_profile_dgamma	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0	
 fresnel	fresnel_c	yes	native	yes	rounded	yes		1.0_f64	
 fresnel	fresnel_s	yes	native	yes	rounded	yes		1.0_f64	
-fresnel	fresnel	yes	native	-	rounded	yes		2.5_f64	uncertain: to do
-fresnel	fresnel_f	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
-fresnel	fresnel_g	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
+fresnel	fresnel	yes	native	yes	rounded	yes		2.5_f64	
+fresnel	fresnel_f	yes	native	yes	rounded	yes		0.0_f64	
+fresnel	fresnel_g	yes	native	yes	rounded	yes		0.0_f64	
 gamma	gamma	yes	native	yes	rounded	yes		5.0_f64	
 gamma	ln_gamma	yes	native	yes	rounded	yes		1.0_f64	
-gamma	gamma_sign	yes	native	-	rounded	yes		-0.5_f64	uncertain: to do
+gamma	gamma_sign	yes	native	-	rounded	yes		-0.5_f64	uncertain: the result is the sign class, +1 or -1
 gamma_inv	gamma_p_inv	yes	native	yes	rounded	yes		2.0_f64, 0.0	
 gamma_inv	gamma_q_inv	yes	native	yes	rounded	yes		1.0_f64, 0.5	
 gamma_ratio	pochhammer	yes	native	yes	rounded	yes		2.5_f64, 0.0	
@@ -116,11 +116,11 @@ gamma_ratio	binomial	yes	native	yes	rounded	yes		5.0_f64, 2.0
 gamma_ratio	ln_binomial	yes	native	yes	rounded	yes		1000000.0_f64, 0.0	
 gamma_ratio	ln_pochhammer	yes	native	yes	rounded	yes		0.5_f64, 0.0	
 hyp1f1	hyp1f1	yes	-	yes	rounded	yes		0.5, 1.5, -1.0	the f32 form is written by hand in the module
-hyp1f1	hyp1f1_regularized	yes	-	-	rounded	yes		1.0, 0.0, 1.0	the f32 form is written by hand in the module; uncertain: to do
-hyp1f1	ln_hyp1f1	yes	-	-	rounded	yes		1.0, 2.0, 1.0	the f32 form is written by hand in the module; uncertain: to do
+hyp1f1	hyp1f1_regularized	yes	-	yes	rounded	yes		1.0, 0.0, 1.0	the f32 form is written by hand in the module
+hyp1f1	ln_hyp1f1	yes	-	-	rounded	yes		1.0, 2.0, 1.0	the f32 form is written by hand in the module; uncertain: the second result is the sign class, +1 or -1
 hyp1f1	hyperu	yes	-	yes	rounded	yes		0.5, 0.5, 1.0	the f32 form is written by hand in the module
-hyp2f1	hyp2f1	yes	native	-	rounded	yes		1.0_f64, 1.0, 2.0, 0.5	uncertain: to do
-hyp2f1	hyp2f1_regularized	yes	native	-	rounded	yes		1.0_f64, 1.0, 2.0, 0.5	uncertain: to do
+hyp2f1	hyp2f1	yes	native	yes	rounded	yes		1.0_f64, 1.0, 2.0, 0.5	
+hyp2f1	hyp2f1_regularized	yes	native	yes	rounded	yes		1.0_f64, 1.0, 2.0, 0.5	
 incomplete_beta	beta_inc	yes	native	yes	rounded	yes		2.0_f64, 3.0, 0.0	
 incomplete_beta	beta_inc_c	yes	native	yes	rounded	yes		2.0_f64, 3.0, 0.0	
 incomplete_beta	student_t_cdf	yes	native	yes	rounded	yes		2.0, 0.0	
@@ -133,14 +133,14 @@ incomplete_gamma	gamma_p	yes	native	yes	rounded	yes		2.0_f64, 0.0
 incomplete_gamma	gamma_q	yes	native	yes	rounded	yes		1.0_f64, 1.0	
 lambert_w	lambert_w0	yes	native	yes	rounded	yes		1.0_f64	
 lambert_w	lambert_wm1	yes	native	yes	rounded	yes		-0.2_f64	
-lambert_w	lambert_w0_branch	yes	native	-	rounded	yes		1e-5_f64	uncertain: to do
-lambert_w	lambert_wm1_branch	yes	native	-	rounded	yes		1e-5_f64	uncertain: to do
-lambert_w	lambert_w0_prime	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
-lambert_w	lambert_wm1_prime	yes	native	-	rounded	yes		-0.2_f64	uncertain: to do
-lambert_w	lambert_w0_prime_branch	yes	native	-	rounded	yes		1e-5_f64	uncertain: to do
-lambert_w	lambert_wm1_prime_branch	yes	native	-	rounded	yes		1e-5_f64	uncertain: to do
+lambert_w	lambert_w0_branch	yes	native	yes	rounded	yes		1e-5_f64	
+lambert_w	lambert_wm1_branch	yes	native	yes	rounded	yes		1e-5_f64	
+lambert_w	lambert_w0_prime	yes	native	yes	rounded	yes		1.0_f64	
+lambert_w	lambert_wm1_prime	yes	native	yes	rounded	yes		-0.2_f64	
+lambert_w	lambert_w0_prime_branch	yes	native	yes	rounded	yes		1e-5_f64	
+lambert_w	lambert_wm1_prime_branch	yes	native	yes	rounded	yes		1e-5_f64	
 lambert_w	wright_omega	yes	native	yes	rounded	yes		1.0_f64	
-lambert_w	wright_omega_prime	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+lambert_w	wright_omega_prime	yes	native	yes	rounded	yes		1.0_f64	
 polygamma	digamma	yes	native	yes	rounded	yes		1.0_f64	
 polygamma	trigamma	yes	native	yes	rounded	yes		1.0_f64	
 polygamma	polygamma	yes	native	yes	rounded	yes		2, 1.0_f64	
@@ -151,43 +151,43 @@ polygamma	dilog	yes	native	yes	rounded	yes		0.0_f64
 polygamma	dirichlet_eta	yes	native	yes	rounded	yes		0.0_f64	
 polylog	polylog	yes	native	yes	rounded	yes		3.0_f64, 0.5	
 polylog	fermi_dirac	yes	native	yes	rounded	yes		0.5_f64, 0.0	
-polylog	fermi_dirac_minus_half	yes	native	-	rounded	yes		-50.0_f64	uncertain: to do
-polylog	fermi_dirac_half	yes	native	-	rounded	yes		5.0_f64	uncertain: to do
-polylog	fermi_dirac_three_halves	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
+polylog	fermi_dirac_minus_half	yes	native	yes	rounded	yes		-50.0_f64	
+polylog	fermi_dirac_half	yes	native	yes	rounded	yes		5.0_f64	
+polylog	fermi_dirac_three_halves	yes	native	yes	rounded	yes		0.0_f64	
 polylog	bose_einstein	yes	native	yes	rounded	yes		0.5_f64, -1.0	
 stable	log1pexp	yes	native	yes	rounded	yes		-40.0_f64	
-stable	log1mexp	yes	native	-	rounded	yes		-1e-10_f64	uncertain: to do
-stable	logaddexp	yes	native	-	rounded	yes		1000.0_f64, 1000.0	uncertain: to do
-stable	logsubexp	yes	native	-	rounded	yes		0.0_f64, 1.0	uncertain: to do
+stable	log1mexp	yes	native	yes	rounded	yes		-1e-10_f64	
+stable	logaddexp	yes	native	yes	rounded	yes		1000.0_f64, 1000.0	
+stable	logsubexp	yes	native	yes	rounded	yes		0.0_f64, 1.0	
 stable	logsumexp	yes	native	-	rounded	yes		&[1000.0_f64, 1000.0, 1000.0]	uncertain: to do
 stable	logsumexp_weighted	yes	native	-	rounded	yes		&[0.0_f64, 0.0], &[1.0, -3.0]	uncertain: to do
 stable	logit	yes	native	yes	rounded	yes		0.5_f64	
 stable	expit	yes	native	yes	rounded	yes		0.0_f64	
-stable	log_expit	yes	native	-	rounded	yes		-1000.0_f64	uncertain: to do
+stable	log_expit	yes	native	yes	rounded	yes		-1000.0_f64	
 stable	xlogy	yes	native	yes	rounded	yes		0.0_f64, 0.0	
-stable	xlog1py	yes	native	-	rounded	yes		0.0_f64, -1.0	uncertain: to do
-stable	entr	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
-stable	rel_entr	yes	native	-	rounded	yes		0.0_f64, 0.0	uncertain: to do
+stable	xlog1py	yes	native	yes	rounded	yes		0.0_f64, -1.0	
+stable	entr	yes	native	yes	rounded	yes		0.0_f64	
+stable	rel_entr	yes	native	yes	rounded	yes		0.0_f64, 0.0	
 stable	sinc	yes	native	yes	rounded	yes		0	
-stable	sinc_pi	yes	native	-	rounded	yes		0	uncertain: to do
-stable	cosm1	yes	native	-	rounded	yes		1e-5_f64	uncertain: to do
+stable	sinc_pi	yes	native	yes	rounded	yes		0	
+stable	cosm1	yes	native	yes	rounded	yes		1e-5_f64	
 stable	exprel	yes	native	yes	rounded	yes		0	
-stable	powm1	yes	native	-	rounded	yes		2.0_f64, 0.5	uncertain: to do
-stable	sqrt1pm1	yes	native	-	rounded	yes		1e-10_f64	uncertain: to do
-stable	log1pmx	yes	native	-	rounded	yes		1e-4_f64	uncertain: to do
-stable	hypot3	yes	native	-	rounded	yes		2.0_f64, 3.0, 6.0	uncertain: to do
+stable	powm1	yes	native	yes	rounded	yes		2.0_f64, 0.5	
+stable	sqrt1pm1	yes	native	yes	rounded	yes		1e-10_f64	
+stable	log1pmx	yes	native	yes	rounded	yes		1e-4_f64	
+stable	hypot3	yes	native	yes	rounded	yes		2.0_f64, 3.0, 6.0	
 struve	struve_h0	yes	native	yes	rounded	yes		0.0_f64	
 struve	struve_h1	yes	native	yes	rounded	yes		0.0_f64	
 struve	struve_l0	yes	native	yes	rounded	yes		0.0_f64	
 struve	struve_l1	yes	native	yes	rounded	yes		0.0_f64	
 trig_integrals	sin_integral	yes	native	yes	rounded	yes		0.0_f64	
-trig_integrals	sin_integral_si	yes	native	-	rounded	yes		10.0_f64	uncertain: to do
+trig_integrals	sin_integral_si	yes	native	yes	rounded	yes		10.0_f64	
 trig_integrals	cos_integral	yes	native	yes	rounded	yes		1.0_f64	
-trig_integrals	cos_integral_cin	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
+trig_integrals	cos_integral_cin	yes	native	yes	rounded	yes		0.0_f64	
 trig_integrals	sinh_integral	yes	native	yes	rounded	yes		1.0_f64	
 trig_integrals	cosh_integral	yes	native	yes	rounded	yes		1.0_f64	
-trig_integrals	sin_cos_integral	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
-trig_integrals	trig_integral_f	yes	native	-	rounded	yes		100.0_f64	uncertain: to do
+trig_integrals	sin_cos_integral	yes	native	yes	rounded	yes		1.0_f64	
+trig_integrals	trig_integral_f	yes	native	yes	rounded	yes		100.0_f64	
 trig_integrals	trig_integral_g	yes	native	-	rounded	yes		100.0_f64	uncertain: to do
 zeta_complex/mod	zeta_complex	yes	native	-	rounded	yes		2.0_f64, 0.0	uncertain: to do
 zeta_complex/mod	hurwitz_zeta_complex	yes	native	-	rounded	yes		2.0_f64, 0.0, 0.5	uncertain: to do
