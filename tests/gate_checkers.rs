@@ -9,7 +9,10 @@ fn given_tuple_uncertainty_forms_when_c_coverage_checked_then_scalar_abi_limits_
 import runpy
 tool = runpy.run_path('tools/check_capi_uncertain.py')
 exceptions = tool['EXCEPTIONS']
-assert set(exceptions) == {'airy', 'airy_scaled', 'bessel_ik_nu', 'bessel_jy_nu'}
+assert set(exceptions) == {
+    'airy', 'airy_scaled', 'bessel_ik_nu', 'bessel_jy_nu',
+    'erf_complex', 'erfc_complex', 'erfi_complex', 'faddeeva_w', 'fresnel',
+}
 assert not tool['bad_exceptions'](exceptions)
 for reason in exceptions.values():
     assert 'correlated outputs' in reason and 'one scalar output' in reason, reason
@@ -24,7 +27,10 @@ fn given_tuple_exceptions_when_scalar_c_call_removed_then_coverage_still_fails()
         r"
 import runpy
 tool = runpy.run_path('tools/check_capi_uncertain.py')
-names = {'airy', 'airy_scaled', 'bessel_ik_nu', 'bessel_jy_nu', 'bessel_i_nu'}
+names = {
+    'airy', 'airy_scaled', 'bessel_ik_nu', 'bessel_jy_nu', 'bessel_i_nu',
+    'erf_complex', 'erfc_complex', 'erfi_complex', 'faddeeva_w', 'fresnel',
+}
 plain = ''.join(f'int32_t rm_special_{name}(void);\n' for name in names)
 header = 'int32_t rm_special_bessel_i_nu_u(rm_measured x);\n'
 check = tool['check']

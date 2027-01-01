@@ -16,6 +16,14 @@ UNCERTAIN = Path("capi/include/ricemath_special_uncertain.h")
 EXCEPTIONS: dict[str, str] = {
     "airy": "Four correlated outputs; the C uncertainty ABI has one scalar output.",
     "airy_scaled": "Four correlated outputs; the C uncertainty ABI has one scalar output.",
+    "erf_complex": "Two correlated outputs; the C uncertainty ABI has one scalar output.",
+    "erfc_complex": "Two correlated outputs; the C uncertainty ABI has one scalar output.",
+    "erfi_complex": "Two correlated outputs; the C uncertainty ABI has one scalar output.",
+    "faddeeva_w": "Two correlated outputs; the C uncertainty ABI has one scalar output.",
+    "fresnel": (
+        "Two correlated outputs; the C uncertainty ABI has one scalar output. "
+        "Use fresnel_s_u and fresnel_c_u for the separate scalar outputs."
+    ),
     "bessel_ik_nu": (
         "Two correlated outputs; the C uncertainty ABI has one scalar output. "
         "Use bessel_i_nu_u and bessel_k_nu_u with exact order."
