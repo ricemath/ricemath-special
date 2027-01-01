@@ -85,7 +85,9 @@ def named(name: str) -> str | None:
 
 
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file, "text" for a page and None for each other file.
+    """Return the language of a changed file.
+
+    The result is "" for a neutral file, "text" for a page and None for each other file.
 
     A file of tests/ gives "tests": the Rust steps run, and no language step. A page or text
     file that no language step reads is neutral.
@@ -186,7 +188,7 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str], core: bool = False) -> tuple[str, list[str]]:
+def shorten(text: str, langs: set[str], *, core: bool = False) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
@@ -267,11 +269,11 @@ def self_test() -> int:
     )
     errors = [f"{files}: wrong scope {kept(files)}" for files, want in cases if kept(files) != want]
     # A change of tests/ keeps the Rust steps; a change of one language drops them.
-    if not [t for t in shorten(text, {"php"}, False)[1] if CORE.match(t)]:
+    if not [t for t in shorten(text, {"php"})[1] if CORE.match(t)]:
         errors.append("a language change keeps the Rust steps")
-    if [t for t in shorten(text, set(), True)[1] if CORE.match(t)]:
+    if [t for t in shorten(text, set(), core=True)[1] if CORE.match(t)]:
         errors.append("a change of tests/ leaves out a Rust step")
-    if not [t for t in shorten(text, set(), True)[1] if language(t)]:
+    if not [t for t in shorten(text, set(), core=True)[1] if language(t)]:
         errors.append("a change of tests/ keeps a language step")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
@@ -292,7 +294,7 @@ def main() -> int:
     scope = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
     if scope is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), *scope)
+    short, left_out = shorten(GATE.read_text(), scope[0], core=scope[1])
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
