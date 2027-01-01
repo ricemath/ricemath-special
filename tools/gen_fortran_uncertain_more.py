@@ -1,10 +1,9 @@
 """Add the measured forms of 29 more functions to fortran/src/ricemath_special.f90.
 
-Run once from the repository root. The script refuses to run twice: it stops when the module has
-the marker comment. Standard library only.
+Run from the repository root. Existing bindings are preserved and missing bindings
+are appended, so repeated runs leave the module unchanged. Standard library only.
 """
 
-import sys
 from pathlib import Path
 
 PATH = Path("fortran/src/ricemath_special.f90")
@@ -12,6 +11,13 @@ MARK = "! measured forms, part 2"
 
 # name: (leading exact arguments as (kind, name), measured argument names)
 SPEC = {
+    "cos_integral": ([], ["x"]),
+    "cosh_integral": ([], ["x"]),
+    "expint_ei": ([], ["x"]),
+    "expint_ei_scaled": ([], ["x"]),
+    "expint_ein": ([], ["x"]),
+    "fermi_dirac": ([], ["s", "x"]),
+    "bose_einstein": ([], ["s", "x"]),
     "binomial": ([], ["n", "k"]),
     "binomial_cdf": ([("kn", "k"), ("kn", "n")], ["p"]),
     "dilog": ([], ["x"]),
@@ -72,10 +78,11 @@ ABSTRACT = """
 def main() -> None:
     """Insert the generated measured forms into the module file."""
     s = PATH.read_text()
-    if MARK in s:
-        sys.exit("already generated")
+    initial = MARK not in s
     ifc, gen, subs = "", "", ""
     for n, (lead, meas) in SPEC.items():
+        if f"    function c_p_{n}(" in s:
+            continue
         lead_decl = "".join(
             f"      {'integer(c_int32_t)' if k == 'int' else 'real(c_double)'}, value :: {a}\n"
             for k, a in lead
@@ -128,7 +135,8 @@ def main() -> None:
     # 1. abstract interfaces after the first one
     a = "    end function c_prop_t\n  end interface\n"
     assert a in s
-    s = s.replace(a, a + ABSTRACT, 1)
+    if initial:
+        s = s.replace(a, a + ABSTRACT, 1)
     # 2. C interfaces
     a = "    function c_note_text(note)"
     assert a in s
@@ -139,7 +147,7 @@ def main() -> None:
         "end interface rm_beta_inc_inv\n"
     )
     assert a in s
-    s = s.replace(a, a + "  " + MARK + "\n" + gen, 1)
+    s = s.replace(a, a + ("  " + MARK + "\n" if initial else "") + gen, 1)
     # 4. run_u
     old = (
         "  subroutine run_u(f, names, inp, res, status, correlation, detail)\n"
@@ -154,8 +162,9 @@ def main() -> None:
         "    integer(c_int32_t), intent(in), optional :: n_lead\n"
         "    real(c_double), intent(in), optional :: k_lead, n2_lead\n"
     )
-    assert old in s
-    s = s.replace(old, new, 1)
+    if initial:
+        assert old in s
+        s = s.replace(old, new, 1)
     old = "    status = int(f(cin, cptr, cout, grad, det))\n"
     new = (
         "    if (present(fn)) then\n"
@@ -166,9 +175,12 @@ def main() -> None:
         "      status = int(f(cin, cptr, cout, grad, det))\n"
         "    end if\n"
     )
-    assert old in s
-    s = s.replace(old, new, 1)
-    s = s.replace("\nend module ricemath_special", subs + "\nend module ricemath_special")
+    if initial:
+        assert old in s
+        s = s.replace(old, new, 1)
+    s = s.replace(
+        "\nend module ricemath_special", subs + "\nend module ricemath_special"
+    )
     PATH.write_text(s)
     print(len(SPEC), "functions")
 

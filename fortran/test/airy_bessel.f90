@@ -98,9 +98,6 @@ contains
         call eval(trim(f(1)), is32, n, x, got, status, ierr)
         call finish(trim(f(1)), trim(line), ierr, status, got, eps, f(4), f(5), f(7), f(8))
       else if (f(1)(1:6) == 'bessel') then
-        if (index(f(1), 'fill') == 0 .and. f(1)(8:8) /= '0' .and. f(1)(8:8) /= '1' .and. &
-            index(f(1), 'i0e') == 0 .and. index(f(1), 'i1e') == 0 .and. index(f(1), 'k0e') == 0 .and. &
-            index(f(1), 'k1e') == 0) cycle
         n = nint(num(f(2)))
         x = num(f(3))
         call eval(trim(f(1)), is32, n, x, got, status, ierr)
@@ -146,6 +143,48 @@ contains
     status = 0
     ierr = 0
     select case (name)
+    case ('bessel_in')
+      if (is32) then
+        call rm_bessel_in(int(n, c_int32_t), real(x, c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_bessel_in(int(n, c_int32_t), x, r, status)
+      end if
+    case ('bessel_ine')
+      if (is32) then
+        call rm_bessel_ine(int(n, c_int32_t), real(x, c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_bessel_ine(int(n, c_int32_t), x, r, status)
+      end if
+    case ('bessel_jn')
+      if (is32) then
+        call rm_bessel_jn(int(n, c_int32_t), real(x, c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_bessel_jn(int(n, c_int32_t), x, r, status)
+      end if
+    case ('bessel_kn')
+      if (is32) then
+        call rm_bessel_kn(int(n, c_int32_t), real(x, c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_bessel_kn(int(n, c_int32_t), x, r, status)
+      end if
+    case ('bessel_kne')
+      if (is32) then
+        call rm_bessel_kne(int(n, c_int32_t), real(x, c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_bessel_kne(int(n, c_int32_t), x, r, status)
+      end if
+    case ('bessel_yn')
+      if (is32) then
+        call rm_bessel_yn(int(n, c_int32_t), real(x, c_float), r32, status)
+        r = real(r32, c_double)
+      else
+        call rm_bessel_yn(int(n, c_int32_t), x, r, status)
+      end if
     case ('airy_ai')
       if (is32) then
         call rm_airy_ai(real(x, c_float), r32, status)
