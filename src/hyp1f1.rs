@@ -871,3 +871,48 @@ pub fn hyperu_f32(a: f32, b: f32, x: f32) -> Result<f32, Error> {
 #[path = "generated/hyp1f1.rs"]
 mod forms;
 pub use forms::*;
+
+/// [`hyp1f1_regularized`] for a measured `x`, with exact `a` and `b`.
+///
+/// # Usage
+/// First-order propagation with the slope of the function in `x` by central difference
+/// (`numeric_slope`); the value is that of [`hyp1f1_regularized`], bit for bit.
+///
+/// # Errors
+/// - `Plain(error)`: the error of [`hyp1f1_regularized`].
+/// - `Unavailable`: there is no finite single slope.
+///
+/// # Examples
+/// ```
+/// use ricemath_special::uncertain::Measured;
+/// let x = Measured::new(0.8_f64, 0.0016).unwrap();
+/// let r = ricemath_special::hyp1f1::hyp1f1_regularized_u(1.5, 2.5, x).unwrap();
+/// assert!(r.std_dev >= 0.0);
+/// ```
+///
+/// # See also
+/// [`hyp1f1_regularized`].
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain_rest.md#hyp1f1_regularized_u`. Sources (a locator is written only if it was read):
+///
+/// - none: the method is written in the page named above.
+pub fn hyp1f1_regularized_u(
+    a: f64,
+    b: f64,
+    x: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    let value = hyp1f1_regularized(a, b, x.value()).map_err(UncertainError::Plain)?;
+    let (spread, warning) = crate::numeric_slope::std_devs(
+        |[v]: &[f64; 1]| hyp1f1_regularized(a, b, *v).ok().map(|r| [r]),
+        &["x"],
+        &[x.value()],
+        &[x.std_dev()],
+    )?;
+    Ok(Uncertain {
+        value,
+        std_dev: spread[0],
+        warning,
+    })
+}

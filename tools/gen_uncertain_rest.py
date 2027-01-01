@@ -18,17 +18,21 @@ def signature(module: str, name: str) -> dict:
     """Read a generic scalar or tuple signature from its source module."""
     source = (ROOT / "src" / f"{module}.rs").read_text()
     match = re.search(
-        r"\npub fn " + name + r"<T: Float>\(([^)]*)\) -> Result<(.+?), Error> \{", source
+        r"\npub fn " + name + r"<T: Float>\(([^)]*)\) -> (?:Result<(.+?), Error>|(T)) \{", source
     )
     if not match:
         message = f"{module}::{name}: signature not found"
         raise SystemExit(message)
     params = [tuple(p.strip().split(": ", 1)) for p in match[1].split(",")]
-    count = match[2].count("T")
-    if match[2] != "T" and not re.fullmatch(r"\(T(?:, T)+\)", match[2]):
-        message = f"{module}::{name}: unsupported result {match[2]}"
+    result = match[2] or "T"
+    count = result.count("T")
+    if result != "T" and not re.fullmatch(r"\(T(?:, T)+\)", result):
+        message = f"{module}::{name}: unsupported result {result}"
         raise SystemExit(message)
-    return {"module": module, "name": name, "params": params, "count": count}
+    return {
+        "module": module, "name": name, "params": params, "count": count,
+        "fallible": match[2] is not None,
+    }
 
 
 # Short derivatives derived from the definitions/recurrences already used in the
@@ -61,6 +65,8 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> str:
     real = [p for p, ty in params if ty == "T"]
     args = ", ".join(f"{p}: Measured<T>" if ty == "T" else f"{p}: {ty}" for p, ty in params)
     plain = ", ".join(f"{p}.value()" if ty == "T" else p for p, ty in params)
+    q = "?" if s["fallible"] else ""
+    run = (lambda c: f"{c}.ok().map(|r| [r])") if s["fallible"] else (lambda c: f"Some([{c}])")
     call64 = ", ".join(f"*{p}" if ty == "T" else p for p, ty in params)
     example = ", ".join(
         f"m({v}, {d})" if ty == "T" else v
@@ -90,10 +96,10 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> str:
         plain64: crate::{module}::{name}, range: {range_rule}, poles: false,
     }})"""
     else:
-        body = f"""    let plain_result = crate::{module}::{name}({plain})?;
+        body = f"""    let plain_result = crate::{module}::{name}({plain}){q};
     let (spread, warning) = std_devs(
         |[{", ".join(real)}]: &[f64; {len(real)}]| {{
-            crate::{module}::{name}::<f64>({call64}).ok().map(|r| [r])
+            {run(f"crate::{module}::{name}::<f64>({call64})")}
         }},
         &[{names}], &[{xv}], &[{sd}],
     )?;
@@ -177,14 +183,15 @@ def test(s: dict, values: list[str], sds: list[str]) -> str:
     """Render a Monte Carlo check and exact-input bit checks for both types."""
     name, module, params, count = s["name"], s["module"], s["params"], s["count"]
     # Paired Bessel forms reuse the established exact-order analytic forms.
-    real = [i for i, (_, ty) in enumerate(params) if ty == "T" and not (count == 2 and i == 0)]
+    real = [i for i, (_, ty) in enumerate(params) if ty == "T" and sds[i] != "-"]
     names = {i: f"a{i}" for i in real}
     plain = ", ".join(f"*{names[i]}" if i in names else values[i] for i in range(len(params)))
     args = ", ".join(
         f"m({v}, {d})" if i in real else v for i, (v, d) in enumerate(zip(values, sds, strict=True))
     )
     path = "uncertain_rest" if count == 1 else module
-    call = f"ricemath_special::{module}::{name}({plain}).unwrap()"
+    unwrap = ".unwrap()" if s["fallible"] else ""
+    call = f"ricemath_special::{module}::{name}({plain}){unwrap}"
     output = (
         f"[{call}]"
         if count == 1
@@ -205,7 +212,7 @@ def test(s: dict, values: list[str], sds: list[str]) -> str:
             for i, ((_, pty), v) in enumerate(zip(params, values, strict=True))
         )
         exact.append(
-            f"let p = ricemath_special::{module}::{name}({plain_args}).unwrap();\n"
+            f"let p = ricemath_special::{module}::{name}({plain_args}){unwrap};\n"
             f"let r = ricemath_special::{path}::{name}_u({exact_args}).unwrap();"
         )
         for i in range(count):

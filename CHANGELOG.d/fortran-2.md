@@ -1,0 +1,1 @@
+- Added Fortran bindings and oracle replay for fixed-order Fermi-Dirac, Fresnel, hypergeometric, Lambert W, complex Hurwitz zeta, Hardy Z, Gram points and registry count/name calls, including the requested measured forms.

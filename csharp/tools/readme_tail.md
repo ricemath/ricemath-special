@@ -1,3 +1,13 @@
+### FunctionCount
+
+`int SpecialFunctions.FunctionCount()` returns the number of bulk functions.
+
+### FunctionName
+
+`string SpecialFunctions.FunctionName(int function)` returns the C name for an id from zero through
+`FunctionCount() - 1`. An invalid id throws `SpecialException` with kind `InvalidInput`.
+`BulkStatistics.Merge` joins summaries when both objects request only a summary.
+
 ## Numbers with an uncertainty
 
 Plain calls do not change: the same signature, the same result bits, no new argument and no new dependency.

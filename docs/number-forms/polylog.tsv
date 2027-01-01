@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 polylog	yes	native	yes	rounded	yes		3.0_f64, 0.5	
 fermi_dirac	yes	native	yes	rounded	yes		0.5_f64, 0.0	
-fermi_dirac_minus_half	yes	native	-	rounded	yes		-50.0_f64	uncertain: to do
-fermi_dirac_half	yes	native	-	rounded	yes		5.0_f64	uncertain: to do
-fermi_dirac_three_halves	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
+fermi_dirac_minus_half	yes	native	yes	rounded	yes		-50.0_f64	
+fermi_dirac_half	yes	native	yes	rounded	yes		5.0_f64	
+fermi_dirac_three_halves	yes	native	yes	rounded	yes		0.0_f64	
 bose_einstein	yes	native	yes	rounded	yes		0.5_f64, -1.0	
