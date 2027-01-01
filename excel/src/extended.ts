@@ -1,3 +1,4 @@
+import { errorCell } from "./engine.ts";
 import {
   numeric,
   measured,
@@ -292,4 +293,342 @@ export function function_name(id: number): string {
  */
 export function call_batch(name: string, inputs: number[][]): Cell[][] {
   return batch(name, inputs);
+}
+
+/**
+ * Computes hyperu.
+ * @customfunction HYPERU
+ * @param a Finite argument; the core checks the function domain.
+ * @param b Finite argument; the core checks the function domain.
+ * @param x Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function hyperu(a: number, b: number, x: number): number {
+  return numeric("hyperu", [a, b, x], 1)[0] ?? 0;
+}
+
+/**
+ * Computes ln hyp1f1.
+ * @customfunction LN_HYP1F1
+ * @param a Finite argument; the core checks the function domain.
+ * @param b Finite argument; the core checks the function domain.
+ * @param x Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function ln_hyp1f1(a: number, b: number, x: number): number {
+  return numeric("ln_hyp1f1", [a, b, x], 1)[0] ?? 0;
+}
+
+/**
+ * Computes polylog.
+ * @customfunction POLYLOG
+ * @param s Finite argument; the core checks the function domain.
+ * @param x Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function polylog(s: number, x: number): number {
+  return numeric("polylog", [s, x], 1)[0] ?? 0;
+}
+
+/**
+ * Computes lambert w0.
+ * @customfunction LAMBERT_W0
+ * @param x Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function lambert_w0(x: number): number {
+  return numeric("lambert_w0", [x], 1)[0] ?? 0;
+}
+
+/**
+ * Computes lambert wm1.
+ * @customfunction LAMBERT_WM1
+ * @param x Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function lambert_wm1(x: number): number {
+  return numeric("lambert_wm1", [x], 1)[0] ?? 0;
+}
+
+/**
+ * Computes lambert w0 prime.
+ * @customfunction LAMBERT_W0_PRIME
+ * @param x Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function lambert_w0_prime(x: number): number {
+  return numeric("lambert_w0_prime", [x], 1)[0] ?? 0;
+}
+
+/**
+ * Computes lambert wm1 prime.
+ * @customfunction LAMBERT_WM1_PRIME
+ * @param x Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function lambert_wm1_prime(x: number): number {
+  return numeric("lambert_wm1_prime", [x], 1)[0] ?? 0;
+}
+
+/**
+ * Computes lambert w0 branch.
+ * @customfunction LAMBERT_W0_BRANCH
+ * @param p Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function lambert_w0_branch(p: number): number {
+  return numeric("lambert_w0_branch", [p], 1)[0] ?? 0;
+}
+
+/**
+ * Computes lambert wm1 branch.
+ * @customfunction LAMBERT_WM1_BRANCH
+ * @param p Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function lambert_wm1_branch(p: number): number {
+  return numeric("lambert_wm1_branch", [p], 1)[0] ?? 0;
+}
+
+/**
+ * Computes lambert w0 prime branch.
+ * @customfunction LAMBERT_W0_PRIME_BRANCH
+ * @param p Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function lambert_w0_prime_branch(p: number): number {
+  return numeric("lambert_w0_prime_branch", [p], 1)[0] ?? 0;
+}
+
+/**
+ * Computes lambert wm1 prime branch.
+ * @customfunction LAMBERT_WM1_PRIME_BRANCH
+ * @param p Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function lambert_wm1_prime_branch(p: number): number {
+  return numeric("lambert_wm1_prime_branch", [p], 1)[0] ?? 0;
+}
+
+/**
+ * Computes wright omega.
+ * @customfunction WRIGHT_OMEGA
+ * @param x Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function wright_omega(x: number): number {
+  return numeric("wright_omega", [x], 1)[0] ?? 0;
+}
+
+/**
+ * Computes wright omega prime.
+ * @customfunction WRIGHT_OMEGA_PRIME
+ * @param x Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function wright_omega_prime(x: number): number {
+  return numeric("wright_omega_prime", [x], 1)[0] ?? 0;
+}
+
+/**
+ * Computes voigt profile.
+ * @customfunction VOIGT_PROFILE
+ * @param x Finite argument; the core checks the function domain.
+ * @param sigma Finite argument; the core checks the function domain.
+ * @param gamma Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function voigt_profile(x: number, sigma: number, gamma: number): number {
+  return numeric("voigt_profile", [x, sigma, gamma], 1)[0] ?? 0;
+}
+
+/**
+ * Computes voigt profile dx.
+ * @customfunction VOIGT_PROFILE_DX
+ * @param x Finite argument; the core checks the function domain.
+ * @param sigma Finite argument; the core checks the function domain.
+ * @param gamma Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function voigt_profile_dx(x: number, sigma: number, gamma: number): number {
+  return numeric("voigt_profile_dx", [x, sigma, gamma], 1)[0] ?? 0;
+}
+
+/**
+ * Computes voigt profile dsigma.
+ * @customfunction VOIGT_PROFILE_DSIGMA
+ * @param x Finite argument; the core checks the function domain.
+ * @param sigma Finite argument; the core checks the function domain.
+ * @param gamma Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function voigt_profile_dsigma(x: number, sigma: number, gamma: number): number {
+  return numeric("voigt_profile_dsigma", [x, sigma, gamma], 1)[0] ?? 0;
+}
+
+/**
+ * Computes voigt profile dgamma.
+ * @customfunction VOIGT_PROFILE_DGAMMA
+ * @param x Finite argument; the core checks the function domain.
+ * @param sigma Finite argument; the core checks the function domain.
+ * @param gamma Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function voigt_profile_dgamma(x: number, sigma: number, gamma: number): number {
+  return numeric("voigt_profile_dgamma", [x, sigma, gamma], 1)[0] ?? 0;
+}
+
+/**
+ * Computes riemann siegel theta.
+ * @customfunction RIEMANN_SIEGEL_THETA
+ * @param t Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function riemann_siegel_theta(t: number): number {
+  return numeric("riemann_siegel_theta", [t], 1)[0] ?? 0;
+}
+
+/**
+ * Computes stieltjes gamma.
+ * @customfunction STIELTJES_GAMMA
+ * @param k Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function stieltjes_gamma(k: number): number {
+  if (!Number.isInteger(k) || k < 0 || k > 4294967295)
+    throw errorCell("#NUM!", "k: expected an unsigned 32-bit integer");
+  return numeric("stieltjes_gamma", [k], 1)[0] ?? 0;
+}
+
+/**
+ * Computes zeta zero.
+ * @customfunction ZETA_ZERO
+ * @param n Finite argument; the core checks the function domain.
+ * @returns Real function value.
+ */
+export function zeta_zero(n: number): number {
+  if (!Number.isInteger(n) || n < 0 || n > 4294967295)
+    throw errorCell("#NUM!", "n: expected an unsigned 32-bit integer");
+  return numeric("zeta_zero", [n], 1)[0] ?? 0;
+}
+
+/**
+ * Computes zeta complex.
+ * @customfunction ZETA_COMPLEX
+ * @param re Finite argument; the core checks the function domain.
+ * @param im Finite argument; the core checks the function domain.
+ * @returns One row: real part, imaginary part.
+ */
+export function zeta_complex(re: number, im: number): number[][] {
+  return [numeric("zeta_complex", [re, im], 2)];
+}
+
+/**
+ * Computes hyperu with input standard deviations.
+ * @customfunction HYPERU_U
+ * @param a Input value or its nonnegative standard deviation.
+ * @param b Input value or its nonnegative standard deviation.
+ * @param x Input value or its nonnegative standard deviation.
+ * @param a_sd Input value or its nonnegative standard deviation.
+ * @param b_sd Input value or its nonnegative standard deviation.
+ * @param x_sd Input value or its nonnegative standard deviation.
+ * @returns One row: value, standard deviation, note.
+ */
+export function hyperu_u(
+  a: number,
+  b: number,
+  x: number,
+  a_sd: number,
+  b_sd: number,
+  x_sd: number,
+): Cell[][] {
+  return measured("hyperu_u", [a, b, x], [a_sd, b_sd, x_sd]);
+}
+
+/**
+ * Computes lambert w0 with input standard deviations.
+ * @customfunction LAMBERT_W0_U
+ * @param x Input value or its nonnegative standard deviation.
+ * @param x_sd Input value or its nonnegative standard deviation.
+ * @returns One row: value, standard deviation, note.
+ */
+export function lambert_w0_u(x: number, x_sd: number): Cell[][] {
+  return measured("lambert_w0_u", [x], [x_sd]);
+}
+
+/**
+ * Computes lambert wm1 with input standard deviations.
+ * @customfunction LAMBERT_WM1_U
+ * @param x Input value or its nonnegative standard deviation.
+ * @param x_sd Input value or its nonnegative standard deviation.
+ * @returns One row: value, standard deviation, note.
+ */
+export function lambert_wm1_u(x: number, x_sd: number): Cell[][] {
+  return measured("lambert_wm1_u", [x], [x_sd]);
+}
+
+/**
+ * Computes polylog with input standard deviations.
+ * @customfunction POLYLOG_U
+ * @param s Input value or its nonnegative standard deviation.
+ * @param x Input value or its nonnegative standard deviation.
+ * @param s_sd Input value or its nonnegative standard deviation.
+ * @param x_sd Input value or its nonnegative standard deviation.
+ * @returns One row: value, standard deviation, note.
+ */
+export function polylog_u(s: number, x: number, s_sd: number, x_sd: number): Cell[][] {
+  return measured("polylog_u", [s, x], [s_sd, x_sd]);
+}
+
+/**
+ * Computes voigt profile with input standard deviations.
+ * @customfunction VOIGT_PROFILE_U
+ * @param x Input value or its nonnegative standard deviation.
+ * @param sigma Input value or its nonnegative standard deviation.
+ * @param gamma Input value or its nonnegative standard deviation.
+ * @param x_sd Input value or its nonnegative standard deviation.
+ * @param sigma_sd Input value or its nonnegative standard deviation.
+ * @param gamma_sd Input value or its nonnegative standard deviation.
+ * @returns One row: value, standard deviation, note.
+ */
+export function voigt_profile_u(
+  x: number,
+  sigma: number,
+  gamma: number,
+  x_sd: number,
+  sigma_sd: number,
+  gamma_sd: number,
+): Cell[][] {
+  return measured("voigt_profile_u", [x, sigma, gamma], [x_sd, sigma_sd, gamma_sd]);
+}
+
+/**
+ * Computes wright omega with input standard deviations.
+ * @customfunction WRIGHT_OMEGA_U
+ * @param x Input value or its nonnegative standard deviation.
+ * @param x_sd Input value or its nonnegative standard deviation.
+ * @returns One row: value, standard deviation, note.
+ */
+export function wright_omega_u(x: number, x_sd: number): Cell[][] {
+  return measured("wright_omega_u", [x], [x_sd]);
+}
+
+/**
+ * Propagates measured polylogarithm inputs with correlation.
+ * @customfunction POLYLOG_PROPAGATE
+ * @param s Real order.
+ * @param x Real argument.
+ * @param s_sd Nonnegative standard deviation of s.
+ * @param x_sd Nonnegative standard deviation of x.
+ * @param correlation Two by two correlation matrix.
+ * @returns One row: value, standard deviation, note, derivative in s, derivative in x.
+ */
+export function polylog_propagate(
+  s: number,
+  x: number,
+  s_sd: number,
+  x_sd: number,
+  correlation: number[][],
+): Cell[][] {
+  return measured("polylog_propagate", [s, x], [s_sd, x_sd], correlation);
 }

@@ -1641,6 +1641,686 @@
       }
     },
     {
+      "id": "HYPERU",
+      "name": "HYPERU",
+      "description": "Computes hyperu.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LN_HYP1F1",
+      "name": "LN_HYP1F1",
+      "description": "Computes ln hyp1f1.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POLYLOG",
+      "name": "POLYLOG",
+      "description": "Computes polylog.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAMBERT_W0",
+      "name": "LAMBERT_W0",
+      "description": "Computes lambert w0.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAMBERT_WM1",
+      "name": "LAMBERT_WM1",
+      "description": "Computes lambert wm1.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAMBERT_W0_PRIME",
+      "name": "LAMBERT_W0_PRIME",
+      "description": "Computes lambert w0 prime.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAMBERT_WM1_PRIME",
+      "name": "LAMBERT_WM1_PRIME",
+      "description": "Computes lambert wm1 prime.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAMBERT_W0_BRANCH",
+      "name": "LAMBERT_W0_BRANCH",
+      "description": "Computes lambert w0 branch.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAMBERT_WM1_BRANCH",
+      "name": "LAMBERT_WM1_BRANCH",
+      "description": "Computes lambert wm1 branch.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAMBERT_W0_PRIME_BRANCH",
+      "name": "LAMBERT_W0_PRIME_BRANCH",
+      "description": "Computes lambert w0 prime branch.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAMBERT_WM1_PRIME_BRANCH",
+      "name": "LAMBERT_WM1_PRIME_BRANCH",
+      "description": "Computes lambert wm1 prime branch.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRIGHT_OMEGA",
+      "name": "WRIGHT_OMEGA",
+      "description": "Computes wright omega.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRIGHT_OMEGA_PRIME",
+      "name": "WRIGHT_OMEGA_PRIME",
+      "description": "Computes wright omega prime.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VOIGT_PROFILE",
+      "name": "VOIGT_PROFILE",
+      "description": "Computes voigt profile.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VOIGT_PROFILE_DX",
+      "name": "VOIGT_PROFILE_DX",
+      "description": "Computes voigt profile dx.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VOIGT_PROFILE_DSIGMA",
+      "name": "VOIGT_PROFILE_DSIGMA",
+      "description": "Computes voigt profile dsigma.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VOIGT_PROFILE_DGAMMA",
+      "name": "VOIGT_PROFILE_DGAMMA",
+      "description": "Computes voigt profile dgamma.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RIEMANN_SIEGEL_THETA",
+      "name": "RIEMANN_SIEGEL_THETA",
+      "description": "Computes riemann siegel theta.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STIELTJES_GAMMA",
+      "name": "STIELTJES_GAMMA",
+      "description": "Computes stieltjes gamma.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZETA_ZERO",
+      "name": "ZETA_ZERO",
+      "description": "Computes zeta zero.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZETA_COMPLEX",
+      "name": "ZETA_COMPLEX",
+      "description": "Computes zeta complex.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "im",
+          "description": "Finite argument; the core checks the function domain.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HYPERU_U",
+      "name": "HYPERU_U",
+      "description": "Computes hyperu with input standard deviations.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAMBERT_W0_U",
+      "name": "LAMBERT_W0_U",
+      "description": "Computes lambert w0 with input standard deviations.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAMBERT_WM1_U",
+      "name": "LAMBERT_WM1_U",
+      "description": "Computes lambert wm1 with input standard deviations.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYLOG_U",
+      "name": "POLYLOG_U",
+      "description": "Computes polylog with input standard deviations.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_sd",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VOIGT_PROFILE_U",
+      "name": "VOIGT_PROFILE_U",
+      "description": "Computes voigt profile with input standard deviations.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_sd",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_sd",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WRIGHT_OMEGA_U",
+      "name": "WRIGHT_OMEGA_U",
+      "description": "Computes wright omega with input standard deviations.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Input value or its nonnegative standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYLOG_PROPAGATE",
+      "name": "POLYLOG_PROPAGATE",
+      "description": "Propagates measured polylogarithm inputs with correlation.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Real order.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Real argument.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_sd",
+          "description": "Nonnegative standard deviation of s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Nonnegative standard deviation of x.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "correlation",
+          "description": "Two by two correlation matrix.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ERF",
       "name": "ERF",
       "description": "Reads the numbers of a range; a cell that is not a number is an error. */ function cells(range: number[][]): number[] { const values = range.flat(); if (values.some((v: unknown): boolean => typeof v !== \"number\")) throw errorCell(\"#VALUE!\", \"xs: every cell must be a number\"); return values; }  /** Computes the error function.",

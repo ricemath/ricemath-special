@@ -47,7 +47,17 @@ await test("Given JSDoc, when checked, then 204 plain and 56 _U functions agree 
       .filter((m): boolean => Boolean(m[1]?.endsWith("_U")))
       .map((m) => m[1])
       .sort(),
-    ["BOSE_EINSTEIN_U", "FERMI_DIRAC_U", "HYP1F1_U", "HYPERU_U", "LAMBERT_W0_U", "LAMBERT_WM1_U", "POLYLOG_U", "VOIGT_PROFILE_U", "WRIGHT_OMEGA_U"],
+    [
+      "BOSE_EINSTEIN_U",
+      "FERMI_DIRAC_U",
+      "HYP1F1_U",
+      "HYPERU_U",
+      "LAMBERT_W0_U",
+      "LAMBERT_WM1_U",
+      "POLYLOG_U",
+      "VOIGT_PROFILE_U",
+      "WRIGHT_OMEGA_U",
+    ],
   );
   // Each _U function sits beside a plain function and takes its inputs, then one deviation each.
   for (const f of measured) {
