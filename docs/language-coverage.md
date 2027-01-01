@@ -131,3 +131,11 @@ becomes shorter.
 | r | ln_hyp1f1 | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
 | r | sin_cos_integral | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
 | r | summary_merge | the call changes a C record of statistics through a pointer, and an R value cannot hold a C record that the library changes in place |
+
+## Rust measured forms outside the C ABI
+
+`trig_integral_g_u`, `zeta_complex_u`, `hurwitz_zeta_complex_u` and
+`dirichlet_l_u` have no C export in this task. The C forms come with their
+own task. Packages that call the C or wasm ABI therefore do not expose these
+Rust forms. Complex results carry two marginal uncertainties and can be
+correlated; a binding needs a return shape that preserves both results.

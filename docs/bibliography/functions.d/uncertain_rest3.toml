@@ -1,0 +1,20 @@
+["uncertain_rest::trig_integral_g_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#trig_integral_g_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["zeta_complex_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#zeta_complex_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["hurwitz_zeta_complex_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#hurwitz_zeta_complex_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
+["dirichlet_l_u"]
+kind = "derived"
+method = "docs/methods/uncertain_rest.md#dirichlet_l_u"
+note = "First-order propagation derived from the plain function; no external source read."
+
