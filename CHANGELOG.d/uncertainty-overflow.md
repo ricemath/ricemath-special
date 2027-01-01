@@ -1,1 +1,1 @@
-- Uncertainty propagation now rescales overflowing finite variance sums instead of returning a zero standard deviation.
+- Uncertainty propagation now scales variance terms after overflow, preventing a NaN variance from becoming a zero standard deviation.

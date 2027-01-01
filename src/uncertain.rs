@@ -418,7 +418,9 @@ mod tests {
 
     fn plain2(x: [f64; 2]) -> Result<f64, Error> {
         if x[0] < 0.0 {
-            Err(Error::NoValue { reason: "unused test callback" })
+            Err(Error::NoValue {
+                reason: "unused test callback",
+            })
         } else {
             Ok(1.0)
         }
