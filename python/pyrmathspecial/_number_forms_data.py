@@ -2,7 +2,14 @@
 """Dispatch shapes and exclusions from docs/number-forms.tsv."""
 
 ENTRIES = {
-    "bessel_i_nu": (("nu", "x"), (0, 1), "rm_special_bessel_i_nu_ratio", True, 1, (0.5, 1.0)),
+    "bessel_i_nu": (
+        ("nu", "x"),
+        (0, 1),
+        "rm_special_bessel_i_nu_ratio",
+        True,
+        1,
+        (0.5, 1.0),
+    ),
     "bessel_i_nu_scaled": (
         ("nu", "x"),
         (0, 1),
@@ -27,12 +34,54 @@ ENTRIES = {
         1,
         (0.5, 1.0),
     ),
-    "bessel_ik_nu": (("nu", "x"), (0, 1), "rm_special_bessel_ik_nu_ratio", True, 2, (0.5, 1.0)),
-    "bessel_j_nu": (("nu", "x"), (0, 1), "rm_special_bessel_j_nu_ratio", True, 1, (0.5, 1.0)),
-    "bessel_y_nu": (("nu", "x"), (0, 1), "rm_special_bessel_y_nu_ratio", True, 1, (0.5, 1.0)),
-    "bessel_jy_nu": (("nu", "x"), (0, 1), "rm_special_bessel_jy_nu_ratio", True, 2, (0.5, 1.0)),
-    "beta": (("a", "b"), (0, 1), "rm_special_beta_ratio", True, 1, (2.0, 3.0)),
-    "ln_beta": (("a", "b"), (0, 1), "rm_special_ln_beta_ratio", True, 1, (1.0, 10000000000.0)),
+    "bessel_ik_nu": (
+        ("nu", "x"),
+        (0, 1),
+        "rm_special_bessel_ik_nu_ratio",
+        True,
+        2,
+        (0.5, 1.0),
+    ),
+    "bessel_j_nu": (
+        ("nu", "x"),
+        (0, 1),
+        "rm_special_bessel_j_nu_ratio",
+        True,
+        1,
+        (0.5, 1.0),
+    ),
+    "bessel_y_nu": (
+        ("nu", "x"),
+        (0, 1),
+        "rm_special_bessel_y_nu_ratio",
+        True,
+        1,
+        (0.5, 1.0),
+    ),
+    "bessel_jy_nu": (
+        ("nu", "x"),
+        (0, 1),
+        "rm_special_bessel_jy_nu_ratio",
+        True,
+        2,
+        (0.5, 1.0),
+    ),
+    "beta": (
+        ("a", "b"),
+        (0, 1),
+        "rm_special_beta_ratio",
+        True,
+        1,
+        (2.0, 3.0),
+    ),
+    "ln_beta": (
+        ("a", "b"),
+        (0, 1),
+        "rm_special_ln_beta_ratio",
+        True,
+        1,
+        (1.0, 10000000000.0),
+    ),
     "beta_inc_inv": (
         ("a", "b", "p"),
         (0, 1, 2),
@@ -41,8 +90,22 @@ ENTRIES = {
         1,
         (2.0, 3.0, 0.0),
     ),
-    "chi2_cdf": (("x", "k"), (0, 1), "rm_special_chi2_cdf_ratio", True, 1, (2.0, 2.0)),
-    "chi2_sf": (("x", "k"), (0, 1), "rm_special_chi2_sf_ratio", True, 1, (100.0, 3.0)),
+    "chi2_cdf": (
+        ("x", "k"),
+        (0, 1),
+        "rm_special_chi2_cdf_ratio",
+        True,
+        1,
+        (2.0, 2.0),
+    ),
+    "chi2_sf": (
+        ("x", "k"),
+        (0, 1),
+        "rm_special_chi2_sf_ratio",
+        True,
+        1,
+        (100.0, 3.0),
+    ),
     "chi_square_quantile": (
         ("p", "k"),
         (0, 1),
@@ -83,9 +146,30 @@ ENTRIES = {
         1,
         (0.3849400110633042, 2.0, 3.0),
     ),
-    "poisson_cdf": (("k", "mean"), (0, 1), "rm_special_poisson_cdf_ratio", True, 1, (3.0, 2.5)),
-    "poisson_sf": (("k", "mean"), (0, 1), "rm_special_poisson_sf_ratio", True, 1, (3.0, 2.5)),
-    "student_t_sf": (("t", "df"), (0, 1), "rm_special_student_t_sf_ratio", True, 1, (0.0, 5.0)),
+    "poisson_cdf": (
+        ("k", "mean"),
+        (0, 1),
+        "rm_special_poisson_cdf_ratio",
+        True,
+        1,
+        (3.0, 2.5),
+    ),
+    "poisson_sf": (
+        ("k", "mean"),
+        (0, 1),
+        "rm_special_poisson_sf_ratio",
+        True,
+        1,
+        (3.0, 2.5),
+    ),
+    "student_t_sf": (
+        ("t", "df"),
+        (0, 1),
+        "rm_special_student_t_sf_ratio",
+        True,
+        1,
+        (0.0, 5.0),
+    ),
     "student_t_ppf": (
         ("p", "df"),
         (0, 1),
@@ -134,11 +218,46 @@ ENTRIES = {
         1,
         (2.0, 3.0, 0.5),
     ),
-    "erf": (("x",), (0,), "rm_special_erf_ratio", True, 1, (0.0,)),
-    "erfc": (("x",), (0,), "rm_special_erfc_ratio", True, 1, (0.0,)),
-    "erf_inv": (("p",), (0,), "rm_special_erf_inv_ratio", True, 1, (0.0,)),
-    "erfc_inv": (("q",), (0,), "rm_special_erfc_inv_ratio", True, 1, (1.0,)),
-    "normal_quantile": (("p",), (0,), "rm_special_normal_quantile_ratio", True, 1, (0.5,)),
+    "erf": (
+        ("x",),
+        (0,),
+        "rm_special_erf_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "erfc": (
+        ("x",),
+        (0,),
+        "rm_special_erfc_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "erf_inv": (
+        ("p",),
+        (0,),
+        "rm_special_erf_inv_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "erfc_inv": (
+        ("q",),
+        (0,),
+        "rm_special_erfc_inv_ratio",
+        True,
+        1,
+        (1.0,),
+    ),
+    "normal_quantile": (
+        ("p",),
+        (0,),
+        "rm_special_normal_quantile_ratio",
+        True,
+        1,
+        (0.5,),
+    ),
     "normal_quantile_upper": (
         ("q",),
         (0,),
@@ -155,15 +274,78 @@ ENTRIES = {
         1,
         (-1000.0,),
     ),
-    "erfcx": (("x",), (0,), "rm_special_erfcx_ratio", True, 1, (0.0,)),
-    "dawson": (("x",), (0,), "rm_special_dawson_ratio", True, 1, (0.0,)),
-    "ln_erfc": (("x",), (0,), "rm_special_ln_erfc_ratio", True, 1, (40.0,)),
-    "normal_cdf": (("x",), (0,), "rm_special_normal_cdf_ratio", True, 1, (0.0,)),
-    "ln_normal_cdf": (("x",), (0,), "rm_special_ln_normal_cdf_ratio", True, 1, (-40.0,)),
-    "expint_ein": (("x",), (0,), "rm_special_expint_ein_ratio", True, 1, (1.0,)),
-    "expint_ei": (("x",), (0,), "rm_special_expint_ei_ratio", True, 1, (1.0,)),
-    "expint_ei_scaled": (("x",), (0,), "rm_special_expint_ei_scaled_ratio", True, 1, (1000.0,)),
-    "log_integral": (("x",), (0,), "rm_special_log_integral_ratio", True, 1, (2.0,)),
+    "erfcx": (
+        ("x",),
+        (0,),
+        "rm_special_erfcx_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "dawson": (
+        ("x",),
+        (0,),
+        "rm_special_dawson_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "ln_erfc": (
+        ("x",),
+        (0,),
+        "rm_special_ln_erfc_ratio",
+        True,
+        1,
+        (40.0,),
+    ),
+    "normal_cdf": (
+        ("x",),
+        (0,),
+        "rm_special_normal_cdf_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "ln_normal_cdf": (
+        ("x",),
+        (0,),
+        "rm_special_ln_normal_cdf_ratio",
+        True,
+        1,
+        (-40.0,),
+    ),
+    "expint_ein": (
+        ("x",),
+        (0,),
+        "rm_special_expint_ein_ratio",
+        True,
+        1,
+        (1.0,),
+    ),
+    "expint_ei": (
+        ("x",),
+        (0,),
+        "rm_special_expint_ei_ratio",
+        True,
+        1,
+        (1.0,),
+    ),
+    "expint_ei_scaled": (
+        ("x",),
+        (0,),
+        "rm_special_expint_ei_scaled_ratio",
+        True,
+        1,
+        (1000.0,),
+    ),
+    "log_integral": (
+        ("x",),
+        (0,),
+        "rm_special_log_integral_ratio",
+        True,
+        1,
+        (2.0,),
+    ),
     "log_integral_offset": (
         ("x",),
         (0,),
@@ -172,21 +354,126 @@ ENTRIES = {
         1,
         (1000000.0,),
     ),
-    "fresnel_c": (("x",), (0,), "rm_special_fresnel_c_ratio", True, 1, (1.0,)),
-    "fresnel_s": (("x",), (0,), "rm_special_fresnel_s_ratio", True, 1, (1.0,)),
-    "fresnel": (("x",), (0,), "rm_special_fresnel_ratio", True, 2, (2.5,)),
-    "fresnel_f": (("x",), (0,), "rm_special_fresnel_f_ratio", True, 1, (0.0,)),
-    "fresnel_g": (("x",), (0,), "rm_special_fresnel_g_ratio", True, 1, (0.0,)),
-    "gamma": (("x",), (0,), "rm_special_gamma_as_ratio", True, 1, (5.0,)),
-    "ln_gamma": (("x",), (0,), "rm_special_ln_gamma_ratio", True, 1, (1.0,)),
-    "gamma_sign": (("x",), (0,), "rm_special_gamma_sign_ratio", True, 1, (-0.5,)),
-    "gamma_p_inv": (("a", "p"), (0, 1), "rm_special_gamma_p_inv_ratio", True, 1, (2.0, 0.0)),
-    "gamma_q_inv": (("a", "q"), (0, 1), "rm_special_gamma_q_inv_ratio", True, 1, (1.0, 0.5)),
-    "pochhammer": (("x", "n"), (0, 1), "rm_special_pochhammer_ratio", True, 1, (2.5, 0.0)),
-    "binomial": (("n", "k"), (0, 1), "rm_special_binomial_ratio", True, 1, (5.0, 2.0)),
-    "ln_binomial": (("n", "k"), (0, 1), "rm_special_ln_binomial_ratio", True, 1, (1000000.0, 0.0)),
-    "ln_pochhammer": (("x", "n"), (0, 1), "rm_special_ln_pochhammer_ratio", True, 1, (0.5, 0.0)),
-    "hyp1f1": (("a", "b", "x"), (0, 1, 2), "rm_special_hyp1f1_ratio", False, 1, (0.5, 1.5, -1.0)),
+    "fresnel_c": (
+        ("x",),
+        (0,),
+        "rm_special_fresnel_c_ratio",
+        True,
+        1,
+        (1.0,),
+    ),
+    "fresnel_s": (
+        ("x",),
+        (0,),
+        "rm_special_fresnel_s_ratio",
+        True,
+        1,
+        (1.0,),
+    ),
+    "fresnel": (
+        ("x",),
+        (0,),
+        "rm_special_fresnel_ratio",
+        True,
+        2,
+        (2.5,),
+    ),
+    "fresnel_f": (
+        ("x",),
+        (0,),
+        "rm_special_fresnel_f_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "fresnel_g": (
+        ("x",),
+        (0,),
+        "rm_special_fresnel_g_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "gamma": (
+        ("x",),
+        (0,),
+        "rm_special_gamma_as_ratio",
+        True,
+        1,
+        (5.0,),
+    ),
+    "ln_gamma": (
+        ("x",),
+        (0,),
+        "rm_special_ln_gamma_ratio",
+        True,
+        1,
+        (1.0,),
+    ),
+    "gamma_sign": (
+        ("x",),
+        (0,),
+        "rm_special_gamma_sign_ratio",
+        True,
+        1,
+        (-0.5,),
+    ),
+    "gamma_p_inv": (
+        ("a", "p"),
+        (0, 1),
+        "rm_special_gamma_p_inv_ratio",
+        True,
+        1,
+        (2.0, 0.0),
+    ),
+    "gamma_q_inv": (
+        ("a", "q"),
+        (0, 1),
+        "rm_special_gamma_q_inv_ratio",
+        True,
+        1,
+        (1.0, 0.5),
+    ),
+    "pochhammer": (
+        ("x", "n"),
+        (0, 1),
+        "rm_special_pochhammer_ratio",
+        True,
+        1,
+        (2.5, 0.0),
+    ),
+    "binomial": (
+        ("n", "k"),
+        (0, 1),
+        "rm_special_binomial_ratio",
+        True,
+        1,
+        (5.0, 2.0),
+    ),
+    "ln_binomial": (
+        ("n", "k"),
+        (0, 1),
+        "rm_special_ln_binomial_ratio",
+        True,
+        1,
+        (1000000.0, 0.0),
+    ),
+    "ln_pochhammer": (
+        ("x", "n"),
+        (0, 1),
+        "rm_special_ln_pochhammer_ratio",
+        True,
+        1,
+        (0.5, 0.0),
+    ),
+    "hyp1f1": (
+        ("a", "b", "x"),
+        (0, 1, 2),
+        "rm_special_hyp1f1_ratio",
+        False,
+        1,
+        (0.5, 1.5, -1.0),
+    ),
     "hyp1f1_regularized": (
         ("a", "b", "x"),
         (0, 1, 2),
@@ -203,7 +490,14 @@ ENTRIES = {
         2,
         (1.0, 2.0, 1.0),
     ),
-    "hyperu": (("a", "b", "x"), (0, 1, 2), "rm_special_hyperu_ratio", False, 1, (0.5, 0.5, 1.0)),
+    "hyperu": (
+        ("a", "b", "x"),
+        (0, 1, 2),
+        "rm_special_hyperu_ratio",
+        False,
+        1,
+        (0.5, 0.5, 1.0),
+    ),
     "hyp2f1": (
         ("a", "b", "c", "x"),
         (0, 1, 2, 3),
@@ -220,7 +514,14 @@ ENTRIES = {
         1,
         (1.0, 1.0, 2.0, 0.5),
     ),
-    "beta_inc": (("a", "b", "x"), (0, 1, 2), "rm_special_beta_inc_ratio", True, 1, (2.0, 3.0, 0.0)),
+    "beta_inc": (
+        ("a", "b", "x"),
+        (0, 1, 2),
+        "rm_special_beta_inc_ratio",
+        True,
+        1,
+        (2.0, 3.0, 0.0),
+    ),
     "beta_inc_c": (
         ("a", "b", "x"),
         (0, 1, 2),
@@ -229,9 +530,30 @@ ENTRIES = {
         1,
         (2.0, 3.0, 0.0),
     ),
-    "student_t_cdf": (("df", "t"), (0, 1), "rm_special_student_t_cdf_ratio", True, 1, (2.0, 0.0)),
-    "f_cdf": (("d1", "d2", "x"), (0, 1, 2), "rm_special_f_cdf_ratio", True, 1, (2.0, 3.0, 0.0)),
-    "f_sf": (("d1", "d2", "x"), (0, 1, 2), "rm_special_f_sf_ratio", True, 1, (2.0, 3.0, 0.0)),
+    "student_t_cdf": (
+        ("df", "t"),
+        (0, 1),
+        "rm_special_student_t_cdf_ratio",
+        True,
+        1,
+        (2.0, 0.0),
+    ),
+    "f_cdf": (
+        ("d1", "d2", "x"),
+        (0, 1, 2),
+        "rm_special_f_cdf_ratio",
+        True,
+        1,
+        (2.0, 3.0, 0.0),
+    ),
+    "f_sf": (
+        ("d1", "d2", "x"),
+        (0, 1, 2),
+        "rm_special_f_sf_ratio",
+        True,
+        1,
+        (2.0, 3.0, 0.0),
+    ),
     "binomial_cdf": (
         ("k", "n", "p"),
         (0, 1, 2),
@@ -240,20 +562,118 @@ ENTRIES = {
         1,
         (10.0, 10.0, 0.5),
     ),
-    "expint_en": (("n", "x"), (1,), "rm_special_expint_en_ratio", True, 1, (3, 0.0)),
-    "expint_e1": (("x",), (0,), "rm_special_expint_e1_ratio", True, 1, (2.0,)),
-    "gamma_p": (("a", "x"), (0, 1), "rm_special_gamma_p_ratio", True, 1, (2.0, 0.0)),
-    "gamma_q": (("a", "x"), (0, 1), "rm_special_gamma_q_ratio", True, 1, (1.0, 1.0)),
-    "digamma": (("x",), (0,), "rm_special_digamma_ratio", True, 1, (1.0,)),
-    "trigamma": (("x",), (0,), "rm_special_trigamma_ratio", True, 1, (1.0,)),
-    "polygamma": (("n", "x"), (1,), "rm_special_polygamma_ratio", True, 1, (2, 1.0)),
-    "hurwitz_zeta": (("s", "q"), (0, 1), "rm_special_hurwitz_zeta_ratio", True, 1, (2.0, 1.0)),
-    "zeta": (("s",), (0,), "rm_special_zeta_ratio", True, 1, (-2.0,)),
-    "zetac": (("s",), (0,), "rm_special_zetac_ratio", True, 1, (2.5,)),
-    "dilog": (("x",), (0,), "rm_special_dilog_ratio", True, 1, (0.0,)),
-    "dirichlet_eta": (("s",), (0,), "rm_special_dirichlet_eta_ratio", True, 1, (0.0,)),
-    "polylog": (("s", "x"), (0, 1), "rm_special_polylog_ratio", True, 1, (3.0, 0.5)),
-    "fermi_dirac": (("s", "x"), (0, 1), "rm_special_fermi_dirac_ratio", True, 1, (0.5, 0.0)),
+    "expint_en": (
+        ("n", "x"),
+        (1,),
+        "rm_special_expint_en_ratio",
+        True,
+        1,
+        (3, 0.0),
+    ),
+    "expint_e1": (
+        ("x",),
+        (0,),
+        "rm_special_expint_e1_ratio",
+        True,
+        1,
+        (2.0,),
+    ),
+    "gamma_p": (
+        ("a", "x"),
+        (0, 1),
+        "rm_special_gamma_p_ratio",
+        True,
+        1,
+        (2.0, 0.0),
+    ),
+    "gamma_q": (
+        ("a", "x"),
+        (0, 1),
+        "rm_special_gamma_q_ratio",
+        True,
+        1,
+        (1.0, 1.0),
+    ),
+    "digamma": (
+        ("x",),
+        (0,),
+        "rm_special_digamma_ratio",
+        True,
+        1,
+        (1.0,),
+    ),
+    "trigamma": (
+        ("x",),
+        (0,),
+        "rm_special_trigamma_ratio",
+        True,
+        1,
+        (1.0,),
+    ),
+    "polygamma": (
+        ("n", "x"),
+        (1,),
+        "rm_special_polygamma_ratio",
+        True,
+        1,
+        (2, 1.0),
+    ),
+    "hurwitz_zeta": (
+        ("s", "q"),
+        (0, 1),
+        "rm_special_hurwitz_zeta_ratio",
+        True,
+        1,
+        (2.0, 1.0),
+    ),
+    "zeta": (
+        ("s",),
+        (0,),
+        "rm_special_zeta_ratio",
+        True,
+        1,
+        (-2.0,),
+    ),
+    "zetac": (
+        ("s",),
+        (0,),
+        "rm_special_zetac_ratio",
+        True,
+        1,
+        (2.5,),
+    ),
+    "dilog": (
+        ("x",),
+        (0,),
+        "rm_special_dilog_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "dirichlet_eta": (
+        ("s",),
+        (0,),
+        "rm_special_dirichlet_eta_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "polylog": (
+        ("s", "x"),
+        (0, 1),
+        "rm_special_polylog_ratio",
+        True,
+        1,
+        (3.0, 0.5),
+    ),
+    "fermi_dirac": (
+        ("s", "x"),
+        (0, 1),
+        "rm_special_fermi_dirac_ratio",
+        True,
+        1,
+        (0.5, 0.0),
+    ),
     "fermi_dirac_minus_half": (
         ("x",),
         (0,),
@@ -262,7 +682,14 @@ ENTRIES = {
         1,
         (-50.0,),
     ),
-    "fermi_dirac_half": (("x",), (0,), "rm_special_fermi_dirac_half_ratio", True, 1, (5.0,)),
+    "fermi_dirac_half": (
+        ("x",),
+        (0,),
+        "rm_special_fermi_dirac_half_ratio",
+        True,
+        1,
+        (5.0,),
+    ),
     "fermi_dirac_three_halves": (
         ("x",),
         (0,),
@@ -271,118 +698,511 @@ ENTRIES = {
         1,
         (0.0,),
     ),
-    "bose_einstein": (("s", "x"), (0, 1), "rm_special_bose_einstein_ratio", True, 1, (0.5, -1.0)),
-    "log1pexp": (("x",), (0,), "rm_special_log1pexp_ratio", True, 1, (-40.0,)),
-    "log1mexp": (("x",), (0,), "rm_special_log1mexp_ratio", True, 1, (-1e-10,)),
-    "logaddexp": (("a", "b"), (0, 1), "rm_special_logaddexp_ratio", True, 1, (1000.0, 1000.0)),
-    "logsubexp": (("a", "b"), (0, 1), "rm_special_logsubexp_ratio", True, 1, (0.0, 1.0)),
-    "logit": (("p",), (0,), "rm_special_logit_ratio", True, 1, (0.5,)),
-    "expit": (("x",), (0,), "rm_special_expit_ratio", True, 1, (0.0,)),
-    "log_expit": (("x",), (0,), "rm_special_log_expit_ratio", True, 1, (-1000.0,)),
-    "xlogy": (("x", "y"), (0, 1), "rm_special_xlogy_ratio", True, 1, (0.0, 0.0)),
-    "xlog1py": (("x", "y"), (0, 1), "rm_special_xlog1py_ratio", True, 1, (0.0, -1.0)),
-    "entr": (("x",), (0,), "rm_special_entr_ratio", True, 1, (0.0,)),
-    "rel_entr": (("x", "y"), (0, 1), "rm_special_rel_entr_ratio", True, 1, (0.0, 0.0)),
-    "sinc": (("x",), (0,), "rm_special_sinc_ratio", True, 1, (0.0,)),
-    "sinc_pi": (("x",), (0,), "rm_special_sinc_pi_ratio", True, 1, (0.0,)),
-    "cosm1": (("x",), (0,), "rm_special_cosm1_ratio", True, 1, (1e-05,)),
-    "exprel": (("x",), (0,), "rm_special_exprel_ratio", True, 1, (0.0,)),
-    "powm1": (("x", "y"), (0, 1), "rm_special_powm1_ratio", True, 1, (2.0, 0.5)),
-    "sqrt1pm1": (("x",), (0,), "rm_special_sqrt1pm1_ratio", True, 1, (1e-10,)),
-    "log1pmx": (("x",), (0,), "rm_special_log1pmx_ratio", True, 1, (0.0001,)),
-    "hypot3": (("x", "y", "z"), (0, 1, 2), "rm_special_hypot3_ratio", True, 1, (2.0, 3.0, 6.0)),
-    "struve_h0": (("x",), (0,), "rm_special_struve_h0_ratio", True, 1, (0.0,)),
-    "struve_h1": (("x",), (0,), "rm_special_struve_h1_ratio", True, 1, (0.0,)),
-    "struve_l0": (("x",), (0,), "rm_special_struve_l0_ratio", True, 1, (0.0,)),
-    "struve_l1": (("x",), (0,), "rm_special_struve_l1_ratio", True, 1, (0.0,)),
-    "sin_integral": (("x",), (0,), "rm_special_sin_integral_ratio", True, 1, (0.0,)),
-    "sin_integral_si": (("x",), (0,), "rm_special_sin_integral_si_ratio", True, 1, (10.0,)),
-    "cos_integral": (("x",), (0,), "rm_special_cos_integral_ratio", True, 1, (1.0,)),
-    "cos_integral_cin": (("x",), (0,), "rm_special_cos_integral_cin_ratio", True, 1, (0.0,)),
-    "sinh_integral": (("x",), (0,), "rm_special_sinh_integral_ratio", True, 1, (1.0,)),
-    "cosh_integral": (("x",), (0,), "rm_special_cosh_integral_ratio", True, 1, (1.0,)),
-    "sin_cos_integral": (("x",), (0,), "rm_special_sin_cos_integral_ratio", True, 2, (1.0,)),
-    "trig_integral_f": (("x",), (0,), "rm_special_trig_integral_f_ratio", True, 1, (100.0,)),
-    "trig_integral_g": (("x",), (0,), "rm_special_trig_integral_g_ratio", True, 1, (100.0,)),
+    "bose_einstein": (
+        ("s", "x"),
+        (0, 1),
+        "rm_special_bose_einstein_ratio",
+        True,
+        1,
+        (0.5, -1.0),
+    ),
+    "log1pexp": (
+        ("x",),
+        (0,),
+        "rm_special_log1pexp_ratio",
+        True,
+        1,
+        (-40.0,),
+    ),
+    "log1mexp": (
+        ("x",),
+        (0,),
+        "rm_special_log1mexp_ratio",
+        True,
+        1,
+        (-1e-10,),
+    ),
+    "logaddexp": (
+        ("a", "b"),
+        (0, 1),
+        "rm_special_logaddexp_ratio",
+        True,
+        1,
+        (1000.0, 1000.0),
+    ),
+    "logsubexp": (
+        ("a", "b"),
+        (0, 1),
+        "rm_special_logsubexp_ratio",
+        True,
+        1,
+        (0.0, 1.0),
+    ),
+    "logit": (
+        ("p",),
+        (0,),
+        "rm_special_logit_ratio",
+        True,
+        1,
+        (0.5,),
+    ),
+    "expit": (
+        ("x",),
+        (0,),
+        "rm_special_expit_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "log_expit": (
+        ("x",),
+        (0,),
+        "rm_special_log_expit_ratio",
+        True,
+        1,
+        (-1000.0,),
+    ),
+    "xlogy": (
+        ("x", "y"),
+        (0, 1),
+        "rm_special_xlogy_ratio",
+        True,
+        1,
+        (0.0, 0.0),
+    ),
+    "xlog1py": (
+        ("x", "y"),
+        (0, 1),
+        "rm_special_xlog1py_ratio",
+        True,
+        1,
+        (0.0, -1.0),
+    ),
+    "entr": (
+        ("x",),
+        (0,),
+        "rm_special_entr_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "rel_entr": (
+        ("x", "y"),
+        (0, 1),
+        "rm_special_rel_entr_ratio",
+        True,
+        1,
+        (0.0, 0.0),
+    ),
+    "sinc": (
+        ("x",),
+        (0,),
+        "rm_special_sinc_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "sinc_pi": (
+        ("x",),
+        (0,),
+        "rm_special_sinc_pi_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "cosm1": (
+        ("x",),
+        (0,),
+        "rm_special_cosm1_ratio",
+        True,
+        1,
+        (1e-05,),
+    ),
+    "exprel": (
+        ("x",),
+        (0,),
+        "rm_special_exprel_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "powm1": (
+        ("x", "y"),
+        (0, 1),
+        "rm_special_powm1_ratio",
+        True,
+        1,
+        (2.0, 0.5),
+    ),
+    "sqrt1pm1": (
+        ("x",),
+        (0,),
+        "rm_special_sqrt1pm1_ratio",
+        True,
+        1,
+        (1e-10,),
+    ),
+    "log1pmx": (
+        ("x",),
+        (0,),
+        "rm_special_log1pmx_ratio",
+        True,
+        1,
+        (0.0001,),
+    ),
+    "hypot3": (
+        ("x", "y", "z"),
+        (0, 1, 2),
+        "rm_special_hypot3_ratio",
+        True,
+        1,
+        (2.0, 3.0, 6.0),
+    ),
+    "struve_h0": (
+        ("x",),
+        (0,),
+        "rm_special_struve_h0_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "struve_h1": (
+        ("x",),
+        (0,),
+        "rm_special_struve_h1_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "struve_l0": (
+        ("x",),
+        (0,),
+        "rm_special_struve_l0_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "struve_l1": (
+        ("x",),
+        (0,),
+        "rm_special_struve_l1_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "sin_integral": (
+        ("x",),
+        (0,),
+        "rm_special_sin_integral_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "sin_integral_si": (
+        ("x",),
+        (0,),
+        "rm_special_sin_integral_si_ratio",
+        True,
+        1,
+        (10.0,),
+    ),
+    "cos_integral": (
+        ("x",),
+        (0,),
+        "rm_special_cos_integral_ratio",
+        True,
+        1,
+        (1.0,),
+    ),
+    "cos_integral_cin": (
+        ("x",),
+        (0,),
+        "rm_special_cos_integral_cin_ratio",
+        True,
+        1,
+        (0.0,),
+    ),
+    "sinh_integral": (
+        ("x",),
+        (0,),
+        "rm_special_sinh_integral_ratio",
+        True,
+        1,
+        (1.0,),
+    ),
+    "cosh_integral": (
+        ("x",),
+        (0,),
+        "rm_special_cosh_integral_ratio",
+        True,
+        1,
+        (1.0,),
+    ),
+    "sin_cos_integral": (
+        ("x",),
+        (0,),
+        "rm_special_sin_cos_integral_ratio",
+        True,
+        2,
+        (1.0,),
+    ),
+    "trig_integral_f": (
+        ("x",),
+        (0,),
+        "rm_special_trig_integral_f_ratio",
+        True,
+        1,
+        (100.0,),
+    ),
+    "trig_integral_g": (
+        ("x",),
+        (0,),
+        "rm_special_trig_integral_g_ratio",
+        True,
+        1,
+        (100.0,),
+    ),
 }
 
 EXCLUDED = {
-    "airy_ai": "The present Python binding has no plain export.",
-    "airy_aip": "The present Python binding has no plain export.",
-    "airy_bi": "The present Python binding has no plain export.",
-    "airy_bip": "The present Python binding has no plain export.",
-    "airy_aie": "The present Python binding has no plain export.",
-    "airy_aipe": "The present Python binding has no plain export.",
-    "airy_bie": "The present Python binding has no plain export.",
-    "airy_bipe": "The present Python binding has no plain export.",
-    "airy": "The present Python binding has no plain export.",
-    "airy_scaled": "The present Python binding has no plain export.",
-    "airy_ai_zeros": "The present Python binding has no plain export.",
-    "airy_aip_zeros": "The present Python binding has no plain export.",
-    "airy_bi_zeros": "The present Python binding has no plain export.",
-    "airy_bip_zeros": "The present Python binding has no plain export.",
-    "bessel_jn": "The present Python binding has no plain export.",
-    "bessel_j0": "The present Python binding has no plain export.",
-    "bessel_j1": "The present Python binding has no plain export.",
-    "bessel_yn": "The present Python binding has no plain export.",
-    "bessel_y0": "The present Python binding has no plain export.",
-    "bessel_y1": "The present Python binding has no plain export.",
-    "bessel_in": "The present Python binding has no plain export.",
-    "bessel_ine": "The present Python binding has no plain export.",
-    "bessel_i0": "The present Python binding has no plain export.",
-    "bessel_i1": "The present Python binding has no plain export.",
-    "bessel_i0e": "The present Python binding has no plain export.",
-    "bessel_i1e": "The present Python binding has no plain export.",
-    "bessel_kn": "The present Python binding has no plain export.",
-    "bessel_kne": "The present Python binding has no plain export.",
-    "bessel_k0": "The present Python binding has no plain export.",
-    "bessel_k1": "The present Python binding has no plain export.",
-    "bessel_k0e": "The present Python binding has no plain export.",
-    "bessel_k1e": "The present Python binding has no plain export.",
-    "spherical_bessel_j": "The present Python binding has no plain export.",
-    "spherical_bessel_y": "The present Python binding has no plain export.",
-    "bessel_j_fill": "The present Python binding has no plain export.",
-    "bessel_y_fill": "The present Python binding has no plain export.",
-    "bessel_i_fill": "The present Python binding has no plain export.",
-    "bessel_ie_fill": "The present Python binding has no plain export.",
-    "bessel_k_fill": "The present Python binding has no plain export.",
-    "bessel_ke_fill": "The present Python binding has no plain export.",
-    "bessel_j_zero": "Lists, structures or integer-only inputs keep their existing plain and f32 forms; the C ratio boundary has no compatible input shape.",
-    "bessel_y_zero": "Lists, structures or integer-only inputs keep their existing plain and f32 forms; the C ratio boundary has no compatible input shape.",
-    "bessel_j_prime_zero": "Lists, structures or integer-only inputs keep their existing plain and f32 forms; the C ratio boundary has no compatible input shape.",
-    "bessel_j_zeros": "Lists, structures or integer-only inputs keep their existing plain and f32 forms; the C ratio boundary has no compatible input shape.",
-    "status_code": "The present Python binding has no plain export.",
-    "function_info": "The present Python binding has no plain export.",
-    "function_id": "The present Python binding has no plain export.",
-    "call_batch": "The present Python binding has no plain export.",
-    "call_batch_stats": "The present Python binding has no plain export.",
-    "erfi": "The present Python binding has no plain export.",
-    "faddeeva_w": "The present Python binding has no plain export.",
-    "erf_complex": "The present Python binding has no plain export.",
-    "erfc_complex": "The present Python binding has no plain export.",
-    "erfi_complex": "The present Python binding has no plain export.",
-    "voigt_profile": "The present Python binding has no plain export.",
-    "voigt_profile_dx": "The present Python binding has no plain export.",
-    "voigt_profile_dsigma": "The present Python binding has no plain export.",
-    "voigt_profile_dgamma": "The present Python binding has no plain export.",
-    "lambert_w0": "The present Python binding has no plain export.",
-    "lambert_wm1": "The present Python binding has no plain export.",
-    "lambert_w0_branch": "The present Python binding has no plain export.",
-    "lambert_wm1_branch": "The present Python binding has no plain export.",
-    "lambert_w0_prime": "The present Python binding has no plain export.",
-    "lambert_wm1_prime": "The present Python binding has no plain export.",
-    "lambert_w0_prime_branch": "The present Python binding has no plain export.",
-    "lambert_wm1_prime_branch": "The present Python binding has no plain export.",
-    "wright_omega": "The present Python binding has no plain export.",
-    "wright_omega_prime": "The present Python binding has no plain export.",
-    "logsumexp": "Lists, structures or integer-only inputs keep their existing plain and f32 forms; the C ratio boundary has no compatible input shape.",
-    "logsumexp_weighted": "Lists, structures or integer-only inputs keep their existing plain and f32 forms; the C ratio boundary has no compatible input shape.",
-    "zeta_complex": "The present Python binding has no plain export.",
-    "hurwitz_zeta_complex": "The present Python binding has no plain export.",
-    "riemann_siegel_theta": "The present Python binding has no plain export.",
-    "hardy_z": "The present Python binding has no plain export.",
-    "gram_point": "The present Python binding has no plain export.",
-    "zeta_zero": "The present Python binding has no plain export.",
-    "stieltjes_gamma": "The present Python binding has no plain export.",
-    "dirichlet_l": "The present Python binding has no plain export.",
+    "airy_ai": (
+        "The present Python binding has no plain export."
+    ),
+    "airy_aip": (
+        "The present Python binding has no plain export."
+    ),
+    "airy_bi": (
+        "The present Python binding has no plain export."
+    ),
+    "airy_bip": (
+        "The present Python binding has no plain export."
+    ),
+    "airy_aie": (
+        "The present Python binding has no plain export."
+    ),
+    "airy_aipe": (
+        "The present Python binding has no plain export."
+    ),
+    "airy_bie": (
+        "The present Python binding has no plain export."
+    ),
+    "airy_bipe": (
+        "The present Python binding has no plain export."
+    ),
+    "airy": (
+        "The present Python binding has no plain export."
+    ),
+    "airy_scaled": (
+        "The present Python binding has no plain export."
+    ),
+    "airy_ai_zeros": (
+        "The present Python binding has no plain export."
+    ),
+    "airy_aip_zeros": (
+        "The present Python binding has no plain export."
+    ),
+    "airy_bi_zeros": (
+        "The present Python binding has no plain export."
+    ),
+    "airy_bip_zeros": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_jn": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_j0": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_j1": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_yn": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_y0": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_y1": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_in": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_ine": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_i0": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_i1": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_i0e": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_i1e": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_kn": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_kne": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_k0": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_k1": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_k0e": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_k1e": (
+        "The present Python binding has no plain export."
+    ),
+    "spherical_bessel_j": (
+        "The present Python binding has no plain export."
+    ),
+    "spherical_bessel_y": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_j_fill": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_y_fill": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_i_fill": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_ie_fill": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_k_fill": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_ke_fill": (
+        "The present Python binding has no plain export."
+    ),
+    "bessel_j_zero": (
+        "Lists, structures or integer-only inputs keep their existing plain and f32 "
+        "forms; the C ratio boundary has no compatible input shape."
+    ),
+    "bessel_y_zero": (
+        "Lists, structures or integer-only inputs keep their existing plain and f32 "
+        "forms; the C ratio boundary has no compatible input shape."
+    ),
+    "bessel_j_prime_zero": (
+        "Lists, structures or integer-only inputs keep their existing plain and f32 "
+        "forms; the C ratio boundary has no compatible input shape."
+    ),
+    "bessel_j_zeros": (
+        "Lists, structures or integer-only inputs keep their existing plain and f32 "
+        "forms; the C ratio boundary has no compatible input shape."
+    ),
+    "status_code": (
+        "The present Python binding has no plain export."
+    ),
+    "function_info": (
+        "The present Python binding has no plain export."
+    ),
+    "function_id": (
+        "The present Python binding has no plain export."
+    ),
+    "call_batch": (
+        "The present Python binding has no plain export."
+    ),
+    "call_batch_stats": (
+        "The present Python binding has no plain export."
+    ),
+    "erfi": (
+        "The present Python binding has no plain export."
+    ),
+    "faddeeva_w": (
+        "The present Python binding has no plain export."
+    ),
+    "erf_complex": (
+        "The present Python binding has no plain export."
+    ),
+    "erfc_complex": (
+        "The present Python binding has no plain export."
+    ),
+    "erfi_complex": (
+        "The present Python binding has no plain export."
+    ),
+    "voigt_profile": (
+        "The present Python binding has no plain export."
+    ),
+    "voigt_profile_dx": (
+        "The present Python binding has no plain export."
+    ),
+    "voigt_profile_dsigma": (
+        "The present Python binding has no plain export."
+    ),
+    "voigt_profile_dgamma": (
+        "The present Python binding has no plain export."
+    ),
+    "lambert_w0": (
+        "The present Python binding has no plain export."
+    ),
+    "lambert_wm1": (
+        "The present Python binding has no plain export."
+    ),
+    "lambert_w0_branch": (
+        "The present Python binding has no plain export."
+    ),
+    "lambert_wm1_branch": (
+        "The present Python binding has no plain export."
+    ),
+    "lambert_w0_prime": (
+        "The present Python binding has no plain export."
+    ),
+    "lambert_wm1_prime": (
+        "The present Python binding has no plain export."
+    ),
+    "lambert_w0_prime_branch": (
+        "The present Python binding has no plain export."
+    ),
+    "lambert_wm1_prime_branch": (
+        "The present Python binding has no plain export."
+    ),
+    "wright_omega": (
+        "The present Python binding has no plain export."
+    ),
+    "wright_omega_prime": (
+        "The present Python binding has no plain export."
+    ),
+    "logsumexp": (
+        "Lists, structures or integer-only inputs keep their existing plain and f32 "
+        "forms; the C ratio boundary has no compatible input shape."
+    ),
+    "logsumexp_weighted": (
+        "Lists, structures or integer-only inputs keep their existing plain and f32 "
+        "forms; the C ratio boundary has no compatible input shape."
+    ),
+    "zeta_complex": (
+        "The present Python binding has no plain export."
+    ),
+    "hurwitz_zeta_complex": (
+        "The present Python binding has no plain export."
+    ),
+    "riemann_siegel_theta": (
+        "The present Python binding has no plain export."
+    ),
+    "hardy_z": (
+        "The present Python binding has no plain export."
+    ),
+    "gram_point": (
+        "The present Python binding has no plain export."
+    ),
+    "zeta_zero": (
+        "The present Python binding has no plain export."
+    ),
+    "stieltjes_gamma": (
+        "The present Python binding has no plain export."
+    ),
+    "dirichlet_l": (
+        "The present Python binding has no plain export."
+    ),
 }
