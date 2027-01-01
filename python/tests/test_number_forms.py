@@ -63,7 +63,13 @@ def test_index_coverage_and_page_reasons() -> None:
     for name in EXCLUDED:
         if f"`{name}`" not in page:
             pytest.fail(f"{name}: no exclusion on the page")
+    indexed = {row["function"]: row for row in rows}
     for name, (_, _, symbol, single, _, example) in ENTRIES.items():
+        row = indexed[name]
+        if row["ratio"] != "-" and not symbol and name not in EXCLUDED:
+            pytest.fail(f"{name}: indexed ratio form has no dispatch or page reason")
+        if row["f32"] != "-" and not single and name not in EXCLUDED:
+            pytest.fail(f"{name}: indexed f32 form has no dispatch or page reason")
         if not example:
             pytest.fail(f"{name}: missing indexed example")
         if symbol and not hasattr(special, name):
