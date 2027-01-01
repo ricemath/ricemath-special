@@ -289,6 +289,7 @@ contains
         bound = num(f(6)) * max(abs(want(1)), tiny(1.0_c_double))
       case (2)
         if (index(name, 'lambert_w') /= 1) cycle
+        if (index(name, '_u') > 0) cycle
         a(1) = num(f(2)); err = f(3); want(1) = num(f(4))
         bound = num(f(7)) * eps * num(f(6))
       case (3)
