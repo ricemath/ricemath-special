@@ -1,0 +1,1 @@
+- docs/language-coverage.md: 15 R functions have technical-reason rows (LIB-LNG-06); tools/language_gaps/r.txt is shorter.

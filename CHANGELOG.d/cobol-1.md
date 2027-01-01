@@ -1,0 +1,1 @@
+- COBOL documents direct CALL forms for character values and properties, function lookup, batch evaluation and summary merging, with copybooks for bulk records and reference replay tests.

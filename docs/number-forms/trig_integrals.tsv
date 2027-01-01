@@ -1,10 +1,10 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 sin_integral	yes	native	yes	rounded	yes		0.0_f64	
-sin_integral_si	yes	native	-	rounded	yes		10.0_f64	uncertain: to do
+sin_integral_si	yes	native	yes	rounded	yes		10.0_f64	
 cos_integral	yes	native	yes	rounded	yes		1.0_f64	
-cos_integral_cin	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
+cos_integral_cin	yes	native	yes	rounded	yes		0.0_f64	
 sinh_integral	yes	native	yes	rounded	yes		1.0_f64	
 cosh_integral	yes	native	yes	rounded	yes		1.0_f64	
-sin_cos_integral	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
-trig_integral_f	yes	native	-	rounded	yes		100.0_f64	uncertain: to do
+sin_cos_integral	yes	native	yes	rounded	yes		1.0_f64	
+trig_integral_f	yes	native	yes	rounded	yes		100.0_f64	
 trig_integral_g	yes	native	-	rounded	yes		100.0_f64	uncertain: to do

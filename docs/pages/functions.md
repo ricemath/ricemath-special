@@ -338,7 +338,7 @@ Kummer's function M(a, b, x), also written 1F1. Many special cases are values of
 
 **More detail:** For example `hyp1f1_regularized(1.0, 0.0, 1.0)` is e, 2.718281828459045: M(a, 0, x) / gamma(0) is a x M(a + 1, 2, x).
 
-**Uncertain form:** none. `hyp1f1_regularized` takes plain numbers only. Reason: the slope needs M(a + 1, b + 1, x) / Gamma(b + 1) with a pole rule that is not built. `f32` form: [hyp1f1_regularized_f32](#hyp1f1_regularized_f32).
+**Uncertain form:** `hyp1f1_regularized_u(a, b, x)` takes exact `a` and `b` and a measured `x` (value and standard deviation), and gives the plain value with a first-order standard deviation in `x`; see [the methods and validation](../methods/uncertain_rest.md#hyp1f1_regularized_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **How it fits:** See [hyp1f1](#hyp1f1).
 
@@ -1864,7 +1864,7 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** `x` is not finite or below `-1/e` (invalid input). `x` is `-1/e` (no value: the slope is infinite).
 
-**Uncertain form:** none. `lambert_w0_prime` takes plain numbers only. Reason: the slope of a slope needs the second derivative; not yet available.
+**Uncertain form:** `lambert_w0_prime_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#lambert_w0_prime_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** The same solver as [lambert_w0](#lambert_w0); near `-1/e` the slope is formed from `u = 1 + W`, not from the rounded `W`.
 
@@ -1884,7 +1884,7 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** `x` is not finite, below `-1/e` or above 0 (invalid input). `x` is `-1/e` or 0, or the slope is larger than the biggest number of the type (no value).
 
-**Uncertain form:** none. `lambert_wm1_prime` takes plain numbers only. Reason: the slope of a slope needs the second derivative; not yet available.
+**Uncertain form:** `lambert_wm1_prime_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#lambert_wm1_prime_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** The same solver as [lambert_wm1](#lambert_wm1).
 
@@ -1904,7 +1904,7 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** `x` is not finite (invalid input).
 
-**Uncertain form:** none. `wright_omega_prime` takes plain numbers only. Reason: the slope of a slope needs the second derivative; not yet available.
+**Uncertain form:** `wright_omega_prime_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#wright_omega_prime_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** Computed from [wright_omega](#wright_omega).
 
@@ -1924,7 +1924,7 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** `p` is not finite or negative (invalid input, named `p`).
 
-**Uncertain form:** none. `lambert_w0_branch` takes plain numbers only. Reason: the argument p is the distance from the branch point; the slope is given by the function of x.
+**Uncertain form:** `lambert_w0_branch_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#lambert_w0_branch_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** A series in `u = 1 + W` for `p < 0.3`, else [lambert_w0](#lambert_w0).
 
@@ -1944,7 +1944,7 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** `p` is not finite, negative or above `1/e` (invalid input, named `p`). `p = 1/e` is the pole at `x = 0` (no value).
 
-**Uncertain form:** none. `lambert_wm1_branch` takes plain numbers only. Reason: the argument p is the distance from the branch point; the slope is given by the function of x.
+**Uncertain form:** `lambert_wm1_branch_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#lambert_wm1_branch_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** A series in `u = 1 + W` for `p < 0.1`, else [lambert_wm1](#lambert_wm1).
 
@@ -1964,7 +1964,7 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** `p` is not finite or negative (invalid input). `p` is 0 (no value: the slope is infinite).
 
-**Uncertain form:** none. `lambert_w0_prime_branch` takes plain numbers only. Reason: the argument p is the distance from the branch point; the slope is given by the function of x.
+**Uncertain form:** `lambert_w0_prime_branch_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#lambert_w0_prime_branch_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** From `u = 1 + W`: `1 / (exp(W) u)`.
 
@@ -1984,7 +1984,7 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **It fails when:** `p` is not finite, negative or above `1/e` (invalid input). `p` is 0 or `1/e`, or the slope overflows (no value).
 
-**Uncertain form:** none. `lambert_wm1_prime_branch` takes plain numbers only. Reason: the argument p is the distance from the branch point; the slope is given by the function of x.
+**Uncertain form:** `lambert_wm1_prime_branch_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#lambert_wm1_prime_branch_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** From `u = 1 + W`: `1 / (exp(W) u)`.
 
@@ -2084,7 +2084,51 @@ The Lambert W function `W(x)` is the inverse of `w exp(w)`: it solves `w exp(w) 
 
 **Errors:** an input that is not finite or is outside the domain gives the status `rm_invalid_input`; a pole or an overflow gives `rm_no_value`. The optional argument `detail` names the input. Example: `call rm_logit(2.0_c_double, r, status, det)` gives `rm_invalid_input` and `rm_detail_field(det)` is `p`.
 
-**Not in Fortran:** these functions have no uncertain form in the C library, so Fortran has none. The Bessel functions of whole order, the spherical Bessel functions and the other families that the module does not have are listed in `fortran/test/coverage.f90`, which fails when a C header function is neither in the module nor in its list. See [the Fortran page](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md).
+**Not in Fortran:** these functions have no uncertain form in the C library, so Fortran has none. The remaining families that the module does not have are listed in `fortran/test/coverage.f90`, which fails when a C header function is neither in the module nor in its list. See [the Fortran page](https://github.com/ricemath/ricemath-special/blob/main/fortran/README.md).
+
+## Fortran: additional special functions
+
+These calls use the same `result, status, detail` convention as the other subroutines.
+`detail` is optional. Plain real calls accept `real(c_double)` or `real(c_float)` inputs
+under one generic name; the result uses the same kind.
+
+| Call (before result and status) | Result |
+|---|---|
+| `rm_bessel_in(n, x)` | Integer-order modified Bessel I. |
+| `rm_bessel_ine(n, x)` | Scaled integer-order modified Bessel I. |
+| `rm_bessel_jn(n, x)` | Integer-order Bessel J. |
+| `rm_bessel_kn(n, x)` | Integer-order modified Bessel K. |
+| `rm_bessel_kne(n, x)` | Scaled integer-order modified Bessel K. |
+| `rm_bessel_yn(n, x)` | Integer-order Bessel Y. |
+| `rm_cos_integral(x)` | Cosine integral Ci, for positive `x`. |
+| `rm_cos_integral_cin(x)` | Entire cosine integral Cin. |
+| `rm_cosh_integral(x)` | Hyperbolic cosine integral Chi. |
+| `rm_expint_ei(x)` | Exponential integral Ei. |
+| `rm_expint_ei_scaled(x)` | Scaled exponential integral Ei. |
+| `rm_expint_ein(x)` | Entire exponential integral Ein. |
+| `rm_fermi_dirac(s, x)` | Fermi-Dirac integral of order `s`. |
+| `rm_bose_einstein(s, x)` | Bose-Einstein integral of order `s`. |
+| `rm_erf_complex(re, im)` | Complex error function. |
+| `rm_erfc_complex(re, im)` | Complex complementary error function. |
+| `rm_erfi_complex(re, im)` | Complex imaginary error function. |
+| `rm_faddeeva_w(re, im)` | Faddeeva function. |
+| `rm_dirichlet_l(re, im, q, n)` | Dirichlet L-function for the Conrey character `(q, n)`. |
+| `rm_dirichlet_character_value(q, n, m)` | Character value at `m`. |
+| `rm_dirichlet_character_info(q, n)` | Four integer properties: principal flag, even flag, order, conductor. |
+
+Complex results use a two-element real array, with the real part first and the imaginary
+part second. Character properties use `integer(c_int32_t) :: result(4)`. Bessel orders and
+character labels use `integer(c_int32_t)`. Character labels and properties carry the C
+unsigned 32-bit bit patterns in this storage; the wrappers perform no integer arithmetic.
+The character-info call has one form because it has only integer inputs and outputs.
+
+The measured overloads of `rm_cos_integral`, `rm_cosh_integral`, `rm_expint_ei`,
+`rm_expint_ei_scaled`, `rm_expint_ein`, `rm_fermi_dirac` and `rm_bose_einstein` accept
+`measured` inputs and return `measured_result`. They reach the C `_u` and `_propagate`
+operations through the `_propagate` binding, as the other measured calls do. They accept
+optional `correlation` and `detail`. For Fermi-Dirac and Bose-Einstein, the order `s` must
+have standard deviation zero: its derivative is unavailable. The output gradient has
+an unavailable entry for that exact order and a derivative with respect to `x`.
 
 ## COBOL: Airy, Bessel and stable helper functions
 
@@ -2131,7 +2175,7 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** The real part is [voigt_profile](#voigt_profile); [erf_complex](#erf_complex) is built from it.
 
-**Uncertain form:** none. `faddeeva_w` takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
+**Uncertain form:** `faddeeva_w_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#faddeeva_w_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 ### erf_complex
 
@@ -2150,7 +2194,7 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** [erfc_complex](#erfc_complex) is the complement and [erfi_complex](#erfi_complex) the imaginary error function; [erf](#erf) takes a real argument.
 
-**Uncertain form:** none. `erf_complex` takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
+**Uncertain form:** `erf_complex_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#erf_complex_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 ### erfc_complex
 
@@ -2169,7 +2213,7 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** See [erf_complex](#erf_complex).
 
-**Uncertain form:** none. `erfc_complex` takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
+**Uncertain form:** `erfc_complex_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#erfc_complex_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 ### erfi_complex
 
@@ -2188,7 +2232,7 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** [erfi](#erfi) takes a real argument.
 
-**Uncertain form:** none. `erfi_complex` takes plain numbers only. Reason: the result is a complex pair and the crate has no measured type for a pair.
+**Uncertain form:** `erfi_complex_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#erfi_complex_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 ### voigt_profile
 
@@ -2232,7 +2276,7 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** See [voigt_profile](#voigt_profile).
 
-**Uncertain form:** none. `voigt_profile_dx` takes plain numbers only. Reason: the slope of a slope needs the second derivative of w.
+**Uncertain form:** `voigt_profile_dx_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#voigt_profile_dx_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 ### voigt_profile_dsigma
 
@@ -2254,7 +2298,7 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** See [voigt_profile](#voigt_profile).
 
-**Uncertain form:** none. `voigt_profile_dsigma` takes plain numbers only. Reason: the slope of a slope needs the second derivative of w.
+**Uncertain form:** `voigt_profile_dsigma_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#voigt_profile_dsigma_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 ### voigt_profile_dgamma
 
@@ -2276,7 +2320,7 @@ The Faddeeva function `w(z) = exp(-z^2) erfc(-i z)` is the complex error functio
 
 **How it fits:** See [voigt_profile](#voigt_profile).
 
-**Uncertain form:** none. `voigt_profile_dgamma` takes plain numbers only. Reason: the slope of a slope needs the second derivative of w.
+**Uncertain form:** `voigt_profile_dgamma_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#voigt_profile_dgamma_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 ### voigt_profile_u
 
@@ -2312,7 +2356,7 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 
 **It fails when:** an argument is not finite, or `c` is within 1e-9 of `0, -1, -2, ...` (invalid input); or no method gives the tolerance, for example for `x` above 0.9 or below -1, when `c - a - b` is a whole number and the direct series is too slow (the limit form is not done), or for large `a` and `b` of opposite sign near `x = 0.9` (no value, "not supported"). When `a` or `b` is a whole number `<= 0`, the sum is finite and is done for every `x`.
 
-**Uncertain form:** none. `hyp2f1` takes plain numbers only. Reason: the uncertainty form is stage 3 of the 2F1 job and is not yet available.
+**Uncertain form:** `hyp2f1_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#hyp2f1_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** The series, with the terms made by their ratio and summed in double-double arithmetic. For `-1 <= x < 0` the transformation `x -> x/(x - 1)` is used, and for `0.3 <= x <= 0.9` the transformation with `1 - x` (two terms with gamma functions); both were confirmed with the generator, source not read. The method with the smallest bound of lost digits is taken; a bound above 1e-15 (direct) or 2e-14 (transformation) gives "not supported".
 
@@ -2331,7 +2375,7 @@ The Gauss hypergeometric function `F(a, b; c; x) = sum (a)_s (b)_s x^s / ((c)_s 
 
 **It fails when:** as [hyp2f1](#hyp2f1); in this stage `c` at `0, -1, -2, ...` is also an invalid input, and `Gamma(c)` with no finite value gives "not supported".
 
-**Uncertain form:** none. `hyp2f1_regularized` takes plain numbers only. Reason: the uncertainty form is stage 3 of the 2F1 job and is not yet available.
+**Uncertain form:** `hyp2f1_regularized_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#hyp2f1_regularized_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** [hyp2f1](#hyp2f1) divided by [gamma](#gamma) of `c`.
 
@@ -2880,7 +2924,7 @@ Probability, tail and quantile functions of common distributions (module `distri
 
 **How it fits:** Module `distributions`, signature `f_quantile_upper(q, d1, d2)`.
 
-**Uncertain form:** none. `f_quantile_upper` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+**Uncertain form:** `f_quantile_upper_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#f_quantile_upper_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 ### binomial_sf
 
@@ -2898,7 +2942,7 @@ Probability, tail and quantile functions of common distributions (module `distri
 
 **How it fits:** Module `distributions`, signature `binomial_sf(k, n, p)`.
 
-**Uncertain form:** none. `binomial_sf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+**Uncertain form:** `binomial_sf_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#binomial_sf_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 ### neg_binomial_cdf
 
@@ -3266,7 +3310,7 @@ Small functions that avoid the loss of digits of plain `exp` and `ln`. They are 
 
 The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The Fermi-Dirac integral `F_s(x)` gives the carrier density of a degenerate gas; the Bose-Einstein integral `G_s(x)` gives the density of a Bose gas. They are linked by `F_s(x) = -Li_{s+1}(-e^x)` and `G_s(x) = Li_{s+1}(e^x)`. Both integrals include the factor `1/Gamma(s+1)`: some physics texts leave it out, so multiply by `Gamma(s+1)` to get their integral. The functions work for `f32` and `f64`. See `docs/expansion/polylog-and-fermi-dirac-rs.md`.
 
-**Uncertain form:** none. `neg_binomial_cdf` takes plain numbers only. Reason: the first-order `_u` form is a later row; quantiles have no first-order rule here.
+**Uncertain form:** `neg_binomial_cdf_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#neg_binomial_cdf_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 ### polylog
 
@@ -3321,7 +3365,7 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 
 **It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
 
-**Uncertain form:** none. `fermi_dirac_minus_half` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order -0.5.
+**Uncertain form:** `fermi_dirac_minus_half_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#fermi_dirac_minus_half_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
 
@@ -3341,7 +3385,7 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 
 **It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
 
-**Uncertain form:** none. `fermi_dirac_half` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order 0.5.
+**Uncertain form:** `fermi_dirac_half_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#fermi_dirac_half_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
 
@@ -3361,7 +3405,7 @@ The polylogarithm `Li_s(x)` is the sum of `x^n / n^s` for `n = 1, 2, ...`. The F
 
 **It fails when:** `x` is not finite (invalid input). The result is above the largest number (no value).
 
-**Uncertain form:** none. `fermi_dirac_three_halves` takes plain numbers only. Reason: a one-argument wrapper of `fermi_dirac`; use `fermi_dirac_u` with order 1.5.
+**Uncertain form:** `fermi_dirac_three_halves_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#fermi_dirac_three_halves_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** The same as [fermi_dirac](#fermi_dirac) with the fixed order.
 
@@ -3455,7 +3499,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite (invalid input).
 
-**Uncertain form:** none. `fresnel` takes plain numbers only. Reason: pair of `fresnel_s` and `fresnel_c`; use the two `_u` forms.
+**Uncertain form:** `fresnel_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#fresnel_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -3474,7 +3518,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is negative or not finite (invalid input).
 
-**Uncertain form:** none. `fresnel_f` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+**Uncertain form:** `fresnel_f_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#fresnel_f_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -3493,7 +3537,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is negative or not finite (invalid input).
 
-**Uncertain form:** none. `fresnel_g` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+**Uncertain form:** `fresnel_g_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#fresnel_g_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -3531,7 +3575,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite (invalid input).
 
-**Uncertain form:** none. `sin_integral_si` takes plain numbers only. Reason: shifted form of `sin_integral`; use `sin_integral_u`.
+**Uncertain form:** `sin_integral_si_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#sin_integral_si_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -3569,7 +3613,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite (invalid input).
 
-**Uncertain form:** none. `cos_integral_cin` takes plain numbers only. Reason: companion form of `cos_integral`; use `cos_integral_u`.
+**Uncertain form:** `cos_integral_cin_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#cos_integral_cin_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -3626,7 +3670,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
 
-**Uncertain form:** none. `sin_cos_integral` takes plain numbers only. Reason: pair of `sin_integral` and `cos_integral`; use the two `_u` forms.
+**Uncertain form:** `sin_cos_integral_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#sin_cos_integral_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -3645,7 +3689,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 
 **It fails when:** `x` is not finite, or it is 0 or negative (invalid input).
 
-**Uncertain form:** none. `trig_integral_f` takes plain numbers only. Reason: auxiliary function; no first-order rule is added.
+**Uncertain form:** `trig_integral_f_u` takes measured inputs (value and standard deviation) in the order of the plain call and gives the plain value with a first-order standard deviation for independent inputs; see [the methods and validation](../methods/uncertain_rest.md#trig_integral_f_u). **Limits that give a warning:** a near_limit warning names the measured input when a shift of two standard deviations leaves the supported domain. **Corners and jumps:** the call is unavailable when the measured input has no single finite slope, including at a corner or jump.
 
 **Method:** A power series for small `x` and Chebyshev fits of smooth helper functions for large `x`.
 
@@ -3680,7 +3724,8 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 - C: all 19 functions, each with an `_f32` form. These are `fresnel_c`, `fresnel_s`, `fresnel_f`, `fresnel_g`, `sin_integral`, `sin_integral_si`, `cos_integral`, `cos_integral_cin`, `sinh_integral`, `cosh_integral`, `trig_integral_f`, `trig_integral_g`, `expint_ein`, `expint_ei`, `expint_ei_scaled`, `log_integral`, `log_integral_offset`, and the pairs `fresnel` and `sin_cos_integral`. A pair has two out-pointers `out_a` and `out_b`: `(S, C)` for `fresnel` and `(Si, Ci)` for `sin_cos_integral`. Call `rm_special_fresnel_c(1.0, &y, NULL)` first; it gives `0.7798934003768228`.
 - Python: all 19 functions with `_f32` forms, through ctypes and pyo3. A pair is a tuple of two floats, for example `special.fresnel(1.0)`.
 - R and MATLAB and Octave: the 17 single-result functions. They are not offered for the two pairs `fresnel` and `sin_cos_integral`: the generators of these two languages read only functions with one result pointer.
-- Not yet added: C#, Java, Fortran, COBOL and the Excel XLL. Their generators or hand-written wrappers do not yet know the new C functions.
+- Excel XLL: `SPECIAL.COS_INTEGRAL`, `COS_INTEGRAL_CIN`, `COSH_INTEGRAL`, `EXPINT_EI`, `EXPINT_EI_SCALED` and `EXPINT_EIN`; all except `COS_INTEGRAL_CIN` have `_U` forms taking `x,x_sd`.
+- Not yet added: C#, Java, Fortran and COBOL. Their generators or hand-written wrappers do not yet know the new C functions.
 - Perl: the 34 Airy and Bessel functions of the C library are in `Math::RiceMath::Special`, each with an `_f32` form: the single-result functions return one number; `airy`, `airy_scaled`, the `*_zeros` functions and the `*_fill` functions return a list. The C library has no uncertain form for them, so a `{ value, std_dev }` record gives `InvalidInput`. See docs/perl.md.
 
 **Errors:** An input outside the limits gives the status `invalid_input`; a result that overflows gives `no_value`. A null out-pointer gives `null_pointer` and writes nothing. A panic never crosses the C call.
@@ -4085,3 +4130,76 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `student_t_ppf_u`: `ricemath_special::uncertain_rest::student_t_ppf_u`.
 - `student_t_two_sided_quantile_u`: `ricemath_special::uncertain_rest::student_t_two_sided_quantile_u`.
 - `f_quantile_u`: `ricemath_special::uncertain_rest::f_quantile_u`.
+- `f_quantile_upper_u`: `ricemath_special::uncertain_rest::f_quantile_upper_u`.
+- `binomial_sf_u`: `ricemath_special::uncertain_rest::binomial_sf_u`.
+- `neg_binomial_cdf_u`: `ricemath_special::uncertain_rest::neg_binomial_cdf_u`.
+- `voigt_profile_dx_u`: `ricemath_special::uncertain_rest::voigt_profile_dx_u`.
+- `voigt_profile_dsigma_u`: `ricemath_special::uncertain_rest::voigt_profile_dsigma_u`.
+- `voigt_profile_dgamma_u`: `ricemath_special::uncertain_rest::voigt_profile_dgamma_u`.
+- `fresnel_f_u`: `ricemath_special::uncertain_rest::fresnel_f_u`.
+- `fresnel_g_u`: `ricemath_special::uncertain_rest::fresnel_g_u`.
+- `hyp2f1_u`: `ricemath_special::uncertain_rest::hyp2f1_u`.
+- `hyp2f1_regularized_u`: `ricemath_special::uncertain_rest::hyp2f1_regularized_u`.
+- `lambert_w0_branch_u`: `ricemath_special::uncertain_rest::lambert_w0_branch_u`.
+- `lambert_wm1_branch_u`: `ricemath_special::uncertain_rest::lambert_wm1_branch_u`.
+- `lambert_w0_prime_u`: `ricemath_special::uncertain_rest::lambert_w0_prime_u`.
+- `lambert_wm1_prime_u`: `ricemath_special::uncertain_rest::lambert_wm1_prime_u`.
+- `lambert_w0_prime_branch_u`: `ricemath_special::uncertain_rest::lambert_w0_prime_branch_u`.
+- `lambert_wm1_prime_branch_u`: `ricemath_special::uncertain_rest::lambert_wm1_prime_branch_u`.
+- `wright_omega_prime_u`: `ricemath_special::uncertain_rest::wright_omega_prime_u`.
+- `fermi_dirac_minus_half_u`: `ricemath_special::uncertain_rest::fermi_dirac_minus_half_u`.
+- `fermi_dirac_half_u`: `ricemath_special::uncertain_rest::fermi_dirac_half_u`.
+- `fermi_dirac_three_halves_u`: `ricemath_special::uncertain_rest::fermi_dirac_three_halves_u`.
+- `log1mexp_u`: `ricemath_special::uncertain_rest::log1mexp_u`.
+- `logaddexp_u`: `ricemath_special::uncertain_rest::logaddexp_u`.
+- `logsubexp_u`: `ricemath_special::uncertain_rest::logsubexp_u`.
+- `log_expit_u`: `ricemath_special::uncertain_rest::log_expit_u`.
+- `xlog1py_u`: `ricemath_special::uncertain_rest::xlog1py_u`.
+- `entr_u`: `ricemath_special::uncertain_rest::entr_u`.
+- `rel_entr_u`: `ricemath_special::uncertain_rest::rel_entr_u`.
+- `sinc_pi_u`: `ricemath_special::uncertain_rest::sinc_pi_u`.
+- `cosm1_u`: `ricemath_special::uncertain_rest::cosm1_u`.
+- `powm1_u`: `ricemath_special::uncertain_rest::powm1_u`.
+- `sqrt1pm1_u`: `ricemath_special::uncertain_rest::sqrt1pm1_u`.
+- `log1pmx_u`: `ricemath_special::uncertain_rest::log1pmx_u`.
+- `hypot3_u`: `ricemath_special::uncertain_rest::hypot3_u`.
+- `sin_integral_si_u`: `ricemath_special::uncertain_rest::sin_integral_si_u`.
+- `cos_integral_cin_u`: `ricemath_special::uncertain_rest::cos_integral_cin_u`.
+- `trig_integral_f_u`: `ricemath_special::uncertain_rest::trig_integral_f_u`.
+- `faddeeva_w_u`: `ricemath_special::faddeeva::faddeeva_w_u`.
+- `erf_complex_u`: `ricemath_special::faddeeva::erf_complex_u`.
+- `erfc_complex_u`: `ricemath_special::faddeeva::erfc_complex_u`.
+- `erfi_complex_u`: `ricemath_special::faddeeva::erfi_complex_u`.
+- `fresnel_u`: `ricemath_special::fresnel::fresnel_u`.
+- `sin_cos_integral_u`: `ricemath_special::trig_integrals::sin_cos_integral_u`.
+- `hyp1f1_regularized_u`: `ricemath_special::hyp1f1::hyp1f1_regularized_u`.
+
+
+The Excel XLL also offers `SPECIAL.BOSE_EINSTEIN(s,x)` and
+`SPECIAL.BOSE_EINSTEIN_U(s,x,s_sd,x_sd)`. Its measured forms spill value, std_dev
+and note, with independent inputs. Correlation matrices, gradient buffers, complex
+pairs, character records and bulk-statistics records do not fit the supported
+XLL call shapes; see [language coverage](../language-coverage.md).
+
+## Excel Office.js: complex zeta and Dirichlet calls
+
+The add-in exposes `SPECIAL.HURWITZ_ZETA_COMPLEX(re, im, a)`,
+`SPECIAL.HARDY_Z(t)`, `SPECIAL.GRAM_POINT(n)`,
+`SPECIAL.DIRICHLET_CHARACTER_VALUE(q, n, m)`,
+`SPECIAL.DIRICHLET_L(re, im, q, n)` and `SPECIAL.DIRICHLET_CHARACTER_INFO(q, n)`.
+Complex results spill as one row containing real and imaginary parts. Character
+information spills as order, conductor, even flag and principal flag, with flags
+encoded as 0 or 1. The scalar Hardy and Gram calls return one number.
+See [the Office.js function list](../../excel/README.md) for domains and errors,
+and [language coverage](../language-coverage.md) for the mutable statistics-record exclusions.
+
+The Office.js function list also includes `SPECIAL.BOSE_EINSTEIN`,
+`SPECIAL.FERMI_DIRAC`, `SPECIAL.FERMI_DIRAC_HALF`, `SPECIAL.FERMI_DIRAC_MINUS_HALF`,
+`SPECIAL.FERMI_DIRAC_THREE_HALVES`, `SPECIAL.HYP1F1`, `SPECIAL.HYP1F1_REGULARIZED`,
+`SPECIAL.HYP2F1`, `SPECIAL.HYP2F1_REGULARIZED`, `SPECIAL.FADDEEVA_W`,
+`SPECIAL.ERF_COMPLEX`, `SPECIAL.ERFC_COMPLEX` and `SPECIAL.ERFI_COMPLEX`.
+The Bose and Fermi calls have `_U` and `_PROPAGATE` forms, and Kummer has `_U`.
+`SPECIAL.FUNCTION_COUNT`, `SPECIAL.FUNCTION_ID`, `SPECIAL.FUNCTION_NAME` and
+`SPECIAL.FUNCTION_ARITY` query the C bulk registry; `SPECIAL.CALL_BATCH` accepts
+a worksheet range and spills value and status columns. See the Office.js README
+for argument order, uncertainty rows, domains and errors.
