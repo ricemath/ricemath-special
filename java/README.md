@@ -7,6 +7,16 @@ It includes gamma and beta functions, error functions, probability tails and the
 Each function has a `double` form and a `float` overload. The float form calculates in float precision.
 It needs Java 22 or later. The jar includes the native C library and has no Java dependency.
 
+### functionCount
+
+`int Special.functionCount()` returns the number of bulk functions.
+
+### functionName
+
+`String Special.functionName(int function)` returns the C name for an id from zero through
+`functionCount() - 1`. An invalid id throws `SpecialException` with kind `INVALID_INPUT`.
+`BulkStatistics.merge` joins summaries when both objects were made with `summaryOnly()`.
+
 ## Install
 
 Install it with Maven: `com.ricemath:ricemath-special:0.1.2`, or with Gradle: `implementation 'com.ricemath:ricemath-special:0.1.2'`. If the registry does not have this version, build it from the source. Run these commands in a copy of this repository:
