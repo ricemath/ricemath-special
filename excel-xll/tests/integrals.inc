@@ -29,6 +29,13 @@ static double integral_bound(char **fields, unsigned format, double expected) {
     }
     return bound;
 }
+static int integral_error(unsigned index, const double *args, const XLOPER12 *actual) {
+    double ignored = 0.0;
+    const int32_t code = entries[index].core(args, &ignored);
+    const int32_t kind = rm_special_error_kind(code);
+    const int32_t error = kind == RM_SPECIAL_INVALID_INPUT || kind == RM_SPECIAL_NO_VALUE ? xlerrNum : xlerrValue;
+    return code != 0 && actual->xltype == xltypeErr && actual->val.err == error;
+}
 static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     const unsigned at = format == 2 ? 2U : 1U;
     double args[4] = {strtod(fields[1], NULL), format == 2 ? strtod(fields[2], NULL) : 0.0, 0.0};
@@ -47,11 +54,7 @@ static int integral_scalar(HMODULE library, char **fields, unsigned format) {
                actual->val.err == xlerrNum;
     }
     if (format != 1 && supported_optional == 0 && strcmp(fields[at + 1], "-") != 0) {
-        double ignored = 0.0;
-        const int32_t code = entries[index].core(args, &ignored);
-        const int32_t kind = rm_special_error_kind(code);
-        const int32_t error = kind == RM_SPECIAL_INVALID_INPUT || kind == RM_SPECIAL_NO_VALUE ? xlerrNum : xlerrValue;
-        return code != 0 && actual->xltype == xltypeErr && actual->val.err == error;
+        return integral_error(index, args, actual);
     }
     if (actual->xltype != xltypeNum) { return 0; }
     const double expected = strtod(fields[at + (format == 1 ? 1U : 2U)], NULL);
