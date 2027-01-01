@@ -360,6 +360,15 @@ sub _measured {    ## no critic (Subroutines::ProhibitManyArgs) -- Internal call
     };
 }
 
+sub _check_index {
+    my ($name, $field, $value) = @_;
+    return if $name ne 'zeta_zero' && $name ne 'stieltjes_gamma';
+    _invalid($field, 'must be an unsigned 32-bit integer')
+        if !looks_like_number($value // q{}) || $value != int $value
+        || $value < 0 || $value > 4_294_967_295;
+    return;
+}
+
 for my $row (@functions) {
     my ( $name, $symbol, $arguments, $types ) = @{$row};
     for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
@@ -379,13 +388,7 @@ for my $row (@functions) {
                     return _measured( $public, $symbol, $suffix, $type, $arguments, $types, \@_ );
                 }
             }
-            if ( $name eq 'zeta_zero' || $name eq 'stieltjes_gamma' ) {
-                _invalid( $arguments->[0], 'must be an unsigned 32-bit integer' )
-                    if !looks_like_number( $_[0] // q{} )
-                    || $_[0] != int $_[0]
-                    || $_[0] < 0
-                    || $_[0] > 4_294_967_295;
-            }
+            _check_index($name, $arguments->[0], $_[0]);
             if ( $types && $types->[0] eq 'sint32' ) {
                 _invalid( 'n', 'must be a signed 32-bit integer' )
                     if !looks_like_number( $_[0] // q{} )
