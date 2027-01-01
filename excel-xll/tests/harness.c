@@ -302,6 +302,7 @@ static void exercise(HMODULE library, unsigned index) {
     if (strcmp(name, "poisson_cdf") == 0 || strcmp(name, "poisson_sf") == 0) { args[0] = 1.0; args[1] = 2.0; }
     if (strcmp(name, "ln_normal_quantile") == 0) { args[0] = -1.0; }
     if (strcmp(name, "bose_einstein") == 0) { args[0] = 1.5; args[1] = -1.0; }
+    if (strncmp(name, "lambert_w", 9) == 0 && strstr(name, "branch") != NULL) { args[0] = 0.1; }
     if (strcmp(name, "gram_point") == 0) { args[0] = 0.0; }
     if (strncmp(name, "lambert_wm1", 11) == 0 && strstr(name, "branch") == NULL) { args[0] = -0.1; }
     if (strcmp(name, "hurwitz_zeta") == 0) { args[0] = 2.0; }
