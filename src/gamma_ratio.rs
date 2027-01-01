@@ -69,6 +69,11 @@ fn exp_ln_gamma_ratio<T: Float>(a: T, b: T) -> T {
 }
 
 /// The ratio of two gamma values, `Gamma(a) / Gamma(b)`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/gamma_ratio.yaml`.
+///
 /// It divides two gamma values without storing them: use it when `a` and `b` are large and close to
 /// each other.
 ///
@@ -131,6 +136,11 @@ pub fn gamma_ratio<T: Float>(a: T, b: T) -> Result<T, Error> {
 }
 
 /// The rising factorial (Pochhammer symbol) `(x)_n`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/gamma_ratio.yaml`.
+///
 /// It gives the product x (x + 1) (x + 2) ... for `n` factors, and `n` need not be a whole number:
 /// use it in series and counting formulas.
 ///
@@ -223,6 +233,11 @@ fn check_binomial<T: Float>(n: T, k: T) -> Result<(), Error> {
 
 /// The real binomial coefficient `C(n, k)`.
 ///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/binomial.yaml`.
+///
+///
 /// # Usage
 /// Use for dimensionless real arguments with `n > -1`, `k > -1`, `n - k > -1`.
 /// Evaluates `1 / ((n + 1) B(n - k + 1, k + 1))`; endpoints give exactly 1.
@@ -281,6 +296,11 @@ pub fn binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
 
 /// The natural logarithm of the real binomial coefficient.
 ///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/binomial.yaml`.
+///
+///
 /// # Usage
 /// Use for finite dimensionless `n > -1`, `k > -1`, `n - k > -1`.
 /// Evaluates `-ln(n + 1) - ln B(n - k + 1, k + 1)` without coefficient overflow.
@@ -325,6 +345,11 @@ pub fn ln_binomial<T: Float>(n: T, k: T) -> Result<T, Error> {
 }
 
 /// The natural logarithm of the rising factorial `(x)_n`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/binomial.yaml`.
+///
 ///
 /// # Usage
 /// Use for finite dimensionless `x > 0` and real `n >= 0`, preserving the increment.

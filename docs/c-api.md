@@ -170,7 +170,7 @@ The C function for the function `f` is `rm_special_f` for `f64` and `rm_special_
 
 - `out` is a pointer to the result. It must not be null. The caller owns the memory. The function writes `*out` only when it returns 0.
 - `detail` is a pointer to a `rm_special_error_detail`. It may be null. The caller owns the memory.
-- Every numeric argument must be finite. The functions return an `int32_t` code (see Errors).
+- Every numeric argument must be finite. The functions return an `int32_t` code (see Errors). The exception is `ln_erfc(+infinity)`: it reports `NoValue` (an infinite logarithmic limit), as specified in `spec/erfi_normal.yaml`.
 - Each example below sits inside `main`, after `#include "ricemath_special.h"` and `#include <stdio.h>`. It prints the `f64` result with `%.17g` and the `f32` result with `%.9g`.
 
 | Function | In plain words (short) |

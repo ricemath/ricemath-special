@@ -3727,6 +3727,7 @@ These functions are in the modules `ricemath_special::fresnel` and `ricemath_spe
 - Excel XLL: `SPECIAL.COS_INTEGRAL`, `COS_INTEGRAL_CIN`, `COSH_INTEGRAL`, `EXPINT_EI`, `EXPINT_EI_SCALED` and `EXPINT_EIN`; all except `COS_INTEGRAL_CIN` have `_U` forms taking `x,x_sd`.
 - Not yet added: C#, Java, Fortran and COBOL. Their generators or hand-written wrappers do not yet know the new C functions.
 - Perl: the 34 Airy and Bessel functions of the C library are in `Math::RiceMath::Special`, each with an `_f32` form: the single-result functions return one number; `airy`, `airy_scaled`, the `*_zeros` functions and the `*_fill` functions return a list. The C library has no uncertain form for them, so a `{ value, std_dev }` record gives `InvalidInput`. See docs/perl.md.
+- Perl: part 2 adds `log_integral`, `fresnel_c`, `fresnel_s`, `fresnel_f`, `fresnel_g`, `fresnel`, the Lambert W value, slope and branch helpers, `hardy_z` and `gram_point` in `Math::RiceMath::Special`; `faddeeva_w` and `hurwitz_zeta_complex` in `Math::RiceMath::Special::Complex`; and `function_count`, `function_name`, `function_id` and `function_arity` in `Math::RiceMath::Special::Bulk`. Measured inputs to `log_integral`, `fresnel_c` and `fresnel_s` return the value, standard deviation and gradient. Replay tests are in `perl/t/13-language-gaps.t`.
 
 **Errors:** An input outside the limits gives the status `invalid_input`; a result that overflows gives `no_value`. A null out-pointer gives `null_pointer` and writes nothing. A panic never crosses the C call.
 

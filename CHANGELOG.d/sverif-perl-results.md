@@ -1,0 +1,1 @@
+- Regenerate the two f64 Perl `ln_normal_cdf` snapshots from direct Rust calls after the positive-tail `log1p` correction; each result changes by one ULP. Keep f32 snapshots unchanged and provide a scoped regeneration command.

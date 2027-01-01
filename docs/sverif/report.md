@@ -376,3 +376,33 @@ F9 (new, grade B): D1.14 is no longer blocked by a missing tool. The pinned upst
 No code was changed in this row.
 
 SVERIF: B 2026-12-06 2a51169
+
+## Open-finding repair evidence
+
+The current repair record is [followups.md](followups.md). It supersedes historical
+source-availability skips and records the remaining scope limits without assigning
+a new grade. The original checklist is unchanged.
+
+D5.5 now has direct fresh O replay through each of the 44 scoped C symbols, in
+both precisions (`capi/tests/sverif_fresh.rs`). D4.6 and D4.7 now have independently
+generated reflection and derivative probes (`fresh_negative_reflection_and_dawson_derivative`).
+D3's universal rounding/pole/switch claims remain limited to the named finite
+corpus; this repair does not label a sampled sweep exhaustive.
+
+D7.2–D7.4 support-type route mapping:
+
+| Support type | O | X | P / structural proof |
+|---|---|---|---|
+| Float f32/f64 | Fresh references rounded from mpmath; generated constants independently evaluated | Existing scipy fixture rows and caller-type conversion | `shared_api_and_version`, `generic_computation_uses_the_callers_type`, both-type replay |
+| u32 orders | mpmath expint/psi at the exact integer order | Existing scipy expn/polygamma fixture rows | Domain/order bounds and order-first error precedence; orders are not differentiated or rounded float inputs |
+| Error / Result | Not numerical oracle outputs | Not numerical oracle outputs | Named error, precedence, endpoint and all-three-variant witnesses in `domain_errors`, `non_finite_is_invalid_input`, C replay detail checks |
+| VERSION | Not a numerical oracle output | Not a numerical oracle output | Cargo package-version equality in `shared_api_and_version` and the VERSION doctest |
+| Binding error details | Not a special-function value | Not a special-function value | C field/code/output sentinel/thread tests, wrapper typed-exception and instance-isolation checks documented in D5 |
+
+The new factor-mutation checks prove rejection at the suite/function level, not
+that each individual assertion detects every mutation. The normal-tail oracle's
+huge old multipliers masked cancellation and legitimate subnormal rounding alike.
+The generator now treats one smallest subnormal as an explicit absolute rounding
+budget, and computes a positive logarithmic CDF via log1p of its opposite tail.
+The Rust and Go implementations were corrected only after tighter oracle replay
+failed at x=6. The output change is recorded in CHANGELOG.d/sverif-open-findings.md.

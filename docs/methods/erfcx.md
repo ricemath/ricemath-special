@@ -38,4 +38,7 @@ Steps the code does: one call of erfc at -x/sqrt(2), times 1/2. Sources named by
 
 Calculates ln Phi(x) for finite x.
 
-Steps the code does: ln_erfc(-x / sqrt(2)) - ln 2. Sources named by the spec were not read.
+For positive x, the code computes log1p(-normal_cdf(-x)): subtracting ln 2 from
+ln_erfc(-x/sqrt(2)) would cancel a small logarithm. For nonpositive x it uses
+ln_erfc(-x / sqrt(2)) - ln 2 to avoid underflow in the lower tail. This is the
+same defining identity, evaluated on the smaller tail; no new source text was read.

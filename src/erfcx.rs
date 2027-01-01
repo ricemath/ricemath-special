@@ -124,6 +124,11 @@ fn dawson_asymptotic<T: Float>(x: T) -> T {
 }
 
 /// The scaled complementary error function `erfcx(x) = exp(x^2) erfc(x)`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erfcx.yaml`.
+///
 /// It gives the complementary error function times a growth factor that cancels its fast fall: use
 /// it when `erfc(x)` is too small to store.
 ///
@@ -189,6 +194,11 @@ pub fn erfcx<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// The Dawson function `F(x) = exp(-x^2) * integral from 0 to x of exp(t^2) dt`.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/dawson.yaml`.
+///
 /// It gives Dawson's integral: use it in plasma physics and in spectral line shapes.
 ///
 /// # Usage
@@ -242,6 +252,11 @@ pub fn dawson<T: Float>(x: T) -> Result<T, Error> {
     Ok(y)
 }
 /// The imaginary error function, real on real inputs.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erfi_normal.yaml`.
+///
 /// # Usage
 /// Computes `2 exp(x^2) dawson(x) / sqrt(pi)` for finite `x`.
 /// # Errors
@@ -276,6 +291,11 @@ pub fn erfi<T: Float>(x: T) -> Result<T, Error> {
     value(((T::FRAC_2_SQRT_PI * dawson(x)?) * half_exp) * half_exp)
 }
 /// Natural logarithm of the complementary error function, without tail underflow.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erfi_normal.yaml`.
+///
 /// # Usage
 /// Uses `ln_1p(-erf(x))` below 0.5 and `ln(erfcx(x)) - x^2` otherwise.
 /// # Errors
@@ -315,6 +335,11 @@ pub fn ln_erfc<T: Float>(x: T) -> Result<T, Error> {
     })
 }
 /// Standard normal cumulative distribution function.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erfi_normal.yaml`.
+///
 /// # Usage
 /// Computes `erfc(-x / sqrt(2)) / 2` for finite `x`; far tails can round to zero or one.
 /// # Errors
@@ -349,8 +374,14 @@ pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
     Ok(crate::erf::erfc(-x / T::TWO.sqrt())? * T::HALF)
 }
 /// Natural logarithm of the standard normal cumulative distribution function.
+///
+/// Inputs and results are dimensionless. The generic form computes in f32 for
+/// f32 inputs and in f64 for f64 inputs; method constants are rounded to that type.
+/// Formula, domain and citation record: `spec/erfi_normal.yaml`.
+///
 /// # Usage
-/// Computes `ln_erfc(-x / sqrt(2)) - ln(2)` without tail underflow, for finite `x`.
+/// Uses `log1p(-normal_cdf(-x))` for positive `x` to retain a small logarithm.
+/// Otherwise computes `ln_erfc(-x / sqrt(2)) - ln(2)` without tail underflow.
 /// # Errors
 /// NaN or infinity gives [`Error::InvalidInput`] `"x"`.
 /// An unrepresentable result gives [`Error::NoValue`]; iteration can give [`Error::NoConvergence`].
@@ -380,6 +411,9 @@ pub fn normal_cdf<T: Float>(x: T) -> Result<T, Error> {
 /// A bulk call (`ricemath_special::bulk::call_batch`) uses this function for each row and has these sources.
 pub fn ln_normal_cdf<T: Float>(x: T) -> Result<T, Error> {
     check_finite("x", x)?;
+    if x > T::ZERO {
+        return Ok((-normal_cdf(-x)?).ln_1p());
+    }
     value(ln_erfc(-x / T::TWO.sqrt())? - T::TWO.ln())
 }
 // Uncertain forms: `_u` takes a `Measured` number; `_propagate` takes arrays and gives the gradient.
