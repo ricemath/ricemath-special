@@ -76,7 +76,14 @@ export function measured(
   const message = code ? text(detail + 80, 128) : note ? text(invoke("note_text", [note])) : "";
   const na = errorCell("#N/A", message) as unknown as Cell;
   const row: Cell[] = unavailable ? [na, na, message] : [result[0] ?? 0, result[1] ?? 0, message];
-  if (correlation) row.push(...new Float64Array(engine().exports.memory.buffer, gradient, n));
+  if (correlation)
+    row.push(
+      ...Array.from(new Float64Array(engine().exports.memory.buffer, gradient, n), (value): Cell =>
+        Number.isFinite(value)
+          ? value
+          : (errorCell("#N/A", "derivative unavailable") as unknown as Cell),
+      ),
+    );
   return [row];
 }
 

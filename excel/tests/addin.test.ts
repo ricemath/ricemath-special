@@ -35,7 +35,20 @@ await test("Given JSDoc, when checked, then 182 plain and 50 _U functions agree 
   const measured = metadata.functions.filter((f) => f.id.endsWith("_U"));
   assert.equal(plain.length, 182);
   assert.equal(measured.length, 50);
-  assert.deepEqual(ids.map((m) => m[1]).sort(), plain.map((f) => f.id).sort());
+  assert.deepEqual(
+    ids
+      .filter((m): boolean => !m[1]?.endsWith("_U"))
+      .map((m) => m[1])
+      .sort(),
+    plain.map((f) => f.id).sort(),
+  );
+  assert.deepEqual(
+    ids
+      .filter((m): boolean => Boolean(m[1]?.endsWith("_U")))
+      .map((m) => m[1])
+      .sort(),
+    ["BOSE_EINSTEIN_U", "FERMI_DIRAC_U", "HYP1F1_U"],
+  );
   // Each _U function sits beside a plain function and takes its inputs, then one deviation each.
   for (const f of measured) {
     const base = plain.find((p) => p.id === f.id.slice(0, -2));

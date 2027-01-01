@@ -105,8 +105,10 @@ await test("Given C registry IDs and a batch range, when called, then native met
     [1, 0],
   ]);
   const bad = extended.call_batch("gamma", [[1], [0], [2]]);
-  assert.equal(bad[1]?.[1], 2);
-  assert.equal((bad[1]?.[0] as unknown as Error).name, "#NUM!");
+  const badRow = bad[1];
+  assert.ok(badRow);
+  assert.equal(badRow[1], 2);
+  assert.equal((badRow[0] as unknown as Error).name, "#NUM!");
   assert.equal(bad[2]?.[0], 1);
   for (const id of [-1, 0.5, NaN, Infinity, 4294967296]) {
     assert.throws((): string => extended.function_name(id), { name: "#NUM!" });
