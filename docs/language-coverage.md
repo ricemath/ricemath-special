@@ -7,3 +7,28 @@ becomes shorter.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel-xll | bessel_ik_nu | The C function writes two output pointers; the real-order XLL shape returns one scalar. Use SPECIAL.BESSEL_I_NU and SPECIAL.BESSEL_K_NU. |
+| excel-xll | bessel_in | The C function takes a signed 32-bit order; the XLL order shape is unsigned. Use the corresponding BESSEL_*_FILL function for nonnegative orders. |
+| excel-xll | bessel_ine | The C function takes a signed 32-bit order; the XLL order shape is unsigned. Use the corresponding BESSEL_*_FILL function for nonnegative orders. |
+| excel-xll | bessel_j_zeros | The C function takes an unsigned order and a buffer length; XLL list shapes accept a real argument or a length. Use SPECIAL.BESSEL_J_ZERO for each index. |
+| excel-xll | bessel_jn | The C function takes a signed 32-bit order; the XLL order shape is unsigned. Use the corresponding BESSEL_*_FILL function for nonnegative orders. |
+| excel-xll | bessel_jy_nu | The C function writes two output pointers; the real-order XLL shape returns one scalar. Use SPECIAL.BESSEL_J_NU and SPECIAL.BESSEL_Y_NU. |
+| excel-xll | bessel_kn | The C function takes a signed 32-bit order; the XLL order shape is unsigned. Use the corresponding BESSEL_*_FILL function for nonnegative orders. |
+| excel-xll | bessel_kne | The C function takes a signed 32-bit order; the XLL order shape is unsigned. Use the corresponding BESSEL_*_FILL function for nonnegative orders. |
+| excel-xll | bessel_yn | The C function takes a signed 32-bit order; the XLL order shape is unsigned. Use the corresponding BESSEL_*_FILL function for nonnegative orders. |
+| excel-xll | bose_einstein_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | bulk_stats_merge | The C call mutates caller-owned statistics records containing pointers to summaries, limits, bins and groups; XLL cells expose no such record handles. |
+| excel-xll | call_batch | The C call requires arrays of column pointers and a row-status buffer; XLL inputs are scalar doubles and do not accept worksheet ranges or pointer arrays. |
+| excel-xll | call_batch_stats | The C call requires column pointers, row statuses and a mutable bulk-statistics record; XLL scalar inputs cannot carry these buffers or records. |
+| excel-xll | cos_integral_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | cosh_integral_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | dirichlet_character_info | The C result is a record of four unsigned character properties; the scalar XLL return shape and real sequence list shapes cannot represent that record. |
+| excel-xll | dirichlet_character_value | The C result is a complex pair, which the scalar XLL return shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |
+| excel-xll | dirichlet_l | The C result is a complex pair, which the scalar XLL return shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |
+| excel-xll | erf_complex | The C result is a complex pair, which the scalar XLL return shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |
+| excel-xll | erfc_complex | The C result is a complex pair, which the scalar XLL return shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |
+| excel-xll | erfi_complex | The C result is a complex pair, which the scalar XLL return shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |
+| excel-xll | expint_ei_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | expint_ei_scaled_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | expint_ein_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | faddeeva_w | The C result is a complex pair, which the scalar XLL return shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |

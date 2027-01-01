@@ -15,7 +15,11 @@ fn requested_functions_have_exports_or_technical_reasons() {
     let measured = fs::read_to_string(root.join("excel-xll/src/udf_list_u.h")).unwrap();
     let docs = fs::read_to_string(root.join("docs/language-coverage.md")).unwrap();
     let gaps = fs::read_to_string(root.join("tools/language_gaps/excel-xll.txt")).unwrap();
-    let gaps: BTreeSet<_> = gaps.lines().filter(|s| !s.starts_with('#')).flat_map(str::split_whitespace).collect();
+    let gaps: BTreeSet<_> = gaps
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+        .flat_map(str::split_whitespace)
+        .collect();
     for name in REQUESTED.split_whitespace() {
         let exported = if let Some(base) = name.strip_suffix("_u") {
             measured.contains(&format!("UDFU({base},"))
@@ -24,9 +28,15 @@ fn requested_functions_have_exports_or_technical_reasons() {
         };
         let excepted = docs.lines().any(|line| {
             let fields: Vec<_> = line.split('|').map(str::trim).collect();
-            fields.len() == 5 && fields[1] == "excel-xll" && fields[2] == name && fields[3].len() > 30
+            fields.len() == 5
+                && fields[1] == "excel-xll"
+                && fields[2] == name
+                && fields[3].len() > 30
         });
-        assert!(exported || excepted, "{name}: no export or technical reason");
+        assert!(
+            exported || excepted,
+            "{name}: no export or technical reason"
+        );
         assert!(!gaps.contains(name), "{name}: still in language gaps");
     }
 }

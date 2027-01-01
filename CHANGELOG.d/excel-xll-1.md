@@ -1,0 +1,1 @@
+- Add seven XLL integral functions and six measured forms with reference replay; document technical exclusions for the requested C signatures.
