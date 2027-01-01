@@ -61,11 +61,16 @@
            accept ws-dir from argument-value
            if ws-dir = spaces move "tests/data" to ws-dir end-if
            perform registry-checks
+           display "registry-checks: " ws-fails
            perform character-replay
+           display "character-replay: " ws-fails
            perform bulk-replay
+           display "bulk-replay: " ws-fails
            perform invalid-checks
+           display "invalid-checks: " ws-fails
            if ws-fails not = 0 or ws-chars = 0 or ws-rows = 0
                display "metadata_bulk: FAILED " ws-fails
+                   " characters=" ws-chars " rows=" ws-rows
                move 1 to return-code
            else
                display "metadata_bulk: ok characters=" ws-chars
@@ -167,22 +172,24 @@
            set RM-SUMMARY-PTR of ws-stats to address of ws-all
            set ws-input to address of ws-x
            set ws-output to address of ws-y
-           move z"log1pexp" to ws-name
+           move z"normal_cdf" to ws-name
            call "rm_special_function_id" using by reference ws-name
                ws-id returning ws-rc
            perform check-ok
            move spaces to ws-path
-           string function trim(ws-dir) "/stable.dat"
+           string function trim(ws-dir) "/erfi_normal.tsv"
                into ws-path end-string
            perform open-reference
            perform forever
                read ref-file at end exit perform end-read
-               if ref-line(1:9) = "log1pexp" & x"09"
+               if ref-line(1:11) = "normal_cdf" & x"09"
                    move spaces to ws-field
                    unstring ref-line delimited by ws-tab into
-                       ws-f(1) ws-f(2) ws-f(3) end-unstring
+                       ws-f(1) ws-f(2) ws-f(3) ws-f(4)
+                       ws-f(5) ws-f(6) ws-f(7) end-unstring
+                   if ws-f(3) = "-"
                    compute ws-x = function numval(ws-f(2))
-                   compute ws-want = function numval(ws-f(3))
+                   compute ws-want = function numval(ws-f(4))
                    call "rm_special_call_batch" using by value ws-id
                        ws-one ws-one by reference ws-inputs
                        by value ws-one by reference ws-outputs ws-status
@@ -190,7 +197,8 @@
                    perform check-ok
                    if ws-status not = 0 or
                        function abs(ws-y - ws-want) >
-                       1.0e-14 * function max(1, function abs(ws-want))
+                       function numval(ws-f(7)) * 2.220446049250313e-16
+                       * function numval(ws-f(6))
                        add 1 to ws-fails
                    end-if
                    move ws-rows to ws-row
@@ -212,6 +220,7 @@
                        returning ws-rc
                    perform check-ok
                    add 1 to ws-rows
+                   end-if
                end-if
            end-perform
            close ref-file

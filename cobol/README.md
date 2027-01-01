@@ -2122,7 +2122,7 @@ buffer and `WS-ID` is `BINARY-LONG`. An unknown name returns 1 and leaves
 `WS-ID` unchanged; a null pointer returns 4.
 
 ```cobol
-           MOVE Z"log1pexp" TO WS-NAME
+           MOVE Z"normal_cdf" TO WS-NAME
            CALL "rm_special_function_id" USING
                BY REFERENCE WS-NAME WS-ID RETURNING WS-RC
 ```
@@ -2239,8 +2239,8 @@ Returns 0, 4 for a null pointer, or 1 for incompatible records (no change).
 The record is for the 64-bit ABI; do not pass it to a 32-bit C library.
 
 `cobol/tests/metadata_bulk.cob` replays
-`tests/data/zeta_complex/dirichlet_characters.tsv` and the `log1pexp` rows
-of `tests/data/stable.dat`. It round trips every table function name,
+`tests/data/zeta_complex/dirichlet_characters.tsv` and the `normal_cdf` rows
+of `tests/data/erfi_normal.tsv`. It round trips every table function name,
 checks invalid calls, and compares whole-input statistics with merged
 summaries through both merge calls. All statistics are calculated by the
 C library.
