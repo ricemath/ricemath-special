@@ -3520,7 +3520,8 @@ module ricemath_special
       type(rm_summary_values), intent(out) :: values
       integer(c_int32_t) :: code
     end function c_summary_values_get
-    function c_summary_merge(into, other) bind(c, name='rm_special_summary_merge') result(code)
+    function c_summary_merge(into, other) &
+        bind(c, name='rm_special_summary_merge') result(code)
       import :: c_int32_t, rm_summary
       type(rm_summary), intent(inout) :: into
       type(rm_summary), intent(in) :: other

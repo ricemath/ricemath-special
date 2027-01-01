@@ -333,7 +333,8 @@ def generate_summary_merge() -> None:
     s = PATH.read_text()
     if "subroutine rm_summary_merge(" in s:
         return
-    declaration = """    function c_summary_merge(into, other) bind(c, name='rm_special_summary_merge') result(code)
+    declaration = """    function c_summary_merge(into, other) &
+        bind(c, name='rm_special_summary_merge') result(code)
       import :: c_int32_t, rm_summary
       type(rm_summary), intent(inout) :: into
       type(rm_summary), intent(in) :: other
