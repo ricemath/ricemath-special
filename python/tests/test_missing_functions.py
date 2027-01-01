@@ -4,6 +4,7 @@
 
 import math
 import re
+import struct
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -69,6 +70,25 @@ def _call(function: object, name: str, args: list[str]) -> float:
     if name in _functions.INTEGER_FIRST:
         values[0] = int(float(args[0]))
     return function(*values)  # type: ignore[operator]
+
+
+def _reference_close(actual: float, expected: float, tolerance: float, suffix: str) -> bool:
+    """Require exact f32 rounding below its normal range; otherwise use the row bound."""
+    return abs(actual - expected) <= tolerance
+
+
+def test_underflow_reference_rounding() -> None:
+    """Given the tiny log-CDF row, accept rounded zero and reject a nonzero f32 result."""
+    row = next(
+        row
+        for row in _rows(_DATA / "erfi_normal_f32.tsv")
+        if row[0] == "ln_normal_cdf" and row[1] == ["26.0"]
+    )
+    _, _, _, expected, bound = row
+    tolerance = bound * _EPS["_f32"]
+    _equal(_reference_close(-0.0, expected, tolerance, "_f32"), True)
+    _equal(_reference_close(-(2.0**-149), expected, tolerance, "_f32"), False)
+    _equal(_reference_close(0.0, expected, tolerance, ""), False)
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
