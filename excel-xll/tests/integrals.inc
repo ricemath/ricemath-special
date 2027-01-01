@@ -17,7 +17,7 @@ static int integral_scalar(HMODULE library, char **fields, unsigned format) {
     const XLOPER12 *actual = invoke(library, index, args);
     if (actual == NULL) { return 0; }
     if (format != 1 && strcmp(fields[at + 1], "-inf") == 0) {
-        return actual->xltype == xltypeNum && actual->val.num == -INFINITY;
+        return actual->xltype == xltypeNum && actual->val.num == -(double)INFINITY;
     }
     if (format != 1 && strcmp(fields[at + 1], "-") != 0) {
         double ignored = 0.0;
@@ -67,14 +67,15 @@ static unsigned integral_file(HMODULE library, const char *path, unsigned format
     char line[4096];
     while (fgets(line, sizeof(line), input) != NULL) {
         if (line[0] == '#' || strncmp(line, "function\t", 9) == 0) { continue; }
-        line[strcspn(line, "\r\n")] = '\0';
+        char *end = strpbrk(line, "\r\n");
+        if (end != NULL) { *end = '\0'; }
         char *fields[8] = {0};
         const unsigned count = integral_fields(line, fields);
         if (count == 0 || integral_name(fields[0]) == 0) { continue; }
         ++rows;
         const unsigned required = integral_format_fields(format);
         if (count != required || integral_scalar(library, fields, format) == 0) {
-            (void)printf("XLL integral difference: %s %s\n", fields[0], fields[1]);
+            (void)printf("XLL integral difference: %s\n", fields[0]);
             ++differences;
         }
     }
