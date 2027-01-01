@@ -1,0 +1,1 @@
+| tools/gate_scope.py of ricemath/ricemath-psychro (branch dev-001, merge 0f24005d3) | 0f24005d3 | same owner | rules only | rules for the scope of a review gate (tests/ core steps, NAMED folders, text pages); ported by hand with this library's language list and step titles |
