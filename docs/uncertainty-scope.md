@@ -156,8 +156,8 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `bessel::bessel_j0` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_j1` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_yn` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `hyp2f1::hyp2f1` | Out of scope: the uncertainty form is stage 3 of the 2F1 job | real a, b, c, x; direct series only until stage 2 | near x=1 and large parameters return not supported |
-| `hyp2f1::hyp2f1_regularized` | Out of scope: the uncertainty form is stage 3 of the 2F1 job | real a, b, c, x; direct series only until stage 2 | near x=1 and large parameters return not supported |
+| `hyp2f1::hyp2f1` | In scope | real a, b, c, x; direct series only until stage 2 | near x=1 and large parameters return not supported |
+| `hyp2f1::hyp2f1_regularized` | In scope | real a, b, c, x; direct series only until stage 2 | near x=1 and large parameters return not supported |
 | `bessel::bessel_y0` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_y1` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_in` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
@@ -233,22 +233,26 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `expint_ei::log_integral_offset` | In scope | finite x >= 2 | x=2.6 method switch |
 | `expint_ei::log_integral_offset_u` | In scope | as log_integral_offset | as log_integral_offset |
 | `expint_ei::log_integral_offset_propagate` | In scope | as log_integral_offset | as log_integral_offset |
-| `lambert_w::lambert_w0_prime` | Out of scope: the slope of a slope needs the second derivative; a later row | as the function | as the function |
-| `lambert_w::lambert_wm1_prime` | Out of scope: the slope of a slope needs the second derivative; a later row | as the function | as the function |
-| `lambert_w::wright_omega_prime` | Out of scope: the slope of a slope needs the second derivative; a later row | as the function | as the function |
-| `lambert_w::lambert_w0_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
-| `lambert_w::lambert_wm1_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
-| `lambert_w::lambert_w0_prime_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
-| `lambert_w::lambert_wm1_prime_branch` | Out of scope: the argument p is the distance from the branch point; the slope is given by the function of x | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
+| `lambert_w::lambert_w0_prime` | In scope | as the function | as the function |
+| `lambert_w::lambert_wm1_prime` | In scope | as the function | as the function |
+| `lambert_w::wright_omega_prime` | In scope | as the function | as the function |
+| `lambert_w::lambert_w0_branch` | In scope | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
+| `lambert_w::lambert_wm1_branch` | In scope | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
+| `lambert_w::lambert_w0_prime_branch` | In scope | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
+| `lambert_w::lambert_wm1_prime_branch` | In scope | finite p >= 0 (branch -1: p <= 1/e) | p=0 branch point |
 | `faddeeva::voigt_profile_u` | In scope | x finite; sigma and gamma finite and at least 0, not both 0 | sigma=0 (Lorentz formula, slope in sigma is 0); gamma=0 (one-sided slope in gamma); method switches of the Faddeeva function at |z|=5 and Im z=1 |
-| `faddeeva::faddeeva_w` | Out of scope: the result is a complex pair and the crate has no `Uncertain` type for a pair; a later row | as the function | as the function |
-| `faddeeva::erf_complex` | Out of scope: the result is a complex pair and the crate has no `Uncertain` type for a pair; a later row | as the function | as the function |
-| `faddeeva::erfc_complex` | Out of scope: the result is a complex pair and the crate has no `Uncertain` type for a pair; a later row | as the function | as the function |
-| `faddeeva::erfi_complex` | Out of scope: the result is a complex pair and the crate has no `Uncertain` type for a pair; a later row | as the function | as the function |
+| `faddeeva::faddeeva_w` | In scope | as the function | as the function |
+| `faddeeva::faddeeva_w_u` | Out of scope: this is already an uncertainty form | Same as plain function and first-order propagation | Fixed-seed Monte Carlo or analytic slope, f64 and f32 exact-input bits |
+| `faddeeva::erf_complex` | In scope | as the function | as the function |
+| `faddeeva::erf_complex_u` | Out of scope: this is already an uncertainty form | Same as plain function and first-order propagation | Fixed-seed Monte Carlo or analytic slope, f64 and f32 exact-input bits |
+| `faddeeva::erfc_complex` | In scope | as the function | as the function |
+| `faddeeva::erfc_complex_u` | Out of scope: this is already an uncertainty form | Same as plain function and first-order propagation | Fixed-seed Monte Carlo or analytic slope, f64 and f32 exact-input bits |
+| `faddeeva::erfi_complex` | In scope | as the function | as the function |
+| `faddeeva::erfi_complex_u` | Out of scope: this is already an uncertainty form | Same as plain function and first-order propagation | Fixed-seed Monte Carlo or analytic slope, f64 and f32 exact-input bits |
 | `faddeeva::voigt_profile` | Out of scope: `voigt_profile_u` covers the profile | as the function | as the function |
-| `faddeeva::voigt_profile_dx` | Out of scope: the slope of a slope needs the second derivative of w; a later row | as the function | as the function |
-| `faddeeva::voigt_profile_dsigma` | Out of scope: the slope of a slope needs the second derivative of w; a later row | as the function | as the function |
-| `faddeeva::voigt_profile_dgamma` | Out of scope: the slope of a slope needs the second derivative of w; a later row | as the function | as the function |
+| `faddeeva::voigt_profile_dx` | In scope | as the function | as the function |
+| `faddeeva::voigt_profile_dsigma` | In scope | as the function | as the function |
+| `faddeeva::voigt_profile_dgamma` | In scope | as the function | as the function |
 | `Float::from_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::to_f64` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
 | `Float::abs` | Out of scope: primitive trait helper | Sealed f32/f64 operation | Not a special-function API |
@@ -274,9 +278,9 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `polylog::fermi_dirac` | In scope | s in (-1, 30], x in [-700, 1e5] | x=0; large negative x gives e^x; large positive x quadrature |
 | `polylog::fermi_dirac_u` | In scope | s in (-1, 30], x in [-700, 1e5] | dF_s/dx = F_(s-1) |
 | `polylog::fermi_dirac_propagate` | In scope | s in (-1, 30], x in [-700, 1e5] | dF_s/dx = F_(s-1) |
-| `polylog::fermi_dirac_minus_half` | Out of scope: fixed-order wrapper of `fermi_dirac`; use `fermi_dirac_u` with the order | x in [-700, 1e5] | same points as `fermi_dirac` |
-| `polylog::fermi_dirac_half` | Out of scope: fixed-order wrapper of `fermi_dirac`; use `fermi_dirac_u` with the order | x in [-700, 1e5] | same points as `fermi_dirac` |
-| `polylog::fermi_dirac_three_halves` | Out of scope: fixed-order wrapper of `fermi_dirac`; use `fermi_dirac_u` with the order | x in [-700, 1e5] | same points as `fermi_dirac` |
+| `polylog::fermi_dirac_minus_half` | In scope | x in [-700, 1e5] | same points as `fermi_dirac` |
+| `polylog::fermi_dirac_half` | In scope | x in [-700, 1e5] | same points as `fermi_dirac` |
+| `polylog::fermi_dirac_three_halves` | In scope | x in [-700, 1e5] | same points as `fermi_dirac` |
 | `polylog::bose_einstein` | In scope | x < 0, or x = 0 with s > 0 | x near 0 from below; large negative x |
 | `polylog::bose_einstein_u` | In scope | x < 0, or x = 0 with s > 0 | dG_s/dx = G_(s-1) |
 | `polylog::bose_einstein_propagate` | In scope | x < 0, or x = 0 with s > 0 | dG_s/dx = G_(s-1) |
@@ -293,9 +297,9 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `distributions::student_t_ppf` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
 | `distributions::student_t_two_sided_quantile` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
 | `distributions::f_quantile` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::f_quantile_upper` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::binomial_sf` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::neg_binomial_cdf` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::f_quantile_upper` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::binomial_sf` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::neg_binomial_cdf` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
 
 The `_propagate` forms take one-element arrays of values and standard deviations,
 with an optional one-input correlation matrix. No callback, batch, or SIMD API exists.
@@ -541,26 +545,26 @@ Other rows vary their sole real coordinate.
 | `struve_l0` | 0.0 | 0.0 | 6.36619772e-1 | 6.36619772e-1 | 6.36619772e-4 | corner |
 | `struve_l1` | 0.0 | 0.0 | 0.0 | 0.0 | 1.0e-3 | corner |
 | `stable::log1pexp` | In scope | finite x | see the switch point in the source |
-| `stable::log1mexp` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | x <= 0 | see the switch point in the source |
-| `stable::logaddexp` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any a, b | see the switch point in the source |
-| `stable::logsubexp` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | a >= b | see the switch point in the source |
+| `stable::log1mexp` | In scope | x <= 0 | see the switch point in the source |
+| `stable::logaddexp` | In scope | any a, b | see the switch point in the source |
+| `stable::logsubexp` | In scope | a >= b | see the switch point in the source |
 | `stable::logsumexp` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | slice, any length | see the switch point in the source |
 | `stable::logsumexp_weighted` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | equal lengths | see the switch point in the source |
 | `stable::logit` | In scope | 0 <= p <= 1 | see the switch point in the source |
 | `stable::expit` | In scope | any x | see the switch point in the source |
-| `stable::log_expit` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x | see the switch point in the source |
+| `stable::log_expit` | In scope | any x | see the switch point in the source |
 | `stable::xlogy` | In scope | any x, y | see the switch point in the source |
-| `stable::xlog1py` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x, y | see the switch point in the source |
-| `stable::entr` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x | see the switch point in the source |
-| `stable::rel_entr` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x, y | see the switch point in the source |
+| `stable::xlog1py` | In scope | any x, y | see the switch point in the source |
+| `stable::entr` | In scope | any x | see the switch point in the source |
+| `stable::rel_entr` | In scope | any x, y | see the switch point in the source |
 | `stable::sinc` | In scope | any x | see the switch point in the source |
-| `stable::sinc_pi` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x | see the switch point in the source |
-| `stable::cosm1` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x | see the switch point in the source |
+| `stable::sinc_pi` | In scope | any x | see the switch point in the source |
+| `stable::cosm1` | In scope | any x | see the switch point in the source |
 | `stable::exprel` | In scope | any x | see the switch point in the source |
-| `stable::powm1` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | x < 0 needs whole y | see the switch point in the source |
-| `stable::sqrt1pm1` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | x >= -1 | see the switch point in the source |
-| `stable::log1pmx` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | x > -1 | see the switch point in the source |
-| `stable::hypot3` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | any x, y, z | see the switch point in the source |
+| `stable::powm1` | In scope | x < 0 needs whole y | see the switch point in the source |
+| `stable::sqrt1pm1` | In scope | x >= -1 | see the switch point in the source |
+| `stable::log1pmx` | In scope | x > -1 | see the switch point in the source |
+| `stable::hypot3` | In scope | any x, y, z | see the switch point in the source |
 | `stable::log1pexp_u` | In scope | as log1pexp | as log1pexp |
 | `stable::log1pexp_propagate` | In scope | as log1pexp | as log1pexp |
 | `stable::logit_u` | In scope | as logit | as logit |
@@ -591,13 +595,15 @@ Other rows vary their sole real coordinate.
 | `trig_integrals::cosh_integral` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
 | `trig_integrals::cosh_integral_u` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
 | `trig_integrals::cosh_integral_propagate` | In scope | finite x; cos_integral and cosh_integral need x > 0 | change point between series and auxiliary-function fit; see docs/expansion/fresnel-and-trig-integrals-rs.md |
-| `fresnel::fresnel` | Out of scope: pair of fresnel_s and fresnel_c; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
-| `fresnel::fresnel_f` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
-| `fresnel::fresnel_g` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
-| `trig_integrals::sin_integral_si` | Out of scope: shifted Si; same slope as sin_integral | finite x; x > 0 for auxiliary and Ci forms where defined | none |
-| `trig_integrals::cos_integral_cin` | Out of scope: Cin; same slope as cos_integral | finite x; x > 0 for auxiliary and Ci forms where defined | none |
-| `trig_integrals::sin_cos_integral` | Out of scope: pair; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
-| `trig_integrals::trig_integral_f` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `fresnel::fresnel` | In scope | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `fresnel::fresnel_u` | Out of scope: this is already an uncertainty form | Same as plain function and first-order propagation | Fixed-seed Monte Carlo or analytic slope, f64 and f32 exact-input bits |
+| `fresnel::fresnel_f` | In scope | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `fresnel::fresnel_g` | In scope | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::sin_integral_si` | In scope | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::cos_integral_cin` | In scope | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::sin_cos_integral` | In scope | finite x; x > 0 for auxiliary and Ci forms where defined | none |
+| `trig_integrals::sin_cos_integral_u` | Out of scope: this is already an uncertainty form | Same as plain function and first-order propagation | Fixed-seed Monte Carlo or analytic slope, f64 and f32 exact-input bits |
+| `trig_integrals::trig_integral_f` | In scope | finite x; x > 0 for auxiliary and Ci forms where defined | none |
 | `trig_integrals::trig_integral_g` | Out of scope: auxiliary function; no first-order rule added | finite x; x > 0 for auxiliary and Ci forms where defined | none |
 
 ## Finite approximation mismatch at fixed seams
@@ -714,7 +720,8 @@ This table is a scope survey, not a derivative implementation or a promise
 that all branch mismatches fit every possible caller uncertainty.
 | `hyp1f1::hyp1f1` | In scope | finite a, b, x; b not 0, -1, -2, ...; see the note for the region | `_u` in x only: first order, dM/dx = (a/b) M(a+1, b+1, x) |
 | `hyp1f1::hyp1f1_u` | In scope | as `hyp1f1`; a+1 and b+1 must be supported, else "not supported" | derivative term uses M(a+1, b+1, x) |
-| `hyp1f1::hyp1f1_regularized` | Out of scope: no `_u` form; the first-order rule is left out, see the note kummer-hypergeometric-rs | as the function | as the function |
+| `hyp1f1::hyp1f1_regularized` | In scope | as the function | as the function |
+| `hyp1f1::hyp1f1_regularized_u` | Out of scope: this is already an uncertainty form | Same as plain function and first-order propagation | Fixed-seed Monte Carlo or analytic slope, f64 and f32 exact-input bits |
 | `hyp1f1::ln_hyp1f1` | Out of scope: no `_u` form; the first-order rule is left out, see the note kummer-hypergeometric-rs | as the function | as the function |
 | `hyp1f1::hyperu` | In scope | finite a, b; x > 0 | `_u` in x only: first order, dU/dx = -a U(a+1, b+1, x) |
 | `hyp1f1::hyperu_u` | In scope | as `hyperu`; a+1 and b+1 must be supported, else "not supported" | derivative term uses U(a+1, b+1, x) |

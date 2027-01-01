@@ -1,22 +1,22 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 log1pexp	yes	native	yes	rounded	yes		-40.0_f64	
-log1mexp	yes	native	-	rounded	yes		-1e-10_f64	uncertain: to do
-logaddexp	yes	native	-	rounded	yes		1000.0_f64, 1000.0	uncertain: to do
-logsubexp	yes	native	-	rounded	yes		0.0_f64, 1.0	uncertain: to do
+log1mexp	yes	native	yes	rounded	yes		-1e-10_f64	
+logaddexp	yes	native	yes	rounded	yes		1000.0_f64, 1000.0	
+logsubexp	yes	native	yes	rounded	yes		0.0_f64, 1.0	
 logsumexp	yes	native	-	rounded	yes		&[1000.0_f64, 1000.0, 1000.0]	uncertain: to do
 logsumexp_weighted	yes	native	-	rounded	yes		&[0.0_f64, 0.0], &[1.0, -3.0]	uncertain: to do
 logit	yes	native	yes	rounded	yes		0.5_f64	
 expit	yes	native	yes	rounded	yes		0.0_f64	
-log_expit	yes	native	-	rounded	yes		-1000.0_f64	uncertain: to do
+log_expit	yes	native	yes	rounded	yes		-1000.0_f64	
 xlogy	yes	native	yes	rounded	yes		0.0_f64, 0.0	
-xlog1py	yes	native	-	rounded	yes		0.0_f64, -1.0	uncertain: to do
-entr	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
-rel_entr	yes	native	-	rounded	yes		0.0_f64, 0.0	uncertain: to do
+xlog1py	yes	native	yes	rounded	yes		0.0_f64, -1.0	
+entr	yes	native	yes	rounded	yes		0.0_f64	
+rel_entr	yes	native	yes	rounded	yes		0.0_f64, 0.0	
 sinc	yes	native	yes	rounded	yes		0	
-sinc_pi	yes	native	-	rounded	yes		0	uncertain: to do
-cosm1	yes	native	-	rounded	yes		1e-5_f64	uncertain: to do
+sinc_pi	yes	native	yes	rounded	yes		0	
+cosm1	yes	native	yes	rounded	yes		1e-5_f64	
 exprel	yes	native	yes	rounded	yes		0	
-powm1	yes	native	-	rounded	yes		2.0_f64, 0.5	uncertain: to do
-sqrt1pm1	yes	native	-	rounded	yes		1e-10_f64	uncertain: to do
-log1pmx	yes	native	-	rounded	yes		1e-4_f64	uncertain: to do
-hypot3	yes	native	-	rounded	yes		2.0_f64, 3.0, 6.0	uncertain: to do
+powm1	yes	native	yes	rounded	yes		2.0_f64, 0.5	
+sqrt1pm1	yes	native	yes	rounded	yes		1e-10_f64	
+log1pmx	yes	native	yes	rounded	yes		1e-4_f64	
+hypot3	yes	native	yes	rounded	yes		2.0_f64, 3.0, 6.0	

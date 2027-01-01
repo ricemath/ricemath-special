@@ -11,6 +11,26 @@ becomes shorter.
 | ada | dirichlet_character_info | the name is Ricemath_Special.Zeta_Complex.Make_Character with Is_Principal, Is_Even, Order and Conductor |
 | ada | dirichlet_character_value | the name is Ricemath_Special.Zeta_Complex.Value after Make_Character |
 | ada | fermi_dirac_u | the name is Ricemath_Special.Uncertain.Fermi_Dirac (Measured overload) |
+| csharp | summary_merge | the name is BulkStatistics.Merge; with summary-only objects it joins their summaries |
+| perl | cos_integral_propagate | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | cos_integral_u | the name is cos_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | cosh_integral_propagate | the name is cosh_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | cosh_integral_u | the name is cosh_integral with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ei_propagate | the name is expint_ei with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ei_u | the name is expint_ei with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ei_scaled_propagate | the name is expint_ei_scaled with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ei_scaled_u | the name is expint_ei_scaled with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ein_propagate | the name is expint_ein with a { value, std_dev } input; the returned record includes the gradient |
+| perl | expint_ein_u | the name is expint_ein with a { value, std_dev } input; the returned record includes the gradient |
+| excel | bulk_stats_merge | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
+| excel | call_batch_stats | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
+| excel | summary_init | The C API operates on caller-owned opaque mutable summary accumulator state, initialized and updated in wasm memory. Office.js worksheet cells cannot retain this state or persistent wasm-memory handles between calls. |
+| excel | summary_merge | The C API operates on caller-owned opaque mutable summary accumulator state, initialized and updated in wasm memory. Office.js worksheet cells cannot retain this state or persistent wasm-memory handles between calls. |
+| excel | summary_values_get | The C API operates on caller-owned opaque mutable summary accumulator state, initialized and updated in wasm memory. Office.js worksheet cells cannot retain this state or persistent wasm-memory handles between calls. |
+| go | dirichlet_character_info | the name is NewDirichletCharacter with DirichletCharacter.IsPrincipal, IsEven, Order and Conductor |
+| go | dirichlet_character_value | the name is DirichletValue |
+| go | summary_merge | the name is specialcgo.Statistics.Merge; with summary-only objects it joins their summaries |
+| java | summary_merge | the name is BulkStatistics.merge; with summary-only objects it joins their summaries |
 | excel-xll | bessel_ik_nu | The C function writes two output pointers; the real-order XLL shape returns one scalar. Use SPECIAL.BESSEL_I_NU and SPECIAL.BESSEL_K_NU. |
 | excel-xll | bessel_in | The C function takes a signed 32-bit order; the XLL order shape is unsigned. Use the corresponding BESSEL_*_FILL function for nonnegative orders. |
 | excel-xll | bessel_ine | The C function takes a signed 32-bit order; the XLL order shape is unsigned. Use the corresponding BESSEL_*_FILL function for nonnegative orders. |
@@ -42,8 +62,22 @@ becomes shorter.
 | excel-xll | expint_ein_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
 | excel-xll | expint_ein_u | the name is SPECIAL.EXPINT_EIN_U |
 | excel-xll | faddeeva_w | The C result is a complex pair, which the scalar XLL return shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |
-| excel | bulk_stats_merge | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
-| excel | call_batch_stats | The C API requires caller-owned mutable statistics structs with pointer fields and opaque accumulator state. Office.js worksheet cells carry only values, not persistent mutable records or wasm-memory handles, so these structs cannot be passed between worksheet calls. |
+| excel-xll | fermi_dirac_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | fermi_dirac_u | the name is SPECIAL.FERMI_DIRAC_U |
+| excel-xll | fresnel | The C function writes two output pointers; the scalar XLL shape returns one value. Use SPECIAL.FRESNEL_C and SPECIAL.FRESNEL_S. |
+| excel-xll | fresnel_c_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | fresnel_c_u | the name is SPECIAL.FRESNEL_C_U |
+| excel-xll | fresnel_s_propagate | The C call accepts measured arrays and a correlation matrix and returns a gradient buffer; XLL _U shapes accept independent scalar values and deviations and return value, std_dev and note only. |
+| excel-xll | fresnel_s_u | the name is SPECIAL.FRESNEL_S_U |
+| excel-xll | function_arity | The C registry query returns an integer directly and uses a negative sentinel for an unknown ID; XLL scalar shapes wrap status-returning calls with a separate double output. |
+| excel-xll | function_count | The C registry query has no input arguments; XLL numeric shapes require at least one scalar input and wrap fallible real-valued calls. |
+| excel-xll | function_id | The C registry lookup requires a character string input and an integer output pointer; XLL numeric shapes accept scalar doubles only. |
+| excel-xll | function_name | The C registry lookup writes a caller-owned character buffer; XLL scalar shapes return real numbers and list shapes return real sequences. |
+| excel-xll | hurwitz_zeta_complex | The C result is a complex pair, which the scalar XLL shape cannot hold; the supported list shapes are real Airy values and zero or order sequences. |
+| excel-xll | hyp1f1_u | the name is SPECIAL.HYP1F1_U |
+| excel-xll | hyperu_u | the name is SPECIAL.HYPERU_U |
+| excel-xll | lambert_w0_u | the name is SPECIAL.LAMBERT_W0_U |
+| excel-xll | lambert_wm1_u | the name is SPECIAL.LAMBERT_WM1_U |
 | r | bessel_ik_nu | the result is two numbers in one buffer, and R has no call that returns two numbers from one buffer |
 | r | bessel_j_prime_zero | the call has two whole-number arguments, and R has no call shape for two whole numbers and one result |
 | r | bessel_j_zero | the call has two whole-number arguments, and R has no call shape for two whole numbers and one result |

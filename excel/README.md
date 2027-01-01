@@ -85,3 +85,57 @@ batch failures. All 29 added worksheet calls have replay or registry/batch tests
 structs that hold pointers and opaque accumulator state. Worksheet cells cannot
 preserve these records or wasm-memory handles between calls. Their exact reasons
 are recorded in [language coverage](../docs/language-coverage.md).
+
+## Lambert, hypergeometric, polylogarithm, Voigt and zeta calls
+
+These functions use the same wasm adapter and error cells as the worksheet calls above.
+Complex zeta spills real and imaginary parts in one row. Each `_U` form takes the
+plain inputs followed by their standard deviations in the same order. Empty
+deviations are zero. `POLYLOG_PROPAGATE` also accepts a two by two correlation range;
+its derivative in the order may be unavailable and appear as `#N/A`.
+
+| Excel name                         | Arguments                                   | Result                                                                      |
+| ---------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
+| `SPECIAL.HYPERU`                   | `a, b, x`                                   | Real function value.                                                        |
+| `SPECIAL.LN_HYP1F1`                | `a, b, x`                                   | One row: logarithm of the absolute value, sign.                             |
+| `SPECIAL.POLYLOG`                  | `s, x`                                      | Real function value.                                                        |
+| `SPECIAL.LAMBERT_W0`               | `x`                                         | Real function value.                                                        |
+| `SPECIAL.LAMBERT_WM1`              | `x`                                         | Real function value.                                                        |
+| `SPECIAL.LAMBERT_W0_PRIME`         | `x`                                         | Real function value.                                                        |
+| `SPECIAL.LAMBERT_WM1_PRIME`        | `x`                                         | Real function value.                                                        |
+| `SPECIAL.LAMBERT_W0_BRANCH`        | `p`                                         | Real function value.                                                        |
+| `SPECIAL.LAMBERT_WM1_BRANCH`       | `p`                                         | Real function value.                                                        |
+| `SPECIAL.LAMBERT_W0_PRIME_BRANCH`  | `p`                                         | Real function value.                                                        |
+| `SPECIAL.LAMBERT_WM1_PRIME_BRANCH` | `p`                                         | Real function value.                                                        |
+| `SPECIAL.WRIGHT_OMEGA`             | `x`                                         | Real function value.                                                        |
+| `SPECIAL.WRIGHT_OMEGA_PRIME`       | `x`                                         | Real function value.                                                        |
+| `SPECIAL.VOIGT_PROFILE`            | `x, sigma, gamma`                           | Real function value.                                                        |
+| `SPECIAL.VOIGT_PROFILE_DX`         | `x, sigma, gamma`                           | Real function value.                                                        |
+| `SPECIAL.VOIGT_PROFILE_DSIGMA`     | `x, sigma, gamma`                           | Real function value.                                                        |
+| `SPECIAL.VOIGT_PROFILE_DGAMMA`     | `x, sigma, gamma`                           | Real function value.                                                        |
+| `SPECIAL.RIEMANN_SIEGEL_THETA`     | `t`                                         | Real function value.                                                        |
+| `SPECIAL.STIELTJES_GAMMA`          | `k`                                         | Real function value.                                                        |
+| `SPECIAL.ZETA_ZERO`                | `n`                                         | Real function value.                                                        |
+| `SPECIAL.ZETA_COMPLEX`             | `re, im`                                    | One row: real part, imaginary part.                                         |
+| `SPECIAL.HYPERU_U`                 | `a, b, x, a_sd, b_sd, x_sd`                 | One row: value, standard deviation, note.                                   |
+| `SPECIAL.LAMBERT_W0_U`             | `x, x_sd`                                   | One row: value, standard deviation, note.                                   |
+| `SPECIAL.LAMBERT_WM1_U`            | `x, x_sd`                                   | One row: value, standard deviation, note.                                   |
+| `SPECIAL.POLYLOG_U`                | `s, x, s_sd, x_sd`                          | One row: value, standard deviation, note.                                   |
+| `SPECIAL.VOIGT_PROFILE_U`          | `x, sigma, gamma, x_sd, sigma_sd, gamma_sd` | One row: value, standard deviation, note.                                   |
+| `SPECIAL.WRIGHT_OMEGA_U`           | `x, x_sd`                                   | One row: value, standard deviation, note.                                   |
+| `SPECIAL.POLYLOG_PROPAGATE`        | `s, x, s_sd, x_sd, correlation`             | One row: value, standard deviation, note, derivative in s, derivative in x. |
+
+Lambert branch calls take the positive distance p from -1/e; their prime calls
+return the derivative with respect to x. The principal real branch requires
+x > -1/e; the lower branch requires -1/e < x < 0. Wright omega accepts finite x.
+Voigt inputs use the same units for x, sigma and gamma, with sigma >= 0 and gamma >= 0 (not both zero);
+the profile has reciprocal units and its derivatives have squared reciprocal units.
+`ZETA_ZERO` takes a whole index from 1 to 10000; `STIELTJES_GAMMA` takes a whole
+index from 0 to 20. Integer inputs are checked before wasm conversion.
+The core validates the remaining function domains and returns its original errors.
+
+The replay tests in `tests/special.test.ts` use the generated Lambert, Kummer,
+polylogarithm, Voigt, complex zeta and uncertainty data under `../tests/data/`.
+The summary operations `summary_init`, `summary_merge` and `summary_values_get`
+require the opaque mutable accumulator used by the statistics interface; worksheet
+cells cannot retain that state. See [language coverage](../docs/language-coverage.md).

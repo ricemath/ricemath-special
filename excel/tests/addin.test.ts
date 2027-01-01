@@ -17,7 +17,7 @@ function run(path: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 10000,
   });
 }
-await test("Given JSDoc, when checked, then 182 plain and 50 _U functions agree with the registration map", (): void => {
+await test("Given JSDoc, when checked, then 204 plain and 56 _U functions agree with the registration map", (): void => {
   const path = fixture();
   assert.equal(run(path, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(
@@ -33,8 +33,8 @@ await test("Given JSDoc, when checked, then 182 plain and 50 _U functions agree 
   ];
   const plain = metadata.functions.filter((f) => !f.id.endsWith("_U"));
   const measured = metadata.functions.filter((f) => f.id.endsWith("_U"));
-  assert.equal(plain.length, 182);
-  assert.equal(measured.length, 50);
+  assert.equal(plain.length, 204);
+  assert.equal(measured.length, 56);
   assert.deepEqual(
     ids
       .filter((m): boolean => !m[1]?.endsWith("_U"))
@@ -47,7 +47,17 @@ await test("Given JSDoc, when checked, then 182 plain and 50 _U functions agree 
       .filter((m): boolean => Boolean(m[1]?.endsWith("_U")))
       .map((m) => m[1])
       .sort(),
-    ["BOSE_EINSTEIN_U", "FERMI_DIRAC_U", "HYP1F1_U"],
+    [
+      "BOSE_EINSTEIN_U",
+      "FERMI_DIRAC_U",
+      "HYP1F1_U",
+      "HYPERU_U",
+      "LAMBERT_W0_U",
+      "LAMBERT_WM1_U",
+      "POLYLOG_U",
+      "VOIGT_PROFILE_U",
+      "WRIGHT_OMEGA_U",
+    ],
   );
   // Each _U function sits beside a plain function and takes its inputs, then one deviation each.
   for (const f of measured) {

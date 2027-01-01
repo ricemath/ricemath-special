@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 fresnel_c	yes	native	yes	rounded	yes		1.0_f64	
 fresnel_s	yes	native	yes	rounded	yes		1.0_f64	
-fresnel	yes	native	-	rounded	yes		2.5_f64	uncertain: to do
-fresnel_f	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
-fresnel_g	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
+fresnel	yes	native	yes	rounded	yes		2.5_f64	
+fresnel_f	yes	native	yes	rounded	yes		0.0_f64	
+fresnel_g	yes	native	yes	rounded	yes		0.0_f64	
