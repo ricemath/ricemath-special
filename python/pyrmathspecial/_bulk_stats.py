@@ -173,7 +173,7 @@ class BulkStatistics:
         groups: Sequence[int] | None = None,
     ) -> None:
         """Make empty statistics with the parts that are asked for."""
-        limit_list = [float(v) for v in limits]
+        limit_list = list(map(float, limits))
         if len(limit_list) > MAX_LIMITS:
             message = f"at most {MAX_LIMITS} limits"
             raise ValueError(message)
@@ -206,7 +206,7 @@ class BulkStatistics:
         self._struct = self._build()
 
     def _set_groups(self, groups: Sequence[int]) -> None:
-        ids = [int(g) for g in groups]
+        ids = list(map(int, groups))
         if any(g < 0 or g > 0xFFFFFFFF for g in ids):
             message = "a group number must be between 0 and 2**32 - 1"
             raise ValueError(message)
@@ -255,7 +255,7 @@ class BulkStatistics:
         """The histogram, or ``None`` when it was not asked for."""
         if not self._bins:
             return None
-        counts = tuple(int(self._counts[k]) for k in range(self._bins))
+        counts = tuple(self._counts[k] for k in range(self._bins))
         return Histogram(
             self._low,
             self._high,
