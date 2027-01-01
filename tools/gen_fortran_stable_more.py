@@ -183,6 +183,20 @@ GAPS = {
         n: ([("re", "real"), ("im", "real")], 2)
         for n in ("erf_complex", "erfc_complex", "erfi_complex", "faddeeva_w")
     },
+    **{n: ([("x", "real")], 1) for n in (
+        "fermi_dirac_minus_half", "fermi_dirac_half", "fermi_dirac_three_halves",
+        "fresnel_c", "fresnel_s", "fresnel_f", "fresnel_g", "hardy_z",
+        "lambert_w0", "lambert_wm1", "lambert_w0_prime", "lambert_wm1_prime")},
+    **{n: ([("p", "real")], 1) for n in (
+        "lambert_w0_branch", "lambert_wm1_branch",
+        "lambert_w0_prime_branch", "lambert_wm1_prime_branch")},
+    **{n: ([(a, "real") for a in ("a", "b", "x")], 1)
+       for n in ("hyp1f1", "hyp1f1_regularized", "hyperu")},
+    **{n: ([(a, "real") for a in ("a", "b", "c", "x")], 1)
+       for n in ("hyp2f1", "hyp2f1_regularized")},
+    "fresnel": ([("x", "real")], 2),
+    "hurwitz_zeta_complex": ([(a, "real") for a in ("re", "im", "a")], 2),
+    "gram_point": ([("n", "int")], 1),
     "dirichlet_l": ([("re", "real"), ("im", "real"), ("q", "uint"), ("n", "uint")], 2),
     "dirichlet_character_value": ([("q", "uint"), ("n", "uint"), ("m", "uint")], 2),
     "dirichlet_character_info": ([("q", "uint"), ("n", "uint")], 4),
@@ -212,7 +226,9 @@ def generate_special_gaps(s: str) -> None:
             shape = f"({count})" if count > 1 else ""
             cdecl += f"      {out_type}, intent(out) :: out{shape}\n"
             wdecl += f"    {out_type}, intent(out) :: result{shape}\n"
-            cargs = ", ".join([*args, "out", "detail"])
+            cargs = ", ".join([*args, *(["out_a", "out_b"] if n == "fresnel" else ["out"]), "detail"])
+            if n == "fresnel":
+                cdecl = cdecl.replace(f"out{shape}", "out_a, out_b")
             ifc += (
                 f"    function c_{n}{suf}({cargs}) &\n"
                 f"        bind(c, name='rm_special_{n}{suf}') result(code)\n"
@@ -221,7 +237,7 @@ def generate_special_gaps(s: str) -> None:
                 "      integer(c_int32_t) :: code\n"
                 f"    end function c_{n}{suf}\n"
             )
-            call = ", ".join([*args, "result"])
+            call = ", ".join([*args, *(["result(1)", "result(2)"] if n == "fresnel" else ["result"])])
             sig = ", ".join([*args, "result", "status", "detail"])
             wr += (
                 f"\n  subroutine rm_{n}_{tag}({sig})\n{wdecl}"
@@ -247,6 +263,54 @@ def generate_special_gaps(s: str) -> None:
     s = s.replace(anchor, ifc + anchor, 1)
     s = s.replace("  interface rm_gamma\n", pub + "  interface rm_gamma\n", 1)
     s = s.replace("\nend module ricemath_special", wr + "\nend module ricemath_special")
+    PATH.write_text(s)
+    generate_registry()
+
+
+def generate_registry() -> None:
+    """Expose the C registry count and bounded name copy without changing its IDs."""
+    s = PATH.read_text()
+    if "function rm_function_count(" in s:
+        return
+    declarations = """
+    function c_function_count() bind(c, name='rm_special_function_count') result(count)
+      import :: c_int32_t
+      integer(c_int32_t) :: count
+    end function c_function_count
+    function c_function_name(id, buffer, capacity) bind(c, name='rm_special_function_name') result(code)
+      import :: c_int32_t, c_char, c_size_t
+      integer(c_int32_t), value :: id
+      character(kind=c_char) :: buffer(*)
+      integer(c_size_t), value :: capacity
+      integer(c_int32_t) :: code
+    end function c_function_name
+"""
+    wrappers = """
+  function rm_function_count() result(count)
+    integer(c_int32_t) :: count
+    count = c_function_count()
+  end function rm_function_count
+
+  subroutine rm_function_name(id, name, status)
+    integer(c_int32_t), intent(in) :: id
+    character(len=*), intent(out) :: name
+    integer, intent(out) :: status
+    character(kind=c_char) :: buffer(len(name) + 1)
+    buffer = c_null_char
+    name = ''
+    status = int(c_function_name(id, buffer, size(buffer, kind=c_size_t)))
+    if (status == 0) name = chars_to_string(buffer)
+  end subroutine rm_function_name
+"""
+    anchor = "  end interface\n\n  ! airy, bessel and stable helpers\n"
+    s = s.replace(anchor, declarations + anchor, 1)
+    s = s.replace("  interface rm_gamma\n", "  public :: rm_function_count, rm_function_name\n"
+                  "  interface rm_function_name\n    module procedure rm_function_name\n"
+                  "  end interface rm_function_name\n  interface rm_gamma\n", 1)
+    # A subroutine already has its public name; no generic with the same procedure is needed.
+    s = s.replace("  interface rm_function_name\n    module procedure rm_function_name\n"
+                  "  end interface rm_function_name\n", "")
+    s = s.replace("\nend module ricemath_special", wrappers + "\nend module ricemath_special")
     PATH.write_text(s)
 
 

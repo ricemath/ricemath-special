@@ -11,6 +11,8 @@ MARK = "! measured forms, part 2"
 
 # name: (leading exact arguments as (kind, name), measured argument names)
 SPEC = {
+    "fresnel_c": ([], ["x"]),
+    "fresnel_s": ([], ["x"]),
     "cos_integral": ([], ["x"]),
     "cosh_integral": ([], ["x"]),
     "expint_ei": ([], ["x"]),
@@ -185,4 +187,46 @@ def main() -> None:
     print(len(SPEC), "functions")
 
 
+def generate_direct() -> None:
+    """Wrap C measured calls that do not export a propagation gradient."""
+    s = PATH.read_text()
+    ifc, gen, wrappers = "", "", ""
+    for name, args in {"hyp1f1": ["a", "b", "x"], "hyperu": ["a", "b", "x"],
+                       "lambert_w0": ["x"], "lambert_wm1": ["x"]}.items():
+        if f"function c_u_{name}(" in s:
+            continue
+        names = ", ".join(args)
+        ifc += (f"    function c_u_{name}({names}, out, detail) &\n"
+                f"        bind(c, name='rm_special_{name}_u') result(code)\n"
+                "      import :: c_measured, c_measured_out, rm_error_detail, c_int32_t\n"
+                f"      type(c_measured), value :: {names}\n"
+                "      type(c_measured_out) :: out\n"
+                "      type(rm_error_detail), optional :: detail\n"
+                "      integer(c_int32_t) :: code\n"
+                f"    end function c_u_{name}\n")
+        gen += f"  interface rm_{name}; module procedure rm_{name}_u; end interface rm_{name}\n"
+        callargs = ", ".join(f"c_measured({a}%value, {a}%std_dev)" for a in args)
+        wrappers += (f"\n  subroutine rm_{name}_u({names}, result, status, detail)\n"
+                     f"    type(measured), intent(in) :: {names}\n"
+                     "    type(measured_result), intent(out) :: result\n"
+                     "    integer, intent(out) :: status\n"
+                     "    type(rm_error_detail), optional, intent(inout) :: detail\n"
+                     "    type(c_measured_out) :: out\n"
+                     "    integer :: pos\n"
+                     f"    character(len=8), parameter :: names(*) = [character(len=8) :: "
+                     + ", ".join(f"'{a}'" for a in args) + "]\n"
+                     f"    status = int(c_u_{name}( &\n      {callargs}, out, detail))\n"
+                     "    if (status /= 0) return\n"
+                     "    result%value = out%value\n    result%std_dev = out%std_dev\n"
+                     "    result%note_kind = int(iand(out%note, 255_c_int32_t))\n"
+                     "    pos = int(out%note/256_c_int32_t)\n"
+                     "    if (pos >= 1 .and. pos <= size(names)) result%note_input = trim(names(pos))\n"
+                     f"  end subroutine rm_{name}_u\n")
+    s = s.replace("    function c_note_text(note)", ifc + "    function c_note_text(note)", 1)
+    s = s.replace("  interface rm_gamma\n", gen + "  interface rm_gamma\n", 1)
+    s = s.replace("\nend module ricemath_special", wrappers + "\nend module ricemath_special")
+    PATH.write_text(s)
+
+
 main()
+generate_direct()
