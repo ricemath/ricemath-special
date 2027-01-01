@@ -7,3 +7,4 @@ The focused Rust tests now pass (13 tests via mw-test --full). Native C build is
 Added measured replay for log integral and Fresnel C/S, registry round trips, zeta helpers and paired Fresnel checks using existing generated data.
 Registry queries now have public wrappers, input checks and documentation. Split Fresnel replay into its own subroutine to preserve the existing complexity limit without exceptions.
 Replay exposed the paired Fresnel output ordering. All requested generator checks pass except the additional R generator invocation, which cannot handle an existing integer-only header signature; R generation is not a gate step.
+Fixed the paired Fresnel call to map the C ABI S,C outputs into the documented Perl C,S result; runtime registry and zeta replay passed before that remaining fix.

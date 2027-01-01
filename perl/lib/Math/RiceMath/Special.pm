@@ -397,7 +397,7 @@ for my $precision ( [ q{}, 'double' ], [ '_f32', 'float' ] ) {
             ->function( 'rm_special_' . $public, [ $type, "$type*", "$type*", 'detail' ], 'sint32' );
         my ( $c, $s ) = ( 0, 0 );
         my $detail = Math::RiceMath::Special::FFI::Detail->new;
-        my $status = $function->call( $_[0], \$c, \$s, $detail );
+        my $status = $function->call( $_[0], \$s, \$c, $detail );
         die Math::RiceMath::Special::Error->from_detail($detail) if $status;
         return ( $c, $s );
     };
