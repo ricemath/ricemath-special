@@ -152,28 +152,28 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `struve::struve_l0_propagate` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
 | `struve::struve_l1_u` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
 | `struve::struve_l1_propagate` | In scope | finite x; abs(x)>720 rejected; finite result required before that limit | x=0 parity; abs(x)=720 hard limit; type rounding overflow sooner |
-| `bessel::bessel_jn` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_j0` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_j1` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_yn` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_jn` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_j0` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_j1` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_yn` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `hyp2f1::hyp2f1` | Out of scope: the uncertainty form is stage 3 of the 2F1 job | real a, b, c, x; direct series only until stage 2 | near x=1 and large parameters return not supported |
 | `hyp2f1::hyp2f1_regularized` | Out of scope: the uncertainty form is stage 3 of the 2F1 job | real a, b, c, x; direct series only until stage 2 | near x=1 and large parameters return not supported |
-| `bessel::bessel_y0` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_y1` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_in` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_ine` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_i0` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_i1` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_i0e` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_i1e` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_kn` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_kne` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_k0` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_k1` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_k0e` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::bessel_k1e` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::spherical_bessel_j` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `bessel::spherical_bessel_y` | Out of scope: the first-order `_u` form is a later row; the derivative follows from the recurrence | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_y0` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_y1` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_in` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_ine` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_i0` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_i1` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_i0e` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_i1e` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_kn` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_kne` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_k0` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_k1` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_k0e` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::bessel_k1e` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::spherical_bessel_j` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
+| `bessel::spherical_bessel_y` | In scope | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_j_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_y_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_i_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
@@ -182,10 +182,10 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `bessel_real::bessel_i_nu_scaled` | In scope | finite x > 0 (x = 0 limits); |nu| <= 200; x <= 1e5 | x=0 limits; series to recurrence switch; nu near a whole number |
 | `bessel_real::bessel_k_nu` | In scope | finite x > 0; |nu| <= 200; x <= 1e5 | x=0 limit; series to recurrence switch; nu near a whole number |
 | `bessel_real::bessel_k_nu_scaled` | In scope | finite x > 0; |nu| <= 200; x <= 1e5 | x=0 limit; series to recurrence switch; nu near a whole number |
-| `bessel_real::bessel_ik_nu` | Out of scope: real-order I and K are in the library; the result is a pair and has no `_u` form | finite x > 0; |nu| <= 200; x <= 1e5 | x=0 limit; series to recurrence switch; nu near a whole number |
+| `bessel_real::bessel_ik_nu` | In scope | finite x > 0; |nu| <= 200; x <= 1e5 | x=0 limit; series to recurrence switch; nu near a whole number |
 | `bessel_real::bessel_j_nu` | In scope | finite x > 0 (x = 0 limits); |nu| <= 200; x <= 1e5 | x=0 limits; whole nu to integer functions; series region edge (not supported beyond it) |
 | `bessel_real::bessel_y_nu` | In scope | finite x > 0 (x = 0 limits); |nu| <= 200; x <= 1e5 | x=0 limits; whole nu to integer functions; series region edge (not supported beyond it) |
-| `bessel_real::bessel_jy_nu` | Out of scope: real-order J and Y are in the library; the result is a pair and has no `_u` form | finite x > 0 (x = 0 limits); |nu| <= 200; x <= 1e5 | x=0 limits; whole nu to integer functions; series region edge (not supported beyond it) |
+| `bessel_real::bessel_jy_nu` | In scope | finite x > 0 (x = 0 limits); |nu| <= 200; x <= 1e5 | x=0 limits; whole nu to integer functions; series region edge (not supported beyond it) |
 | `bessel_real::bessel_j_nu_u` | In scope | finite x > 0; -199 <= nu <= 200; x <= 1e5 | x=0 and nu < -199: not supported; order nu - 1 refused by the plain call; slope cancellation near zeros |
 | `bessel_real::bessel_y_nu_u` | In scope | finite x > 0; -199 <= nu <= 200; x <= 1e5 | x=0 and nu < -199: not supported; order nu - 1 refused by the plain call; slope cancellation near zeros |
 | `bessel_real::bessel_i_nu_u` | In scope | finite x > 0; -199 <= nu <= 200; x <= 1e5 | x=0 and nu < -199: not supported; order nu - 1 refused by the plain call; slope cancellation near zeros |
@@ -194,16 +194,16 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `bessel_real::bessel_k_nu_scaled_u` | In scope | finite x > 0; -199 <= nu <= 200; x <= 1e5 | x=0 and nu < -199: not supported; order nu - 1 refused by the plain call; slope cancellation near zeros |
 | `bessel::bessel_k_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
 | `bessel::bessel_ke_fill` | Out of scope: fills a slice of orders; no single output | finite x; Y, K and y need x > 0; |n| <= 100000 | x=0; x=25 method switch; n^2=3x asymptotic limit; near zeros only absolute error |
-| `airy::airy_ai` | Out of scope: the first-order `_u` form is a later row; Ai'' = x Ai gives the rule | finite x | x=0; x=+-9 method switch; near zeros only absolute error |
-| `airy::airy_aip` | Out of scope: the first-order `_u` form is a later row; Ai'' = x Ai gives the rule | finite x | x=0; x=+-9 method switch; near zeros only absolute error |
-| `airy::airy_bi` | Out of scope: the first-order `_u` form is a later row; Bi'' = x Bi gives the rule | finite x; result must fit the type | x=0; x=+-9 method switch; near zeros only absolute error |
-| `airy::airy_bip` | Out of scope: the first-order `_u` form is a later row; Bi'' = x Bi gives the rule | finite x; result must fit the type | x=0; x=+-9 method switch; near zeros only absolute error |
-| `airy::airy_aie` | Out of scope: the first-order `_u` form is a later row | finite x >= 0 | x=0; x=9 method switch |
-| `airy::airy_aipe` | Out of scope: the first-order `_u` form is a later row | finite x >= 0 | x=0; x=9 method switch |
-| `airy::airy_bie` | Out of scope: the first-order `_u` form is a later row | finite x >= 0 | x=0; x=9 method switch |
-| `airy::airy_bipe` | Out of scope: the first-order `_u` form is a later row | finite x >= 0 | x=0; x=9 method switch |
-| `airy::airy` | Out of scope: returns four values; no single output | finite x; result must fit the type | x=0; x=+-9 method switch |
-| `airy::airy_scaled` | Out of scope: returns four values; no single output | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy_ai` | In scope | finite x | x=0; x=+-9 method switch; near zeros only absolute error |
+| `airy::airy_aip` | In scope | finite x | x=0; x=+-9 method switch; near zeros only absolute error |
+| `airy::airy_bi` | In scope | finite x; result must fit the type | x=0; x=+-9 method switch; near zeros only absolute error |
+| `airy::airy_bip` | In scope | finite x; result must fit the type | x=0; x=+-9 method switch; near zeros only absolute error |
+| `airy::airy_aie` | In scope | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy_aipe` | In scope | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy_bie` | In scope | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy_bipe` | In scope | finite x >= 0 | x=0; x=9 method switch |
+| `airy::airy` | In scope | finite x; result must fit the type | x=0; x=+-9 method switch |
+| `airy::airy_scaled` | In scope | finite x >= 0 | x=0; x=9 method switch |
 | `airy::airy_ai_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `airy::airy_aip_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
 | `airy::airy_bi_zeros` | Out of scope: fills a slice of zeros; no single output | out length <= 100000 | first zero; large index |
@@ -280,19 +280,19 @@ finite; errors and representability limits are boundaries, not numeric jumps.
 | `polylog::bose_einstein` | In scope | x < 0, or x = 0 with s > 0 | x near 0 from below; large negative x |
 | `polylog::bose_einstein_u` | In scope | x < 0, or x = 0 with s > 0 | dG_s/dx = G_(s-1) |
 | `polylog::bose_einstein_propagate` | In scope | x < 0, or x = 0 with s > 0 | dG_s/dx = G_(s-1) |
-| `distributions::chi2_cdf` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::chi2_sf` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::chi_square_quantile` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::chi_square_quantile_upper` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::gamma_dist_cdf` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::gamma_dist_sf` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::gamma_dist_quantile` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::poisson_cdf` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::poisson_sf` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::student_t_sf` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::student_t_ppf` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::student_t_two_sided_quantile` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
-| `distributions::f_quantile` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::chi2_cdf` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::chi2_sf` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::chi_square_quantile` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::chi_square_quantile_upper` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::gamma_dist_cdf` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::gamma_dist_sf` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::gamma_dist_quantile` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::poisson_cdf` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::poisson_sf` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::student_t_sf` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::student_t_ppf` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::student_t_two_sided_quantile` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
+| `distributions::f_quantile` | In scope | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
 | `distributions::f_quantile_upper` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
 | `distributions::binomial_sf` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
 | `distributions::neg_binomial_cdf` | Out of scope: the first-order `_u` form is a later row; the density gives the derivative in x and quantiles have none here | parameters as documented in the function page; p and q in [0,1] | none beyond the inherited incomplete gamma and beta edge cases |
@@ -729,3 +729,10 @@ that all branch mismatches fit every possible caller uncertainty.
 | `bulk::call_batch_f32` | Out of scope: bulk dispatch; each row uses the plain function | As the plain function | As the plain function; a bad row gives NaN and a status code |
 | `bulk::call_batch_stats` | Out of scope: bulk dispatch; each row uses the plain function | As the plain function | As the plain function; a failed row is counted and left out of the statistics |
 | `bulk::call_batch_stats_f32` | Out of scope: bulk dispatch; each row uses the plain function | As the plain function | As the plain function; a failed row is counted and left out of the statistics |
+
+| Function | Scope | Range | Checks |
+|---|---|---|---|
+| `airy::airy_u` | Out of scope: this is already an uncertainty form | Same as plain function and analytic scalar forms | Fixed-seed Monte Carlo, f64 and f32 exact-input bits |
+| `airy::airy_scaled_u` | Out of scope: this is already an uncertainty form | Same as plain function and analytic scalar forms | Fixed-seed Monte Carlo, f64 and f32 exact-input bits |
+| `bessel_real::bessel_ik_nu_u` | Out of scope: this is already an uncertainty form | Same as plain function and analytic scalar forms | Fixed-seed Monte Carlo, f64 and f32 exact-input bits |
+| `bessel_real::bessel_jy_nu_u` | Out of scope: this is already an uncertainty form | Same as plain function and analytic scalar forms | Fixed-seed Monte Carlo, f64 and f32 exact-input bits |

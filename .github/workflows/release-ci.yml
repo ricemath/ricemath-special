@@ -51,6 +51,8 @@ jobs:
         with:
           toolchain: stable
       - run: cargo fetch --locked
+      - name: Build the C library for the SONAME tests
+        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
       - run: cargo test --release --locked --workspace --exclude "$LIB_CRATE"
       - name: Test the unpacked package of the core crate
         run: |
@@ -69,9 +71,6 @@ jobs:
           cp -R vendor/generated/num-core "${unpacked[0]}/vendor/generated/"
           cd "${unpacked[0]}"
           cargo test --release --config "$LIB_CORE_PATCH"
-      - name: Build the C library
-        if: hashFiles('capi/tests/smoke.c') != ''
-        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: C smoke test on Linux and macOS
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os != 'Windows'
         run: |
@@ -119,6 +118,7 @@ jobs:
               if command -v git >/dev/null 2>&1; then git config --global --add safe.directory /w; fi
               export CARGO_TARGET_DIR=/tmp/target
               cargo fetch --locked
+              cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
               cargo test --release --locked --workspace --exclude "$LIB_CRATE"
               cargo package --no-verify --allow-dirty --locked --config "$LIB_CORE_PATCH"
               set -- "${CARGO_TARGET_DIR:-target}/package/$LIB_CRATE"-[0-9]*.crate
@@ -132,7 +132,6 @@ jobs:
               mkdir -p "$1/vendor/generated"
               cp -R vendor/generated/num-core "$1/vendor/generated/"
               (cd "$1" && CARGO_TARGET_DIR=/tmp/target-package cargo test --release --config "$LIB_CORE_PATCH")
-              cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
             '
 
   emulated:

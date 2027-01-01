@@ -18,11 +18,26 @@ fn root() -> PathBuf {
 }
 
 fn library() -> Result<PathBuf, Box<dyn core::error::Error>> {
-    let target = root().join("target");
+    let repo_target = root().join("target");
+    let build_target =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| repo_target.clone(), PathBuf::from);
+    let mut targets = vec![build_target.clone()];
+    if !targets.contains(&repo_target) {
+        targets.push(repo_target);
+    }
+    let triple = option_env!("TARGET").map(str::to_owned);
     for profile in ["release", "debug"] {
-        let lib = target.join(profile).join("libricemath_special_capi.a");
-        if lib.exists() {
-            return Ok(lib);
+        for target in &targets {
+            for dir in core::iter::once(target.join(profile)).chain(
+                triple
+                    .as_deref()
+                    .map(|triple| target.join(triple).join(profile)),
+            ) {
+                let lib = dir.join("libricemath_special_capi.a");
+                if lib.exists() {
+                    return Ok(lib);
+                }
+            }
         }
     }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
@@ -34,9 +49,22 @@ fn library() -> Result<PathBuf, Box<dyn core::error::Error>> {
             "-p",
             "ricemath-special-capi",
         ])
+        .env("CARGO_TARGET_DIR", &build_target)
         .status()?;
     assert!(status.success(), "build of the static library");
-    Ok(target.join("debug").join("libricemath_special_capi.a"))
+    for target in &targets {
+        for dir in core::iter::once(target.join("debug")).chain(
+            triple
+                .as_deref()
+                .map(|triple| target.join(triple).join("debug")),
+        ) {
+            let lib = dir.join("libricemath_special_capi.a");
+            if lib.exists() {
+                return Ok(lib);
+            }
+        }
+    }
+    Err("built static library was not found in either target directory".into())
 }
 
 /// Stage `include/` and `lib/` like the workflow, pack, extract; return the extracted package.
@@ -112,10 +140,10 @@ fn archive_holds_both_headers_and_both_consumers_build() -> TestResult {
     assert!(!plain_header.contains("rm_measured"));
     let dir = package.join("..");
     let plain_c = dir.join("plain.c");
-    fs::write(
-        &plain_c,
-        "#include <stddef.h>\n#include \"ricemath_special.h\"\nint main(void){double v;return rm_special_gamma(4.5,&v,NULL)==0?0:1;}\n",
-    )?;
+    let plain_source = "#include <stddef.h>\n#include \"ricemath_special.h\"\nint main(void){double v;return rm_special_gamma(4.5,&v,NULL)==0?0:1;}\n";
+    fs::write(&plain_c, plain_source)?;
+    let plain_cpp = dir.join("plain_cpp.cpp");
+    fs::write(&plain_cpp, plain_source)?;
     let plain_bad = dir.join("plain_bad.c");
     fs::write(
         &plain_bad,
@@ -161,7 +189,7 @@ fn archive_holds_both_headers_and_both_consumers_build() -> TestResult {
         "c++",
         "-std=c++11",
         &package,
-        &plain_c,
+        &plain_cpp,
         &dir.join("pcpp")
     )?);
     let _ = fs::remove_dir_all(dir);

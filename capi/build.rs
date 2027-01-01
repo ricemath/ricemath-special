@@ -12,5 +12,13 @@ fn main() {
         "linux" => println!("cargo:rustc-cdylib-link-arg=-Wl,-soname,lib{name}.so"),
         _ => {}
     }
+    println!(
+        "cargo:rustc-env=RM_HOST_TRIPLE={}",
+        env::var("HOST").unwrap_or_default()
+    );
+    println!(
+        "cargo:rustc-env=RM_TARGET_TRIPLE={}",
+        env::var("TARGET").unwrap_or_default()
+    );
     println!("cargo:rerun-if-changed=build.rs");
 }

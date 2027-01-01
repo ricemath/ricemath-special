@@ -1,5 +1,6 @@
 //! `tools/lint.sh`: language selection, exit code and missing tools, with a temporary git repository and
 //! a PATH of fake linters (no real tool is needed).
+#![cfg(unix)]
 
 use std::fs;
 use std::path::{Path, PathBuf};
