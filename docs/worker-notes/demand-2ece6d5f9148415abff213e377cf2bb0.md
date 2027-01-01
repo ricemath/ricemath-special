@@ -8,3 +8,6 @@ Added measured replay for log integral and Fresnel C/S, registry round trips, ze
 Registry queries now have public wrappers, input checks and documentation. Split Fresnel replay into its own subroutine to preserve the existing complexity limit without exceptions.
 Replay exposed the paired Fresnel output ordering. All requested generator checks pass except the additional R generator invocation, which cannot handle an existing integer-only header signature; R generation is not a gate step.
 Fixed the paired Fresnel call to map the C ABI S,C outputs into the documented Perl C,S result; runtime registry and zeta replay passed before that remaining fix.
+Full Perl suite exposed an old fixed export-count assertion (242 versus 274 after the retained additions). I will make it account for the new public functions. Syntax and formatting checks are running.
+Part-2 replay passes all 295 assertions in 1 second; Rust source/parity tests pass 13/13, and coverage/page checks pass. Checking full Perl suite and exact gap differences next.
+The full suite also requires the user guide to name all new exports. I will add those signatures to docs/perl.md and update the exact export counts, then rerun the complete Perl checks.
