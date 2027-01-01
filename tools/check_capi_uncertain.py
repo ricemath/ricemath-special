@@ -20,6 +20,14 @@ EXCEPTIONS: dict[str, str] = {
     "erfc_complex": "Two correlated outputs; the C uncertainty ABI has one scalar output.",
     "erfi_complex": "Two correlated outputs; the C uncertainty ABI has one scalar output.",
     "faddeeva_w": "Two correlated outputs; the C uncertainty ABI has one scalar output.",
+    "hyp1f1_regularized": (
+        "The Rust form measures only x with exact a and b; "
+        "the C uncertainty ABI takes a measured value for every real parameter."
+    ),
+    "sin_cos_integral": (
+        "Two correlated outputs; the C uncertainty ABI has one scalar output. "
+        "Use sin_integral_si_u and cos_integral_ci_u for the separate scalar outputs."
+    ),
     "fresnel": (
         "Two correlated outputs; the C uncertainty ABI has one scalar output. "
         "Use fresnel_s_u and fresnel_c_u for the separate scalar outputs."

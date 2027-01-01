@@ -12,9 +12,13 @@ exceptions = tool['EXCEPTIONS']
 assert set(exceptions) == {
     'airy', 'airy_scaled', 'bessel_ik_nu', 'bessel_jy_nu',
     'erf_complex', 'erfc_complex', 'erfi_complex', 'faddeeva_w', 'fresnel',
+    'hyp1f1_regularized', 'sin_cos_integral',
 }
 assert not tool['bad_exceptions'](exceptions)
-for reason in exceptions.values():
+for name, reason in exceptions.items():
+    if name == 'hyp1f1_regularized':
+        assert 'only x with exact a and b' in reason and 'every real parameter' in reason
+        continue
     assert 'correlated outputs' in reason and 'one scalar output' in reason, reason
 assert tool['main']() == 0
 ",
@@ -30,6 +34,7 @@ tool = runpy.run_path('tools/check_capi_uncertain.py')
 names = {
     'airy', 'airy_scaled', 'bessel_ik_nu', 'bessel_jy_nu', 'bessel_i_nu',
     'erf_complex', 'erfc_complex', 'erfi_complex', 'faddeeva_w', 'fresnel',
+    'hyp1f1_regularized', 'sin_cos_integral',
 }
 plain = ''.join(f'int32_t rm_special_{name}(void);\n' for name in names)
 header = 'int32_t rm_special_bessel_i_nu_u(rm_measured x);\n'
