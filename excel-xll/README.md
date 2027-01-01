@@ -65,23 +65,23 @@ The C harness also replays `tests/data/lambert_w/lambert_w.tsv`,
 
 | Worksheet call | Arguments and result |
 | --- | --- |
-| `SPECIAL.LOG_INTEGRAL` | Logarithmic integral. |
-| `SPECIAL.LOG_INTEGRAL_OFFSET` | Offset logarithmic integral. |
-| `SPECIAL.POLYLOG` | Real polylogarithm; order s and x. |
-| `SPECIAL.RIEMANN_SIEGEL_THETA` | Riemann Siegel theta. |
-| `SPECIAL.SIN_INTEGRAL` | Sine integral Si. |
-| `SPECIAL.SIN_INTEGRAL_SI` | Shifted sine integral si. |
-| `SPECIAL.SINH_INTEGRAL` | Hyperbolic sine integral. |
-| `SPECIAL.STIELTJES_GAMMA` | Stieltjes constant at whole index n. |
-| `SPECIAL.TRIG_INTEGRAL_F` | Auxiliary trigonometric integral f. |
-| `SPECIAL.TRIG_INTEGRAL_G` | Auxiliary trigonometric integral g. |
-| `SPECIAL.VOIGT_PROFILE` | Voigt profile; x, sigma, gamma. |
-| `SPECIAL.VOIGT_PROFILE_DGAMMA` | Voigt derivative in gamma; x, sigma, gamma. |
-| `SPECIAL.VOIGT_PROFILE_DSIGMA` | Voigt derivative in sigma; x, sigma, gamma. |
-| `SPECIAL.VOIGT_PROFILE_DX` | Voigt derivative in x; x, sigma, gamma. |
-| `SPECIAL.WRIGHT_OMEGA` | Wright omega. |
-| `SPECIAL.WRIGHT_OMEGA_PRIME` | Derivative of Wright omega. |
-| `SPECIAL.ZETA_ZERO` | Positive zeta zero at whole index n. |
+| `SPECIAL.LOG_INTEGRAL(x)` | Logarithmic integral. |
+| `SPECIAL.LOG_INTEGRAL_OFFSET(x)` | Offset logarithmic integral. |
+| `SPECIAL.POLYLOG(s,x)` | Real polylogarithm; order s and x. |
+| `SPECIAL.RIEMANN_SIEGEL_THETA(x)` | Riemann Siegel theta. |
+| `SPECIAL.SIN_INTEGRAL(x)` | Sine integral Si. |
+| `SPECIAL.SIN_INTEGRAL_SI(x)` | Shifted sine integral si. |
+| `SPECIAL.SINH_INTEGRAL(x)` | Hyperbolic sine integral. |
+| `SPECIAL.STIELTJES_GAMMA(n)` | Stieltjes constant at whole index n. |
+| `SPECIAL.TRIG_INTEGRAL_F(x)` | Auxiliary trigonometric integral f. |
+| `SPECIAL.TRIG_INTEGRAL_G(x)` | Auxiliary trigonometric integral g. |
+| `SPECIAL.VOIGT_PROFILE(x,sigma,gamma)` | Voigt profile; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DGAMMA(x,sigma,gamma)` | Voigt derivative in gamma; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DSIGMA(x,sigma,gamma)` | Voigt derivative in sigma; x, sigma, gamma. |
+| `SPECIAL.VOIGT_PROFILE_DX(x,sigma,gamma)` | Voigt derivative in x; x, sigma, gamma. |
+| `SPECIAL.WRIGHT_OMEGA(x)` | Wright omega. |
+| `SPECIAL.WRIGHT_OMEGA_PRIME(x)` | Derivative of Wright omega. |
+| `SPECIAL.ZETA_ZERO(n)` | Positive zeta zero at whole index n. |
 
 `LOG_INTEGRAL`, `LOG_INTEGRAL_OFFSET`, `POLYLOG`, `SIN_INTEGRAL`,
 `SINH_INTEGRAL`, `VOIGT_PROFILE` and `WRIGHT_OMEGA` also have `_U` forms.

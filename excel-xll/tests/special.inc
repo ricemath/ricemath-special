@@ -20,6 +20,7 @@ static int special_value(HMODULE library, const char *name, const double *args, 
 static double special_bound(const char *name, unsigned format, double x, double expected) {
     if (format == 0) { return 1e-13 * fabs(expected); }
     if (strcmp(name, "gram_point") == 0) { return 1e-8; }
+    if (strcmp(name, "stieltjes_gamma") == 0) { return 1e-15; }
     return x < 1e4 ? 1e-9 : 5e-8;
 }
 static unsigned special_table(HMODULE library, const char *path, unsigned format) {
@@ -57,8 +58,7 @@ static unsigned special_points(HMODULE library, const char *name, char *points, 
         double numbers[5] = {0};
         const unsigned count = split_numbers(point, ",", numbers, 5);
         ++*rows;
-        const double bound = strcmp(name) == 0 ? 1e-11 * fmax(1.0, fabs(numbers[3])) :
-                             (numbers[4] > 0.5 ? 1e-10 : 1e-13) * fabs(numbers[3]);
+        const double bound = (numbers[4] > 0.5 ? 1e-10 : 1e-13) * fabs(numbers[3]);
         if ((count != 4 && count != 5) || special_value(library, name, numbers, numbers[3], bound) == 0) {
             if (differences < 10) { (void)printf("XLL special packed difference: %s %.8g\n", name, numbers[0]); }
             ++differences;
