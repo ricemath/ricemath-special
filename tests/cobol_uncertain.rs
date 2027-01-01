@@ -153,3 +153,35 @@ fn cobol_page_orders_plain_before_uncertain() {
     assert!(page[unc..].contains("Plain calls do not change"));
     assert!(page[unc..].contains("RM-U-NOTE-TEXT"));
 }
+
+// Given the C header with number forms, when the replay shim is generated, then
+// every generated C call has a declaration and plain functions stay in dispatch.
+#[test]
+fn generated_cobol_replay_shim_uses_only_declared_f32_functions() {
+    if !have("cc") || !have("python3") {
+        return;
+    }
+    let dir = scratch("cobol_dispatch_forms");
+    let root = root();
+    run(
+        Command::new("python3")
+            .arg("-I")
+            .arg(root.join("cobol/tools/gen_dispatch.py"))
+            .arg(root.join("capi/include/ricemath_special.h"))
+            .arg(&dir),
+        "gen_dispatch",
+    );
+    let dispatch = std::fs::read_to_string(dir.join("dispatch.cpy")).expect("dispatch");
+    for name in ["gamma", "gamma_ratio", "airy_ai", "bessel_j0"] {
+        assert!(dispatch.contains(&format!("WHEN \"{name}\"")), "{name}");
+    }
+    run(
+        Command::new("cc")
+            .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
+            .arg("-I")
+            .arg(root.join("capi/include"))
+            .arg("-fsyntax-only")
+            .arg(dir.join("rmcob_f32.c")),
+        "compile generated COBOL shim",
+    );
+}
