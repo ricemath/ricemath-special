@@ -82,29 +82,29 @@ sub _new_stats {
     my $groups = _whole( $options->{n_groups} // 0 );
     _whole($_) for @{$ids};
     croak 'group id outside range' if grep { $_ >= $groups } @{$ids};
-    my $record = Math::RiceMath::Special::BulkRecord->new;
-    $record->size( $record->_ffi_record_size );
+    my $layout = Math::RiceMath::Special::BulkRecord->new;
+    $layout->size( $layout->_ffi_record_size );
     my $state = {
-        record => $record,
+        record => $layout,
         summary => pack( 'Q*', (0) x 10 ),
         limits => pack( 'dQQ' x ( @{$limits} + 1 ), ( map { ( $_, 0, 0 ) } @{$limits} ), 0, 0, 0 ),
         bins => pack( 'Q*', (0) x ( $bins + 1 ) ),
         groups => pack( 'Q*', (0) x ( 10 * $groups + 1 ) ),
         ids => pack( 'L*', @{$ids}, 0 ),
     };
-    $record->summary( ( scalar_to_buffer( $state->{summary} ) )[0] );
-    $record->n_limits( scalar @{$limits} );
-    $record->limits( ( scalar_to_buffer( $state->{limits} ) )[0] );
-    $record->n_bins($bins);
-    $record->hist_low( $hist->[1] );
-    $record->hist_high( $hist->[2] );
-    $record->bin_counts( ( scalar_to_buffer( $state->{bins} ) )[0] );
-    $record->n_groups($groups);
-    $record->groups( $groups ? ( scalar_to_buffer( $state->{groups} ) )[0] : undef );
-    $record->n_group_ids( scalar @{$ids} );
-    $record->group_ids( ( scalar_to_buffer( $state->{ids} ) )[0] );
-    _check( _function( 'summary_init', [qw(opaque size_t)] )->call( $record->summary, 1 ) );
-    _check( _function( 'summary_init', [qw(opaque size_t)] )->call( $record->groups, $groups ) );
+    $layout->summary( ( scalar_to_buffer( $state->{summary} ) )[0] );
+    $layout->n_limits( scalar @{$limits} );
+    $layout->limits( ( scalar_to_buffer( $state->{limits} ) )[0] );
+    $layout->n_bins($bins);
+    $layout->hist_low( $hist->[1] );
+    $layout->hist_high( $hist->[2] );
+    $layout->bin_counts( ( scalar_to_buffer( $state->{bins} ) )[0] );
+    $layout->n_groups($groups);
+    $layout->groups( $groups ? ( scalar_to_buffer( $state->{groups} ) )[0] : undef );
+    $layout->n_group_ids( scalar @{$ids} );
+    $layout->group_ids( ( scalar_to_buffer( $state->{ids} ) )[0] );
+    _check( _function( 'summary_init', [qw(opaque size_t)] )->call( $layout->summary, 1 ) );
+    _check( _function( 'summary_init', [qw(opaque size_t)] )->call( $layout->groups, $groups ) ) if $groups;
     return $state;
 }
 
@@ -121,16 +121,16 @@ sub _summary {
 
 sub _refresh {
     my ($state) = @_;
-    my $record = $state->{record};
-    $state->{summary_values} = _summary( $record->summary );
+    my $layout = $state->{record};
+    $state->{summary_values} = _summary( $layout->summary );
     $state->{limit_counts} = [];
-    for my $i ( 0 .. $record->n_limits - 1 ) {
+    for my $i ( 0 .. $layout->n_limits - 1 ) {
         push @{ $state->{limit_counts} }, [ unpack 'dQQ', substr $state->{limits}, $i * 24, 24 ];
     }
-    $state->{bin_counts} = [ ( unpack 'Q*', $state->{bins} )[ 0 .. $record->n_bins - 1 ] ];
-    $state->{hist_below} = $record->hist_below;
-    $state->{hist_above} = $record->hist_above;
-    $state->{group_summaries} = [ map { _summary( $record->groups + 80 * $_ ) } 0 .. $record->n_groups - 1 ];
+    $state->{bin_counts} = [ ( unpack 'Q*', $state->{bins} )[ 0 .. $layout->n_bins - 1 ] ];
+    $state->{hist_below} = $layout->hist_below;
+    $state->{hist_above} = $layout->hist_above;
+    $state->{group_summaries} = [ map { _summary( $layout->groups + 80 * $_ ) } 0 .. $layout->n_groups - 1 ];
     return $state;
 }
 
