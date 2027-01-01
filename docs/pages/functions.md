@@ -4178,6 +4178,8 @@ See [the methods and validation](../methods/uncertain_rest.md).
 - `zeta_complex_u`: `ricemath_special::zeta_complex::zeta_complex_u`.
 - `hurwitz_zeta_complex_u`: `ricemath_special::zeta_complex::hurwitz_zeta_complex_u`.
 - `dirichlet_l_u`: `ricemath_special::zeta_complex::dirichlet_l_u`.
+- `logsumexp_u`: `ricemath_special::stable::logsumexp_u` (dimensionless).
+- `logsumexp_weighted_u`: `ricemath_special::stable::logsumexp_weighted_u` (dimensionless).
 
 
 ## Ada: integer orders, integral and complex functions, and bulk calls

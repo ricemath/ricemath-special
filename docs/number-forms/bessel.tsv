@@ -19,9 +19,9 @@ bessel_k0e	yes	native	yes	rounded	yes		1.0_f64	First-order propagation; see docs
 bessel_k1e	yes	native	yes	rounded	yes		1.0_f64	First-order propagation; see docs/methods/uncertain_rest.md
 spherical_bessel_j	yes	native	yes	rounded	yes		2, 1.0_f64	First-order propagation; see docs/methods/uncertain_rest.md
 spherical_bessel_y	yes	native	yes	rounded	yes		2, 1.0_f64	First-order propagation; see docs/methods/uncertain_rest.md
-bessel_j_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
-bessel_y_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
-bessel_i_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
-bessel_ie_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
-bessel_k_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
-bessel_ke_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: to do; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_j_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: bulk form of bessel_jn; use uncertain_rest::bessel_jn_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_y_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: bulk form of bessel_yn; use uncertain_rest::bessel_yn_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_i_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: bulk form of bessel_in; use uncertain_rest::bessel_in_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_ie_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: bulk form of bessel_ine; use uncertain_rest::bessel_ine_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_k_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: bulk form of bessel_kn; use uncertain_rest::bessel_kn_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile
+bessel_ke_fill	yes	native	-	-	-		1.0_f64, &mut [0.0; 3]	uncertain: bulk form of bessel_kne; use uncertain_rest::bessel_kne_u for each order; ratio and integer: the tool test code for a native f32 function with an output slice does not compile

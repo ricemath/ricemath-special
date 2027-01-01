@@ -3,9 +3,11 @@ name: stable
 module: stable
 status: implemented
 row: SPECIAL-VALIDATION-REPORT-HAS-EVERY-FUNCTION-1
-functions: [log1pexp, log1mexp, logaddexp, logsubexp, logsumexp, logsumexp_weighted, logit, expit, log_expit, xlogy, xlog1py, entr, rel_entr, sinc, sinc_pi, cosm1, exprel, powm1, sqrt1pm1, log1pmx, hypot3]
-no_rows: [logsumexp_weighted]
+functions: [log1pexp, log1mexp, logaddexp, logsubexp, logsumexp, logsumexp_weighted, logit, expit, log_expit, xlogy, xlog1py, entr, rel_entr, sinc, sinc_pi, cosm1, exprel, powm1, sqrt1pm1, log1pmx, hypot3, logsumexp_u, logsumexp_weighted_u]
+no_rows: [logsumexp_weighted, logsumexp_u, logsumexp_weighted_u]
 signatures: |
+  pub fn logsumexp_u<T: Float>(xs: &[Measured<T>], work: &mut [T]) -> Result<Uncertain<T>, UncertainError>
+  pub fn logsumexp_weighted_u<T: Float>(xs: &[Measured<T>], weights: &[Measured<T>], work: &mut [T], weight_work: &mut [T]) -> Result<(Uncertain<T>, T), UncertainError>
   pub fn log1pexp<T: Float>(x: T) -> T
   pub fn log1mexp<T: Float>(x: T) -> Result<T, Error>
   pub fn logaddexp<T: Float>(a: T, b: T) -> T

@@ -548,8 +548,10 @@ Other rows vary their sole real coordinate.
 | `stable::log1mexp` | In scope | x <= 0 | see the switch point in the source |
 | `stable::logaddexp` | In scope | any a, b | see the switch point in the source |
 | `stable::logsubexp` | In scope | a >= b | see the switch point in the source |
-| `stable::logsumexp` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | slice, any length | see the switch point in the source |
-| `stable::logsumexp_weighted` | Out of scope: the uncertain form of this function is a later row (see docs/expansion/stable-elementary-helpers-rs.md) | equal lengths | see the switch point in the source |
+| `stable::logsumexp` | In scope | nonempty finite inputs; caller-owned scratch | smooth softmax slopes; finite representable standard deviation required |
+| `stable::logsumexp_u` | In scope | nonempty finite inputs; caller-owned scratch | smooth softmax slopes; finite representable standard deviation required |
+| `stable::logsumexp_weighted` | In scope | equal nonempty finite inputs and weights; caller-owned scratch | exclude zero signed sum; NearLimit warns near cancellation |
+| `stable::logsumexp_weighted_u` | In scope | equal nonempty finite inputs and weights; caller-owned scratch | exclude zero signed sum; NearLimit warns near cancellation |
 | `stable::logit` | In scope | 0 <= p <= 1 | see the switch point in the source |
 | `stable::expit` | In scope | any x | see the switch point in the source |
 | `stable::log_expit` | In scope | any x | see the switch point in the source |

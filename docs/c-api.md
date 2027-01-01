@@ -33510,6 +33510,8 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 Rust measured forms outside this C interface:
 
+- `logsumexp_u`: not exported, the C form comes with its own task.
+- `logsumexp_weighted_u`: not exported, the C form comes with its own task.
 - `trig_integral_g_u`: not exported, the C form comes with its own task.
 - `zeta_complex_u`: not exported, the C form comes with its own task.
 - `hurwitz_zeta_complex_u`: not exported, the C form comes with its own task.
@@ -33517,6 +33519,12 @@ Rust measured forms outside this C interface:
 
 The complex Rust forms return two marginal uncertainties; the scalar C
 uncertainty ABI cannot hold that pair.
+
+The Rust `logsumexp_u` and `logsumexp_weighted_u` forms take variable-length
+measured inputs and caller-owned scratch slices. The C uncertainty ABI accepts
+a fixed number of scalar measured parameters. The weighted Rust form also
+returns an exact sign separately from the uncertain logarithm; the scalar C
+uncertainty ABI has no separate exact sign output.
 
 ## Technical notes
 

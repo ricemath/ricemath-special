@@ -1004,6 +1004,12 @@ let result = erf_u(Measured::new(0.5_f64, 0.01)?)?;     // value and std_dev
 
 `Measured` is the type shared by the ricemath libraries (`ricemath-core`, module `measured`). `result.value` has the bits of `plain`. `result.std_dev` is the standard deviation of the result. An input near a limit gives a warning. See the [guide](https://github.com/ricemath/ricemath-special/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
+Measured list forms `stable::logsumexp_u` and `stable::logsumexp_weighted_u`
+propagate independent dimensionless values (and measured weights) through analytic
+sum derivatives. Supply caller-owned work slices; the nominal value keeps the
+plain call's bits. The weighted form returns an uncertain logarithm and an exact
+sign. See [stable methods](https://github.com/ricemath/ricemath-special/blob/main/docs/methods/stable.md#logsumexp_u).
+
 ## Sources
 
 The code is written new, from the mathematical definitions. No code of another library was copied or ported.

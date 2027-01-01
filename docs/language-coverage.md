@@ -167,7 +167,7 @@ becomes shorter.
 
 ## Rust measured forms outside the C ABI
 
-`trig_integral_g_u`, `zeta_complex_u`, `hurwitz_zeta_complex_u` and
+`logsumexp_u`, `logsumexp_weighted_u`, `trig_integral_g_u`, `zeta_complex_u`, `hurwitz_zeta_complex_u` and
 `dirichlet_l_u` have no C export in this task. The C forms come with their
 own task. Packages that call the C or wasm ABI therefore do not expose these
 Rust forms. Complex results carry two marginal uncertainties and can be
